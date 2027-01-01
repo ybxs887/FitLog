@@ -102,6 +102,31 @@ fun PluginMarketScreen(
             }.getOrDefault(emptyList())
         }
         if (loaded.isNotEmpty()) remotePlugins = loaded
+        // V2.6.0: 默认拉取官方公共插件市场目录（https://ybxs887.cn/fitlog/market/plugins.json）；自定义源优先
+        if (state.settings.marketRepoUrl.isBlank()) {
+            val pub = withContext(Dispatchers.IO) {
+                runCatching {
+                    val cli = OkHttpClient.Builder()
+                        .connectTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
+                        .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                        .followSslRedirects(false).build()
+                    val req = Request.Builder().url("https://ybxs887.cn/fitlog/market/plugins.json").get().build()
+                    cli.newCall(req).execute().use { resp ->
+                        if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
+                        if (resp.request.url.scheme != "https") throw IllegalStateException("非 HTTPS")
+                        val body = resp.body?.string().orEmpty()
+                        if (body.length > 1_500_000) throw IllegalStateException("目录过大")
+                        val list = parsePluginListFromText(body)
+                            .filter { runCatching { PluginValidator.validate(it); true }.getOrDefault(false) }
+                            .filterNot { it.id in officialIds }
+                            .take(200)
+                        if (list.isNotEmpty()) remoteCacheFile.writeText(marketJson.encodeToString(ListSerializer(PluginPackage.serializer()), list), Charsets.UTF_8)
+                        list
+                    }
+                }.getOrDefault(emptyList())
+            }
+            if (pub.isNotEmpty()) remotePlugins = pub
+        }
     }
 
     val catalog = remember(remotePlugins) {
