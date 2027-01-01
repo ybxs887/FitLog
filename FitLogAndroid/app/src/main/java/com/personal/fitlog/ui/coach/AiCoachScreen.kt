@@ -496,7 +496,11 @@ fun AiCoachScreen(
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(palette.background).imePadding()) {
+    Column(
+        modifier = Modifier.fillMaxSize().background(palette.background)
+            // Floating panel already sits inside MainActivity 的 imePadding() 容器里，避免重复加 IME 高度把内容压扁
+            .then(if (isFloating) Modifier else Modifier.imePadding())
+    ) {
         // Top bar
         Row(modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 12.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(if (isFloating) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = if (isFloating) "最小化收回悬浮球" else "返回", tint = palette.onSurface) }

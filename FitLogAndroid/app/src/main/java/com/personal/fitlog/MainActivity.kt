@@ -586,6 +586,10 @@ class MainActivity : ComponentActivity() {
                                 BackHandler { coachFloatOpen = false }
                                 Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).clickable { coachFloatOpen = false })
                             }
+                            // V2.4.4: 键盘弹出时整体抬升/压缩悬浮面板，避免输入框被顶到顶部、下方出现大片空白
+                            Box(
+                                modifier = Modifier.fillMaxSize().then(if (panelOpen) Modifier.imePadding() else Modifier)
+                            ) {
                             Box(
                                 modifier = Modifier.align(Alignment.Center)
                                     .fillMaxWidth(0.94f).fillMaxHeight(0.86f)
@@ -615,6 +619,7 @@ class MainActivity : ComponentActivity() {
                                         onInitialPromptConsumed = { coachDraftPrompt = "" }
                                     )
                                 }
+                            }
                             }
                         }
                     }
