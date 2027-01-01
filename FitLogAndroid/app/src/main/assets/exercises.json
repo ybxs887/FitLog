@@ -713,7 +713,8 @@
       "高位下拉",
       "下拉",
       "宽握下拉",
-      "练背"
+      "练背",
+      "正手高位下拉"
     ],
     "img0": "exercises/2291_0.webp",
     "img1": "exercises/2291_1.webp",
@@ -863,7 +864,9 @@
       "杠杆前向下拉",
       "lever front pulldown",
       "器械下拉",
-      "插片下拉"
+      "插片下拉",
+      "高位下拉",
+      "高位下拉训练器"
     ],
     "img0": "exercises/0579_0.webp",
     "img1": "exercises/0579_1.webp",
@@ -1252,7 +1255,9 @@
       "反手引体向上",
       "反握引体向上",
       "chin-up",
-      "反手引体"
+      "反手引体",
+      "反握引体",
+      "反手引体向上（下巴过杠）"
     ],
     "img0": "exercises/1326_0.webp",
     "img1": "exercises/1326_1.webp",
@@ -6365,7 +6370,12 @@
       "wrist flexor stretch",
       "手腕拉伸",
       "前臂拉伸",
-      "手腕酸"
+      "手腕酸",
+      "小臂拉伸",
+      "小臂屈肌拉伸",
+      "小臂放松",
+      "手腕放松",
+      "前臂屈肌拉伸"
     ],
     "img0": "exercises/1850_0.webp",
     "img1": "exercises/1850_1.webp",
@@ -6400,7 +6410,12 @@
       "腕伸肌拉伸",
       "wrist extensor stretch",
       "手背拉伸",
-      "前臂外侧拉伸"
+      "前臂外侧拉伸",
+      "小臂拉伸",
+      "小臂伸肌拉伸",
+      "小臂放松",
+      "前臂伸肌拉伸",
+      "手腕放松"
     ],
     "img0": "exercises/11383_0.webp",
     "img1": "exercises/11383_1.webp",
@@ -7222,5 +7237,427 @@
     "trainingType": "stretch",
     "defaultWeightKg": 0.0,
     "imageKind": "ref"
+  },
+  {
+    "id": "13001",
+    "name": "反手高位下拉",
+    "ogName": "反手高位下拉",
+    "enName": "supinated-grip lat pulldown",
+    "equipment": "固定器械",
+    "ogEquipment": "leverage machine",
+    "category": "背部",
+    "pattern": "pull",
+    "muscles": [
+      "背阔肌",
+      "二头肌"
+    ],
+    "target": "lats",
+    "restSec": 90,
+    "isDuration": false,
+    "description": "",
+    "steps": [
+      "坐进高位下拉训练器，大腿压在护垫下，双脚踩实。",
+      "采用反握（掌心朝向自己），握距与肩同宽或略窄。",
+      "挺胸沉肩，用背阔肌发力将横杆沿面部前方拉至上胸。",
+      "顶峰收缩 1 秒，感受背阔与肱二头肌发力，再缓慢还原至手臂伸直。",
+      "保持躯干稳定，避免过度后仰借力。"
+    ],
+    "tip": "反握会让肱二头肌参与更多、对手腕更友好；下拉时想象用肘部去够身体两侧。",
+    "aliases": [
+      "反手高位下拉",
+      "反握高位下拉",
+      "反手下拉",
+      "反握下拉",
+      "supinated lat pulldown",
+      "反握高位下拉训练器"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "strength",
+    "defaultWeightKg": 15.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13002",
+    "name": "杠铃腕弯举",
+    "ogName": "杠铃腕弯举",
+    "enName": "barbell wrist curl",
+    "equipment": "杠铃",
+    "ogEquipment": "barbell",
+    "category": "手臂",
+    "pattern": "pull",
+    "muscles": [
+      "前臂屈肌"
+    ],
+    "target": "forearms",
+    "restSec": 60,
+    "isDuration": false,
+    "description": "",
+    "steps": [
+      "坐在凳上，前臂贴放大腿，手腕悬空在膝盖外，正握杠铃（掌心朝上）。",
+      "先让手腕缓慢伸展、杠铃滚向指尖，再用前臂屈肌发力将手腕向上卷起。",
+      "顶峰停顿 1 秒，缓慢下放还原，全程前臂不离腿。",
+      "用轻重量、高控制，避免借力甩动。"
+    ],
+    "tip": "针对前臂屈肌与握力；重量宜轻，感受前臂发力而非手臂摆动。",
+    "aliases": [
+      "杠铃腕弯举",
+      "腕弯举",
+      "前臂弯举",
+      "前臂屈肌训练",
+      "wrist curl"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "strength",
+    "defaultWeightKg": 5.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13003",
+    "name": "反向杠铃腕弯举",
+    "ogName": "反向杠铃腕弯举",
+    "enName": "reverse barbell wrist curl",
+    "equipment": "杠铃",
+    "ogEquipment": "barbell",
+    "category": "手臂",
+    "pattern": "pull",
+    "muscles": [
+      "前臂伸肌"
+    ],
+    "target": "forearms",
+    "restSec": 60,
+    "isDuration": false,
+    "description": "",
+    "steps": [
+      "坐姿，前臂贴大腿、手腕悬空，采用反握（掌心朝下）握住轻杠铃。",
+      "手腕先自然下垂，再用前臂外侧（伸肌）发力将手腕向上抬起。",
+      "缓慢还原，动作幅度小而受控。"
+    ],
+    "tip": "平衡前臂屈/伸肌，缓解网球肘与握杠疲劳；重量比腕弯举更轻。",
+    "aliases": [
+      "反向杠铃腕弯举",
+      "反向腕弯举",
+      "反握腕弯举",
+      "前臂伸肌训练",
+      "reverse wrist curl"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "strength",
+    "defaultWeightKg": 5.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13004",
+    "name": "农夫行走",
+    "ogName": "农夫行走",
+    "enName": "farmer carry",
+    "equipment": "哑铃",
+    "ogEquipment": "dumbbell",
+    "category": "手臂",
+    "pattern": "pull",
+    "muscles": [
+      "前臂屈肌",
+      "斜方肌",
+      "核心"
+    ],
+    "target": "forearms",
+    "restSec": 90,
+    "isDuration": false,
+    "description": "",
+    "steps": [
+      "双手各持一只哑铃（或壶铃）自然垂于体侧，挺胸沉肩、核心收紧。",
+      "以稳定节奏向前行走，保持躯干直立不左右晃动。",
+      "按距离或时间完成（如 30~40 米 × 4 组），结束后缓慢放下重量。"
+    ],
+    "tip": "练握力、前臂、斜方与核心稳定；选能保持姿态的重量，不要耸肩缩脖。",
+    "aliases": [
+      "农夫行走",
+      "农夫走",
+      "负重行走",
+      "哑铃农夫走",
+      "farmer carry"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "strength",
+    "defaultWeightKg": 5.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13005",
+    "name": "直臂下压",
+    "ogName": "直臂下压",
+    "enName": "straight-arm pulldown",
+    "equipment": "绳索",
+    "ogEquipment": "cable",
+    "category": "背部",
+    "pattern": "pull",
+    "muscles": [
+      "背阔肌"
+    ],
+    "target": "lats",
+    "restSec": 90,
+    "isDuration": false,
+    "description": "",
+    "steps": [
+      "站在绳索高位滑轮前，双手正握直杆，手臂基本伸直（肘微屈固定）。",
+      "保持躯干稳定，用背阔肌发力将直杆沿弧线压向大腿前侧。",
+      "在底部收缩 1 秒，再缓慢还原到头顶前方，感受背阔拉伸。",
+      "全程肘关节角度基本不变，避免变成下压弯举。"
+    ],
+    "tip": "孤立背阔肌的经典动作；重量不必大，重点是背阔发力与动作轨迹。",
+    "aliases": [
+      "直臂下压",
+      "直臂下拉",
+      "绳索直臂下压",
+      "直臂下压（背阔）"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "strength",
+    "defaultWeightKg": 15.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13006",
+    "name": "肱桡肌拉伸",
+    "ogName": "肱桡肌拉伸",
+    "enName": "brachioradialis stretch",
+    "equipment": "徒手",
+    "ogEquipment": "body weight",
+    "category": "练后静态拉伸",
+    "pattern": "mobility",
+    "muscles": [
+      "前臂伸肌"
+    ],
+    "target": "forearms",
+    "restSec": 30,
+    "isDuration": true,
+    "description": "",
+    "steps": [
+      "手臂伸直，拇指朝下、手腕向小指侧偏，另一只手辅助将手腕向身体方向轻压。",
+      "感受小臂外侧（拇指侧到肘之间）的牵拉，保持 20~30 秒后换手。"
+    ],
+    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "aliases": [
+      "肱桡肌拉伸",
+      "小臂外侧拉伸",
+      "小臂放松",
+      "前臂放松"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "stretch",
+    "defaultWeightKg": 0.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13007",
+    "name": "颈部侧屈拉伸",
+    "ogName": "颈部侧屈拉伸",
+    "enName": "neck side stretch",
+    "equipment": "徒手",
+    "ogEquipment": "body weight",
+    "category": "练后静态拉伸",
+    "pattern": "mobility",
+    "muscles": [
+      "斜方肌"
+    ],
+    "target": "neck",
+    "restSec": 30,
+    "isDuration": true,
+    "description": "",
+    "steps": [
+      "坐或站直，肩膀下沉，右手轻放头部左侧。",
+      "缓慢将右耳带向右肩，左手可向下延伸以加强左侧颈肩拉伸。",
+      "保持 20~30 秒，自然呼吸，不要用力压头；换边。"
+    ],
+    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "aliases": [
+      "颈部侧屈拉伸",
+      "脖子拉伸",
+      "斜方肌拉伸",
+      "颈部放松",
+      "neck stretch"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "stretch",
+    "defaultWeightKg": 0.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13008",
+    "name": "胸部门框静态拉伸",
+    "ogName": "胸部门框静态拉伸",
+    "enName": "doorway chest stretch",
+    "equipment": "徒手",
+    "ogEquipment": "body weight",
+    "category": "练前动态热身",
+    "pattern": "mobility",
+    "muscles": [
+      "胸大肌"
+    ],
+    "target": "chest",
+    "restSec": 30,
+    "isDuration": true,
+    "description": "",
+    "steps": [
+      "站在门框旁，一侧前臂贴在门框上，肘约与肩同高。",
+      "同侧脚向前小步迈出，身体缓慢向前/向对侧转，感受胸部与肩前侧牵拉。",
+      "保持 20~30 秒后换边；有肩伤减小幅度。"
+    ],
+    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "aliases": [
+      "胸部门框静态拉伸",
+      "胸部门框拉伸",
+      "门框扩胸",
+      "胸肌静态拉伸",
+      "胸部拉伸"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "stretch",
+    "defaultWeightKg": 0.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13009",
+    "name": "肱二头肌拉伸",
+    "ogName": "肱二头肌拉伸",
+    "enName": "biceps stretch",
+    "equipment": "徒手",
+    "ogEquipment": "body weight",
+    "category": "练后静态拉伸",
+    "pattern": "mobility",
+    "muscles": [
+      "二头肌"
+    ],
+    "target": "arms",
+    "restSec": 30,
+    "isDuration": true,
+    "description": "",
+    "steps": [
+      "一侧手臂伸直、掌心朝下，用另一只手握住手掌向下/向后轻压。",
+      "感受大臂前侧与肘窝上方的牵拉，保持 20~30 秒后换手。"
+    ],
+    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "aliases": [
+      "肱二头肌拉伸",
+      "二头拉伸",
+      "手臂前侧拉伸",
+      "二头肌放松"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "stretch",
+    "defaultWeightKg": 0.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13010",
+    "name": "背阔肌扶杆拉伸",
+    "ogName": "背阔肌扶杆拉伸",
+    "enName": "lat stretch at bar",
+    "equipment": "徒手",
+    "ogEquipment": "body weight",
+    "category": "练前动态热身",
+    "pattern": "mobility",
+    "muscles": [
+      "背阔肌"
+    ],
+    "target": "back",
+    "restSec": 30,
+    "isDuration": true,
+    "description": "",
+    "steps": [
+      "双手扶住固定杆/门框，身体缓慢向后下沉，手臂伸直、臀部后坐。",
+      "感受腋下到背部两侧的延展，保持 20~30 秒，自然呼吸。"
+    ],
+    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "aliases": [
+      "背阔肌扶杆拉伸",
+      "背阔肌拉伸",
+      "背阔拉伸",
+      "扶杆拉伸",
+      "背部放松"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "stretch",
+    "defaultWeightKg": 0.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13011",
+    "name": "坐姿4字臀部拉伸",
+    "ogName": "坐姿4字臀部拉伸",
+    "enName": "seated figure-4 glute stretch",
+    "equipment": "瑜伽垫/徒手",
+    "ogEquipment": "body weight",
+    "category": "练后静态拉伸",
+    "pattern": "mobility",
+    "muscles": [
+      "臀部"
+    ],
+    "target": "glutes",
+    "restSec": 30,
+    "isDuration": true,
+    "description": "",
+    "steps": [
+      "坐在椅上，将右脚踝放在左膝上方呈 4 字。",
+      "保持背部挺直，身体从髋部缓慢前倾，直到右臀有明显牵拉。",
+      "保持 20~30 秒后换边。"
+    ],
+    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "aliases": [
+      "坐姿4字臀部拉伸",
+      "坐姿4字拉伸",
+      "坐姿梨状肌拉伸",
+      "臀部拉伸",
+      "臀肌放松"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "stretch",
+    "defaultWeightKg": 0.0,
+    "imageKind": "schematic"
+  },
+  {
+    "id": "13012",
+    "name": "台阶小腿拉伸",
+    "ogName": "台阶小腿拉伸",
+    "enName": "step calf stretch",
+    "equipment": "墙",
+    "ogEquipment": "body weight",
+    "category": "练后静态拉伸",
+    "pattern": "mobility",
+    "muscles": [
+      "小腿"
+    ],
+    "target": "calves",
+    "restSec": 30,
+    "isDuration": true,
+    "description": "",
+    "steps": [
+      "前脚掌站在台阶边缘，脚跟缓慢下沉到低于台阶面。",
+      "膝盖伸直侧重腓肠肌，微屈膝侧重比目鱼肌；扶稳保持平衡。",
+      "保持 20~30 秒后换边。"
+    ],
+    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "aliases": [
+      "台阶小腿拉伸",
+      "小腿拉伸",
+      "腓肠肌拉伸",
+      "比目鱼肌拉伸",
+      "小腿放松"
+    ],
+    "img0": "",
+    "img1": "",
+    "trainingType": "stretch",
+    "defaultWeightKg": 0.0,
+    "imageKind": "schematic"
   }
 ]

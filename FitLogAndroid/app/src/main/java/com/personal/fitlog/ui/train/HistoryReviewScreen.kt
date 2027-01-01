@@ -7,14 +7,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.FitApplication
@@ -22,6 +25,7 @@ import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.TrainingInsights
 import com.personal.fitlog.core.SeedData
 import com.personal.fitlog.model.AppState
+import com.personal.fitlog.model.LibraryExercise
 import com.personal.fitlog.ui.common.*
 import com.personal.fitlog.ui.theme.*
 import java.time.DayOfWeek
@@ -36,6 +40,12 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
     var deleteTarget by remember { mutableStateOf<String?>(null) }
     var saveTemplateFor by remember { mutableStateOf<com.personal.fitlog.model.WorkoutSession?>(null) }
     var showBackfillDialog by remember { mutableStateOf(false) }
+    var showFixes by rememberSaveable { mutableStateOf(false) }
+    var detailRecordLib by remember { mutableStateOf<LibraryExercise?>(null) }
+    val library = remember(state.customExercises) { app.repo.allLibrary() }
+    fun libForRecord(libId: String, name: String): LibraryExercise? =
+        library.firstOrNull { it.id == libId && libId.isNotBlank() }
+            ?: library.firstOrNull { it.name == name }
     var posterForHistory by remember { mutableStateOf<com.personal.fitlog.model.CheckInItem?>(null) }
     var posterBmp by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var posterLoading by remember { mutableStateOf(false) }
@@ -101,6 +111,87 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
             item { SectionCard { EmptyBoxHint("还没有训练记录。去「今日训练」勾选几组并归档，或点右上角「+ 补记训练」补记漏记训练吧") } }
         }
 
+        // 训练历史列表优先展示，统计与科普下移
+        items(visibleHistory, key = { it.id }) { s ->
+            val expanded = s.id in expandedIds
+            SectionCard {
+                Column(modifier = Modifier.animateContentSize()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { expandedIds = if (expanded) expandedIds - s.id else expandedIds + s.id },
+                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(s.date, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.width(6.dp))
+                                if (s.fromSeed) TagPill("基线导入", bg = MaterialTheme.colorScheme.surfaceVariant) else if (s.date == LocalDate.now().toString()) TagPill("今天", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
+                                if (s.hcRecordId.isNotEmpty()) {
+                                    Spacer(Modifier.width(4.dp))
+                                    TagPill("已同步健康服务", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
+                                }
+                            }
+                            Text(s.planName, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (s.records.isNotEmpty()) {
+                                val previewNames = s.records.take(3).joinToString(" · ") { it.name }
+                                Text(
+                                    if (s.records.size > 3) "$previewNames 等 ${s.records.size} 个动作" else previewNames,
+                                    fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)
+                                )
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("${s.volumeKg.toInt()} kg", fontSize = 13.5.sp, fontWeight = FontWeight.Black, color = LocalFitPalette.current.accentSoftText)
+                                Icon(if (expanded) androidx.compose.material.icons.Icons.Default.ExpandLess else androidx.compose.material.icons.Icons.Default.ExpandMore, contentDescription = if (expanded) "收起明细" else "展开明细", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                            }
+                            Text("${s.totalSets}组 · ${s.durationSec / 60}分" + (if (s.avgHeartRate != null) " · ❤${s.avgHeartRate}" else ""), fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    if (expanded) {
+                        Spacer(Modifier.height(8.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(Modifier.height(8.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            s.records.forEach { r ->
+                                val lib = libForRecord(r.libId, r.name)
+                                RecordExerciseCard(
+                                    record = r,
+                                    lib = lib,
+                                    onOpenDetail = if (lib != null) ({ detailRecordLib = lib }) else null
+                                )
+                            }
+                        }
+                        if (s.cardioNote.isNotBlank()) Text("有氧：${s.cardioNote}", fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(top = 6.dp))
+                        if (s.notes.isNotBlank()) Text("备注：${s.notes}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                        Spacer(Modifier.height(6.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            TonalButton(
+                                onClick = {
+                                    posterForHistory = com.personal.fitlog.model.CheckInItem(
+                                        id = "prev_${s.id}", type = "workout", date = s.date, timeMs = s.endEpochMs,
+                                        title = s.planName, note = s.cardioNote.ifBlank { s.notes },
+                                        volumeKg = s.volumeKg.toInt(), durationSec = s.durationSec, setsDone = s.totalSets
+                                    )
+                                },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                            ) { Text("🎨 生成海报发教练", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+                            TonalButton(
+                                onClick = { saveTemplateFor = s },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                            ) { Text("📋 存为训练日模板", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText, maxLines = 1) }
+                        }
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { deleteTarget = s.id }) { Text("删除此条记录", color = FitRed, fontSize = 11.5.sp) }
+                        }
+                    }
+                }
+            }
+        }
+
         // Secondary analytics below history
         item {
             SectionCard {
@@ -124,91 +215,42 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
             }
         }
 
-        items(visibleHistory, key = { it.id }) { s ->
-            val expanded = s.id in expandedIds
-            SectionCard {
-                Column(modifier = Modifier.animateContentSize()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { expandedIds = if (expanded) expandedIds - s.id else expandedIds + s.id },
-                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(s.date, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
-                                Spacer(Modifier.width(6.dp))
-                                if (s.fromSeed) TagPill("基线导入", bg = MaterialTheme.colorScheme.surfaceVariant) else if (s.date == LocalDate.now().toString()) TagPill("今天", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
-                                if (s.hcRecordId.isNotEmpty()) {
-                                    Spacer(Modifier.width(4.dp))
-                                    TagPill("已同步健康服务", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
-                                }
-                            }
-                            Text(s.planName, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("${s.volumeKg.toInt()} kg", fontSize = 13.5.sp, fontWeight = FontWeight.Black, color = LocalFitPalette.current.accentSoftText)
-                                Icon(if (expanded) androidx.compose.material.icons.Icons.Default.ExpandLess else androidx.compose.material.icons.Icons.Default.ExpandMore, contentDescription = if (expanded) "收起明细" else "展开明细", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                            }
-                            Text("${s.totalSets}组 · ${s.durationSec / 60}分" + (if (s.avgHeartRate != null) " · ❤${s.avgHeartRate}" else ""), fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-
-                    if (expanded) {
-                        Spacer(Modifier.height(8.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Spacer(Modifier.height(6.dp))
-                        s.records.forEach { r ->
-                            val txt = r.sets.joinToString("，") { Engine.formatRecordSet(Engine.metricTypeOf(r), r.isDuration, it) + (if (it.warmup) "(热)" else "") }
-                            Text("• ${r.name}：$txt", fontSize = 12.sp, lineHeight = 19.sp)
-                        }
-                        if (s.cardioNote.isNotBlank()) Text("有氧：${s.cardioNote}", fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(top = 4.dp))
-                        if (s.notes.isNotBlank()) Text("备注：${s.notes}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
-                        Spacer(Modifier.height(6.dp))
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TonalButton(
-                                onClick = {
-                                    posterForHistory = com.personal.fitlog.model.CheckInItem(
-                                        id = "prev_${s.id}", type = "workout", date = s.date, timeMs = s.endEpochMs,
-                                        title = s.planName, note = s.cardioNote.ifBlank { s.notes },
-                                        volumeKg = s.volumeKg.toInt(), durationSec = s.durationSec, setsDone = s.totalSets
-                                    )
-                                },
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                            ) { Text("🎨 生成海报发教练", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
-                            TonalButton(
-                                onClick = { saveTemplateFor = s },
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                            ) { Text("📋 存为课表模板", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText, maxLines = 1) }
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { deleteTarget = s.id }) { Text("删除此条记录", color = FitRed, fontSize = 11.5.sp) }
-                        }
-                    }
-                }
-            }
-        }
         if (state.seededBaseline) {
             item {
                 SectionCard {
                     val doneCount = SeedData.FIXES.count { it.first in state.fixesDone }
-                    SectionTitle("个人阶段纠偏清单（点击勾选落实）", subtitle = "按你的训练与体测复盘整理的 4 条行动原则") {
-                        TagPill("$doneCount/4 已落实", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showFixes = !showFixes },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("新手科普 · 阶段纠偏清单", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("早期基线阶段的通用行动原则，非实时数据洞察（点开查看）", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        TagPill("$doneCount/${SeedData.FIXES.size}", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
+                        Icon(
+                            if (showFixes) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (showFixes) "收起纠偏清单" else "展开纠偏清单",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)
+                        )
                     }
-                    SeedData.FIXES.forEach { (id, title, body) ->
-                        val checked = id in state.fixesDone
-                        Surface(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).clickable { repo.toggleFix(id) },
-                            color = if (checked) LocalFitPalette.current.accentSoft else MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
-                                Checkbox(checked = checked, onCheckedChange = { repo.toggleFix(id) }, modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Column {
-                                    Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (checked) LocalFitPalette.current.accentSoftText else MaterialTheme.colorScheme.onSurface)
-                                    Text(body, fontSize = 11.5.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp))
+                    if (showFixes) {
+                        Spacer(Modifier.height(6.dp))
+                        SeedData.FIXES.forEach { (id, title, body) ->
+                            val checked = id in state.fixesDone
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).clickable { repo.toggleFix(id) },
+                                color = if (checked) LocalFitPalette.current.accentSoft else MaterialTheme.colorScheme.surfaceVariant,
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
+                                    Checkbox(checked = checked, onCheckedChange = { repo.toggleFix(id) }, modifier = Modifier.size(22.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Column {
+                                        Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (checked) LocalFitPalette.current.accentSoftText else MaterialTheme.colorScheme.onSurface)
+                                        Text(body, fontSize = 11.5.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp))
+                                    }
                                 }
                             }
                         }
@@ -216,6 +258,20 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
                 }
             }
         }
+    }
+
+    detailRecordLib?.let { lib ->
+        ExerciseDetailDialog(
+            lib = lib,
+            customMediaUri = state.customMedia[lib.id],
+            onSetCustomMedia = { uri -> repo.setCustomMedia(lib.id, uri) },
+            onDismiss = { detailRecordLib = null },
+            onAddToPlan = null,
+            savedLinks = state.customTutorials[lib.id] ?: emptyList(),
+            onAddLink = { title, url -> repo.addTutorialLink(lib.id, title, url); toast("已收藏到「${lib.name}」的教学链接") },
+            onRemoveLink = { idx -> repo.removeTutorialLink(lib.id, idx) },
+            history = state.history
+        )
     }
 
     if (showBackfillDialog) {
@@ -244,7 +300,7 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
     saveTemplateFor?.let { sess ->
         var tplName by remember(sess.id) { mutableStateOf("${sess.planName.take(20)}·${sess.date.takeLast(5)}") }
         SafeFormDialog(
-            title = "把这次实战存为课表模板",
+            title = "把这次实战存为训练日模板",
             onDismiss = { saveTemplateFor = null },
             confirmText = "保存模板",
             dismissText = "取消",
@@ -254,7 +310,7 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
                     val uniqueName = com.personal.fitlog.core.PlanStandards.uniqueName(base.name, state.plans.map { it.name })
                     val p = base.copy(name = uniqueName)
                     repo.savePlanTemplate(p)
-                    toast("已存为课表模板「${p.name}」（${p.exercises.size} 个动作），在「训练 → 我的计划」中可查看和开练")
+                    toast("已存为训练日模板「${p.name}」（${p.exercises.size} 个动作），在「训练 → 训练日」中可查看和开练")
                     saveTemplateFor = null
                 } else toast("该记录没有可转换的训练动作")
             },
@@ -308,7 +364,7 @@ private fun BackfillWorkoutDialog(state: AppState, onDismiss: () -> Unit, onConf
                                 Spacer(Modifier.height(8.dp))
                 Text("选择课表", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 if (plans.isEmpty()) {
-                    Text("当前没有课表模板，请先在「我的计划」添加模板后再补记。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                    Text("当前没有训练日模板，请先在「训练日」添加模板后再补记。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 } else {
                     androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.heightIn(max = 220.dp)) {
                         items(plans.size, key = { plans[it].id }) { i ->

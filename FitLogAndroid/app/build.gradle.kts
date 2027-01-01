@@ -28,8 +28,8 @@ android {
         applicationId = "com.personal.fitlog"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "2.3.4"
+        versionCode = 10
+        versionName = "2.3.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

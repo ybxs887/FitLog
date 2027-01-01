@@ -62,7 +62,7 @@ object PlanStandards {
         }
     }
 
-    /** Short display tag shown in "我的计划" cards. Empty = legacy/built-in plan without a source tag. */
+    /** Short display tag shown in "训练日" cards. Empty = legacy/built-in plan without a source tag. */
     fun sourceLabel(plan: WorkoutPlan): String = when (inferSource(plan)) {
         SRC_AI, SRC_AI_OFFLINE -> "AI 定制"
         SRC_PLUGIN -> "插件包"

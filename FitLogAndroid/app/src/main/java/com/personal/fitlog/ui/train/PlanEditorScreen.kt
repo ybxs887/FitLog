@@ -119,7 +119,7 @@ fun PlanEditorScreen(
             return
         }
         if (PlanStandards.duplicateNameIn(state.plans, cleanName, exceptId = initialPlan?.id) != null) {
-            errorMsg = "「我的计划」里已有同名课表「$cleanName」，请换一个名称再保存"
+            errorMsg = "「训练日」里已有同名课表「$cleanName」，请换一个名称再保存"
             toast("保存失败：已有同名课表「$cleanName」")
             return
         }

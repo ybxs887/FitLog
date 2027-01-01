@@ -122,7 +122,7 @@ fun TrainScreen(
             Row(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(LocalFitPalette.current.surfaceAlt).padding(4.dp)
             ) {
-                listOf("今日训练", "我的计划", "动作库", "训练记录").forEachIndexed { i, label ->
+                listOf("今日训练", "训练日", "动作库", "训练记录").forEachIndexed { i, label ->
                     val sel = subTab == i
                     Surface(
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { onSubTabChange(i) },
@@ -146,6 +146,8 @@ fun TrainScreen(
         val libQuery = rememberSaveable { mutableStateOf("") }
         val libTypeFilter = rememberSaveable { mutableStateOf("all") }
         val libMuscleFilter = rememberSaveable { mutableStateOf("全部部位") }
+        // 临时动作加入方式：默认仅改本次；用户可切到「同步模板」让新增动作回写训练日课表。
+        var syncLibraryAddsToPlan by rememberSaveable { mutableStateOf(false) }
 
         Box(modifier = Modifier.weight(1f)) {
         when (subTab) {
@@ -153,7 +155,9 @@ fun TrainScreen(
                 state, app, onStartTimer, toast, onOpenLibrary = { onSubTabChange(2) },
                 onRequestPoster = onRequestPoster, onEditPlanTemplate = onEditPlan,
                 onOpenPlansLibrary = { onSubTabChange(1) }, onEnterFocusMode = onEnterFocusMode,
-                onOpenTemplateLibrary = onOpenTemplateLibrary, onOpenMarket = onOpenMarket, onOpenAcademy = onOpenAcademy
+                onOpenTemplateLibrary = onOpenTemplateLibrary, onOpenMarket = onOpenMarket, onOpenAcademy = onOpenAcademy,
+                syncLibraryAddsToPlan = syncLibraryAddsToPlan,
+                onSyncLibraryAddsChange = { syncLibraryAddsToPlan = it }
             )
             1 -> PlansLibraryView(
                 state = state, app = app, toast = toast,
@@ -176,12 +180,36 @@ fun TrainScreen(
                         }
                         run {
                             val addedCount = state.draft?.exercises?.size ?: 0
+                            val hasTemplateForAdds = state.draft?.planId?.let { pid -> state.plans.any { it.id == pid } } ?: false
                             Surface(
-                                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(10.dp)).clickable { onSubTabChange(0) },
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                                 color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp)
                             ) {
-                                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("本次已有 $addedCount 个动作（只改本次不改模板）· 点此回今日训练 ›", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(1f), maxLines = 2)
+                                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onSubTabChange(0) },
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("本次已有 $addedCount 个动作 · 点此回今日训练 ›", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(1f), maxLines = 2)
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("加入方式", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(0.65f))
+                                        SegmentedControl(
+                                            options = listOf("once" to "仅本次", "sync" to "同步模板"),
+                                            selectedKey = if (syncLibraryAddsToPlan) "sync" else "once",
+                                            onSelect = { syncLibraryAddsToPlan = (it == "sync") },
+                                            modifier = Modifier.weight(1.35f)
+                                        )
+                                    }
+                                    Text(
+                                        when {
+                                            !hasTemplateForAdds -> "当前没有对应的训练日模板（自由训练），新增动作只会加入本次训练"
+                                            syncLibraryAddsToPlan -> "新增动作会去重合并回写当前训练日模板，不覆盖原有组次"
+                                            else -> "只加入今天，不改动已保存的训练日模板"
+                                        },
+                                        fontSize = 10.5.sp, color = LocalFitPalette.current.accentSoftText, maxLines = 2
+                                    )
                                 }
                             }
                         }
@@ -199,13 +227,26 @@ fun TrainScreen(
                         )
                     }
                 } else {
+                    val hasTemplateForLibraryAdd = state.draft?.planId?.let { pid -> state.plans.any { it.id == pid } } ?: false
+                    val syncActive = syncLibraryAddsToPlan && hasTemplateForLibraryAdd
                     Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                         ExerciseLibraryView(
                             state = state, app = app, toast = toast,
                             queryState = libQuery, typeFilterState = libTypeFilter, muscleFilterState = libMuscleFilter,
+                            addButtonLabel = if (syncActive) "+ 同步模板" else "+ 本次",
+                            detailAddLabel = if (syncActive) "加入本次并同步到模板" else "加入本次训练",
                             onAddExercise = { pe ->
-                                repo.addToDraftOnly(pe)
-                                toast("已把「${pe.name}」加入本次训练（可继续挑选）")
+                                val hasTemplate = state.draft?.planId?.let { pid -> state.plans.any { it.id == pid } } ?: false
+                                if (syncLibraryAddsToPlan && hasTemplate) {
+                                    repo.addPlanExerciseToDraft(pe, alsoSaveToTemplate = true)
+                                    toast("已把「${pe.name}」加入本次训练并同步到模板（可继续挑选）")
+                                } else {
+                                    repo.addToDraftOnly(pe)
+                                    toast(
+                                        if (syncLibraryAddsToPlan) "当前没有对应的训练日模板，已把「${pe.name}」加入本次（仅本次）"
+                                        else "已把「${pe.name}」加入本次训练（仅本次，可继续挑选）"
+                                    )
+                                }
                             },
                             onExploreMuscle = { slug -> explorerMuscleTarget = slug; exploreMode = true },
                             headerContent = libraryHeaderContent
@@ -232,7 +273,9 @@ private fun WorkoutLoggerView(
     onEnterFocusMode: () -> Unit = {},
     onOpenTemplateLibrary: () -> Unit = {},
     onOpenMarket: () -> Unit = {},
-    onOpenAcademy: () -> Unit = {}
+    onOpenAcademy: () -> Unit = {},
+    syncLibraryAddsToPlan: Boolean = false,
+    onSyncLibraryAddsChange: (Boolean) -> Unit = {}
 ) {
     val repo = app.repo
     val haptic = LocalHapticFeedback.current
@@ -252,6 +295,7 @@ private fun WorkoutLoggerView(
 
     var finishedSession by remember { mutableStateOf<WorkoutSession?>(null) }
     var showQuickFinish by remember { mutableStateOf(false) }
+    var pendingArchive by remember { mutableStateOf<Pair<Int, () -> Unit>?>(null) }
     var lastNewPRs by remember { mutableStateOf<List<String>>(emptyList()) }
     var swapTargetExIdx by remember { mutableStateOf<Int?>(null) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -275,6 +319,10 @@ private fun WorkoutLoggerView(
     val currentPlan = if (draft != null) state.plans.firstOrNull { it.id == draft.planId } else state.plans.firstOrNull { it.id == state.selectedPlanId }
     val cardioNote = draft?.cardioNote ?: ""
     val workoutNotes = draft?.notes ?: ""
+    fun requestArchive(finishAction: () -> Unit) {
+        val missing = repo.missingTemplateExerciseCount()
+        if (missing > 0) pendingArchive = missing to finishAction else finishAction()
+    }
     fun completeInlineWorkout() {
         val curDraft = state.draft ?: return
         val prs = LogicV2.findPRsInDraft(state.history, curDraft)
@@ -417,7 +465,7 @@ private fun WorkoutLoggerView(
                 SectionCard(contentPadding = PaddingValues(18.dp)) {
                     Column {
                         Text(
-                            if (draft == null) "还没有可练的课表模板" else "当前课表还没有动作",
+                            if (draft == null) "还没有可练的训练日模板" else "当前训练日还没有动作",
                             fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(6.dp))
@@ -448,7 +496,7 @@ private fun WorkoutLoggerView(
                         if (state.plans.isNotEmpty()) {
                             Spacer(Modifier.height(4.dp))
                             TextButton(onClick = onOpenPlansLibrary, modifier = Modifier.fillMaxWidth()) {
-                                Text("或去「我的计划」挑选已有课表（共 ${state.plans.size} 套）›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText)
+                                Text("或去「训练日」挑选已有模板（共 ${state.plans.size} 套）›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText)
                             }
                         }
                     }
@@ -520,10 +568,10 @@ private fun WorkoutLoggerView(
                                         createdAtMs = ts
                                     )
                                     repo.savePlanTemplate(newPlan)
-                                    toast("已保存为课表模板「$uniqueName」，可在「我的计划」查看")
+                                    toast("已保存为训练日模板「$uniqueName」，可在「训练日」查看")
                                 },
                                 modifier = Modifier.weight(1f).height(42.dp)
-                            ) { Text("存为我的课表", fontSize = 12.5.sp, maxLines = 1) }
+                            ) { Text("存为训练日模板", fontSize = 12.5.sp, maxLines = 1) }
                         }
                     }
                     if (!currentPlan?.note.isNullOrBlank()) {
@@ -564,7 +612,7 @@ private fun WorkoutLoggerView(
                             }
                             if (ex.notes.isNotBlank()) Text(ex.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp)
                         }
-                        IconButton(onClick = { confirmPrompt = Triple("从本次移除「${ex.name}」？", "只移除本次训练草稿中的这个动作，不会删除课表模板里的原动作。", { repo.removeDraftExercise(exIdx); toast("已从本次移除「${ex.name}」") }) }) {
+                        IconButton(onClick = { confirmPrompt = Triple("从本次移除「${ex.name}」？", "只移除本次训练草稿中的这个动作，不会删除训练日模板里的原动作。", { repo.removeDraftExercise(exIdx); toast("已从本次移除「${ex.name}」") }) }) {
                             Icon(Icons.Default.Close, contentDescription = "移除", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
                         }
                     }
@@ -744,7 +792,7 @@ private fun WorkoutLoggerView(
                 }
                 if (currentPlan != null) {
                     TonalButton(onClick = { onEditPlanTemplate(currentPlan.id) }, modifier = Modifier.weight(1f)) {
-                        Text("编辑课表模板", fontSize = 13.sp)
+                        Text("编辑训练日模板", fontSize = 13.sp)
                     }
                 }
             }
@@ -786,7 +834,7 @@ private fun WorkoutLoggerView(
                 )
                 Spacer(Modifier.height(10.dp))
                 PrimaryButton(
-                    onClick = { completeInlineWorkout() },
+                    onClick = { requestArchive { completeInlineWorkout() } },
                     enabled = (state.draft?.exercises?.any { e -> e.sets.any { it.done && !it.warmup } } == true),
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     shape = RoundedCornerShape(12.dp)
@@ -804,15 +852,43 @@ private fun WorkoutLoggerView(
             onDismiss = { showQuickFinish = false },
             confirmText = "确认归档",
             dismissText = "继续练",
-            onConfirm = { completeInlineWorkout() },
+            onConfirm = { requestArchive { completeInlineWorkout() } },
             fillFraction = 0.62f
         ) {
-            Text("将把已勾选的正式组归档保存（课表模板会自动计算下一次轮换）。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("将把已勾选的正式组归档保存（训练日模板会自动计算下一次轮换）。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             SoftTextField(value = cardioNote, onValueChange = { repo.updateDraftNotes(it, workoutNotes) }, label = { Text("练后有氧记录（选填）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
             SoftTextField(value = workoutNotes, onValueChange = { repo.updateDraftNotes(cardioNote, it) }, label = { Text("训练备注（选填）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
+    }
+
+    pendingArchive?.let { (missing, finishAction) ->
+        AlertDialog(
+            onDismissRequest = { pendingArchive = null },
+            title = { Text("把 $missing 个临时动作保存到训练日模板？", fontSize = 16.sp) },
+            text = {
+                Text(
+                    "本次训练新增了 $missing 个当前训练日模板里没有的动作。" +
+                        "保存后下次练同一天会自动带上；已存在动作的组次和重量不会被覆盖。",
+                    fontSize = 13.sp, lineHeight = 19.sp
+                )
+            },
+            confirmButton = {
+                PrimaryButton(
+                    onClick = {
+                        val added = repo.syncDraftExercisesToPlan()
+                        pendingArchive = null
+                        if (added > 0) toast("已同步 $added 个动作到训练日模板")
+                        finishAction()
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("保存并归档（推荐）") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingArchive = null; finishAction() }) { Text("仅归档") }
+            }
+        )
     }
 
     confirmPrompt?.let { cp ->
@@ -894,15 +970,17 @@ private fun WorkoutLoggerView(
     if (showAddExercise) {
         AddExerciseDialog(
             libCount = app.repo.allLibrary().size,
+            syncToTemplate = syncLibraryAddsToPlan,
+            onSyncToTemplateChange = onSyncLibraryAddsChange,
             onDismiss = { showAddExercise = false },
             onFromLibrary = {
                 showAddExercise = false
                 onOpenLibrary()
             },
-            onConfirmCustom = { name, sets, reps, kg, rest, isDur ->
-                repo.addCustomExerciseToPlan(name, sets, reps, reps, kg, 2.5, rest, isDur)
+            onConfirmCustom = { name, sets, reps, kg, rest, isDur, alsoSaveToTemplate ->
+                repo.addCustomExerciseToPlan(name, sets, reps, reps, kg, 2.5, rest, isDur, alsoSaveToTemplate)
                 showAddExercise = false
-                toast("已添加「$name」")
+                toast("已添加「$name」" + if (alsoSaveToTemplate) "并同步到模板" else "（仅本次）")
             }
         )
     }
@@ -968,7 +1046,7 @@ private fun WorkoutLoggerView(
             onDismissRequest = { pendingSwapLib = null },
             title = { Text("确认替换动作？") },
             text = {
-                Text("把「$oldName」替换为「${lib.name}」？\n\n• 保留位置与组数，已勾选状态清空\n• 参考起步重量：${if (lib.defaultWeightKg % 1.0 == 0.0) lib.defaultWeightKg.toInt() else lib.defaultWeightKg}${if (lib.isDuration) "秒计时/徒手" else "kg"}\n• 只改本次训练，不改课表模板\n\n提示：插片器械、哑铃、钢索的重量口径不同，请先轻重量试做 1 组。")
+                Text("把「$oldName」替换为「${lib.name}」？\n\n• 保留位置与组数，已勾选状态清空\n• 参考起步重量：${if (lib.defaultWeightKg % 1.0 == 0.0) lib.defaultWeightKg.toInt() else lib.defaultWeightKg}${if (lib.isDuration) "秒计时/徒手" else "kg"}\n• 只改本次训练，不改训练日模板\n\n提示：插片器械、哑铃、钢索的重量口径不同，请先轻重量试做 1 组。")
             },
             confirmButton = {
                 Button(onClick = {
@@ -1058,10 +1136,12 @@ private fun WorkoutLoggerView(
 
 @Composable
 fun AddExerciseDialog(
-    libCount: Int = 156,
+    libCount: Int = 204,
+    syncToTemplate: Boolean = false,
+    onSyncToTemplateChange: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
     onFromLibrary: () -> Unit,
-    onConfirmCustom: (name: String, sets: Int, reps: Int, kg: Double, rest: Int, isDur: Boolean) -> Unit
+    onConfirmCustom: (name: String, sets: Int, reps: Int, kg: Double, rest: Int, isDur: Boolean, alsoSaveToTemplate: Boolean) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var sets by remember { mutableStateOf("3") }
@@ -1076,7 +1156,7 @@ fun AddExerciseDialog(
         confirmText = "添加",
         dismissText = "取消",
         confirmEnabled = name.isNotBlank(),
-        onConfirm = { onConfirmCustom(name.trim(), sets.toIntOrNull() ?: 3, reps.toIntOrNull() ?: 12, kg.toDoubleOrNull() ?: 0.0, rest.toIntOrNull() ?: 60, isDur) },
+        onConfirm = { onConfirmCustom(name.trim(), sets.toIntOrNull() ?: 3, reps.toIntOrNull() ?: 12, kg.toDoubleOrNull() ?: 0.0, rest.toIntOrNull() ?: 60, isDur, syncToTemplate) },
         fillFraction = 0.8f
     ) {
         PrimaryButton(onClick = onFromLibrary, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("从 $libCount 个离线动作库挑选（带要领与教学）", fontSize = 12.5.sp, maxLines = 1) }
@@ -1098,6 +1178,11 @@ fun AddExerciseDialog(
                 Text("按时间计", fontSize = 12.sp)
             }
         }
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onSyncToTemplateChange(!syncToTemplate) }) {
+            Checkbox(checked = syncToTemplate, onCheckedChange = onSyncToTemplateChange)
+            Text("同时同步到训练日模板（去重，不覆盖已有组次）", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -1108,7 +1193,7 @@ fun EditPlanTemplateDialog(plan: WorkoutPlan, onDismiss: () -> Unit, onSave: (Wo
     var exs by remember { mutableStateOf(plan.exercises) }
 
     SafeFormDialog(
-        title = "编辑课表模板",
+        title = "编辑训练日模板",
         onDismiss = onDismiss,
         confirmText = "保存模板",
         dismissText = "取消",
@@ -1172,6 +1257,7 @@ private fun ActiveWorkoutSessionView(
     val workoutNotes = draft?.notes ?: ""
     var showNoteDialog by remember { mutableStateOf(false) }
     var showFinishConfirm by remember { mutableStateOf(false) }
+    var pendingArchiveMissing by remember { mutableStateOf(0) }
     var finishedSession by remember { mutableStateOf<WorkoutSession?>(null) }
     var focusConfirm by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     var lastNewPRs by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -1256,7 +1342,7 @@ private fun ActiveWorkoutSessionView(
                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("容量 $vol kg · 共 ${exs.size} 个动作", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-                            Text("返回清单 / 换课表 ›", fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { onExitSessionMode() }.padding(4.dp))
+                            Text("返回清单 / 切换训练日 ›", fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { onExitSessionMode() }.padding(4.dp))
                         }
                         if (!currentPlan?.note.isNullOrBlank()) {
                             Spacer(Modifier.height(4.dp))
@@ -1470,7 +1556,11 @@ private fun ActiveWorkoutSessionView(
             onDismiss = { showFinishConfirm = false },
             confirmText = "确认归档",
             dismissText = "继续练",
-            onConfirm = { doFinish() },
+            onConfirm = {
+                val missing = repo.missingTemplateExerciseCount()
+                showFinishConfirm = false
+                if (missing > 0) pendingArchiveMissing = missing else doFinish()
+            },
             fillFraction = 0.62f
         ) {
             Text("已完成 $doneSets 个正式组 · 标称容量 $vol kg", fontSize = 13.sp, color = palette.onSurface, fontWeight = FontWeight.Medium)
@@ -1479,6 +1569,35 @@ private fun ActiveWorkoutSessionView(
             Spacer(Modifier.height(6.dp))
             SoftTextField(value = workoutNotes, onValueChange = { repo.updateDraftNotes(cardioNote, it) }, label = { Text("备注（选填）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
+    }
+
+    if (pendingArchiveMissing > 0) {
+        val missing = pendingArchiveMissing
+        AlertDialog(
+            onDismissRequest = { pendingArchiveMissing = 0 },
+            title = { Text("把 $missing 个临时动作保存到训练日模板？", fontSize = 16.sp) },
+            text = {
+                Text(
+                    "本次训练新增了 $missing 个当前训练日模板里没有的动作。" +
+                        "保存后下次练同一天会自动带上；已存在动作的组次和重量不会被覆盖。",
+                    fontSize = 13.sp, lineHeight = 19.sp
+                )
+            },
+            confirmButton = {
+                PrimaryButton(
+                    onClick = {
+                        val added = repo.syncDraftExercisesToPlan()
+                        pendingArchiveMissing = 0
+                        if (added > 0) toast("已同步 $added 个动作到训练日模板")
+                        doFinish()
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("保存并归档（推荐）") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingArchiveMissing = 0; doFinish() }) { Text("仅归档") }
+            }
+        )
     }
 
     // Summary dialog
@@ -1518,10 +1637,10 @@ private fun ActiveWorkoutSessionView(
                             val uniqueName = com.personal.fitlog.core.PlanStandards.uniqueName(base.name, repo.state.value.plans.map { it.name })
                             val p = base.copy(name = uniqueName)
                             repo.savePlanTemplate(p)
-                            toast("已存为课表模板「${p.name}」（${p.exercises.size} 个动作），可在「我的计划」查看和开练")
+                            toast("已存为训练日模板「${p.name}」（${p.exercises.size} 个动作），可在「训练日」查看和开练")
                         },
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
-                    ) { Text("📋 把本次实战存为课表模板（不影响当前轮换）", fontSize = 12.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold) }
+                    ) { Text("📋 把本次实战存为训练日模板（不影响当前轮换）", fontSize = 12.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold) }
                     if (sess.hcRecordId.isNotEmpty()) {
                         Text("✓ 已同步到 Health Connect", fontSize = 11.5.sp, color = palette.accentSoftText, modifier = Modifier.padding(top = 8.dp))
                     }
@@ -1637,7 +1756,7 @@ private fun ActiveWorkoutSessionView(
                         ExerciseLibraryView(
                             state = state, app = app, toast = toast,
                             onAddExercise = {}, restrictPattern = currentEx?.pattern,
-                            pickModeLabel = "换动作保留位置与组数，重量重置为新动作起步参考值（不改课表模板）",
+                            pickModeLabel = "换动作保留位置与组数，重量重置为新动作起步参考值（不改训练日模板）",
                             onPickDirect = { lib -> pendingSwapLib = lib }
                         )
                     }

@@ -27,11 +27,14 @@ object MovementPoseSpec {
                 else -> "foam_general"
             }
             ex.trainingType == "stretch" || n.contains("拉伸") || n.contains("伸展") -> when {
+                n.contains("小臂") || n.contains("前臂") || n.contains("腕") || n.contains("肱桡") -> "stretch_forearm"
                 n.contains("颈") || n.contains("斜方") || n.contains("三角肌前") -> "stretch_neck"
                 n.contains("胸") || n.contains("肩前") || n.contains("开胸") -> "stretch_chest"
+                n.contains("肱二头") || n.contains("二头") -> "stretch_biceps"
                 n.contains("背阔") || n.contains("上背") || n.contains("胸椎") || n.contains("开书") || n.contains("旋转") || n.contains("穿针") -> "stretch_back"
                 n.contains("髂腰") || n.contains("髋屈") || n.contains("股四") || n.contains("沙发") -> "stretch_kneel"
-                n.contains("腘绳") || n.contains("腿后侧") || n.contains("前屈") || n.contains("勾脚") || n.contains("小腿") -> "stretch_ham"
+                n.contains("小腿") || n.contains("腓肠") || n.contains("比目鱼") -> "stretch_calf"
+                n.contains("腘绳") || n.contains("腿后侧") || n.contains("前屈") || n.contains("勾脚") -> "stretch_ham"
                 n.contains("臀") || n.contains("鸽") || n.contains("梨状") || n.contains("蛙") || n.contains("内收") -> "stretch_hip"
                 else -> "stretch_seated"
             }
@@ -95,10 +98,12 @@ object MovementPoseSpec {
             n.contains("前平举") -> "front_raise"
             n.contains("推举") || n.contains("推肩") || n.contains("肩推") -> "overhead_press"
             n.contains("耸肩") -> "shrug"
-            n.contains("下拉") -> if (n.contains("直臂")) "straight_arm_pulldown" else "pulldown"
+            n.contains("直臂下压") || (n.contains("直臂") && n.contains("下拉")) -> "straight_arm_pulldown"
+            n.contains("下拉") -> "pulldown"
             n.contains("引体") -> "pullup"
             n.contains("划船") -> if (n.contains("坐姿") || isCable || eq.contains("划船训练器")) "row_seated" else "row_bent"
             n.contains("三头") || n.contains("下压") || n.contains("臂屈伸") || n.contains("碎颅") -> "triceps_ext"
+            n.contains("腕弯举") || n.contains("腕屈") -> if (n.contains("反向") || n.contains("伸肌")) "wrist_extension" else "wrist_curl"
             n.contains("弯举") || n.contains("二头") -> if (n.contains("锤式")) "hammer_curl" else "biceps_curl"
             else -> "goblet_squat"
         }
@@ -133,6 +138,7 @@ object MovementPoseSpec {
             "row_bent" -> if (isDumb) "db_row" else "bb_row"
             "face_pull" -> "high_cable"
             "rear_delt_fly" -> if (isMachine || n.contains("蝴蝶机")) "pec_deck_machine" else "db_rear"
+            "wrist_curl", "wrist_extension" -> "wrist_curl_bar"
             "biceps_curl", "hammer_curl" -> when {
                 isCable -> "low_cable"
                 isMachine -> "preacher_machine"
@@ -167,6 +173,8 @@ object MovementPoseSpec {
             "cardio_stairs" -> "stairs_machine"
             "cardio_skierg" -> "skierg_machine"
             "hiit_burpee", "hiit_knees", "hiit_jump", "hiit_mountain", "warmup_dynamic", "warmup_hip" -> "mat"
+            "stretch_forearm", "stretch_biceps", "stretch_neck", "stretch_ham", "stretch_hip", "stretch_seated" -> "mat"
+            "stretch_calf", "stretch_chest" -> "wall"
             "warmup_arm" -> "body_mat_only"
             "glute_kickback" -> "low_cable"
             "pullover" -> "incline_db"

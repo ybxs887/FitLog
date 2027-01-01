@@ -153,13 +153,21 @@ class V22FeatureTest {
     }
 
     @Test
-    fun movementSchematicSpec_mapsAll192ExercisesAndKeyMovementsCorrectly() {
+    fun movementSchematicSpec_mapsAllExercisesAndKeyMovementsCorrectly() {
         val exercises = lib()
         val pairs = exercises.associateWith { classify(it) }
-        assertEquals(192, pairs.size)
+        assertEquals(204, pairs.size)
         pairs.forEach { (e, p) -> assertTrue(p.first.isNotBlank() && p.second.isNotBlank()) }
         assertEquals("bench_press", classify(exercises.first { it.name == "坐姿器械推胸" }).first)
         assertEquals("pulldown", classify(exercises.first { it.name == "固定器械高位下拉" }).first)
+        assertEquals("pulldown", classify(exercises.first { it.name == "反手高位下拉" }).first)
+        assertEquals("wrist_curl", classify(exercises.first { it.name == "杠铃腕弯举" }).first)
+        assertEquals("wrist_extension", classify(exercises.first { it.name == "反向杠铃腕弯举" }).first)
+        assertEquals("farmer_walk", classify(exercises.first { it.name == "农夫行走" }).first)
+        assertEquals("straight_arm_pulldown", classify(exercises.first { it.name == "直臂下压" }).first)
+        assertEquals("stretch_forearm", classify(exercises.first { it.name == "肱桡肌拉伸" }).first)
+        assertEquals("stretch_calf", classify(exercises.first { it.name == "台阶小腿拉伸" }).first)
+        assertEquals("stretch_biceps", classify(exercises.first { it.name == "肱二头肌拉伸" }).first)
         assertEquals("hiit_jump", classify(exercises.first { it.name == "开合跳" }).first)
         assertEquals("hiit_burpee", classify(exercises.first { it.name == "波比跳" }).first)
         assertEquals("plank", classify(exercises.first { it.name == "平板支撑" }).first)
@@ -170,15 +178,17 @@ class V22FeatureTest {
         assertEquals("chest_fly", classify(exercises.first { it.name == "哑铃飞鸟" }).first)
         assertEquals("back_extension", classify(exercises.first { it.name.contains("背伸") }).first)
 
-        // Image asset integrity: every referenced img0/img1 must exist on disk, and all 192 have either photo or schematic
+        // Image asset integrity: every referenced img0/img1 must exist on disk, and all entries have either photo or schematic
         val exact = exercises.count { it.imageKind == "exact" }
         val ref = exercises.count { it.imageKind == "ref" }
         val schematic = exercises.count { it.imageKind == "schematic" }
         assertEquals(159, exact)
         assertEquals(30, ref)
-        assertEquals(3, schematic)
+        assertEquals(15, schematic)
+        assertEquals(exercises.size, exact + ref + schematic)
         for (e in exercises) {
             if (e.img0.isNotBlank()) assertTrue("Missing bundled webp for ${e.name}: ${e.img0}", File("src/main/" + "assets/" + e.img0).exists())
+            if (e.img1.isNotBlank()) assertTrue("Missing bundled webp for ${e.name}: ${e.img1}", File("src/main/" + "assets/" + e.img1).exists())
         }
     }
 

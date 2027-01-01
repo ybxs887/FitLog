@@ -1,1 +1,4186 @@
-{"muscles":[{"slug":"trapezius","name":"斜方肌","short":"斜方肌","group":"back","desc":"位于颈肩后侧，负责耸肩、提拉肩胛与稳定肩颈；练背和侧平举时常协同参与。"},{"slug":"front-delts","name":"三角肌前束","short":"肩前束","group":"shoulders","desc":"肩膀前侧，负责把手臂向前推起（推举、前平举主练），推胸时也大量协同发力。"},{"slug":"side-delts","name":"三角肌中束","short":"肩中束","group":"shoulders","desc":"肩膀外侧，决定肩宽和「直角肩」轮廓的关键肌群，哑铃/绳索侧平举是最经典动作。"},{"slug":"rear-delts","name":"三角肌后束","short":"肩后束","group":"shoulders","desc":"肩膀后侧，负责水平外展和外旋；面拉、反向飞鸟主练，能改善圆肩体态、平衡推胸训练。"},{"slug":"chest","name":"胸大肌","short":"胸大肌","group":"chest","desc":"胸部主要大肌群，负责手臂向内夹合与向前推；含上束（锁骨部）、中束与下束。"},{"slug":"lats","name":"背阔肌","short":"背阔肌","group":"back","desc":"背部面积最大的肌肉，从腋下延伸到腰侧，负责下拉与划船的拉背发力，打造倒三角背阔宽度。"},{"slug":"upper-back","name":"上背肌群（菱形肌/斜方中下束）","short":"上背","group":"back","desc":"肩胛骨之间的菱形肌与中下斜方肌，负责把肩胛骨向脊柱夹紧（后缩），改善含胸圆肩。"},{"slug":"serratus","name":"前锯肌","short":"前锯肌","group":"chest","desc":"肋骨侧面的锯齿状小肌群，负责肩胛前伸与贴紧胸廓，俯卧撑和出拳动作能刺激到。"},{"slug":"biceps","name":"肱二头肌","short":"肱二头肌","group":"arms","desc":"大臂前侧，负责屈肘弯举与前臂旋后；哑铃弯举、引体和下拉都会用到它。"},{"slug":"triceps","name":"肱三头肌","short":"肱三头肌","group":"arms","desc":"大臂后侧，负责伸直手肘（推伸），推胸推肩时协同发力，绳索下压与臂屈伸可单独强化。"},{"slug":"forearm","name":"前臂肌群","short":"前臂","group":"arms","desc":"手腕与手指屈肌群，负责握力与手腕稳定；引体、硬拉、划船时握力都靠它。"},{"slug":"abs","name":"腹直肌（核心前侧）","short":"腹直肌","group":"core","desc":"腹部正中浅层肌肉，负责躯干屈曲（卷腹）与抗伸展稳定（平板支撑），收紧保护腰椎。"},{"slug":"obliques","name":"腹斜肌","short":"腹斜肌","group":"core","desc":"腰腹两侧的斜向肌肉，负责躯干旋转与侧屈（俄罗斯转体、侧桥），帮助收紧侧腰线条。"},{"slug":"lower-back","name":"下背竖脊肌","short":"下背","group":"back","desc":"脊柱两侧的竖脊肌，负责腰背挺直与抗屈曲；硬拉、山羊挺身和俯身动作需要它稳定躯干。"},{"slug":"gluteal","name":"臀大肌","short":"臀大肌","group":"legs","desc":"臀部最大肌肉，负责伸髋（把大腿向后顶/站起来），深蹲、臀桥、腿举后侧动力来源。"},{"slug":"quadriceps","name":"股四头肌","short":"股四头肌","group":"legs","desc":"大腿前侧四头肌肉群，负责伸直膝盖与起身蹬地；深蹲、腿举、箭步蹲主练。"},{"slug":"hamstring","name":"腘绳肌（大腿后侧）","short":"腘绳肌","group":"legs","desc":"大腿后侧肌群，负责屈膝与伸髋；硬拉类、腿弯举和臀桥后链训练主练，保护膝关节。"},{"slug":"adductors","name":"大腿内收肌","short":"内收肌","group":"legs","desc":"大腿内侧肌群，负责把腿向内收拢；宽站距深蹲、夹腿器械与分腿动作都会练到。"},{"slug":"hip-flexors","name":"髋屈肌（髂腰肌）","short":"髋屈肌","group":"legs","desc":"髋关节前侧深层肌肉，负责抬腿屈髋；抬膝、举腿和登山跑用到，久坐容易紧张需常拉伸。"},{"slug":"calves","name":"小腿三头肌（腓肠肌/比目鱼肌）","short":"小腿","group":"legs","desc":"小腿后侧，负责提踵踮脚与弹跳推进；站姿提踵和各类跑跳都会锻炼。"},{"slug":"tibialis","name":"胫骨前肌","short":"胫前肌","group":"legs","desc":"小腿前侧，负责勾脚背（足背屈），跑跳落地缓冲与勾脚尖拉伸相关。"}],"groups":[{"id":"chest","name":"胸部","muscles":["chest","serratus"]},{"id":"back","name":"背部","muscles":["lats","upper-back","lower-back","trapezius"]},{"id":"shoulders","name":"肩部","muscles":["front-delts","side-delts","rear-delts"]},{"id":"arms","name":"手臂","muscles":["biceps","triceps","forearm"]},{"id":"core","name":"核心","muscles":["abs","obliques"]},{"id":"legs","name":"臀腿","muscles":["gluteal","quadriceps","hamstring","adductors","hip-flexors","calves","tibialis"]}],"equipment":[{"key":"chest-press","name":"坐姿推胸训练器","icon":"press_machine","desc":"健身房常见的插片式坐姿推胸机，座椅配靠背、胸前双把手或推臂，配重插销调节重量。","tips":["调座椅高度让把手对准胸口中部（乳头连线高度）","后背与臀部全程贴紧靠垫，手腕保持中立不后折","推起时呼气，还原到肘部微屈不锁死、配重片不相撞"],"why":"固定轨迹减少了平衡负担，新手容易找到胸大肌发力感；同时前三角肌和肱三头肌协同发力。","caution":"最常见错误是耸肩含胸或肘部张得过开（与肩平齐），建议肘部与躯干约呈 45~75°。"},{"key":"pec-deck","name":"蝴蝶机 / 夹胸飞鸟机","icon":"pec_deck","desc":"坐姿双摆臂（蝴蝶臂或肘垫）带胸垫靠背的插片器械，通过开合臂模拟抱树环抱动作。","tips":["调座椅高度让把手/肘垫与肩关节同高","肩胛骨收紧贴紧靠垫，肘部保持微屈角度固定不变","想象用大臂内侧往胸前抱拢，在顶点停 1 秒感受挤压"],"why":"固定弧线轨迹把张力集中在胸大肌的向心夹合收缩上，三头肌几乎不参与推伸，胸部孤立刺激很强。","caution":"放回时手不要张得太开超过肩关节拉伸极限；面拉反向飞鸟变式则调把手练三角肌后束。"},{"key":"shoulder-press","name":"坐姿器械推肩机","icon":"shoulder_press_machine","desc":"带靠背与头部护垫的坐姿推举器械，双手握住肩部高度把手向上推举配重。","tips":["座椅调至把手起点在耳朵/下巴同一水平高度","臀部贴紧靠背，腰不要过度拱起离垫","向上推至头顶前上方，肘部不要完全锁死超伸"],"why":"固定轨道引导垂直推举路径，稳定刺激三角肌前束与整体肩部力量，中束和后束小幅协同。","caution":"肩关节有弹响或疼痛时把起点位置调高、缩小动作行程，不要忍痛硬推。"},{"key":"lateral-raise","name":"器械侧平举机","icon":"lateral_raise_machine","desc":"坐姿侧平举固定器械（带肘部护垫或把手），向外向上展开手臂训练肩外侧。","tips":["坐稳调紧靠背，把肘垫调到上臂外侧贴合位置","沉肩锁住斜方肌上束，想象用肘部去「顶」向天花板","举到手臂与肩同高即可，缓慢下落控制 2~3 秒"],"why":"相比哑铃侧平举，器械在最低点（手臂垂下时）依然保持持续张力，对三角肌中束刺激更连贯。","caution":"忌讳用手腕猛甩借力；宁可轻重量做到不耸肩，也不要为了举高把斜方肌练得又酸又紧。"},{"key":"lat-pulldown","name":"高位下拉训练器","icon":"pulldown","desc":"龙门架式坐姿高位下拉机，带大腿压垫固定座位、长横杆（宽握/窄握/V把）与插片配重。","tips":["先把大腿压垫调到紧贴大腿上方（下拉时身体不往上飘）","宽握约 1.5 倍肩宽，先沉肩收肩胛再屈肘下拉","拉杆往锁骨上方拉，躯干稍后仰约 10° 不猛仰甩动"],"why":"垂直向下的拉力轨迹主要刺激背阔肌（决定背部宽度），同时肱二头肌与上背肌群协同发力。","caution":"大忌是用手臂硬拽、身体前后甩动，或者拉到颈后（伤颈椎与肩关节），一律拉到胸前锁骨位置。"},{"key":"seated-row","name":"坐姿划船训练器","icon":"row_machine","desc":"坐姿带脚踏板的水平划船器械（绳索配重或固定杠杆），双手握横把/V把向腹部拉。","tips":["双脚踩稳脚踏，膝盖微屈不锁死，腰背挺直坐正","先肩胛后缩带动手肘后拉，拉到肚脐/下肋位置","回放时让肩胛自然前伸但腰背不跟着弓下去"],"why":"水平向后的拉曳轨迹主要刺激背阔肌、菱形肌与斜方肌中束，同时锻炼肱二头肌和核心抗屈伸稳定。","caution":"不要耸肩缩脖子，也不要用下背前后猛晃借力；感受肩胛骨往裤兜方向夹紧。"},{"key":"leg-press","name":"坐姿腿举机（45°/水平）","icon":"leg_press","desc":"斜向滑轨或水平推蹬平台的大型下肢器械，人躺/坐在靠背座上双脚蹬踏板推动配重 sled。","tips":["坐好后腰臀紧贴靠背，不可让下背离座翘起","双脚与肩同宽踩踏板中下部，脚尖自然外展约 15~30°","屈膝下落至大腿靠近胸口但臀部仍贴紧坐垫，用脚跟蹬起不锁膝"],"why":"滑轨固定了运动平面，不需要核心大幅平衡，能安全上大重量刺激股四头肌与臀大肌。","caution":"最常见的严重错误是下得太深导致骨盆后倾（屁股眨眼/腰椎卷动），一旦出现就立刻缩小下放深度。"},{"key":"hack-squat","name":"哈克深蹲机","icon":"leg_press","desc":"45° 斜向轨道背负式深蹲机（肩垫扛在肩上）或反向哈克，模拟带导轨的深蹲。","tips":["肩膀抵实肩垫，双脚站在踏板中上段略宽于肩","下蹲时膝盖顺着脚尖方向打开，臀肌大腿后侧发力","底部臀部不离开肩垫、下背不弓起，蹬起时膝盖不内扣"],"why":"导轨分担平衡压力，既能上大重量刺激股四头肌，又允许较深下蹲幅度强化臀大肌。","caution":"站距太靠前会过度压膝盖，太靠后会往前栽；下背始终保持贴紧靠垫。"},{"key":"leg-curl","name":"腿弯举机（腘绳肌）","icon":"leg_curl_machine","desc":"坐姿或俯卧的膝关节屈曲专用器械，配重通过脚踝后方的滚垫带动弯举。","tips":["坐姿款把大腿压垫压紧，膝关节轴心与器械转轴对齐","脚踝勾紧滚垫，用大腿后侧发力把滚垫往臀部勾","顶峰夹紧停 1 秒，慢慢回放到底部不砸片"],"why":"固定膝关节角度的孤立屈曲动作，精准强化股二头肌等腘绳肌（大腿后侧），弥补深蹲类动作后侧刺激不足。","caution":"骨盆不要跟着往上抬，脚尖微勾（背屈）通常能减少小腿抽筋。"},{"key":"leg-extension","name":"腿屈伸机（股四头肌）","icon":"leg_extension_machine","desc":"坐姿小腿伸直器械，脚踝前方滚垫推动配重，专门伸膝刺激大腿前侧。","tips":["调座椅让后背贴垫、膝弯对齐器械转轴中心","把脚踝滚垫放在小腿下端（脚踝上方几厘米处）","伸直腿到顶收紧大腿前侧 1 秒，缓慢放下不借惯性甩"],"why":"纯伸膝轨迹对股四头肌的孤立刺激最直接，适合练前激活或练后补足大腿前侧训练量。","caution":"膝关节伤病或髌骨软化者慎用大重量深屈位；新手从轻重量高次数（12~15 次）起步。"},{"key":"hip-abduction","name":"髋外展 / 内收训练器","icon":"abduction_machine","desc":"坐姿双腿外展（外展）或内夹（内收）器械，大腿外侧或内侧贴护垫开合。","tips":["调靠背角度坐稳，双手扶住两侧把手","外展时双膝匀速向外推开到底略停，缓慢合回不砸片","内收时双膝向内夹紧，全程骨盆保持中立不左右晃"],"why":"孤立刺激臀中肌（髋外展）或大腿内侧内收肌群，改善膝内扣与下肢力线稳定。","caution":"不要用爆发力猛弹开双腿，更不要为了行程把臀部抬离座椅。"},{"key":"calf-raise","name":"提踵机（小腿训练器）","icon":"calf_raise_machine","desc":"站姿或坐姿提踵器械（肩膀压垫或大腿压垫），前脚掌踩在踏板上踮脚提踵。","tips":["前脚掌踩稳踏板边缘，脚后跟悬空","把脚跟往下降到底感受小腿后侧充分拉伸","用脚趾根发力向上顶到最高处，顶峰停 1~2 秒"],"why":"垂直提踵轨迹精准刺激腓肠肌（直腿）与比目鱼肌（屈膝坐姿款更针对比目鱼肌）。","caution":"行程比重量重要；大重量弹震式半提踵效果差还容易伤跟腱。"},{"key":"biceps-curl","name":"二头弯举机 / 牧师凳","icon":"preacher_curl_machine","desc":"坐姿或站姿固定弯举器械（带肘垫或胸垫），双手握住把手做前臂弯举。","tips":["调座椅高度使上臂贴紧垫子、肘部对齐转轴","保持上臂固定不动，只弯曲肘部把把手弯向肩膀","顶峰挤压 1 秒，缓慢放下到手臂接近伸直"],"why":"固定上臂避免了身体摆动借力，让肱二头肌持续承受孤立张力，容易建立收缩感。","caution":"手腕不要向后折（保持中立或微伸），下放时不要完全松掉让配重撞击。"},{"key":"triceps-machine","name":"三头下压 / 臂屈伸器械","icon":"arm_machine","desc":"坐姿三头肌伸展器械或辅助双杠臂屈伸机（带跪垫），练大臂后侧推伸。","tips":["坐稳后背贴靠垫，上臂夹紧身体两侧固定不动","用肘部后侧发力把把手向下压直到手臂伸直","慢慢放回至上臂酸胀的位置，肘部不要向外张开"],"why":"固定上臂的肘伸轨迹专注刺激肱三头肌，训练肌肉体积与推举动作的锁臂力量。","caution":"不要为了压更重而让肩膀往前耸或身体猛往下压；全程肩膀沉住。"},{"key":"ab-machine","name":"腹肌卷腹训练器","icon":"ab_machine","desc":"坐姿卷腹或转体器械（胸垫/肩垫压住上半身），通过躯干前屈带动配重。","tips":["调座椅让腰椎靠紧靠背，胸口抵住胸垫","想象肋骨往骨盆方向卷（呼气收腹），不是单纯低头用脖子拉","卷到腹肌收紧停 1 秒，缓慢有控制地展开"],"why":"给腹部卷屈动作提供可量化配重，稳定刺激腹直肌，避免徒手抱头卷腹伤颈椎。","caution":"不要把臀部往前滑去顶髋（变成练髋屈肌）；全程臀部坐稳在座位上。"},{"key":"smith","name":"史密斯机（固定轨道杠铃）","icon":"smith_machine","desc":"两侧垂直或微斜固定钢轨上的杠铃杆，带多档安全挂钩卡槽，可在轨道任意位置卡钩锁定。","tips":["先空杆试推/蹲确认轨迹，卡钩转到开口处挂稳再卸保护","杠铃轨迹固定，身体站位要微调让杆落在关节正上方（深蹲脚微前站半个脚掌）","保护挂钩设在略低于最低点的位置，练力竭也不慌"],"why":"钢轨固定了杠铃水平位移，特别适合一个人练卧推、深蹲、推肩时冲击重量或稳定控制。","caution":"因为轨迹被固定，若身体站位不对会让关节别扭受力；手腕保持中立，深蹲膝盖顺着脚尖方向走。"},{"key":"cable","name":"龙门架绳索训练器","icon":"cable_machine","desc":"两侧带滑轮立柱、可调高度滑轮车与钢索的万能器械，可配 D 型把手、直杆、V 把、绳索头等配件。","tips":["按动作把滑轮调到高位（下压/下拉/飞鸟）、中位（划船/平拉）或低位（侧平举/弯举）","扣紧安全卡扣换把手，先站好位置再插销加重量","保持身体核心稳定，让钢索拉力始终沿肌肉收缩方向传导"],"why":"绳索最大的优势是全程张力不断线、发力方向任意可调，特别适合练胸肌夹胸、肩袖面拉、三头下压等雕刻线条。","caution":"换重量后先确认插销完全插到底；回放时控制速度防止配重块猛烈撞击。"},{"key":"barbell","name":"杠铃（配深蹲架/卧推架）","icon":"barbell","desc":"标准奥林匹克杠铃杆（通常空杆 20kg，女杆 15kg）配两侧杠铃片与保护架。","tips":["先确认空杆重量（商用健身房多为 20kg），装片时两边对称上片并用卡扣固定","深蹲起杆把杆压在斜方肌上部而非脖子上，后退 2~3 步站稳再下蹲","卧推躺下让眼睛位于杠铃正下方，出杆后移到肩关节正上方再下放"],"why":"自由重量复合动作之王，调动全身协同肌群、核心稳定与大肌群整体力量，可精准按 2.5kg 微幅加重。","caution":"一个人练卧推尽量不要力竭到起不来；学会把杠铃放回卡槽，或者使用保护杠/史密斯机。"},{"key":"dumbbell","name":"哑铃（配可调哑铃凳）","icon":"dumbbell","desc":"单个手持重量器械（2.5~50kg 不等），可搭配平凳、上斜凳或站姿训练胸肩背臂全身。","tips":["可调哑铃凳角度一般选 0°（平推）或 30° 左右（上斜），角度越高肩前束参与越多","拿起哑铃先用大腿借力顶起到胸口两侧（kick up），坐稳后再开始","下放时控制到胸部两侧或肩外侧拉伸位，上推在肩关节上方不撞击哑铃"],"why":"两只哑铃独立运动，比杠铃活动范围更自由，能纠正左右肌力不平衡并加深肌肉拉伸幅度。","caution":"不要因为追求重量把哑铃甩上去借力；哑铃容易往两侧掉，结束时屈膝把哑铃放到腿上再起身。"},{"key":"pullup_bar","name":"单杠 / 引体向上架","icon":"pullup_bar","desc":"固定高横杆或门框单杠，用自身体重完成垂直向上拉起（引体）或悬垂举腿。","tips":["正手握（掌心向前）练背阔，反手握（掌心向己）更练肱二头肌，握距略宽于肩","先悬垂沉肩把肩胛拉下来再屈肘拉身体，胸口往单杠方向迎","下来时缓慢控制不要自由落体砸肩"],"why":"上肢拉力最经典的自重动作，同时强化背阔肌、肱二头肌、前臂握力与核心稳定。","caution":"甩动借力（蝶式引体）不适合新手练肌肉；做不了标准引体可用高位下拉或弹力带辅助替代。"},{"key":"dip_bar","name":"双杠臂屈伸架","icon":"dip_bar","desc":"两条平行金属杠杆（间距略宽于肩），双手撑杠撑起身体做臂屈伸或抬腿。","tips":["撑起时手臂伸直、肩胛下沉挺胸，双腿并拢微屈膝","练胸下胸角度身体略前倾、肘部稍外展下放；练三头保持身体直立肘贴身","下放至大臂与地面平行左右即可，肩部不疼为宜"],"why":"身体前倾时主练胸大肌下束与整体胸肌，直立时主练肱三头肌，是非常高效的上肢自重推类动作。","caution":"肩关节前侧弹响/疼痛者不要下放太深，可把行程缩短；新手可用弹力带或辅助引体机减重。"},{"key":"bodyweight","name":"徒手自重训练（无需器械）","icon":"body_mat","desc":"利用自身体重与地板/瑜伽垫完成的抗阻训练（俯卧撑、深蹲、臀桥、平板支撑等）。","tips":["准备一张防滑瑜伽垫，关节骨突处（膝盖/手肘）垫厚一点保护","动作前收紧核心（肚脐往脊柱方向轻收），保持身体一条直线","动作做标准后再加次数；同一难度能轻松做满 15 次再升级更难变式"],"why":"无需器械、随时随地可练，核心参与度高；通过调整身体角度（如上斜俯卧撑抬高双手）就能自由调难度。","caution":"俯卧撑塌腰、深蹲膝盖内扣是最常见错误；宁可少做几个也要保证动作轨迹不变形。"},{"key":"stretch_mat","name":"瑜伽垫拉伸与放松位","icon":"body_mat","desc":"只需要一张瑜伽垫与一小片空地的柔韧性训练区域，进行练前动态活动或练后静态拉伸。","tips":["练前动态热身每个动作做 8~15 次活动开关节，不要长时间静止压住不放","练后静态拉伸每个部位保持 20~30 秒，拉到轻微牵拉感即可、不要拉到刺痛","全程保持缓慢均匀呼吸（鼻吸口呼），不要憋气硬压"],"why":"针对性拉长放松训练中紧张的肌群（如髂腰肌、股四头肌、腘绳肌、胸小肌），改善关节活动度与体态恢复。","caution":"弹跳式猛压（ ballistic 弹震拉伸）容易触发肌肉保护性收缩拉伤，一律慢速匀速进入拉伸位。"},{"key":"foam_roller","name":"泡沫轴（自我筋膜放松）","icon":"foam_roller","desc":"圆柱形高硬度泡沫筒（实心或空心），通过自身体重压在目标肌肉部位上缓慢滚动放松。","tips":["把目标肌肉（如大腿前侧/外侧/上背/臀部）压在泡沫轴正上方，用肘部支撑分担部分体重","在目标区域上下缓慢滚动（每秒约 2~3 厘米），遇到酸胀点停住保持 15~30 秒深呼吸","避开腰椎正中骨头、膝盖关节和颈部，直接在肌肉肚上滚"],"why":"通过外部加压促进局部血流循环与筋膜滑动放松，练后用来缓解臀腿与上背紧绷感很实用。","caution":"不是越痛越有效！疼痛难忍导致身体绷紧反而放松不了，强度控制在微酸可忍受范围。"},{"key":"treadmill","name":"跑步机","icon":"cardio_treadmill","desc":"带跑步皮带、扶手面板与坡度/速度调节的有氧器械，支持平地走、爬坡走与慢跑。","tips":["先站两侧边条上按启动键，速度从 2~3 km/h 起步再慢慢上调","减脂爬坡走推荐速度 4.0~5.5 km/h、坡度 6~12（以能说话不能唱歌为准）","双手自然摆动不要死抓扶手借力，下机先按减速再停稳"],"why":"可调速度与坡度精准控制心肺强度；坡度快走对膝盖冲击比跑步小，同时消耗可观热量。","caution":"刚吃完饭不要立即高强度跑，跑前动态活动脚踝髋部 3~5 分钟。"},{"key":"elliptical","name":"椭圆机（交叉训练机）","icon":"cardio_elliptical","desc":"双脚踩在椭圆轨道踏板上配合推拉活动手柄，模拟走路与登阶的零冲击有氧器械。","tips":["踩上踏板后双手握住活动手柄或固定心率把手","保持躯干直立，用臀腿发力推动踏板做椭圆轨迹滑动","阻力调到微喘但能持续 20~30 分钟的档位（RPE 5~6/10）"],"why":"双脚始终不离开踏板，没有落地冲击，对膝踝关节非常友好，能同时带动上肢推拉与下肢心肺。","caution":"不要只靠脚尖往下跺或者脚跟完全抬起（容易小腿酸），全脚掌贴稳踏板臀腿发力。"},{"key":"bike","name":"动感单车 / 健身车","icon":"cardio_bike","desc":"固定式脚踏骑行有氧器械，带阻力旋钮/磁控档位与可调坐垫把手。","tips":["调坐垫高度：脚踏踩到最低点时膝盖仍保持微屈（约 25~30°），不能蹬直锁膝","坐垫前后调到膝盖与脚尖大致垂直的位置","热身 5 分钟轻阻踩踏后，根据课程/心率调中高强度骑行"],"why":"非负重坐姿骑行对膝盖冲击极小，强化心肺功能与股四头肌耐力。","caution":"坐垫太低是导致骑行膝盖前侧痛的头号原因，每次上车前先调好坐垫高度。"},{"key":"rower","name":"划船测功仪（风阻划船机）","icon":"rower_machine","desc":"长滑轨坐姿有氧器械，手脚并用拉动手柄模拟水上赛艇划桨。","tips":["绑好脚带，双腿伸直踩稳踏板，双手握把放胸前","回桨顺序：先屈髋后屈膝让坐垫滑回；划桨发力顺序：先腿蹬直 → 再后倾躯干 → 最后拉手臂到胸口","全程腰背挺直，不要含胸弓腰猛拉"],"why":"约 60% 力量来自腿蹬、20% 来自躯干、20% 来自手臂，是全身上下协调性极佳的高消耗有氧器械。","caution":"新手最容易只用手臂拉不靠腿蹬，记住口诀「腿先发力、手最后收」。"},{"key":"stair_machine","name":"爬楼机（楼梯机 / StairMaster）","icon":"cardio_stairs","desc":"带自动循环台阶踏板的大型有氧器械，像不断爬楼梯一样连续向上踏步。","tips":["踩上踏板站稳后扶住两侧扶手启动低速档","每次把整只脚掌踩实在台阶上再蹬直站起，不要踮着脚尖悬半步","身体轻微前倾保持自然体态，速度控制在稳定微喘（约 5~15 分钟起步）"],"why":"垂直方向抗重力踏步对臀大肌与股四头肌刺激很强，单位时间热量消耗远高于平地慢走。","caution":"不要整个人趴在扶手上借力（大大折扣下肢训练效果），手轻搭扶手保持平衡即可。"},{"key":"stepper","name":"登山踏步机 / 迷你踏步器","icon":"cardio_stairs","desc":"左右交替上下踩踏的小型插片或风阻踏步机（比全自动爬楼机小巧，模拟登山步态）。","tips":["双脚分开与肩同宽踩满左右踏板","交替向下踩时膝盖与脚尖同向，身体不要左右摇晃","控制踩踏节奏匀速呼吸，保持步频稳定"],"why":"交替踏步主要活动下肢股四头肌、小腿与臀部肌群，作为有氧热身或居家心肺训练方便灵活。","caution":"髋关节弹响者放慢速度，注意左右均衡发力不要总用惯用腿猛踩。"},{"key":"skierg","name":"风阻滑雪机（SkiErg）","icon":"skierg","desc":"模拟北欧越野滑雪撑杆动作的风阻器械（站姿双手拉两根长手柄从头顶往大腿侧下拉）。","tips":["站在底座前略靠后位置，双手握住手柄高举过头","屈髋同时弯膝下压身体，手臂顺势从前往下拉到髋部两侧","手柄到臀部位置后顺势松开让手柄回弹上升，不要死拽硬顶"],"why":"结合背部下拉、核心折叠和心肺耐力的全身器械，对上肢耐力与心肺刺激都很强。","caution":"手臂只是传导力量，主要靠「腹部折叠 + 髋部下压」把全身重量压下去发力。"},{"key":"jump_rope","name":"跳绳","icon":"jump_rope","desc":"轻便绳索手柄，通过摇绳跳跃完成高效心肺与小腿协调训练。","tips":["调节绳长：单脚踩住绳中间，两端手柄拉起到胸口高度即可","大臂夹紧身体两侧，用手腕转动绳子而不是整条胳膊甩大圈","前脚掌轻轻弹跳离地 1~2 厘米即可，膝盖保持微屈缓冲"],"why":"短时间极高心肺心率刺激，同时强化小腿三头肌弹性力量与脚踝协调稳定性。","caution":"硬水泥地很伤膝盖和胫骨，建议穿缓震运动鞋在塑胶地或瑜伽垫上跳；体重基数大或膝踝伤病者改快走/椭圆机。"},{"key":"band","name":"弹力带（阻力带）","icon":"band","desc":"天然乳胶或橡胶长扁带/圈状阻力带，靠拉伸弹性提供渐进阻力。","tips":["把弹力带踩牢或固定在稳固锚点（门扣、深蹲架立柱）上，检查无裂痕破口","双手抓稳握牢后慢慢拉开，回放时控制不让弹力带猛弹回来打到脸","选颜色对应的阻力档位，以能标准控制全程为准"],"why":"弹性阻力在动作末端拉伸最长时张力最大，特别适合肩袖激活（面拉/外旋）、臀部唤醒与热身。","caution":"挂在裸露尖锐金属边缘会割断弹力带，使用时垫毛巾保护并定期检查老化。"},{"key":"medicine_ball","name":"药球（重力训练球）","icon":"ball","desc":"表面防滑橡胶实心球（1~10kg），适合转体抛接、砸球下砸与全身爆发力训练。","tips":["抱球在胸前核心收紧，旋转动作靠躯干带动球而不是甩手腕","砸墙球/下砸球选硬质反弹药球（非沙球），确认墙面或地面结实耐磨","爆发力动作追求动作干脆，每组次数不用太多（8~15 次/组）"],"why":"把旋转力量传导到球上能训练核心抗旋转爆发力与全身动力链传导，常用于 HIIT 与体能课表。","caution":"下砸动作不要对着太硬反弹的墙近距离猛砸脸，选硬沙球或保持安全距离。"},{"key":"ab_wheel","name":"健腹轮","icon":"ab_wheel","desc":"单轮（或双轮）带两侧握把的小型腹肌滚动器械，跪姿前推后拉回滚。","tips":["跪姿在瑜伽垫上做（护膝很重要），双手握紧两侧把手放在肩膀正下方","先收紧核心让骨盆微微后倾（卷尾骨防塌腰）再向前滚轮","前推到核心能控制的最大幅度（不要塌腰到地面）后收缩腹肌拉回"],"why":"动态抗伸展核心训练利器，对腹直肌与核心深层稳定肌群刺激强度非常高。","caution":"塌腰前推会把压力全压在腰椎上导致腰痛；宁可滚动幅度小一点也要腰背平直。"},{"key":"romanchair","name":"罗马椅 / 山羊挺身凳","icon":"romanchair","desc":"俯卧或 45° 斜靠固定脚部（脚踝勾住托垫）的腰腹后链训练凳。","tips":["调整髋部软垫位置在骨盆上沿略下方（髋部能自由弯折，不能卡住肋骨）","脚踝勾紧后托垫，双手交叉抱胸或放耳侧，腰背平直地向下俯身","用臀大肌与竖脊肌收缩把上身抬回到身体平直位（不要过度后仰成反弓）"],"why":"固定下肢后躯干自由俯仰，精准刺激竖脊肌（下背）、臀大肌与腘绳肌后链肌群。","caution":"超量程猛仰腰椎（把上身抬得比水平高很多）容易挤伤腰椎小关节，回到身体成直线就够。"},{"key":"pullup_generic","name":"固定横杆 / 引体架","icon":"pullup_bar","desc":"健身房固定的引体向上横杆或多功能架横杆，可用来引体、悬垂举腿或澳洲引体。","tips":["测试横杆是否牢固不晃动再挂上去","握距与肩同宽或略宽，手腕保持中立直腕不折腕","动作间落回地面或跳箱时屈膝缓冲"],"why":"自重悬垂与拉起训练上肢拉力链及前臂握力。","caution":"确认横杆承重稳固，不要在松动的门框晾衣杆上做引体。"},{"key":"chair_bench","name":"训练凳 / 稳固椅凳","icon":"bench","desc":"健身房平凳/可调凳或家中稳固无轮靠背椅，用于上斜/下斜支撑、坐姿臂屈伸或脚踩支撑。","tips":["家中椅子必须选四脚落地稳固、无滑轮且贴紧墙边的椅子（最好让椅背顶住墙）","手撑椅边做臂屈伸时指尖朝前扣住凳子边缘，肩膀下沉","脚踩凳面时确认凳面不滑动"],"why":"通过改变身体支撑角度来调节自重动作难度（如上斜俯卧撑手撑高凳降低难度、下斜俯卧撑脚搭凳增加难度）。","caution":"绝对不要使用带滚轮的办公转椅当支撑凳，会滑出导致摔伤！"},{"key":"wall_door","name":"墙面 / 门框支撑拉伸位","icon":"wall","desc":"借助平整墙面或稳固门框进行的静态拉伸与姿势矫正训练。","tips":["选择平整不滑的墙面，穿防滑鞋站稳","手扶门框拉伸胸肌时前臂贴紧门框，身体缓步向门框外侧旋转开胸","动作缓慢进入拉伸感，不猛撞墙借力"],"why":"墙面与门框提供稳定支撑点，方便身体在固定角度下深入拉伸胸大肌、胸小肌或保持平衡。","caution":"不要拉拽松动的木门把手或玻璃门把手，选固定墙边或结实门框。"},{"key":"stairs","name":"楼梯台阶（有氧爬楼）","icon":"cardio_stairs","desc":"真实楼梯台阶，可做连续爬楼有氧或台阶踏步训练。","tips":["穿防滑运动鞋，手轻扶楼梯扶手（如有需要）保持平衡","一步一台阶踩满脚掌往上走，控制配速保持呼吸节奏","下楼时放慢速度屈膝缓冲，保护膝盖"],"why":"重力垂直爬升消耗热量高，主要锻炼臀腿肌群与心肺耐力。","caution":"下楼对膝盖冲击比上楼大得多，练后下楼坐电梯或减少下楼速度。"},{"key":"leverage_generic","name":"固定器械训练机（插片/挂片）","icon":"press_machine","desc":"固定运动轨迹的力量训练器械（配重插销或两侧挂杠铃片的杠杆机），针对特定部位设计轨道。","tips":["开始前先阅读器械上的肌肉示意图标与转轴标记","调座椅与靠背使关节中心对准器械转轴点","从轻配重做起，全程缓慢控制，配重片落到底前留 1~2cm 不要砸响"],"why":"固定轨道让初学者更容易找到目标肌肉孤立发力感，减少自由重量平衡难度，安全高效。","caution":"调节配重插销前先把把手/踏板放回原位卸下张力再拔插销，别在负重悬空时硬拔。"},{"key":"cardio_generic","name":"有氧训练器械","icon":"cardio_treadmill","desc":"健身房有氧区固定器械，用于持续中低到中高强度心肺训练。","tips":["开始前调节好个人合适高度档位","从低强度热身 3~5 分钟再进入正式强度","呼吸均匀不要憋气，以能短句交谈的强度为主"],"why":"持续大肌群节律性收缩提升心肺耐力与能量消耗。","caution":"心血管疾病或不适者先咨询医生。"}],"exercises":{"0748":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"smith"},"0757":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌上束","sText":"三角肌前束、肱三头肌","eq":"smith"},"0577":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"chest-press"},"0576":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"chest-press"},"1299":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌上束","sText":"三角肌前束、肱三头肌","eq":"chest-press"},"1030":{"weights":{"chest":1.0,"front-delts":0.4,"rear-delts":0.4},"prim":["chest"],"sec":["front-delts","rear-delts"],"pText":"胸大肌中束","sText":"三角肌前束、三角肌后束","eq":"pec-deck"},"0289":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"dumbbell"},"0314":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌上束","sText":"三角肌前束、肱三头肌","eq":"dumbbell"},"0308":{"weights":{"chest":1.0,"front-delts":0.4},"prim":["chest"],"sec":["front-delts"],"pText":"胸大肌中束","sText":"三角肌前束","eq":"dumbbell"},"0319":{"weights":{"chest":1.0,"front-delts":0.4},"prim":["chest"],"sec":["front-delts"],"pText":"胸大肌上束","sText":"三角肌前束","eq":"dumbbell"},"0025":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"barbell"},"0047":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌上束","sText":"三角肌前束、肱三头肌","eq":"barbell"},"0662":{"weights":{"chest":1.0,"triceps":0.4,"front-delts":0.4,"abs":0.4},"prim":["chest"],"sec":["front-delts","triceps","abs"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌、腹直肌（核心前侧）","eq":"bodyweight"},"0493":{"weights":{"chest":1.0,"triceps":0.4,"front-delts":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌上束","sText":"三角肌前束、肱三头肌","eq":"chair_bench"},"0279":{"weights":{"chest":1.0,"triceps":0.4,"front-delts":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌上束","sText":"三角肌前束、肱三头肌","eq":"bodyweight"},"8141":{"weights":{"chest":1.0,"front-delts":0.4,"biceps":0.4},"prim":["chest"],"sec":["front-delts","biceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱二头肌","eq":"cable"},"0227":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"cable"},"0251":{"weights":{"chest":1.0,"triceps":0.4,"front-delts":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌下束","sText":"三角肌前束、肱三头肌长头","eq":"dip_bar"},"2291":{"weights":{"lats":1.0,"biceps":0.4,"upper-back":0.4,"forearm":0.4},"prim":["lats"],"sec":["upper-back","biceps","forearm"],"pText":"背阔肌","sText":"上背肌群（菱形肌/斜方中下束）、肱二头肌、前臂肌群","eq":"cable"},"2330":{"weights":{"lats":1.0,"biceps":0.4,"rear-delts":0.4,"forearm":0.4,"trapezius":0.4},"prim":["lats"],"sec":["trapezius","rear-delts","biceps","forearm"],"pText":"背阔肌","sText":"斜方肌、三角肌后束、肱二头肌、前臂肌群","eq":"cable"},"1047":{"weights":{"lats":1.0,"biceps":0.4,"upper-back":0.4,"forearm":0.4},"prim":["lats"],"sec":["upper-back","biceps","forearm"],"pText":"背阔肌","sText":"上背肌群（菱形肌/斜方中下束）、肱二头肌、前臂肌群","eq":"cable"},"1204":{"weights":{"lats":1.0,"biceps":0.4,"upper-back":0.4},"prim":["lats"],"sec":["upper-back","biceps"],"pText":"背阔肌","sText":"上背肌群（菱形肌/斜方中下束）、肱二头肌","eq":"cable"},"0579":{"weights":{"lats":1.0,"biceps":0.4,"rear-delts":0.4,"forearm":0.4,"trapezius":0.4},"prim":["lats"],"sec":["trapezius","rear-delts","biceps","forearm"],"pText":"背阔肌","sText":"斜方肌、三角肌后束、肱二头肌、前臂肌群","eq":"lat-pulldown"},"0861":{"weights":{"upper-back":1.0,"biceps":0.4,"forearm":0.4},"prim":["upper-back"],"sec":["biceps","forearm"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"肱二头肌、前臂肌群","eq":"cable"},"1350":{"weights":{"lats":0.4,"upper-back":1.0,"biceps":0.4,"rear-delts":0.4,"forearm":0.4,"trapezius":0.4},"prim":["upper-back"],"sec":["trapezius","rear-delts","lats","biceps","forearm"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"斜方肌、三角肌后束、背阔肌、肱二头肌、前臂肌群","eq":"seated-row"},"0581":{"weights":{"lats":1.0,"upper-back":0.4,"biceps":0.4,"rear-delts":0.4},"prim":["lats"],"sec":["rear-delts","upper-back","biceps"],"pText":"背阔肌","sText":"三角肌后束、上背肌群（菱形肌/斜方中下束）、肱二头肌","eq":"lat-pulldown"},"2661":{"weights":{"upper-back":1.0,"lats":0.4,"biceps":0.4},"prim":["upper-back"],"sec":["lats","biceps"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"背阔肌、肱二头肌","eq":"cable"},"0027":{"weights":{"upper-back":1.0,"biceps":0.4,"forearm":0.4},"prim":["upper-back"],"sec":["biceps","forearm"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"肱二头肌、前臂肌群","eq":"barbell"},"2393":{"weights":{"upper-back":1.0,"lats":0.4,"biceps":0.4,"rear-delts":0.4},"prim":["upper-back"],"sec":["rear-delts","lats","biceps"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"三角肌后束、背阔肌、肱二头肌","eq":"dumbbell"},"0293":{"weights":{"upper-back":1.0,"biceps":0.4,"forearm":0.4},"prim":["upper-back"],"sec":["biceps","forearm"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"肱二头肌、前臂肌群","eq":"dumbbell"},"0499":{"weights":{"upper-back":1.0,"biceps":0.4,"forearm":0.4},"prim":["upper-back"],"sec":["biceps","forearm"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"肱二头肌、前臂肌群","eq":"barbell"},"0652":{"weights":{"lats":1.0,"biceps":0.4,"rear-delts":0.4,"forearm":0.4},"prim":["lats"],"sec":["rear-delts","biceps","forearm"],"pText":"背阔肌","sText":"三角肌后束、肱二头肌、前臂肌群","eq":"pullup_bar"},"1326":{"weights":{"lats":1.0,"biceps":0.4,"forearm":0.4},"prim":["lats"],"sec":["biceps","forearm"],"pText":"背阔肌","sText":"肱二头肌、前臂肌群","eq":"pullup_bar"},"0238":{"weights":{"lats":1.0,"rear-delts":0.4,"biceps":0.4},"prim":["lats"],"sec":["rear-delts","biceps"],"pText":"背阔肌","sText":"三角肌后束、肱二头肌","eq":"cable"},"0375":{"weights":{"chest":1.0,"lats":0.4,"triceps":0.4},"prim":["chest"],"sec":["lats","triceps"],"pText":"胸大肌中束","sText":"背阔肌、肱三头肌","eq":"dumbbell"},"0032":{"weights":{"gluteal":1.0,"hamstring":0.4,"lower-back":0.4},"prim":["gluteal"],"sec":["lower-back","hamstring"],"pText":"臀大肌","sText":"下背竖脊肌、腘绳肌（大腿后侧）","eq":"barbell"},"0085":{"weights":{"hamstring":1.0,"gluteal":0.4,"lower-back":0.4},"prim":["hamstring"],"sec":["lower-back","gluteal"],"pText":"腘绳肌（大腿后侧）","sText":"下背竖脊肌、臀大肌","eq":"barbell"},"1459":{"weights":{"hamstring":1.0,"gluteal":0.4,"lower-back":0.4},"prim":["hamstring"],"sec":["lower-back","gluteal"],"pText":"腘绳肌（大腿后侧）","sText":"下背竖脊肌、臀大肌","eq":"dumbbell"},"0489":{"weights":{"lower-back":1.0,"gluteal":0.4,"hamstring":0.4},"prim":["lower-back"],"sec":["gluteal","hamstring"],"pText":"下背竖脊肌","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"romanchair"},"0095":{"weights":{"trapezius":1.0,"rear-delts":0.4},"prim":["trapezius"],"sec":["rear-delts"],"pText":"斜方肌","sText":"三角肌后束","eq":"barbell"},"0406":{"weights":{"trapezius":1.0,"rear-delts":0.4},"prim":["trapezius"],"sec":["rear-delts"],"pText":"斜方肌","sText":"三角肌后束","eq":"dumbbell"},"0603":{"weights":{"front-delts":1.0,"triceps":0.4,"chest":0.4,"side-delts":0.4},"prim":["front-delts"],"sec":["side-delts","chest","triceps"],"pText":"三角肌前束","sText":"三角肌中束、胸大肌中束、肱三头肌","eq":"shoulder-press"},"0405":{"weights":{"front-delts":1.0,"triceps":0.4,"upper-back":0.4,"side-delts":0.4},"prim":["front-delts"],"sec":["side-delts","upper-back","triceps"],"pText":"三角肌前束","sText":"三角肌中束、上背肌群（菱形肌/斜方中下束）、肱三头肌","eq":"dumbbell"},"0766":{"weights":{"front-delts":1.0,"triceps":0.4,"upper-back":0.4,"side-delts":0.4},"prim":["front-delts"],"sec":["side-delts","upper-back","triceps"],"pText":"三角肌前束","sText":"三角肌中束、上背肌群（菱形肌/斜方中下束）、肱三头肌","eq":"smith"},"1162":{"weights":{"front-delts":1.0,"triceps":0.4,"chest":0.4,"abs":0.4,"side-delts":0.4},"prim":["front-delts"],"sec":["side-delts","chest","triceps","abs"],"pText":"三角肌前束","sText":"三角肌中束、胸大肌中束、肱三头肌、腹直肌（核心前侧）","eq":"barbell"},"0334":{"weights":{"side-delts":1.0,"trapezius":0.4},"prim":["side-delts"],"sec":["trapezius"],"pText":"三角肌中束","sText":"斜方肌","eq":"dumbbell"},"0178":{"weights":{"side-delts":1.0,"trapezius":0.4,"triceps":0.4},"prim":["side-delts"],"sec":["trapezius","triceps"],"pText":"三角肌中束","sText":"斜方肌、肱三头肌","eq":"cable"},"0584":{"weights":{"side-delts":1.0,"trapezius":0.4,"upper-back":0.4},"prim":["side-delts"],"sec":["trapezius","upper-back"],"pText":"三角肌中束","sText":"斜方肌、上背肌群（菱形肌/斜方中下束）","eq":"lateral-raise"},"5609":{"weights":{"rear-delts":1.0,"upper-back":0.4},"prim":["rear-delts"],"sec":["upper-back"],"pText":"三角肌后束","sText":"上背肌群（菱形肌/斜方中下束）","eq":"cable"},"0602":{"weights":{"rear-delts":1.0,"trapezius":0.4,"upper-back":0.4},"prim":["rear-delts"],"sec":["trapezius","upper-back"],"pText":"三角肌后束","sText":"斜方肌、上背肌群（菱形肌/斜方中下束）","eq":"pec-deck"},"0383":{"weights":{"rear-delts":1.0,"trapezius":0.4,"upper-back":0.4},"prim":["rear-delts"],"sec":["trapezius","upper-back"],"pText":"三角肌后束","sText":"斜方肌、上背肌群（菱形肌/斜方中下束）","eq":"dumbbell"},"0154":{"weights":{"rear-delts":1.0,"upper-back":0.4,"trapezius":0.4},"prim":["rear-delts"],"sec":["trapezius","upper-back"],"pText":"三角肌后束","sText":"斜方肌、上背肌群（菱形肌/斜方中下束）","eq":"cable"},"0310":{"weights":{"front-delts":1.0,"biceps":0.4,"trapezius":0.4},"prim":["front-delts"],"sec":["trapezius","biceps"],"pText":"三角肌前束","sText":"斜方肌、肱二头肌","eq":"dumbbell"},"0162":{"weights":{"front-delts":1.0,"triceps":0.4,"forearm":0.4},"prim":["front-delts"],"sec":["triceps","forearm"],"pText":"三角肌前束","sText":"肱三头肌、前臂肌群","eq":"cable"},"2137":{"weights":{"front-delts":1.0,"triceps":0.4,"chest":0.4,"side-delts":0.4},"prim":["front-delts"],"sec":["side-delts","chest","triceps"],"pText":"三角肌前束","sText":"三角肌中束、胸大肌中束、肱三头肌","eq":"dumbbell"},"0294":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"dumbbell"},"0285":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"dumbbell"},"0313":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌/肱肌","sText":"前臂肌群","eq":"dumbbell"},"0315":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"dumbbell"},"0297":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"dumbbell"},"0031":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"barbell"},"0070":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"barbell"},"0575":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"biceps-curl"},"0868":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"cable"},"0080":{"weights":{"biceps":1.0,"forearm":0.4},"prim":["biceps"],"sec":["forearm"],"pText":"肱二头肌","sText":"前臂肌群","eq":"barbell"},"0201":{"weights":{"triceps":1.0,"forearm":0.4},"prim":["triceps"],"sec":["forearm"],"pText":"肱三头肌","sText":"前臂肌群","eq":"cable"},"0200":{"weights":{"triceps":1.0,"forearm":0.4},"prim":["triceps"],"sec":["forearm"],"pText":"肱三头肌","sText":"前臂肌群","eq":"cable"},"2249":{"weights":{"triceps":1.0,"forearm":0.4,"abs":0.4},"prim":["triceps"],"sec":["forearm","abs"],"pText":"肱三头肌","sText":"前臂肌群、腹直肌（核心前侧）","eq":"cable"},"0207":{"weights":{"triceps":1.0,"forearm":0.4},"prim":["triceps"],"sec":["forearm"],"pText":"肱三头肌","sText":"前臂肌群","eq":"cable"},"0607":{"weights":{"triceps":1.0},"prim":["triceps"],"sec":[],"pText":"肱三头肌长头","sText":"","eq":"triceps-machine"},"6158":{"weights":{"triceps":1.0,"front-delts":0.4,"abs":0.4},"prim":["triceps"],"sec":["front-delts","abs"],"pText":"肱三头肌长头","sText":"三角肌前束、腹直肌（核心前侧）","eq":"dumbbell"},"0351":{"weights":{"triceps":1.0,"front-delts":0.4},"prim":["triceps"],"sec":["front-delts"],"pText":"肱三头肌长头","sText":"三角肌前束","eq":"dumbbell"},"0129":{"weights":{"triceps":1.0,"chest":0.4,"front-delts":0.4},"prim":["triceps"],"sec":["front-delts","chest"],"pText":"肱三头肌长头","sText":"三角肌前束、胸大肌中束","eq":"chair_bench"},"2267":{"weights":{"quadriceps":1.0,"gluteal":1.0,"adductors":1.0,"hamstring":0.4},"prim":["quadriceps","gluteal","adductors"],"sec":["hamstring"],"pText":"股四头肌、臀大肌、大腿内收肌","sText":"腘绳肌（大腿后侧）","eq":"leg-press"},"8375":{"weights":{"quadriceps":1.0,"gluteal":1.0,"adductors":1.0,"hamstring":0.4},"prim":["quadriceps","gluteal","adductors"],"sec":["hamstring"],"pText":"股四头肌、臀大肌、大腿内收肌","sText":"腘绳肌（大腿后侧）","eq":"leg-press"},"5516":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"adductors":0.4},"prim":["quadriceps"],"sec":["gluteal","hamstring","adductors"],"pText":"股四头肌","sText":"臀大肌、腘绳肌（大腿后侧）、大腿内收肌","eq":"hack-squat"},"0770":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"calves":0.4},"prim":["quadriceps"],"sec":["gluteal","hamstring","calves"],"pText":"股四头肌","sText":"臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"smith"},"3593":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"adductors":0.4,"abs":0.4,"lower-back":0.4},"prim":["quadriceps"],"sec":["abs","lower-back","gluteal","hamstring","adductors"],"pText":"股四头肌","sText":"腹直肌（核心前侧）、下背竖脊肌、臀大肌、腘绳肌（大腿后侧）、大腿内收肌","eq":"barbell"},"0042":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"calves":0.4,"abs":0.4},"prim":["quadriceps"],"sec":["abs","gluteal","hamstring","calves"],"pText":"股四头肌","sText":"腹直肌（核心前侧）、臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"barbell"},"0413":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"calves":0.4},"prim":["quadriceps"],"sec":["gluteal","hamstring","calves"],"pText":"股四头肌","sText":"臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"dumbbell"},"1197":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"abs":0.4},"prim":["quadriceps"],"sec":["abs","gluteal","hamstring"],"pText":"股四头肌","sText":"腹直肌（核心前侧）、臀大肌、腘绳肌（大腿后侧）","eq":"bodyweight"},"1760":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"calves":0.4},"prim":["quadriceps"],"sec":["gluteal","hamstring","calves"],"pText":"股四头肌","sText":"臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"dumbbell"},"0599":{"weights":{"hamstring":1.0,"calves":0.4},"prim":["hamstring"],"sec":["calves"],"pText":"腘绳肌（大腿后侧）","sText":"小腿三头肌（腓肠肌/比目鱼肌）","eq":"leg-curl"},"0586":{"weights":{"hamstring":1.0,"calves":0.4},"prim":["hamstring"],"sec":["calves"],"pText":"腘绳肌（大腿后侧）","sText":"小腿三头肌（腓肠肌/比目鱼肌）","eq":"leg-curl"},"0585":{"weights":{"quadriceps":1.0,"hamstring":0.4},"prim":["quadriceps"],"sec":["hamstring"],"pText":"股四头肌","sText":"腘绳肌（大腿后侧）","eq":"leg-extension"},"0597":{"weights":{"gluteal":1.0},"prim":["gluteal"],"sec":[],"pText":"臀大肌","sText":"","eq":"hip-abduction"},"0598":{"weights":{"adductors":1.0,"hamstring":0.4,"gluteal":0.4},"prim":["adductors"],"sec":["gluteal","hamstring"],"pText":"大腿内收肌","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"hip-abduction"},"0168":{"weights":{"adductors":1.0,"gluteal":0.4,"quadriceps":0.4},"prim":["adductors"],"sec":["gluteal","quadriceps"],"pText":"大腿内收肌","sText":"臀大肌、股四头肌","eq":"cable"},"0145":{"weights":{"gluteal":1.0,"hamstring":0.4,"abs":0.4,"lower-back":0.4},"prim":["gluteal"],"sec":["abs","lower-back","hamstring"],"pText":"臀大肌","sText":"腹直肌（核心前侧）、下背竖脊肌、腘绳肌（大腿后侧）","eq":"bodyweight"},"1409":{"weights":{"gluteal":1.0,"hamstring":0.4,"lower-back":0.4},"prim":["gluteal"],"sec":["lower-back","hamstring"],"pText":"臀大肌","sText":"下背竖脊肌、腘绳肌（大腿后侧）","eq":"barbell"},"1060":{"weights":{"gluteal":1.0,"hamstring":0.4,"quadriceps":0.4,"abs":0.4},"prim":["gluteal"],"sec":["abs","quadriceps","hamstring"],"pText":"臀大肌","sText":"腹直肌（核心前侧）、股四头肌、腘绳肌（大腿后侧）","eq":"barbell"},"0228":{"weights":{"gluteal":1.0,"hamstring":0.4,"quadriceps":0.4},"prim":["gluteal"],"sec":["quadriceps","hamstring"],"pText":"臀大肌","sText":"股四头肌、腘绳肌（大腿后侧）","eq":"cable"},"2368":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"calves":0.4},"prim":["quadriceps"],"sec":["gluteal","hamstring","calves"],"pText":"股四头肌","sText":"臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"bodyweight"},"2960":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"adductors":0.4,"abs":0.4},"prim":["quadriceps"],"sec":["abs","gluteal","hamstring","adductors"],"pText":"股四头肌","sText":"腹直肌（核心前侧）、臀大肌、腘绳肌（大腿后侧）、大腿内收肌","eq":"dumbbell"},"0336":{"weights":{"gluteal":1.0,"quadriceps":0.4,"hamstring":0.4,"calves":0.4},"prim":["gluteal"],"sec":["quadriceps","hamstring","calves"],"pText":"臀大肌","sText":"股四头肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"dumbbell"},"1581":{"weights":{"gluteal":1.0,"quadriceps":0.4,"hamstring":0.4,"calves":0.4},"prim":["gluteal"],"sec":["quadriceps","hamstring","calves"],"pText":"臀大肌","sText":"股四头肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"bodyweight"},"1373":{"weights":{"calves":1.0},"prim":["calves"],"sec":[],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"","eq":"calf-raise"},"0594":{"weights":{"calves":1.0},"prim":["calves"],"sec":[],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"","eq":"calf-raise"},"0605":{"weights":{"calves":1.0},"prim":["calves"],"sec":[],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"","eq":"calf-raise"},"0463":{"weights":{"abs":1.0,"front-delts":0.4,"gluteal":0.4},"prim":["abs"],"sec":["front-delts","gluteal"],"pText":"腹直肌（核心前侧）","sText":"三角肌前束、臀大肌","eq":"bodyweight"},"0274":{"weights":{"abs":1.0,"hip-flexors":0.4},"prim":["abs"],"sec":["hip-flexors"],"pText":"腹直肌（核心前侧）","sText":"髋屈肌（髂腰肌）","eq":"bodyweight"},"1452":{"weights":{"abs":1.0,"obliques":0.4},"prim":["abs"],"sec":["obliques"],"pText":"腹直肌（核心前侧）","sText":"腹斜肌","eq":"ab-machine"},"0175":{"weights":{"abs":1.0,"obliques":0.4},"prim":["abs"],"sec":["obliques"],"pText":"腹直肌（核心前侧）","sText":"腹斜肌","eq":"cable"},"0276":{"weights":{"abs":1.0,"hip-flexors":0.4,"lower-back":0.4},"prim":["abs"],"sec":["lower-back","hip-flexors"],"pText":"腹直肌（核心前侧）","sText":"下背竖脊肌、髋屈肌（髂腰肌）","eq":"bodyweight"},"0872":{"weights":{"abs":1.0,"hip-flexors":0.4},"prim":["abs"],"sec":["hip-flexors"],"pText":"腹直肌（核心前侧）","sText":"髋屈肌（髂腰肌）","eq":"bodyweight"},"0472":{"weights":{"abs":1.0,"hip-flexors":0.4},"prim":["abs"],"sec":["hip-flexors"],"pText":"腹直肌（核心前侧）","sText":"髋屈肌（髂腰肌）","eq":"pullup_bar"},"0484":{"weights":{"abs":1.0,"gluteal":0.4,"hamstring":0.4},"prim":["abs"],"sec":["gluteal","hamstring"],"pText":"腹直肌（核心前侧）","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"bodyweight"},"0570":{"weights":{"abs":1.0,"hip-flexors":0.4,"lower-back":0.4},"prim":["abs"],"sec":["lower-back","hip-flexors"],"pText":"腹直肌（核心前侧）","sText":"下背竖脊肌、髋屈肌（髂腰肌）","eq":"bodyweight"},"0687":{"weights":{"obliques":1.0,"abs":0.4},"prim":["obliques"],"sec":["abs"],"pText":"腹斜肌","sText":"腹直肌（核心前侧）","eq":"bodyweight"},"0635":{"weights":{"obliques":1.0,"abs":0.4},"prim":["obliques"],"sec":["abs"],"pText":"腹斜肌","sText":"腹直肌（核心前侧）","eq":"bodyweight"},"1202":{"weights":{"abs":1.0,"obliques":0.4,"front-delts":0.4},"prim":["abs"],"sec":["front-delts","obliques"],"pText":"腹直肌（核心前侧）","sText":"三角肌前束、腹斜肌","eq":"cable"},"0630":{"weights":{"abs":1.0,"rear-delts":0.4,"triceps":0.4},"prim":["abs"],"sec":["rear-delts","triceps"],"pText":"心肺耐力为主 · 动用：腹直肌（核心前侧）","sText":"三角肌后束、肱三头肌","eq":"bodyweight"},"0003":{"weights":{"abs":1.0,"hip-flexors":0.4},"prim":["abs"],"sec":["hip-flexors"],"pText":"腹直肌（核心前侧）","sText":"髋屈肌（髂腰肌）","eq":"bodyweight"},"2269":{"weights":{"abs":1.0,"front-delts":0.4},"prim":["abs"],"sec":["front-delts"],"pText":"腹直肌（核心前侧）","sText":"三角肌前束","eq":"ab_wheel"},"3666":{"weights":{"quadriceps":0.4,"hamstring":0.4,"calves":0.4,"abs":0.4},"prim":["quadriceps","calves","abs"],"sec":["hamstring"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）","sText":"腘绳肌（大腿后侧）","eq":"treadmill"},"2259":{"weights":{"quadriceps":0.4,"hamstring":0.4,"calves":0.4,"abs":0.4},"prim":["quadriceps","calves","abs"],"sec":["hamstring"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）","sText":"腘绳肌（大腿后侧）","eq":"treadmill"},"2197":{"weights":{"calves":0.4,"quadriceps":0.4,"hamstring":0.4,"gluteal":0.4,"abs":0.4},"prim":["quadriceps","calves","abs"],"sec":["gluteal","hamstring"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"treadmill"},"2141":{"weights":{"quadriceps":0.4,"hamstring":0.4,"gluteal":0.4,"calves":0.4,"abs":0.4},"prim":["quadriceps","calves","abs"],"sec":["gluteal","hamstring"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"elliptical"},"2279":{"weights":{"quadriceps":1.0,"hamstring":0.4,"gluteal":0.4},"prim":["quadriceps"],"sec":["gluteal","hamstring"],"pText":"心肺耐力为主 · 动用：股四头肌","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"bike"},"1161":{"weights":{"lats":1.0,"quadriceps":0.4,"hamstring":0.4,"abs":0.4,"upper-back":1.0},"prim":["lats","upper-back"],"sec":["abs","quadriceps","hamstring"],"pText":"心肺耐力为主 · 动用：背阔肌、上背肌群（菱形肌/斜方中下束）","sText":"腹直肌（核心前侧）、股四头肌、腘绳肌（大腿后侧）","eq":"rower"},"3094":{"weights":{"calves":0.4,"front-delts":0.4,"gluteal":0.4,"hip-flexors":0.4,"quadriceps":1.0},"prim":["quadriceps","calves","gluteal"],"sec":["front-delts","hip-flexors"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、臀大肌","sText":"三角肌前束、髋屈肌（髂腰肌）","eq":"bodyweight"},"1160":{"weights":{"quadriceps":1.0,"hamstring":0.4,"calves":0.4,"front-delts":0.4,"chest":0.4,"gluteal":0.4},"prim":["quadriceps","calves","gluteal"],"sec":["front-delts","chest","hamstring"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、臀大肌","sText":"三角肌前束、胸大肌中束、腘绳肌（大腿后侧）","eq":"bodyweight"},"3556":{"weights":{"quadriceps":1.0,"hip-flexors":0.4,"calves":0.4,"abs":0.4},"prim":["quadriceps"],"sec":["abs","hip-flexors","calves"],"pText":"心肺耐力为主 · 动用：股四头肌","sText":"腹直肌（核心前侧）、髋屈肌（髂腰肌）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"bodyweight"},"3037":{"weights":{"hamstring":1.0,"calves":0.4,"quadriceps":0.4,"gluteal":0.4,"hip-flexors":0.4},"prim":["hamstring"],"sec":["gluteal","quadriceps","hip-flexors","calves"],"pText":"心肺耐力为主 · 动用：腘绳肌（大腿后侧）","sText":"臀大肌、股四头肌、髋屈肌（髂腰肌）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"bodyweight"},"1354":{"weights":{"upper-back":1.0,"front-delts":0.4,"abs":1.0},"prim":["abs"],"sec":["front-delts","upper-back"],"pText":"心肺耐力为主 · 动用：腹直肌（核心前侧）","sText":"三角肌前束、上背肌群（菱形肌/斜方中下束）","eq":"medicine_ball"},"1302":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"medicine_ball"},"0514":{"weights":{"quadriceps":1.0,"gluteal":1.0,"hamstring":0.4,"calves":0.4},"prim":["quadriceps","gluteal"],"sec":["hamstring","calves"],"pText":"心肺耐力为主 · 动用：股四头肌、臀大肌","sText":"腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"bodyweight"},"2612":{"weights":{"calves":1.0,"quadriceps":0.4,"hamstring":0.4,"gluteal":0.4},"prim":["calves"],"sec":["gluteal","quadriceps","hamstring"],"pText":"心肺耐力为主 · 动用：小腿三头肌（腓肠肌/比目鱼肌）","sText":"臀大肌、股四头肌、腘绳肌（大腿后侧）","eq":"jump_rope"},"4633":{"weights":{"hip-flexors":1.0,"gluteal":1.0,"hamstring":0.4,"upper-back":0.4,"obliques":0.4},"prim":["hip-flexors","gluteal"],"sec":["upper-back","obliques","hamstring"],"pText":"髋屈肌（髂腰肌）、臀大肌","sText":"上背肌群（菱形肌/斜方中下束）、腹斜肌、腘绳肌（大腿后侧）","eq":"stretch_mat"},"3905":{"weights":{"side-delts":1.0,"rear-delts":0.4,"trapezius":0.4,"upper-back":0.4},"prim":["side-delts"],"sec":["trapezius","rear-delts","upper-back"],"pText":"三角肌中束","sText":"斜方肌、三角肌后束、上背肌群（菱形肌/斜方中下束）","eq":"stretch_mat"},"1051":{"weights":{"lower-back":1.0,"upper-back":0.4,"abs":0.4},"prim":["lower-back"],"sec":["upper-back","abs"],"pText":"下背竖脊肌","sText":"上背肌群（菱形肌/斜方中下束）、腹直肌（核心前侧）","eq":"stretch_mat"},"1167":{"weights":{"chest":1.0,"front-delts":0.4,"triceps":0.4},"prim":["chest"],"sec":["front-delts","triceps"],"pText":"胸大肌中束","sText":"三角肌前束、肱三头肌","eq":"stretch_mat"},"4671":{"weights":{"lats":1.0,"upper-back":1.0,"obliques":0.4,"front-delts":0.4},"prim":["lats","upper-back"],"sec":["front-delts","obliques"],"pText":"背阔肌、上背肌群（菱形肌/斜方中下束）","sText":"三角肌前束、腹斜肌","eq":"stretch_mat"},"1511":{"weights":{"hamstring":1.0,"gluteal":0.4},"prim":["hamstring"],"sec":["gluteal"],"pText":"腘绳肌（大腿后侧）","sText":"臀大肌","eq":"stretch_mat"},"0560":{"weights":{"hip-flexors":1.0,"quadriceps":0.4,"gluteal":0.4},"prim":["hip-flexors"],"sec":["gluteal","quadriceps"],"pText":"髋屈肌（髂腰肌）","sText":"臀大肌、股四头肌","eq":"stretch_mat"},"6292":{"weights":{"adductors":1.0,"hip-flexors":1.0,"gluteal":1.0},"prim":["adductors","hip-flexors","gluteal"],"sec":[],"pText":"大腿内收肌、髋屈肌（髂腰肌）、臀大肌","sText":"","eq":"stretch_mat"},"1377":{"weights":{"calves":1.0,"hamstring":0.4},"prim":["calves"],"sec":["hamstring"],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"腘绳肌（大腿后侧）","eq":"wall_door"},"1503":{"weights":{"upper-back":1.0,"rear-delts":0.4,"trapezius":0.4},"prim":["upper-back"],"sec":["trapezius","rear-delts"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"斜方肌、三角肌后束","eq":"band"},"3436":{"weights":{"lower-back":1.0,"gluteal":0.4,"hamstring":0.4,"rear-delts":0.4},"prim":["lower-back"],"sec":["rear-delts","gluteal","hamstring"],"pText":"下背竖脊肌","sText":"三角肌后束、臀大肌、腘绳肌（大腿后侧）","eq":"bodyweight"},"0945":{"weights":{"lower-back":1.0,"lats":1.0,"gluteal":0.4,"front-delts":0.4},"prim":["lower-back","lats"],"sec":["front-delts","gluteal"],"pText":"下背竖脊肌、背阔肌","sText":"三角肌前束、臀大肌","eq":"stretch_mat"},"10462":{"weights":{"hamstring":1.0,"calves":1.0,"lower-back":0.4},"prim":["hamstring","calves"],"sec":["lower-back"],"pText":"腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","sText":"下背竖脊肌","eq":"chair_bench"},"1059":{"weights":{"quadriceps":1.0,"hip-flexors":0.4,"gluteal":0.4},"prim":["quadriceps"],"sec":["gluteal","hip-flexors"],"pText":"股四头肌","sText":"臀大肌、髋屈肌（髂腰肌）","eq":"stretch_mat"},"1056":{"weights":{"gluteal":1.0,"hamstring":0.4,"lower-back":0.4},"prim":["gluteal"],"sec":["lower-back","hamstring"],"pText":"臀大肌","sText":"下背竖脊肌、腘绳肌（大腿后侧）","eq":"stretch_mat"},"2567":{"weights":{"gluteal":1.0,"hamstring":0.4},"prim":["gluteal"],"sec":["hamstring"],"pText":"臀大肌","sText":"腘绳肌（大腿后侧）","eq":"stretch_mat"},"0643":{"weights":{"triceps":1.0,"front-delts":0.4},"prim":["triceps"],"sec":["front-delts"],"pText":"肱三头肌长头","sText":"三角肌前束","eq":"stretch_mat"},"1980":{"weights":{"rear-delts":1.0,"front-delts":0.4,"upper-back":0.4},"prim":["rear-delts"],"sec":["front-delts","upper-back"],"pText":"三角肌后束","sText":"三角肌前束、上背肌群（菱形肌/斜方中下束）","eq":"stretch_mat"},"0713":{"weights":{"trapezius":1.0},"prim":["trapezius"],"sec":[],"pText":"斜方肌","sText":"","eq":"stretch_mat"},"1169":{"weights":{"adductors":1.0,"hip-flexors":1.0,"gluteal":1.0},"prim":["adductors","hip-flexors","gluteal"],"sec":[],"pText":"大腿内收肌、髋屈肌（髂腰肌）、臀大肌","sText":"","eq":"stretch_mat"},"1362":{"weights":{"lower-back":1.0,"gluteal":0.4,"hamstring":0.4},"prim":["lower-back"],"sec":["gluteal","hamstring"],"pText":"下背竖脊肌","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"stretch_mat"},"5904":{"weights":{"rear-delts":1.0,"upper-back":0.4,"front-delts":0.4},"prim":["rear-delts"],"sec":["front-delts","upper-back"],"pText":"三角肌后束","sText":"三角肌前束、上背肌群（菱形肌/斜方中下束）","eq":"stretch_mat"},"7553":{"weights":{"front-delts":1.0,"chest":0.4,"biceps":0.4},"prim":["front-delts"],"sec":["chest","biceps"],"pText":"三角肌前束","sText":"胸大肌中束、肱二头肌","eq":"wall_door"},"9653":{"weights":{"obliques":1.0,"abs":0.4,"front-delts":0.4,"lower-back":0.4},"prim":["obliques"],"sec":["front-delts","abs","lower-back"],"pText":"腹斜肌","sText":"三角肌前束、腹直肌（核心前侧）、下背竖脊肌","eq":"stretch_mat"},"3502":{"weights":{"hamstring":1.0,"hip-flexors":1.0,"gluteal":1.0,"adductors":0.4,"abs":0.4},"prim":["hamstring","hip-flexors","gluteal"],"sec":["abs","adductors"],"pText":"腘绳肌（大腿后侧）、髋屈肌（髂腰肌）、臀大肌","sText":"腹直肌（核心前侧）、大腿内收肌","eq":"stretch_mat"},"2311":{"weights":{"quadriceps":1.0,"hamstring":0.4,"gluteal":1.0,"calves":0.4},"prim":["quadriceps","gluteal"],"sec":["hamstring","calves"],"pText":"心肺耐力为主 · 动用：股四头肌、臀大肌","sText":"腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","eq":"stair_machine"},"0938":{"weights":{"quadriceps":0.4,"gluteal":0.4,"calves":0.4,"abs":0.4},"prim":["quadriceps","calves","abs"],"sec":["gluteal"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）","sText":"臀大肌","eq":"stepper"},"2142":{"weights":{"triceps":0.4,"front-delts":0.4,"forearm":0.4,"lats":1.0,"abs":1.0},"prim":["lats","abs"],"sec":["front-delts","triceps","forearm"],"pText":"心肺耐力为主 · 动用：背阔肌、腹直肌（核心前侧）","sText":"三角肌前束、肱三头肌、前臂肌群","eq":"skierg"},"3009":{"weights":{"quadriceps":1.0,"gluteal":0.4,"hamstring":0.4,"calves":0.4,"abs":0.4},"prim":["quadriceps","calves","abs"],"sec":["gluteal","hamstring"],"pText":"心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"stairs"},"3566":{"weights":{"upper-back":1.0,"trapezius":0.4,"lats":0.4},"prim":["upper-back"],"sec":["trapezius","lats"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"斜方肌、背阔肌","eq":"foam_roller"},"2949":{"weights":{"lats":1.0,"upper-back":0.4,"front-delts":0.4,"triceps":0.4},"prim":["lats"],"sec":["front-delts","upper-back","triceps"],"pText":"背阔肌","sText":"三角肌前束、上背肌群（菱形肌/斜方中下束）、肱三头肌","eq":"foam_roller"},"5390":{"weights":{"gluteal":1.0,"hamstring":0.4,"hip-flexors":0.4},"prim":["gluteal"],"sec":["hamstring","hip-flexors"],"pText":"臀大肌","sText":"腘绳肌（大腿后侧）、髋屈肌（髂腰肌）","eq":"foam_roller"},"5393":{"weights":{"quadriceps":1.0,"hip-flexors":0.4},"prim":["quadriceps"],"sec":["hip-flexors"],"pText":"股四头肌","sText":"髋屈肌（髂腰肌）","eq":"foam_roller"},"5392":{"weights":{"hamstring":1.0,"gluteal":0.4,"calves":0.4},"prim":["hamstring"],"sec":["gluteal","calves"],"pText":"腘绳肌（大腿后侧）","sText":"臀大肌、小腿三头肌（腓肠肌/比目鱼肌）","eq":"foam_roller"},"5397":{"weights":{"calves":1.0,"tibialis":0.4},"prim":["calves"],"sec":["tibialis"],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"胫骨前肌","eq":"foam_roller"},"11572":{"weights":{"lower-back":1.0,"upper-back":0.4,"abs":0.4},"prim":["lower-back"],"sec":["upper-back","abs"],"pText":"下背竖脊肌","sText":"上背肌群（菱形肌/斜方中下束）、腹直肌（核心前侧）","eq":"foam_roller"},"4509":{"weights":{"trapezius":1.0},"prim":["trapezius"],"sec":[],"pText":"斜方肌","sText":"","eq":"stretch_mat"},"6765":{"weights":{"trapezius":1.0},"prim":["trapezius"],"sec":[],"pText":"斜方肌","sText":"","eq":"stretch_mat"},"1791":{"weights":{"trapezius":1.0},"prim":["trapezius"],"sec":[],"pText":"斜方肌","sText":"","eq":"chair_bench"},"1832":{"weights":{"trapezius":1.0},"prim":["trapezius"],"sec":[],"pText":"斜方肌","sText":"","eq":"stretch_mat"},"1850":{"weights":{"forearm":1.0},"prim":["forearm"],"sec":[],"pText":"前臂肌群","sText":"","eq":"stretch_mat"},"11383":{"weights":{"forearm":1.0},"prim":["forearm"],"sec":[],"pText":"前臂肌群","sText":"","eq":"stretch_mat"},"1781":{"weights":{"chest":1.0,"front-delts":0.4},"prim":["chest"],"sec":["front-delts"],"pText":"胸大肌中束","sText":"三角肌前束","eq":"wall_door"},"1782":{"weights":{"chest":1.0,"front-delts":1.0},"prim":["chest","front-delts"],"sec":[],"pText":"胸大肌中束、三角肌前束","sText":"","eq":"stretch_mat"},"1787":{"weights":{"chest":1.0,"front-delts":0.4},"prim":["chest"],"sec":["front-delts"],"pText":"胸大肌中束","sText":"三角肌前束","eq":"stretch_mat"},"1365":{"weights":{"upper-back":1.0,"front-delts":0.4},"prim":["upper-back"],"sec":["front-delts"],"pText":"上背肌群（菱形肌/斜方中下束）","sText":"三角肌前束","eq":"stretch_mat"},"0794":{"weights":{"obliques":1.0,"lats":1.0,"side-delts":0.4},"prim":["obliques","lats"],"sec":["side-delts"],"pText":"腹斜肌、背阔肌","sText":"三角肌中束","eq":"stretch_mat"},"1346":{"weights":{"lats":1.0,"lower-back":1.0,"front-delts":0.4,"triceps":0.4},"prim":["lats","lower-back"],"sec":["front-delts","triceps"],"pText":"背阔肌、下背竖脊肌","sText":"三角肌前束、肱三头肌","eq":"stretch_mat"},"1052":{"weights":{"lats":1.0,"upper-back":0.4,"front-delts":0.4,"lower-back":0.4},"prim":["lats"],"sec":["front-delts","upper-back","lower-back"],"pText":"背阔肌","sText":"三角肌前束、上背肌群（菱形肌/斜方中下束）、下背竖脊肌","eq":"pullup_bar"},"4601":{"weights":{"lats":1.0,"upper-back":0.4,"obliques":0.4,"front-delts":0.4,"chest":0.4},"prim":["lats"],"sec":["front-delts","chest","upper-back","obliques"],"pText":"背阔肌","sText":"三角肌前束、胸大肌中束、上背肌群（菱形肌/斜方中下束）、腹斜肌","eq":"stretch_mat"},"1491":{"weights":{"lower-back":1.0,"obliques":1.0,"gluteal":0.4,"chest":0.4},"prim":["lower-back","obliques"],"sec":["chest","gluteal"],"pText":"下背竖脊肌、腹斜肌","sText":"胸大肌中束、臀大肌","eq":"stretch_mat"},"3243":{"weights":{"lower-back":1.0,"gluteal":0.4,"hamstring":0.4},"prim":["lower-back"],"sec":["gluteal","hamstring"],"pText":"下背竖脊肌","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"stretch_mat"},"1902":{"weights":{"adductors":1.0,"hamstring":1.0},"prim":["adductors","hamstring"],"sec":[],"pText":"大腿内收肌、腘绳肌（大腿后侧）","sText":"","eq":"stretch_mat"},"4557":{"weights":{"quadriceps":1.0,"hip-flexors":0.4,"gluteal":0.4},"prim":["quadriceps"],"sec":["gluteal","hip-flexors"],"pText":"股四头肌","sText":"臀大肌、髋屈肌（髂腰肌）","eq":"chair_bench"},"1943":{"weights":{"gluteal":1.0,"hip-flexors":0.4,"lower-back":0.4},"prim":["gluteal"],"sec":["lower-back","hip-flexors"],"pText":"臀大肌","sText":"下背竖脊肌、髋屈肌（髂腰肌）","eq":"stretch_mat"},"0692":{"weights":{"hamstring":1.0,"calves":0.4,"lower-back":0.4},"prim":["hamstring"],"sec":["lower-back","calves"],"pText":"腘绳肌（大腿后侧）","sText":"下背竖脊肌、小腿三头肌（腓肠肌/比目鱼肌）","eq":"stretch_mat"},"0789":{"weights":{"hamstring":1.0,"calves":1.0,"lower-back":0.4},"prim":["hamstring","calves"],"sec":["lower-back"],"pText":"腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","sText":"下背竖脊肌","eq":"stretch_mat"},"1916":{"weights":{"hamstring":1.0,"calves":0.4,"lower-back":0.4},"prim":["hamstring"],"sec":["lower-back","calves"],"pText":"腘绳肌（大腿后侧）","sText":"下背竖脊肌、小腿三头肌（腓肠肌/比目鱼肌）","eq":"stretch_mat"},"1576":{"weights":{"hamstring":1.0,"calves":1.0,"gluteal":0.4},"prim":["hamstring","calves"],"sec":["gluteal"],"pText":"腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）","sText":"臀大肌","eq":"stretch_mat"},"1512":{"weights":{"quadriceps":1.0,"hamstring":0.4,"gluteal":0.4},"prim":["quadriceps"],"sec":["gluteal","hamstring"],"pText":"股四头肌","sText":"臀大肌、腘绳肌（大腿后侧）","eq":"stretch_mat"},"0613":{"weights":{"quadriceps":1.0,"hamstring":0.4},"prim":["quadriceps"],"sec":["hamstring"],"pText":"股四头肌","sText":"腘绳肌（大腿后侧）","eq":"stretch_mat"},"1390":{"weights":{"calves":1.0,"hamstring":0.4},"prim":["calves"],"sec":["hamstring"],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"腘绳肌（大腿后侧）","eq":"chair_bench"},"11649":{"weights":{"calves":1.0},"prim":["calves"],"sec":[],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"","eq":"wall_door"},"1925":{"weights":{"calves":1.0},"prim":["calves"],"sec":[],"pText":"小腿三头肌（腓肠肌/比目鱼肌）","sText":"","eq":"stairs"}}}
+{
+  "muscles": [
+    {
+      "slug": "trapezius",
+      "name": "斜方肌",
+      "short": "斜方肌",
+      "group": "back",
+      "desc": "位于颈肩后侧，负责耸肩、提拉肩胛与稳定肩颈；练背和侧平举时常协同参与。"
+    },
+    {
+      "slug": "front-delts",
+      "name": "三角肌前束",
+      "short": "肩前束",
+      "group": "shoulders",
+      "desc": "肩膀前侧，负责把手臂向前推起（推举、前平举主练），推胸时也大量协同发力。"
+    },
+    {
+      "slug": "side-delts",
+      "name": "三角肌中束",
+      "short": "肩中束",
+      "group": "shoulders",
+      "desc": "肩膀外侧，决定肩宽和「直角肩」轮廓的关键肌群，哑铃/绳索侧平举是最经典动作。"
+    },
+    {
+      "slug": "rear-delts",
+      "name": "三角肌后束",
+      "short": "肩后束",
+      "group": "shoulders",
+      "desc": "肩膀后侧，负责水平外展和外旋；面拉、反向飞鸟主练，能改善圆肩体态、平衡推胸训练。"
+    },
+    {
+      "slug": "chest",
+      "name": "胸大肌",
+      "short": "胸大肌",
+      "group": "chest",
+      "desc": "胸部主要大肌群，负责手臂向内夹合与向前推；含上束（锁骨部）、中束与下束。"
+    },
+    {
+      "slug": "lats",
+      "name": "背阔肌",
+      "short": "背阔肌",
+      "group": "back",
+      "desc": "背部面积最大的肌肉，从腋下延伸到腰侧，负责下拉与划船的拉背发力，打造倒三角背阔宽度。"
+    },
+    {
+      "slug": "upper-back",
+      "name": "上背肌群（菱形肌/斜方中下束）",
+      "short": "上背",
+      "group": "back",
+      "desc": "肩胛骨之间的菱形肌与中下斜方肌，负责把肩胛骨向脊柱夹紧（后缩），改善含胸圆肩。"
+    },
+    {
+      "slug": "serratus",
+      "name": "前锯肌",
+      "short": "前锯肌",
+      "group": "chest",
+      "desc": "肋骨侧面的锯齿状小肌群，负责肩胛前伸与贴紧胸廓，俯卧撑和出拳动作能刺激到。"
+    },
+    {
+      "slug": "biceps",
+      "name": "肱二头肌",
+      "short": "肱二头肌",
+      "group": "arms",
+      "desc": "大臂前侧，负责屈肘弯举与前臂旋后；哑铃弯举、引体和下拉都会用到它。"
+    },
+    {
+      "slug": "triceps",
+      "name": "肱三头肌",
+      "short": "肱三头肌",
+      "group": "arms",
+      "desc": "大臂后侧，负责伸直手肘（推伸），推胸推肩时协同发力，绳索下压与臂屈伸可单独强化。"
+    },
+    {
+      "slug": "forearm",
+      "name": "前臂肌群",
+      "short": "前臂",
+      "group": "arms",
+      "desc": "手腕与手指屈肌群，负责握力与手腕稳定；引体、硬拉、划船时握力都靠它。"
+    },
+    {
+      "slug": "abs",
+      "name": "腹直肌（核心前侧）",
+      "short": "腹直肌",
+      "group": "core",
+      "desc": "腹部正中浅层肌肉，负责躯干屈曲（卷腹）与抗伸展稳定（平板支撑），收紧保护腰椎。"
+    },
+    {
+      "slug": "obliques",
+      "name": "腹斜肌",
+      "short": "腹斜肌",
+      "group": "core",
+      "desc": "腰腹两侧的斜向肌肉，负责躯干旋转与侧屈（俄罗斯转体、侧桥），帮助收紧侧腰线条。"
+    },
+    {
+      "slug": "lower-back",
+      "name": "下背竖脊肌",
+      "short": "下背",
+      "group": "back",
+      "desc": "脊柱两侧的竖脊肌，负责腰背挺直与抗屈曲；硬拉、山羊挺身和俯身动作需要它稳定躯干。"
+    },
+    {
+      "slug": "gluteal",
+      "name": "臀大肌",
+      "short": "臀大肌",
+      "group": "legs",
+      "desc": "臀部最大肌肉，负责伸髋（把大腿向后顶/站起来），深蹲、臀桥、腿举后侧动力来源。"
+    },
+    {
+      "slug": "quadriceps",
+      "name": "股四头肌",
+      "short": "股四头肌",
+      "group": "legs",
+      "desc": "大腿前侧四头肌肉群，负责伸直膝盖与起身蹬地；深蹲、腿举、箭步蹲主练。"
+    },
+    {
+      "slug": "hamstring",
+      "name": "腘绳肌（大腿后侧）",
+      "short": "腘绳肌",
+      "group": "legs",
+      "desc": "大腿后侧肌群，负责屈膝与伸髋；硬拉类、腿弯举和臀桥后链训练主练，保护膝关节。"
+    },
+    {
+      "slug": "adductors",
+      "name": "大腿内收肌",
+      "short": "内收肌",
+      "group": "legs",
+      "desc": "大腿内侧肌群，负责把腿向内收拢；宽站距深蹲、夹腿器械与分腿动作都会练到。"
+    },
+    {
+      "slug": "hip-flexors",
+      "name": "髋屈肌（髂腰肌）",
+      "short": "髋屈肌",
+      "group": "legs",
+      "desc": "髋关节前侧深层肌肉，负责抬腿屈髋；抬膝、举腿和登山跑用到，久坐容易紧张需常拉伸。"
+    },
+    {
+      "slug": "calves",
+      "name": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "short": "小腿",
+      "group": "legs",
+      "desc": "小腿后侧，负责提踵踮脚与弹跳推进；站姿提踵和各类跑跳都会锻炼。"
+    },
+    {
+      "slug": "tibialis",
+      "name": "胫骨前肌",
+      "short": "胫前肌",
+      "group": "legs",
+      "desc": "小腿前侧，负责勾脚背（足背屈），跑跳落地缓冲与勾脚尖拉伸相关。"
+    }
+  ],
+  "groups": [
+    {
+      "id": "chest",
+      "name": "胸部",
+      "muscles": [
+        "chest",
+        "serratus"
+      ]
+    },
+    {
+      "id": "back",
+      "name": "背部",
+      "muscles": [
+        "lats",
+        "upper-back",
+        "lower-back",
+        "trapezius"
+      ]
+    },
+    {
+      "id": "shoulders",
+      "name": "肩部",
+      "muscles": [
+        "front-delts",
+        "side-delts",
+        "rear-delts"
+      ]
+    },
+    {
+      "id": "arms",
+      "name": "手臂",
+      "muscles": [
+        "biceps",
+        "triceps",
+        "forearm"
+      ]
+    },
+    {
+      "id": "core",
+      "name": "核心",
+      "muscles": [
+        "abs",
+        "obliques"
+      ]
+    },
+    {
+      "id": "legs",
+      "name": "臀腿",
+      "muscles": [
+        "gluteal",
+        "quadriceps",
+        "hamstring",
+        "adductors",
+        "hip-flexors",
+        "calves",
+        "tibialis"
+      ]
+    }
+  ],
+  "equipment": [
+    {
+      "key": "chest-press",
+      "name": "坐姿推胸训练器",
+      "icon": "press_machine",
+      "desc": "健身房常见的插片式坐姿推胸机，座椅配靠背、胸前双把手或推臂，配重插销调节重量。",
+      "tips": [
+        "调座椅高度让把手对准胸口中部（乳头连线高度）",
+        "后背与臀部全程贴紧靠垫，手腕保持中立不后折",
+        "推起时呼气，还原到肘部微屈不锁死、配重片不相撞"
+      ],
+      "why": "固定轨迹减少了平衡负担，新手容易找到胸大肌发力感；同时前三角肌和肱三头肌协同发力。",
+      "caution": "最常见错误是耸肩含胸或肘部张得过开（与肩平齐），建议肘部与躯干约呈 45~75°。"
+    },
+    {
+      "key": "pec-deck",
+      "name": "蝴蝶机 / 夹胸飞鸟机",
+      "icon": "pec_deck",
+      "desc": "坐姿双摆臂（蝴蝶臂或肘垫）带胸垫靠背的插片器械，通过开合臂模拟抱树环抱动作。",
+      "tips": [
+        "调座椅高度让把手/肘垫与肩关节同高",
+        "肩胛骨收紧贴紧靠垫，肘部保持微屈角度固定不变",
+        "想象用大臂内侧往胸前抱拢，在顶点停 1 秒感受挤压"
+      ],
+      "why": "固定弧线轨迹把张力集中在胸大肌的向心夹合收缩上，三头肌几乎不参与推伸，胸部孤立刺激很强。",
+      "caution": "放回时手不要张得太开超过肩关节拉伸极限；面拉反向飞鸟变式则调把手练三角肌后束。"
+    },
+    {
+      "key": "shoulder-press",
+      "name": "坐姿器械推肩机",
+      "icon": "shoulder_press_machine",
+      "desc": "带靠背与头部护垫的坐姿推举器械，双手握住肩部高度把手向上推举配重。",
+      "tips": [
+        "座椅调至把手起点在耳朵/下巴同一水平高度",
+        "臀部贴紧靠背，腰不要过度拱起离垫",
+        "向上推至头顶前上方，肘部不要完全锁死超伸"
+      ],
+      "why": "固定轨道引导垂直推举路径，稳定刺激三角肌前束与整体肩部力量，中束和后束小幅协同。",
+      "caution": "肩关节有弹响或疼痛时把起点位置调高、缩小动作行程，不要忍痛硬推。"
+    },
+    {
+      "key": "lateral-raise",
+      "name": "器械侧平举机",
+      "icon": "lateral_raise_machine",
+      "desc": "坐姿侧平举固定器械（带肘部护垫或把手），向外向上展开手臂训练肩外侧。",
+      "tips": [
+        "坐稳调紧靠背，把肘垫调到上臂外侧贴合位置",
+        "沉肩锁住斜方肌上束，想象用肘部去「顶」向天花板",
+        "举到手臂与肩同高即可，缓慢下落控制 2~3 秒"
+      ],
+      "why": "相比哑铃侧平举，器械在最低点（手臂垂下时）依然保持持续张力，对三角肌中束刺激更连贯。",
+      "caution": "忌讳用手腕猛甩借力；宁可轻重量做到不耸肩，也不要为了举高把斜方肌练得又酸又紧。"
+    },
+    {
+      "key": "lat-pulldown",
+      "name": "高位下拉训练器",
+      "icon": "pulldown",
+      "desc": "龙门架式坐姿高位下拉机，带大腿压垫固定座位、长横杆（宽握/窄握/V把）与插片配重。",
+      "tips": [
+        "先把大腿压垫调到紧贴大腿上方（下拉时身体不往上飘）",
+        "宽握约 1.5 倍肩宽，先沉肩收肩胛再屈肘下拉",
+        "拉杆往锁骨上方拉，躯干稍后仰约 10° 不猛仰甩动"
+      ],
+      "why": "垂直向下的拉力轨迹主要刺激背阔肌（决定背部宽度），同时肱二头肌与上背肌群协同发力。",
+      "caution": "大忌是用手臂硬拽、身体前后甩动，或者拉到颈后（伤颈椎与肩关节），一律拉到胸前锁骨位置。"
+    },
+    {
+      "key": "seated-row",
+      "name": "坐姿划船训练器",
+      "icon": "row_machine",
+      "desc": "坐姿带脚踏板的水平划船器械（绳索配重或固定杠杆），双手握横把/V把向腹部拉。",
+      "tips": [
+        "双脚踩稳脚踏，膝盖微屈不锁死，腰背挺直坐正",
+        "先肩胛后缩带动手肘后拉，拉到肚脐/下肋位置",
+        "回放时让肩胛自然前伸但腰背不跟着弓下去"
+      ],
+      "why": "水平向后的拉曳轨迹主要刺激背阔肌、菱形肌与斜方肌中束，同时锻炼肱二头肌和核心抗屈伸稳定。",
+      "caution": "不要耸肩缩脖子，也不要用下背前后猛晃借力；感受肩胛骨往裤兜方向夹紧。"
+    },
+    {
+      "key": "leg-press",
+      "name": "坐姿腿举机（45°/水平）",
+      "icon": "leg_press",
+      "desc": "斜向滑轨或水平推蹬平台的大型下肢器械，人躺/坐在靠背座上双脚蹬踏板推动配重 sled。",
+      "tips": [
+        "坐好后腰臀紧贴靠背，不可让下背离座翘起",
+        "双脚与肩同宽踩踏板中下部，脚尖自然外展约 15~30°",
+        "屈膝下落至大腿靠近胸口但臀部仍贴紧坐垫，用脚跟蹬起不锁膝"
+      ],
+      "why": "滑轨固定了运动平面，不需要核心大幅平衡，能安全上大重量刺激股四头肌与臀大肌。",
+      "caution": "最常见的严重错误是下得太深导致骨盆后倾（屁股眨眼/腰椎卷动），一旦出现就立刻缩小下放深度。"
+    },
+    {
+      "key": "hack-squat",
+      "name": "哈克深蹲机",
+      "icon": "leg_press",
+      "desc": "45° 斜向轨道背负式深蹲机（肩垫扛在肩上）或反向哈克，模拟带导轨的深蹲。",
+      "tips": [
+        "肩膀抵实肩垫，双脚站在踏板中上段略宽于肩",
+        "下蹲时膝盖顺着脚尖方向打开，臀肌大腿后侧发力",
+        "底部臀部不离开肩垫、下背不弓起，蹬起时膝盖不内扣"
+      ],
+      "why": "导轨分担平衡压力，既能上大重量刺激股四头肌，又允许较深下蹲幅度强化臀大肌。",
+      "caution": "站距太靠前会过度压膝盖，太靠后会往前栽；下背始终保持贴紧靠垫。"
+    },
+    {
+      "key": "leg-curl",
+      "name": "腿弯举机（腘绳肌）",
+      "icon": "leg_curl_machine",
+      "desc": "坐姿或俯卧的膝关节屈曲专用器械，配重通过脚踝后方的滚垫带动弯举。",
+      "tips": [
+        "坐姿款把大腿压垫压紧，膝关节轴心与器械转轴对齐",
+        "脚踝勾紧滚垫，用大腿后侧发力把滚垫往臀部勾",
+        "顶峰夹紧停 1 秒，慢慢回放到底部不砸片"
+      ],
+      "why": "固定膝关节角度的孤立屈曲动作，精准强化股二头肌等腘绳肌（大腿后侧），弥补深蹲类动作后侧刺激不足。",
+      "caution": "骨盆不要跟着往上抬，脚尖微勾（背屈）通常能减少小腿抽筋。"
+    },
+    {
+      "key": "leg-extension",
+      "name": "腿屈伸机（股四头肌）",
+      "icon": "leg_extension_machine",
+      "desc": "坐姿小腿伸直器械，脚踝前方滚垫推动配重，专门伸膝刺激大腿前侧。",
+      "tips": [
+        "调座椅让后背贴垫、膝弯对齐器械转轴中心",
+        "把脚踝滚垫放在小腿下端（脚踝上方几厘米处）",
+        "伸直腿到顶收紧大腿前侧 1 秒，缓慢放下不借惯性甩"
+      ],
+      "why": "纯伸膝轨迹对股四头肌的孤立刺激最直接，适合练前激活或练后补足大腿前侧训练量。",
+      "caution": "膝关节伤病或髌骨软化者慎用大重量深屈位；新手从轻重量高次数（12~15 次）起步。"
+    },
+    {
+      "key": "hip-abduction",
+      "name": "髋外展 / 内收训练器",
+      "icon": "abduction_machine",
+      "desc": "坐姿双腿外展（外展）或内夹（内收）器械，大腿外侧或内侧贴护垫开合。",
+      "tips": [
+        "调靠背角度坐稳，双手扶住两侧把手",
+        "外展时双膝匀速向外推开到底略停，缓慢合回不砸片",
+        "内收时双膝向内夹紧，全程骨盆保持中立不左右晃"
+      ],
+      "why": "孤立刺激臀中肌（髋外展）或大腿内侧内收肌群，改善膝内扣与下肢力线稳定。",
+      "caution": "不要用爆发力猛弹开双腿，更不要为了行程把臀部抬离座椅。"
+    },
+    {
+      "key": "calf-raise",
+      "name": "提踵机（小腿训练器）",
+      "icon": "calf_raise_machine",
+      "desc": "站姿或坐姿提踵器械（肩膀压垫或大腿压垫），前脚掌踩在踏板上踮脚提踵。",
+      "tips": [
+        "前脚掌踩稳踏板边缘，脚后跟悬空",
+        "把脚跟往下降到底感受小腿后侧充分拉伸",
+        "用脚趾根发力向上顶到最高处，顶峰停 1~2 秒"
+      ],
+      "why": "垂直提踵轨迹精准刺激腓肠肌（直腿）与比目鱼肌（屈膝坐姿款更针对比目鱼肌）。",
+      "caution": "行程比重量重要；大重量弹震式半提踵效果差还容易伤跟腱。"
+    },
+    {
+      "key": "biceps-curl",
+      "name": "二头弯举机 / 牧师凳",
+      "icon": "preacher_curl_machine",
+      "desc": "坐姿或站姿固定弯举器械（带肘垫或胸垫），双手握住把手做前臂弯举。",
+      "tips": [
+        "调座椅高度使上臂贴紧垫子、肘部对齐转轴",
+        "保持上臂固定不动，只弯曲肘部把把手弯向肩膀",
+        "顶峰挤压 1 秒，缓慢放下到手臂接近伸直"
+      ],
+      "why": "固定上臂避免了身体摆动借力，让肱二头肌持续承受孤立张力，容易建立收缩感。",
+      "caution": "手腕不要向后折（保持中立或微伸），下放时不要完全松掉让配重撞击。"
+    },
+    {
+      "key": "triceps-machine",
+      "name": "三头下压 / 臂屈伸器械",
+      "icon": "arm_machine",
+      "desc": "坐姿三头肌伸展器械或辅助双杠臂屈伸机（带跪垫），练大臂后侧推伸。",
+      "tips": [
+        "坐稳后背贴靠垫，上臂夹紧身体两侧固定不动",
+        "用肘部后侧发力把把手向下压直到手臂伸直",
+        "慢慢放回至上臂酸胀的位置，肘部不要向外张开"
+      ],
+      "why": "固定上臂的肘伸轨迹专注刺激肱三头肌，训练肌肉体积与推举动作的锁臂力量。",
+      "caution": "不要为了压更重而让肩膀往前耸或身体猛往下压；全程肩膀沉住。"
+    },
+    {
+      "key": "ab-machine",
+      "name": "腹肌卷腹训练器",
+      "icon": "ab_machine",
+      "desc": "坐姿卷腹或转体器械（胸垫/肩垫压住上半身），通过躯干前屈带动配重。",
+      "tips": [
+        "调座椅让腰椎靠紧靠背，胸口抵住胸垫",
+        "想象肋骨往骨盆方向卷（呼气收腹），不是单纯低头用脖子拉",
+        "卷到腹肌收紧停 1 秒，缓慢有控制地展开"
+      ],
+      "why": "给腹部卷屈动作提供可量化配重，稳定刺激腹直肌，避免徒手抱头卷腹伤颈椎。",
+      "caution": "不要把臀部往前滑去顶髋（变成练髋屈肌）；全程臀部坐稳在座位上。"
+    },
+    {
+      "key": "smith",
+      "name": "史密斯机（固定轨道杠铃）",
+      "icon": "smith_machine",
+      "desc": "两侧垂直或微斜固定钢轨上的杠铃杆，带多档安全挂钩卡槽，可在轨道任意位置卡钩锁定。",
+      "tips": [
+        "先空杆试推/蹲确认轨迹，卡钩转到开口处挂稳再卸保护",
+        "杠铃轨迹固定，身体站位要微调让杆落在关节正上方（深蹲脚微前站半个脚掌）",
+        "保护挂钩设在略低于最低点的位置，练力竭也不慌"
+      ],
+      "why": "钢轨固定了杠铃水平位移，特别适合一个人练卧推、深蹲、推肩时冲击重量或稳定控制。",
+      "caution": "因为轨迹被固定，若身体站位不对会让关节别扭受力；手腕保持中立，深蹲膝盖顺着脚尖方向走。"
+    },
+    {
+      "key": "cable",
+      "name": "龙门架绳索训练器",
+      "icon": "cable_machine",
+      "desc": "两侧带滑轮立柱、可调高度滑轮车与钢索的万能器械，可配 D 型把手、直杆、V 把、绳索头等配件。",
+      "tips": [
+        "按动作把滑轮调到高位（下压/下拉/飞鸟）、中位（划船/平拉）或低位（侧平举/弯举）",
+        "扣紧安全卡扣换把手，先站好位置再插销加重量",
+        "保持身体核心稳定，让钢索拉力始终沿肌肉收缩方向传导"
+      ],
+      "why": "绳索最大的优势是全程张力不断线、发力方向任意可调，特别适合练胸肌夹胸、肩袖面拉、三头下压等雕刻线条。",
+      "caution": "换重量后先确认插销完全插到底；回放时控制速度防止配重块猛烈撞击。"
+    },
+    {
+      "key": "barbell",
+      "name": "杠铃（配深蹲架/卧推架）",
+      "icon": "barbell",
+      "desc": "标准奥林匹克杠铃杆（通常空杆 20kg，女杆 15kg）配两侧杠铃片与保护架。",
+      "tips": [
+        "先确认空杆重量（商用健身房多为 20kg），装片时两边对称上片并用卡扣固定",
+        "深蹲起杆把杆压在斜方肌上部而非脖子上，后退 2~3 步站稳再下蹲",
+        "卧推躺下让眼睛位于杠铃正下方，出杆后移到肩关节正上方再下放"
+      ],
+      "why": "自由重量复合动作之王，调动全身协同肌群、核心稳定与大肌群整体力量，可精准按 2.5kg 微幅加重。",
+      "caution": "一个人练卧推尽量不要力竭到起不来；学会把杠铃放回卡槽，或者使用保护杠/史密斯机。"
+    },
+    {
+      "key": "dumbbell",
+      "name": "哑铃（配可调哑铃凳）",
+      "icon": "dumbbell",
+      "desc": "单个手持重量器械（2.5~50kg 不等），可搭配平凳、上斜凳或站姿训练胸肩背臂全身。",
+      "tips": [
+        "可调哑铃凳角度一般选 0°（平推）或 30° 左右（上斜），角度越高肩前束参与越多",
+        "拿起哑铃先用大腿借力顶起到胸口两侧（kick up），坐稳后再开始",
+        "下放时控制到胸部两侧或肩外侧拉伸位，上推在肩关节上方不撞击哑铃"
+      ],
+      "why": "两只哑铃独立运动，比杠铃活动范围更自由，能纠正左右肌力不平衡并加深肌肉拉伸幅度。",
+      "caution": "不要因为追求重量把哑铃甩上去借力；哑铃容易往两侧掉，结束时屈膝把哑铃放到腿上再起身。"
+    },
+    {
+      "key": "pullup_bar",
+      "name": "单杠 / 引体向上架",
+      "icon": "pullup_bar",
+      "desc": "固定高横杆或门框单杠，用自身体重完成垂直向上拉起（引体）或悬垂举腿。",
+      "tips": [
+        "正手握（掌心向前）练背阔，反手握（掌心向己）更练肱二头肌，握距略宽于肩",
+        "先悬垂沉肩把肩胛拉下来再屈肘拉身体，胸口往单杠方向迎",
+        "下来时缓慢控制不要自由落体砸肩"
+      ],
+      "why": "上肢拉力最经典的自重动作，同时强化背阔肌、肱二头肌、前臂握力与核心稳定。",
+      "caution": "甩动借力（蝶式引体）不适合新手练肌肉；做不了标准引体可用高位下拉或弹力带辅助替代。"
+    },
+    {
+      "key": "dip_bar",
+      "name": "双杠臂屈伸架",
+      "icon": "dip_bar",
+      "desc": "两条平行金属杠杆（间距略宽于肩），双手撑杠撑起身体做臂屈伸或抬腿。",
+      "tips": [
+        "撑起时手臂伸直、肩胛下沉挺胸，双腿并拢微屈膝",
+        "练胸下胸角度身体略前倾、肘部稍外展下放；练三头保持身体直立肘贴身",
+        "下放至大臂与地面平行左右即可，肩部不疼为宜"
+      ],
+      "why": "身体前倾时主练胸大肌下束与整体胸肌，直立时主练肱三头肌，是非常高效的上肢自重推类动作。",
+      "caution": "肩关节前侧弹响/疼痛者不要下放太深，可把行程缩短；新手可用弹力带或辅助引体机减重。"
+    },
+    {
+      "key": "bodyweight",
+      "name": "徒手自重训练（无需器械）",
+      "icon": "body_mat",
+      "desc": "利用自身体重与地板/瑜伽垫完成的抗阻训练（俯卧撑、深蹲、臀桥、平板支撑等）。",
+      "tips": [
+        "准备一张防滑瑜伽垫，关节骨突处（膝盖/手肘）垫厚一点保护",
+        "动作前收紧核心（肚脐往脊柱方向轻收），保持身体一条直线",
+        "动作做标准后再加次数；同一难度能轻松做满 15 次再升级更难变式"
+      ],
+      "why": "无需器械、随时随地可练，核心参与度高；通过调整身体角度（如上斜俯卧撑抬高双手）就能自由调难度。",
+      "caution": "俯卧撑塌腰、深蹲膝盖内扣是最常见错误；宁可少做几个也要保证动作轨迹不变形。"
+    },
+    {
+      "key": "stretch_mat",
+      "name": "瑜伽垫拉伸与放松位",
+      "icon": "body_mat",
+      "desc": "只需要一张瑜伽垫与一小片空地的柔韧性训练区域，进行练前动态活动或练后静态拉伸。",
+      "tips": [
+        "练前动态热身每个动作做 8~15 次活动开关节，不要长时间静止压住不放",
+        "练后静态拉伸每个部位保持 20~30 秒，拉到轻微牵拉感即可、不要拉到刺痛",
+        "全程保持缓慢均匀呼吸（鼻吸口呼），不要憋气硬压"
+      ],
+      "why": "针对性拉长放松训练中紧张的肌群（如髂腰肌、股四头肌、腘绳肌、胸小肌），改善关节活动度与体态恢复。",
+      "caution": "弹跳式猛压（ ballistic 弹震拉伸）容易触发肌肉保护性收缩拉伤，一律慢速匀速进入拉伸位。"
+    },
+    {
+      "key": "foam_roller",
+      "name": "泡沫轴（自我筋膜放松）",
+      "icon": "foam_roller",
+      "desc": "圆柱形高硬度泡沫筒（实心或空心），通过自身体重压在目标肌肉部位上缓慢滚动放松。",
+      "tips": [
+        "把目标肌肉（如大腿前侧/外侧/上背/臀部）压在泡沫轴正上方，用肘部支撑分担部分体重",
+        "在目标区域上下缓慢滚动（每秒约 2~3 厘米），遇到酸胀点停住保持 15~30 秒深呼吸",
+        "避开腰椎正中骨头、膝盖关节和颈部，直接在肌肉肚上滚"
+      ],
+      "why": "通过外部加压促进局部血流循环与筋膜滑动放松，练后用来缓解臀腿与上背紧绷感很实用。",
+      "caution": "不是越痛越有效！疼痛难忍导致身体绷紧反而放松不了，强度控制在微酸可忍受范围。"
+    },
+    {
+      "key": "treadmill",
+      "name": "跑步机",
+      "icon": "cardio_treadmill",
+      "desc": "带跑步皮带、扶手面板与坡度/速度调节的有氧器械，支持平地走、爬坡走与慢跑。",
+      "tips": [
+        "先站两侧边条上按启动键，速度从 2~3 km/h 起步再慢慢上调",
+        "减脂爬坡走推荐速度 4.0~5.5 km/h、坡度 6~12（以能说话不能唱歌为准）",
+        "双手自然摆动不要死抓扶手借力，下机先按减速再停稳"
+      ],
+      "why": "可调速度与坡度精准控制心肺强度；坡度快走对膝盖冲击比跑步小，同时消耗可观热量。",
+      "caution": "刚吃完饭不要立即高强度跑，跑前动态活动脚踝髋部 3~5 分钟。"
+    },
+    {
+      "key": "elliptical",
+      "name": "椭圆机（交叉训练机）",
+      "icon": "cardio_elliptical",
+      "desc": "双脚踩在椭圆轨道踏板上配合推拉活动手柄，模拟走路与登阶的零冲击有氧器械。",
+      "tips": [
+        "踩上踏板后双手握住活动手柄或固定心率把手",
+        "保持躯干直立，用臀腿发力推动踏板做椭圆轨迹滑动",
+        "阻力调到微喘但能持续 20~30 分钟的档位（RPE 5~6/10）"
+      ],
+      "why": "双脚始终不离开踏板，没有落地冲击，对膝踝关节非常友好，能同时带动上肢推拉与下肢心肺。",
+      "caution": "不要只靠脚尖往下跺或者脚跟完全抬起（容易小腿酸），全脚掌贴稳踏板臀腿发力。"
+    },
+    {
+      "key": "bike",
+      "name": "动感单车 / 健身车",
+      "icon": "cardio_bike",
+      "desc": "固定式脚踏骑行有氧器械，带阻力旋钮/磁控档位与可调坐垫把手。",
+      "tips": [
+        "调坐垫高度：脚踏踩到最低点时膝盖仍保持微屈（约 25~30°），不能蹬直锁膝",
+        "坐垫前后调到膝盖与脚尖大致垂直的位置",
+        "热身 5 分钟轻阻踩踏后，根据课程/心率调中高强度骑行"
+      ],
+      "why": "非负重坐姿骑行对膝盖冲击极小，强化心肺功能与股四头肌耐力。",
+      "caution": "坐垫太低是导致骑行膝盖前侧痛的头号原因，每次上车前先调好坐垫高度。"
+    },
+    {
+      "key": "rower",
+      "name": "划船测功仪（风阻划船机）",
+      "icon": "rower_machine",
+      "desc": "长滑轨坐姿有氧器械，手脚并用拉动手柄模拟水上赛艇划桨。",
+      "tips": [
+        "绑好脚带，双腿伸直踩稳踏板，双手握把放胸前",
+        "回桨顺序：先屈髋后屈膝让坐垫滑回；划桨发力顺序：先腿蹬直 → 再后倾躯干 → 最后拉手臂到胸口",
+        "全程腰背挺直，不要含胸弓腰猛拉"
+      ],
+      "why": "约 60% 力量来自腿蹬、20% 来自躯干、20% 来自手臂，是全身上下协调性极佳的高消耗有氧器械。",
+      "caution": "新手最容易只用手臂拉不靠腿蹬，记住口诀「腿先发力、手最后收」。"
+    },
+    {
+      "key": "stair_machine",
+      "name": "爬楼机（楼梯机 / StairMaster）",
+      "icon": "cardio_stairs",
+      "desc": "带自动循环台阶踏板的大型有氧器械，像不断爬楼梯一样连续向上踏步。",
+      "tips": [
+        "踩上踏板站稳后扶住两侧扶手启动低速档",
+        "每次把整只脚掌踩实在台阶上再蹬直站起，不要踮着脚尖悬半步",
+        "身体轻微前倾保持自然体态，速度控制在稳定微喘（约 5~15 分钟起步）"
+      ],
+      "why": "垂直方向抗重力踏步对臀大肌与股四头肌刺激很强，单位时间热量消耗远高于平地慢走。",
+      "caution": "不要整个人趴在扶手上借力（大大折扣下肢训练效果），手轻搭扶手保持平衡即可。"
+    },
+    {
+      "key": "stepper",
+      "name": "登山踏步机 / 迷你踏步器",
+      "icon": "cardio_stairs",
+      "desc": "左右交替上下踩踏的小型插片或风阻踏步机（比全自动爬楼机小巧，模拟登山步态）。",
+      "tips": [
+        "双脚分开与肩同宽踩满左右踏板",
+        "交替向下踩时膝盖与脚尖同向，身体不要左右摇晃",
+        "控制踩踏节奏匀速呼吸，保持步频稳定"
+      ],
+      "why": "交替踏步主要活动下肢股四头肌、小腿与臀部肌群，作为有氧热身或居家心肺训练方便灵活。",
+      "caution": "髋关节弹响者放慢速度，注意左右均衡发力不要总用惯用腿猛踩。"
+    },
+    {
+      "key": "skierg",
+      "name": "风阻滑雪机（SkiErg）",
+      "icon": "skierg",
+      "desc": "模拟北欧越野滑雪撑杆动作的风阻器械（站姿双手拉两根长手柄从头顶往大腿侧下拉）。",
+      "tips": [
+        "站在底座前略靠后位置，双手握住手柄高举过头",
+        "屈髋同时弯膝下压身体，手臂顺势从前往下拉到髋部两侧",
+        "手柄到臀部位置后顺势松开让手柄回弹上升，不要死拽硬顶"
+      ],
+      "why": "结合背部下拉、核心折叠和心肺耐力的全身器械，对上肢耐力与心肺刺激都很强。",
+      "caution": "手臂只是传导力量，主要靠「腹部折叠 + 髋部下压」把全身重量压下去发力。"
+    },
+    {
+      "key": "jump_rope",
+      "name": "跳绳",
+      "icon": "jump_rope",
+      "desc": "轻便绳索手柄，通过摇绳跳跃完成高效心肺与小腿协调训练。",
+      "tips": [
+        "调节绳长：单脚踩住绳中间，两端手柄拉起到胸口高度即可",
+        "大臂夹紧身体两侧，用手腕转动绳子而不是整条胳膊甩大圈",
+        "前脚掌轻轻弹跳离地 1~2 厘米即可，膝盖保持微屈缓冲"
+      ],
+      "why": "短时间极高心肺心率刺激，同时强化小腿三头肌弹性力量与脚踝协调稳定性。",
+      "caution": "硬水泥地很伤膝盖和胫骨，建议穿缓震运动鞋在塑胶地或瑜伽垫上跳；体重基数大或膝踝伤病者改快走/椭圆机。"
+    },
+    {
+      "key": "band",
+      "name": "弹力带（阻力带）",
+      "icon": "band",
+      "desc": "天然乳胶或橡胶长扁带/圈状阻力带，靠拉伸弹性提供渐进阻力。",
+      "tips": [
+        "把弹力带踩牢或固定在稳固锚点（门扣、深蹲架立柱）上，检查无裂痕破口",
+        "双手抓稳握牢后慢慢拉开，回放时控制不让弹力带猛弹回来打到脸",
+        "选颜色对应的阻力档位，以能标准控制全程为准"
+      ],
+      "why": "弹性阻力在动作末端拉伸最长时张力最大，特别适合肩袖激活（面拉/外旋）、臀部唤醒与热身。",
+      "caution": "挂在裸露尖锐金属边缘会割断弹力带，使用时垫毛巾保护并定期检查老化。"
+    },
+    {
+      "key": "medicine_ball",
+      "name": "药球（重力训练球）",
+      "icon": "ball",
+      "desc": "表面防滑橡胶实心球（1~10kg），适合转体抛接、砸球下砸与全身爆发力训练。",
+      "tips": [
+        "抱球在胸前核心收紧，旋转动作靠躯干带动球而不是甩手腕",
+        "砸墙球/下砸球选硬质反弹药球（非沙球），确认墙面或地面结实耐磨",
+        "爆发力动作追求动作干脆，每组次数不用太多（8~15 次/组）"
+      ],
+      "why": "把旋转力量传导到球上能训练核心抗旋转爆发力与全身动力链传导，常用于 HIIT 与体能课表。",
+      "caution": "下砸动作不要对着太硬反弹的墙近距离猛砸脸，选硬沙球或保持安全距离。"
+    },
+    {
+      "key": "ab_wheel",
+      "name": "健腹轮",
+      "icon": "ab_wheel",
+      "desc": "单轮（或双轮）带两侧握把的小型腹肌滚动器械，跪姿前推后拉回滚。",
+      "tips": [
+        "跪姿在瑜伽垫上做（护膝很重要），双手握紧两侧把手放在肩膀正下方",
+        "先收紧核心让骨盆微微后倾（卷尾骨防塌腰）再向前滚轮",
+        "前推到核心能控制的最大幅度（不要塌腰到地面）后收缩腹肌拉回"
+      ],
+      "why": "动态抗伸展核心训练利器，对腹直肌与核心深层稳定肌群刺激强度非常高。",
+      "caution": "塌腰前推会把压力全压在腰椎上导致腰痛；宁可滚动幅度小一点也要腰背平直。"
+    },
+    {
+      "key": "romanchair",
+      "name": "罗马椅 / 山羊挺身凳",
+      "icon": "romanchair",
+      "desc": "俯卧或 45° 斜靠固定脚部（脚踝勾住托垫）的腰腹后链训练凳。",
+      "tips": [
+        "调整髋部软垫位置在骨盆上沿略下方（髋部能自由弯折，不能卡住肋骨）",
+        "脚踝勾紧后托垫，双手交叉抱胸或放耳侧，腰背平直地向下俯身",
+        "用臀大肌与竖脊肌收缩把上身抬回到身体平直位（不要过度后仰成反弓）"
+      ],
+      "why": "固定下肢后躯干自由俯仰，精准刺激竖脊肌（下背）、臀大肌与腘绳肌后链肌群。",
+      "caution": "超量程猛仰腰椎（把上身抬得比水平高很多）容易挤伤腰椎小关节，回到身体成直线就够。"
+    },
+    {
+      "key": "pullup_generic",
+      "name": "固定横杆 / 引体架",
+      "icon": "pullup_bar",
+      "desc": "健身房固定的引体向上横杆或多功能架横杆，可用来引体、悬垂举腿或澳洲引体。",
+      "tips": [
+        "测试横杆是否牢固不晃动再挂上去",
+        "握距与肩同宽或略宽，手腕保持中立直腕不折腕",
+        "动作间落回地面或跳箱时屈膝缓冲"
+      ],
+      "why": "自重悬垂与拉起训练上肢拉力链及前臂握力。",
+      "caution": "确认横杆承重稳固，不要在松动的门框晾衣杆上做引体。"
+    },
+    {
+      "key": "chair_bench",
+      "name": "训练凳 / 稳固椅凳",
+      "icon": "bench",
+      "desc": "健身房平凳/可调凳或家中稳固无轮靠背椅，用于上斜/下斜支撑、坐姿臂屈伸或脚踩支撑。",
+      "tips": [
+        "家中椅子必须选四脚落地稳固、无滑轮且贴紧墙边的椅子（最好让椅背顶住墙）",
+        "手撑椅边做臂屈伸时指尖朝前扣住凳子边缘，肩膀下沉",
+        "脚踩凳面时确认凳面不滑动"
+      ],
+      "why": "通过改变身体支撑角度来调节自重动作难度（如上斜俯卧撑手撑高凳降低难度、下斜俯卧撑脚搭凳增加难度）。",
+      "caution": "绝对不要使用带滚轮的办公转椅当支撑凳，会滑出导致摔伤！"
+    },
+    {
+      "key": "wall_door",
+      "name": "墙面 / 门框支撑拉伸位",
+      "icon": "wall",
+      "desc": "借助平整墙面或稳固门框进行的静态拉伸与姿势矫正训练。",
+      "tips": [
+        "选择平整不滑的墙面，穿防滑鞋站稳",
+        "手扶门框拉伸胸肌时前臂贴紧门框，身体缓步向门框外侧旋转开胸",
+        "动作缓慢进入拉伸感，不猛撞墙借力"
+      ],
+      "why": "墙面与门框提供稳定支撑点，方便身体在固定角度下深入拉伸胸大肌、胸小肌或保持平衡。",
+      "caution": "不要拉拽松动的木门把手或玻璃门把手，选固定墙边或结实门框。"
+    },
+    {
+      "key": "stairs",
+      "name": "楼梯台阶（有氧爬楼）",
+      "icon": "cardio_stairs",
+      "desc": "真实楼梯台阶，可做连续爬楼有氧或台阶踏步训练。",
+      "tips": [
+        "穿防滑运动鞋，手轻扶楼梯扶手（如有需要）保持平衡",
+        "一步一台阶踩满脚掌往上走，控制配速保持呼吸节奏",
+        "下楼时放慢速度屈膝缓冲，保护膝盖"
+      ],
+      "why": "重力垂直爬升消耗热量高，主要锻炼臀腿肌群与心肺耐力。",
+      "caution": "下楼对膝盖冲击比上楼大得多，练后下楼坐电梯或减少下楼速度。"
+    },
+    {
+      "key": "leverage_generic",
+      "name": "固定器械训练机（插片/挂片）",
+      "icon": "press_machine",
+      "desc": "固定运动轨迹的力量训练器械（配重插销或两侧挂杠铃片的杠杆机），针对特定部位设计轨道。",
+      "tips": [
+        "开始前先阅读器械上的肌肉示意图标与转轴标记",
+        "调座椅与靠背使关节中心对准器械转轴点",
+        "从轻配重做起，全程缓慢控制，配重片落到底前留 1~2cm 不要砸响"
+      ],
+      "why": "固定轨道让初学者更容易找到目标肌肉孤立发力感，减少自由重量平衡难度，安全高效。",
+      "caution": "调节配重插销前先把把手/踏板放回原位卸下张力再拔插销，别在负重悬空时硬拔。"
+    },
+    {
+      "key": "cardio_generic",
+      "name": "有氧训练器械",
+      "icon": "cardio_treadmill",
+      "desc": "健身房有氧区固定器械，用于持续中低到中高强度心肺训练。",
+      "tips": [
+        "开始前调节好个人合适高度档位",
+        "从低强度热身 3~5 分钟再进入正式强度",
+        "呼吸均匀不要憋气，以能短句交谈的强度为主"
+      ],
+      "why": "持续大肌群节律性收缩提升心肺耐力与能量消耗。",
+      "caution": "心血管疾病或不适者先咨询医生。"
+    }
+  ],
+  "exercises": {
+    "0748": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "smith"
+    },
+    "0757": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌上束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "smith"
+    },
+    "0577": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "chest-press"
+    },
+    "0576": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "chest-press"
+    },
+    "1299": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌上束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "chest-press"
+    },
+    "1030": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "rear-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "rear-delts"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、三角肌后束",
+      "eq": "pec-deck"
+    },
+    "0289": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "dumbbell"
+    },
+    "0314": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌上束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "dumbbell"
+    },
+    "0308": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束",
+      "eq": "dumbbell"
+    },
+    "0319": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "胸大肌上束",
+      "sText": "三角肌前束",
+      "eq": "dumbbell"
+    },
+    "0025": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "barbell"
+    },
+    "0047": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌上束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "barbell"
+    },
+    "0662": {
+      "weights": {
+        "chest": 1.0,
+        "triceps": 0.4,
+        "front-delts": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps",
+        "abs"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌、腹直肌（核心前侧）",
+      "eq": "bodyweight"
+    },
+    "0493": {
+      "weights": {
+        "chest": 1.0,
+        "triceps": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌上束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "chair_bench"
+    },
+    "0279": {
+      "weights": {
+        "chest": 1.0,
+        "triceps": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌上束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "bodyweight"
+    },
+    "8141": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "biceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "biceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱二头肌",
+      "eq": "cable"
+    },
+    "0227": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "cable"
+    },
+    "0251": {
+      "weights": {
+        "chest": 1.0,
+        "triceps": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌下束",
+      "sText": "三角肌前束、肱三头肌长头",
+      "eq": "dip_bar"
+    },
+    "2291": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.4,
+        "upper-back": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "upper-back",
+        "biceps",
+        "forearm"
+      ],
+      "pText": "背阔肌",
+      "sText": "上背肌群（菱形肌/斜方中下束）、肱二头肌、前臂肌群",
+      "eq": "cable"
+    },
+    "2330": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.4,
+        "rear-delts": 0.4,
+        "forearm": 0.4,
+        "trapezius": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "trapezius",
+        "rear-delts",
+        "biceps",
+        "forearm"
+      ],
+      "pText": "背阔肌",
+      "sText": "斜方肌、三角肌后束、肱二头肌、前臂肌群",
+      "eq": "cable"
+    },
+    "1047": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.4,
+        "upper-back": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "upper-back",
+        "biceps",
+        "forearm"
+      ],
+      "pText": "背阔肌",
+      "sText": "上背肌群（菱形肌/斜方中下束）、肱二头肌、前臂肌群",
+      "eq": "cable"
+    },
+    "1204": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.4,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "upper-back",
+        "biceps"
+      ],
+      "pText": "背阔肌",
+      "sText": "上背肌群（菱形肌/斜方中下束）、肱二头肌",
+      "eq": "cable"
+    },
+    "0579": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.4,
+        "rear-delts": 0.4,
+        "forearm": 0.4,
+        "trapezius": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "trapezius",
+        "rear-delts",
+        "biceps",
+        "forearm"
+      ],
+      "pText": "背阔肌",
+      "sText": "斜方肌、三角肌后束、肱二头肌、前臂肌群",
+      "eq": "lat-pulldown"
+    },
+    "0861": {
+      "weights": {
+        "upper-back": 1.0,
+        "biceps": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "biceps",
+        "forearm"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "肱二头肌、前臂肌群",
+      "eq": "cable"
+    },
+    "1350": {
+      "weights": {
+        "lats": 0.4,
+        "upper-back": 1.0,
+        "biceps": 0.4,
+        "rear-delts": 0.4,
+        "forearm": 0.4,
+        "trapezius": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "trapezius",
+        "rear-delts",
+        "lats",
+        "biceps",
+        "forearm"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "斜方肌、三角肌后束、背阔肌、肱二头肌、前臂肌群",
+      "eq": "seated-row"
+    },
+    "0581": {
+      "weights": {
+        "lats": 1.0,
+        "upper-back": 0.4,
+        "biceps": 0.4,
+        "rear-delts": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "rear-delts",
+        "upper-back",
+        "biceps"
+      ],
+      "pText": "背阔肌",
+      "sText": "三角肌后束、上背肌群（菱形肌/斜方中下束）、肱二头肌",
+      "eq": "lat-pulldown"
+    },
+    "2661": {
+      "weights": {
+        "upper-back": 1.0,
+        "lats": 0.4,
+        "biceps": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "lats",
+        "biceps"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "背阔肌、肱二头肌",
+      "eq": "cable"
+    },
+    "0027": {
+      "weights": {
+        "upper-back": 1.0,
+        "biceps": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "biceps",
+        "forearm"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "肱二头肌、前臂肌群",
+      "eq": "barbell"
+    },
+    "2393": {
+      "weights": {
+        "upper-back": 1.0,
+        "lats": 0.4,
+        "biceps": 0.4,
+        "rear-delts": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "rear-delts",
+        "lats",
+        "biceps"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "三角肌后束、背阔肌、肱二头肌",
+      "eq": "dumbbell"
+    },
+    "0293": {
+      "weights": {
+        "upper-back": 1.0,
+        "biceps": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "biceps",
+        "forearm"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "肱二头肌、前臂肌群",
+      "eq": "dumbbell"
+    },
+    "0499": {
+      "weights": {
+        "upper-back": 1.0,
+        "biceps": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "biceps",
+        "forearm"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "肱二头肌、前臂肌群",
+      "eq": "barbell"
+    },
+    "0652": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.4,
+        "rear-delts": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "rear-delts",
+        "biceps",
+        "forearm"
+      ],
+      "pText": "背阔肌",
+      "sText": "三角肌后束、肱二头肌、前臂肌群",
+      "eq": "pullup_bar"
+    },
+    "1326": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "biceps",
+        "forearm"
+      ],
+      "pText": "背阔肌",
+      "sText": "肱二头肌、前臂肌群",
+      "eq": "pullup_bar"
+    },
+    "0238": {
+      "weights": {
+        "lats": 1.0,
+        "rear-delts": 0.4,
+        "biceps": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "rear-delts",
+        "biceps"
+      ],
+      "pText": "背阔肌",
+      "sText": "三角肌后束、肱二头肌",
+      "eq": "cable"
+    },
+    "0375": {
+      "weights": {
+        "chest": 1.0,
+        "lats": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "lats",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "背阔肌、肱三头肌",
+      "eq": "dumbbell"
+    },
+    "0032": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "lower-back",
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "下背竖脊肌、腘绳肌（大腿后侧）",
+      "eq": "barbell"
+    },
+    "0085": {
+      "weights": {
+        "hamstring": 1.0,
+        "gluteal": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "lower-back",
+        "gluteal"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "下背竖脊肌、臀大肌",
+      "eq": "barbell"
+    },
+    "1459": {
+      "weights": {
+        "hamstring": 1.0,
+        "gluteal": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "lower-back",
+        "gluteal"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "下背竖脊肌、臀大肌",
+      "eq": "dumbbell"
+    },
+    "0489": {
+      "weights": {
+        "lower-back": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "lower-back"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "下背竖脊肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "romanchair"
+    },
+    "0095": {
+      "weights": {
+        "trapezius": 1.0,
+        "rear-delts": 0.4
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [
+        "rear-delts"
+      ],
+      "pText": "斜方肌",
+      "sText": "三角肌后束",
+      "eq": "barbell"
+    },
+    "0406": {
+      "weights": {
+        "trapezius": 1.0,
+        "rear-delts": 0.4
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [
+        "rear-delts"
+      ],
+      "pText": "斜方肌",
+      "sText": "三角肌后束",
+      "eq": "dumbbell"
+    },
+    "0603": {
+      "weights": {
+        "front-delts": 1.0,
+        "triceps": 0.4,
+        "chest": 0.4,
+        "side-delts": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "side-delts",
+        "chest",
+        "triceps"
+      ],
+      "pText": "三角肌前束",
+      "sText": "三角肌中束、胸大肌中束、肱三头肌",
+      "eq": "shoulder-press"
+    },
+    "0405": {
+      "weights": {
+        "front-delts": 1.0,
+        "triceps": 0.4,
+        "upper-back": 0.4,
+        "side-delts": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "side-delts",
+        "upper-back",
+        "triceps"
+      ],
+      "pText": "三角肌前束",
+      "sText": "三角肌中束、上背肌群（菱形肌/斜方中下束）、肱三头肌",
+      "eq": "dumbbell"
+    },
+    "0766": {
+      "weights": {
+        "front-delts": 1.0,
+        "triceps": 0.4,
+        "upper-back": 0.4,
+        "side-delts": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "side-delts",
+        "upper-back",
+        "triceps"
+      ],
+      "pText": "三角肌前束",
+      "sText": "三角肌中束、上背肌群（菱形肌/斜方中下束）、肱三头肌",
+      "eq": "smith"
+    },
+    "1162": {
+      "weights": {
+        "front-delts": 1.0,
+        "triceps": 0.4,
+        "chest": 0.4,
+        "abs": 0.4,
+        "side-delts": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "side-delts",
+        "chest",
+        "triceps",
+        "abs"
+      ],
+      "pText": "三角肌前束",
+      "sText": "三角肌中束、胸大肌中束、肱三头肌、腹直肌（核心前侧）",
+      "eq": "barbell"
+    },
+    "0334": {
+      "weights": {
+        "side-delts": 1.0,
+        "trapezius": 0.4
+      },
+      "prim": [
+        "side-delts"
+      ],
+      "sec": [
+        "trapezius"
+      ],
+      "pText": "三角肌中束",
+      "sText": "斜方肌",
+      "eq": "dumbbell"
+    },
+    "0178": {
+      "weights": {
+        "side-delts": 1.0,
+        "trapezius": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "side-delts"
+      ],
+      "sec": [
+        "trapezius",
+        "triceps"
+      ],
+      "pText": "三角肌中束",
+      "sText": "斜方肌、肱三头肌",
+      "eq": "cable"
+    },
+    "0584": {
+      "weights": {
+        "side-delts": 1.0,
+        "trapezius": 0.4,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "side-delts"
+      ],
+      "sec": [
+        "trapezius",
+        "upper-back"
+      ],
+      "pText": "三角肌中束",
+      "sText": "斜方肌、上背肌群（菱形肌/斜方中下束）",
+      "eq": "lateral-raise"
+    },
+    "5609": {
+      "weights": {
+        "rear-delts": 1.0,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "rear-delts"
+      ],
+      "sec": [
+        "upper-back"
+      ],
+      "pText": "三角肌后束",
+      "sText": "上背肌群（菱形肌/斜方中下束）",
+      "eq": "cable"
+    },
+    "0602": {
+      "weights": {
+        "rear-delts": 1.0,
+        "trapezius": 0.4,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "rear-delts"
+      ],
+      "sec": [
+        "trapezius",
+        "upper-back"
+      ],
+      "pText": "三角肌后束",
+      "sText": "斜方肌、上背肌群（菱形肌/斜方中下束）",
+      "eq": "pec-deck"
+    },
+    "0383": {
+      "weights": {
+        "rear-delts": 1.0,
+        "trapezius": 0.4,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "rear-delts"
+      ],
+      "sec": [
+        "trapezius",
+        "upper-back"
+      ],
+      "pText": "三角肌后束",
+      "sText": "斜方肌、上背肌群（菱形肌/斜方中下束）",
+      "eq": "dumbbell"
+    },
+    "0154": {
+      "weights": {
+        "rear-delts": 1.0,
+        "upper-back": 0.4,
+        "trapezius": 0.4
+      },
+      "prim": [
+        "rear-delts"
+      ],
+      "sec": [
+        "trapezius",
+        "upper-back"
+      ],
+      "pText": "三角肌后束",
+      "sText": "斜方肌、上背肌群（菱形肌/斜方中下束）",
+      "eq": "cable"
+    },
+    "0310": {
+      "weights": {
+        "front-delts": 1.0,
+        "biceps": 0.4,
+        "trapezius": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "trapezius",
+        "biceps"
+      ],
+      "pText": "三角肌前束",
+      "sText": "斜方肌、肱二头肌",
+      "eq": "dumbbell"
+    },
+    "0162": {
+      "weights": {
+        "front-delts": 1.0,
+        "triceps": 0.4,
+        "forearm": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "triceps",
+        "forearm"
+      ],
+      "pText": "三角肌前束",
+      "sText": "肱三头肌、前臂肌群",
+      "eq": "cable"
+    },
+    "2137": {
+      "weights": {
+        "front-delts": 1.0,
+        "triceps": 0.4,
+        "chest": 0.4,
+        "side-delts": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "side-delts",
+        "chest",
+        "triceps"
+      ],
+      "pText": "三角肌前束",
+      "sText": "三角肌中束、胸大肌中束、肱三头肌",
+      "eq": "dumbbell"
+    },
+    "0294": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "dumbbell"
+    },
+    "0285": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "dumbbell"
+    },
+    "0313": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌/肱肌",
+      "sText": "前臂肌群",
+      "eq": "dumbbell"
+    },
+    "0315": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "dumbbell"
+    },
+    "0297": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "dumbbell"
+    },
+    "0031": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "barbell"
+    },
+    "0070": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "barbell"
+    },
+    "0575": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "biceps-curl"
+    },
+    "0868": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "cable"
+    },
+    "0080": {
+      "weights": {
+        "biceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱二头肌",
+      "sText": "前臂肌群",
+      "eq": "barbell"
+    },
+    "0201": {
+      "weights": {
+        "triceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱三头肌",
+      "sText": "前臂肌群",
+      "eq": "cable"
+    },
+    "0200": {
+      "weights": {
+        "triceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱三头肌",
+      "sText": "前臂肌群",
+      "eq": "cable"
+    },
+    "2249": {
+      "weights": {
+        "triceps": 1.0,
+        "forearm": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "forearm",
+        "abs"
+      ],
+      "pText": "肱三头肌",
+      "sText": "前臂肌群、腹直肌（核心前侧）",
+      "eq": "cable"
+    },
+    "0207": {
+      "weights": {
+        "triceps": 1.0,
+        "forearm": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "forearm"
+      ],
+      "pText": "肱三头肌",
+      "sText": "前臂肌群",
+      "eq": "cable"
+    },
+    "0607": {
+      "weights": {
+        "triceps": 1.0
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [],
+      "pText": "肱三头肌长头",
+      "sText": "",
+      "eq": "triceps-machine"
+    },
+    "6158": {
+      "weights": {
+        "triceps": 1.0,
+        "front-delts": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "front-delts",
+        "abs"
+      ],
+      "pText": "肱三头肌长头",
+      "sText": "三角肌前束、腹直肌（核心前侧）",
+      "eq": "dumbbell"
+    },
+    "0351": {
+      "weights": {
+        "triceps": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "肱三头肌长头",
+      "sText": "三角肌前束",
+      "eq": "dumbbell"
+    },
+    "0129": {
+      "weights": {
+        "triceps": 1.0,
+        "chest": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "front-delts",
+        "chest"
+      ],
+      "pText": "肱三头肌长头",
+      "sText": "三角肌前束、胸大肌中束",
+      "eq": "chair_bench"
+    },
+    "2267": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 1.0,
+        "adductors": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "gluteal",
+        "adductors"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "股四头肌、臀大肌、大腿内收肌",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "leg-press"
+    },
+    "8375": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 1.0,
+        "adductors": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "gluteal",
+        "adductors"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "股四头肌、臀大肌、大腿内收肌",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "leg-press"
+    },
+    "5516": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "adductors": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring",
+        "adductors"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）、大腿内收肌",
+      "eq": "hack-squat"
+    },
+    "0770": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring",
+        "calves"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "smith"
+    },
+    "3593": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "adductors": 0.4,
+        "abs": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "abs",
+        "lower-back",
+        "gluteal",
+        "hamstring",
+        "adductors"
+      ],
+      "pText": "股四头肌",
+      "sText": "腹直肌（核心前侧）、下背竖脊肌、臀大肌、腘绳肌（大腿后侧）、大腿内收肌",
+      "eq": "barbell"
+    },
+    "0042": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "abs",
+        "gluteal",
+        "hamstring",
+        "calves"
+      ],
+      "pText": "股四头肌",
+      "sText": "腹直肌（核心前侧）、臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "barbell"
+    },
+    "0413": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring",
+        "calves"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "dumbbell"
+    },
+    "1197": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "abs",
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "股四头肌",
+      "sText": "腹直肌（核心前侧）、臀大肌、腘绳肌（大腿后侧）",
+      "eq": "bodyweight"
+    },
+    "1760": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring",
+        "calves"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "dumbbell"
+    },
+    "0599": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "calves"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "leg-curl"
+    },
+    "0586": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "calves"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "leg-curl"
+    },
+    "0585": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "股四头肌",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "leg-extension"
+    },
+    "0597": {
+      "weights": {
+        "gluteal": 1.0
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [],
+      "pText": "臀大肌",
+      "sText": "",
+      "eq": "hip-abduction"
+    },
+    "0598": {
+      "weights": {
+        "adductors": 1.0,
+        "hamstring": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "adductors"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "大腿内收肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "hip-abduction"
+    },
+    "0168": {
+      "weights": {
+        "adductors": 1.0,
+        "gluteal": 0.4,
+        "quadriceps": 0.4
+      },
+      "prim": [
+        "adductors"
+      ],
+      "sec": [
+        "gluteal",
+        "quadriceps"
+      ],
+      "pText": "大腿内收肌",
+      "sText": "臀大肌、股四头肌",
+      "eq": "cable"
+    },
+    "0145": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "abs": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "abs",
+        "lower-back",
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "腹直肌（核心前侧）、下背竖脊肌、腘绳肌（大腿后侧）",
+      "eq": "bodyweight"
+    },
+    "1409": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "lower-back",
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "下背竖脊肌、腘绳肌（大腿后侧）",
+      "eq": "barbell"
+    },
+    "1060": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "quadriceps": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "abs",
+        "quadriceps",
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "腹直肌（核心前侧）、股四头肌、腘绳肌（大腿后侧）",
+      "eq": "barbell"
+    },
+    "0228": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "quadriceps": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "quadriceps",
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "股四头肌、腘绳肌（大腿后侧）",
+      "eq": "cable"
+    },
+    "2368": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring",
+        "calves"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "bodyweight"
+    },
+    "2960": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "adductors": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "abs",
+        "gluteal",
+        "hamstring",
+        "adductors"
+      ],
+      "pText": "股四头肌",
+      "sText": "腹直肌（核心前侧）、臀大肌、腘绳肌（大腿后侧）、大腿内收肌",
+      "eq": "dumbbell"
+    },
+    "0336": {
+      "weights": {
+        "gluteal": 1.0,
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "quadriceps",
+        "hamstring",
+        "calves"
+      ],
+      "pText": "臀大肌",
+      "sText": "股四头肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "dumbbell"
+    },
+    "1581": {
+      "weights": {
+        "gluteal": 1.0,
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "quadriceps",
+        "hamstring",
+        "calves"
+      ],
+      "pText": "臀大肌",
+      "sText": "股四头肌、腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "bodyweight"
+    },
+    "1373": {
+      "weights": {
+        "calves": 1.0
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "",
+      "eq": "calf-raise"
+    },
+    "0594": {
+      "weights": {
+        "calves": 1.0
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "",
+      "eq": "calf-raise"
+    },
+    "0605": {
+      "weights": {
+        "calves": 1.0
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "",
+      "eq": "calf-raise"
+    },
+    "0463": {
+      "weights": {
+        "abs": 1.0,
+        "front-delts": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "front-delts",
+        "gluteal"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "三角肌前束、臀大肌",
+      "eq": "bodyweight"
+    },
+    "0274": {
+      "weights": {
+        "abs": 1.0,
+        "hip-flexors": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "hip-flexors"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "髋屈肌（髂腰肌）",
+      "eq": "bodyweight"
+    },
+    "1452": {
+      "weights": {
+        "abs": 1.0,
+        "obliques": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "obliques"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "腹斜肌",
+      "eq": "ab-machine"
+    },
+    "0175": {
+      "weights": {
+        "abs": 1.0,
+        "obliques": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "obliques"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "腹斜肌",
+      "eq": "cable"
+    },
+    "0276": {
+      "weights": {
+        "abs": 1.0,
+        "hip-flexors": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "lower-back",
+        "hip-flexors"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "下背竖脊肌、髋屈肌（髂腰肌）",
+      "eq": "bodyweight"
+    },
+    "0872": {
+      "weights": {
+        "abs": 1.0,
+        "hip-flexors": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "hip-flexors"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "髋屈肌（髂腰肌）",
+      "eq": "bodyweight"
+    },
+    "0472": {
+      "weights": {
+        "abs": 1.0,
+        "hip-flexors": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "hip-flexors"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "髋屈肌（髂腰肌）",
+      "eq": "pullup_bar"
+    },
+    "0484": {
+      "weights": {
+        "abs": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "bodyweight"
+    },
+    "0570": {
+      "weights": {
+        "abs": 1.0,
+        "hip-flexors": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "lower-back",
+        "hip-flexors"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "下背竖脊肌、髋屈肌（髂腰肌）",
+      "eq": "bodyweight"
+    },
+    "0687": {
+      "weights": {
+        "obliques": 1.0,
+        "abs": 0.4
+      },
+      "prim": [
+        "obliques"
+      ],
+      "sec": [
+        "abs"
+      ],
+      "pText": "腹斜肌",
+      "sText": "腹直肌（核心前侧）",
+      "eq": "bodyweight"
+    },
+    "0635": {
+      "weights": {
+        "obliques": 1.0,
+        "abs": 0.4
+      },
+      "prim": [
+        "obliques"
+      ],
+      "sec": [
+        "abs"
+      ],
+      "pText": "腹斜肌",
+      "sText": "腹直肌（核心前侧）",
+      "eq": "bodyweight"
+    },
+    "1202": {
+      "weights": {
+        "abs": 1.0,
+        "obliques": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "front-delts",
+        "obliques"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "三角肌前束、腹斜肌",
+      "eq": "cable"
+    },
+    "0630": {
+      "weights": {
+        "abs": 1.0,
+        "rear-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "rear-delts",
+        "triceps"
+      ],
+      "pText": "心肺耐力为主 · 动用：腹直肌（核心前侧）",
+      "sText": "三角肌后束、肱三头肌",
+      "eq": "bodyweight"
+    },
+    "0003": {
+      "weights": {
+        "abs": 1.0,
+        "hip-flexors": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "hip-flexors"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "髋屈肌（髂腰肌）",
+      "eq": "bodyweight"
+    },
+    "2269": {
+      "weights": {
+        "abs": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "腹直肌（核心前侧）",
+      "sText": "三角肌前束",
+      "eq": "ab_wheel"
+    },
+    "3666": {
+      "weights": {
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "abs"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "treadmill"
+    },
+    "2259": {
+      "weights": {
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "abs"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "treadmill"
+    },
+    "2197": {
+      "weights": {
+        "calves": 0.4,
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "gluteal": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "abs"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "treadmill"
+    },
+    "2141": {
+      "weights": {
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "gluteal": 0.4,
+        "calves": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "abs"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "elliptical"
+    },
+    "2279": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hamstring": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "bike"
+    },
+    "1161": {
+      "weights": {
+        "lats": 1.0,
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "abs": 0.4,
+        "upper-back": 1.0
+      },
+      "prim": [
+        "lats",
+        "upper-back"
+      ],
+      "sec": [
+        "abs",
+        "quadriceps",
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：背阔肌、上背肌群（菱形肌/斜方中下束）",
+      "sText": "腹直肌（核心前侧）、股四头肌、腘绳肌（大腿后侧）",
+      "eq": "rower"
+    },
+    "3094": {
+      "weights": {
+        "calves": 0.4,
+        "front-delts": 0.4,
+        "gluteal": 0.4,
+        "hip-flexors": 0.4,
+        "quadriceps": 1.0
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "gluteal"
+      ],
+      "sec": [
+        "front-delts",
+        "hip-flexors"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、臀大肌",
+      "sText": "三角肌前束、髋屈肌（髂腰肌）",
+      "eq": "bodyweight"
+    },
+    "1160": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hamstring": 0.4,
+        "calves": 0.4,
+        "front-delts": 0.4,
+        "chest": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "gluteal"
+      ],
+      "sec": [
+        "front-delts",
+        "chest",
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、臀大肌",
+      "sText": "三角肌前束、胸大肌中束、腘绳肌（大腿后侧）",
+      "eq": "bodyweight"
+    },
+    "3556": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hip-flexors": 0.4,
+        "calves": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "abs",
+        "hip-flexors",
+        "calves"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌",
+      "sText": "腹直肌（核心前侧）、髋屈肌（髂腰肌）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "bodyweight"
+    },
+    "3037": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 0.4,
+        "quadriceps": 0.4,
+        "gluteal": 0.4,
+        "hip-flexors": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "gluteal",
+        "quadriceps",
+        "hip-flexors",
+        "calves"
+      ],
+      "pText": "心肺耐力为主 · 动用：腘绳肌（大腿后侧）",
+      "sText": "臀大肌、股四头肌、髋屈肌（髂腰肌）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "bodyweight"
+    },
+    "1354": {
+      "weights": {
+        "upper-back": 1.0,
+        "front-delts": 0.4,
+        "abs": 1.0
+      },
+      "prim": [
+        "abs"
+      ],
+      "sec": [
+        "front-delts",
+        "upper-back"
+      ],
+      "pText": "心肺耐力为主 · 动用：腹直肌（核心前侧）",
+      "sText": "三角肌前束、上背肌群（菱形肌/斜方中下束）",
+      "eq": "medicine_ball"
+    },
+    "1302": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "medicine_ball"
+    },
+    "0514": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "gluteal"
+      ],
+      "sec": [
+        "hamstring",
+        "calves"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、臀大肌",
+      "sText": "腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "bodyweight"
+    },
+    "2612": {
+      "weights": {
+        "calves": 1.0,
+        "quadriceps": 0.4,
+        "hamstring": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [
+        "gluteal",
+        "quadriceps",
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "臀大肌、股四头肌、腘绳肌（大腿后侧）",
+      "eq": "jump_rope"
+    },
+    "4633": {
+      "weights": {
+        "hip-flexors": 1.0,
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "upper-back": 0.4,
+        "obliques": 0.4
+      },
+      "prim": [
+        "hip-flexors",
+        "gluteal"
+      ],
+      "sec": [
+        "upper-back",
+        "obliques",
+        "hamstring"
+      ],
+      "pText": "髋屈肌（髂腰肌）、臀大肌",
+      "sText": "上背肌群（菱形肌/斜方中下束）、腹斜肌、腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "3905": {
+      "weights": {
+        "side-delts": 1.0,
+        "rear-delts": 0.4,
+        "trapezius": 0.4,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "side-delts"
+      ],
+      "sec": [
+        "trapezius",
+        "rear-delts",
+        "upper-back"
+      ],
+      "pText": "三角肌中束",
+      "sText": "斜方肌、三角肌后束、上背肌群（菱形肌/斜方中下束）",
+      "eq": "stretch_mat"
+    },
+    "1051": {
+      "weights": {
+        "lower-back": 1.0,
+        "upper-back": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "lower-back"
+      ],
+      "sec": [
+        "upper-back",
+        "abs"
+      ],
+      "pText": "下背竖脊肌",
+      "sText": "上背肌群（菱形肌/斜方中下束）、腹直肌（核心前侧）",
+      "eq": "stretch_mat"
+    },
+    "1167": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "stretch_mat"
+    },
+    "4671": {
+      "weights": {
+        "lats": 1.0,
+        "upper-back": 1.0,
+        "obliques": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "lats",
+        "upper-back"
+      ],
+      "sec": [
+        "front-delts",
+        "obliques"
+      ],
+      "pText": "背阔肌、上背肌群（菱形肌/斜方中下束）",
+      "sText": "三角肌前束、腹斜肌",
+      "eq": "stretch_mat"
+    },
+    "1511": {
+      "weights": {
+        "hamstring": 1.0,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "gluteal"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "臀大肌",
+      "eq": "stretch_mat"
+    },
+    "0560": {
+      "weights": {
+        "hip-flexors": 1.0,
+        "quadriceps": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "hip-flexors"
+      ],
+      "sec": [
+        "gluteal",
+        "quadriceps"
+      ],
+      "pText": "髋屈肌（髂腰肌）",
+      "sText": "臀大肌、股四头肌",
+      "eq": "stretch_mat"
+    },
+    "6292": {
+      "weights": {
+        "adductors": 1.0,
+        "hip-flexors": 1.0,
+        "gluteal": 1.0
+      },
+      "prim": [
+        "adductors",
+        "hip-flexors",
+        "gluteal"
+      ],
+      "sec": [],
+      "pText": "大腿内收肌、髋屈肌（髂腰肌）、臀大肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "1377": {
+      "weights": {
+        "calves": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "wall_door"
+    },
+    "1503": {
+      "weights": {
+        "upper-back": 1.0,
+        "rear-delts": 0.4,
+        "trapezius": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "trapezius",
+        "rear-delts"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "斜方肌、三角肌后束",
+      "eq": "band"
+    },
+    "3436": {
+      "weights": {
+        "lower-back": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "rear-delts": 0.4
+      },
+      "prim": [
+        "lower-back"
+      ],
+      "sec": [
+        "rear-delts",
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "下背竖脊肌",
+      "sText": "三角肌后束、臀大肌、腘绳肌（大腿后侧）",
+      "eq": "bodyweight"
+    },
+    "0945": {
+      "weights": {
+        "lower-back": 1.0,
+        "lats": 1.0,
+        "gluteal": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "lower-back",
+        "lats"
+      ],
+      "sec": [
+        "front-delts",
+        "gluteal"
+      ],
+      "pText": "下背竖脊肌、背阔肌",
+      "sText": "三角肌前束、臀大肌",
+      "eq": "stretch_mat"
+    },
+    "10462": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 1.0,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "hamstring",
+        "calves"
+      ],
+      "sec": [
+        "lower-back"
+      ],
+      "pText": "腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "下背竖脊肌",
+      "eq": "chair_bench"
+    },
+    "1059": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hip-flexors": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hip-flexors"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、髋屈肌（髂腰肌）",
+      "eq": "stretch_mat"
+    },
+    "1056": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "lower-back",
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "下背竖脊肌、腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "2567": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "0643": {
+      "weights": {
+        "triceps": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "triceps"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "肱三头肌长头",
+      "sText": "三角肌前束",
+      "eq": "stretch_mat"
+    },
+    "1980": {
+      "weights": {
+        "rear-delts": 1.0,
+        "front-delts": 0.4,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "rear-delts"
+      ],
+      "sec": [
+        "front-delts",
+        "upper-back"
+      ],
+      "pText": "三角肌后束",
+      "sText": "三角肌前束、上背肌群（菱形肌/斜方中下束）",
+      "eq": "stretch_mat"
+    },
+    "0713": {
+      "weights": {
+        "trapezius": 1.0
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [],
+      "pText": "斜方肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "1169": {
+      "weights": {
+        "adductors": 1.0,
+        "hip-flexors": 1.0,
+        "gluteal": 1.0
+      },
+      "prim": [
+        "adductors",
+        "hip-flexors",
+        "gluteal"
+      ],
+      "sec": [],
+      "pText": "大腿内收肌、髋屈肌（髂腰肌）、臀大肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "1362": {
+      "weights": {
+        "lower-back": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "lower-back"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "下背竖脊肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "5904": {
+      "weights": {
+        "rear-delts": 1.0,
+        "upper-back": 0.4,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "rear-delts"
+      ],
+      "sec": [
+        "front-delts",
+        "upper-back"
+      ],
+      "pText": "三角肌后束",
+      "sText": "三角肌前束、上背肌群（菱形肌/斜方中下束）",
+      "eq": "stretch_mat"
+    },
+    "7553": {
+      "weights": {
+        "front-delts": 1.0,
+        "chest": 0.4,
+        "biceps": 0.4
+      },
+      "prim": [
+        "front-delts"
+      ],
+      "sec": [
+        "chest",
+        "biceps"
+      ],
+      "pText": "三角肌前束",
+      "sText": "胸大肌中束、肱二头肌",
+      "eq": "wall_door"
+    },
+    "9653": {
+      "weights": {
+        "obliques": 1.0,
+        "abs": 0.4,
+        "front-delts": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "obliques"
+      ],
+      "sec": [
+        "front-delts",
+        "abs",
+        "lower-back"
+      ],
+      "pText": "腹斜肌",
+      "sText": "三角肌前束、腹直肌（核心前侧）、下背竖脊肌",
+      "eq": "stretch_mat"
+    },
+    "3502": {
+      "weights": {
+        "hamstring": 1.0,
+        "hip-flexors": 1.0,
+        "gluteal": 1.0,
+        "adductors": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "hamstring",
+        "hip-flexors",
+        "gluteal"
+      ],
+      "sec": [
+        "abs",
+        "adductors"
+      ],
+      "pText": "腘绳肌（大腿后侧）、髋屈肌（髂腰肌）、臀大肌",
+      "sText": "腹直肌（核心前侧）、大腿内收肌",
+      "eq": "stretch_mat"
+    },
+    "2311": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hamstring": 0.4,
+        "gluteal": 1.0,
+        "calves": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "gluteal"
+      ],
+      "sec": [
+        "hamstring",
+        "calves"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、臀大肌",
+      "sText": "腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "stair_machine"
+    },
+    "0938": {
+      "weights": {
+        "quadriceps": 0.4,
+        "gluteal": 0.4,
+        "calves": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "abs"
+      ],
+      "sec": [
+        "gluteal"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）",
+      "sText": "臀大肌",
+      "eq": "stepper"
+    },
+    "2142": {
+      "weights": {
+        "triceps": 0.4,
+        "front-delts": 0.4,
+        "forearm": 0.4,
+        "lats": 1.0,
+        "abs": 1.0
+      },
+      "prim": [
+        "lats",
+        "abs"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps",
+        "forearm"
+      ],
+      "pText": "心肺耐力为主 · 动用：背阔肌、腹直肌（核心前侧）",
+      "sText": "三角肌前束、肱三头肌、前臂肌群",
+      "eq": "skierg"
+    },
+    "3009": {
+      "weights": {
+        "quadriceps": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4,
+        "calves": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "quadriceps",
+        "calves",
+        "abs"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "心肺耐力为主 · 动用：股四头肌、小腿三头肌（腓肠肌/比目鱼肌）、腹直肌（核心前侧）",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "stairs"
+    },
+    "3566": {
+      "weights": {
+        "upper-back": 1.0,
+        "trapezius": 0.4,
+        "lats": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "trapezius",
+        "lats"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "斜方肌、背阔肌",
+      "eq": "foam_roller"
+    },
+    "2949": {
+      "weights": {
+        "lats": 1.0,
+        "upper-back": 0.4,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "front-delts",
+        "upper-back",
+        "triceps"
+      ],
+      "pText": "背阔肌",
+      "sText": "三角肌前束、上背肌群（菱形肌/斜方中下束）、肱三头肌",
+      "eq": "foam_roller"
+    },
+    "5390": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4,
+        "hip-flexors": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "hamstring",
+        "hip-flexors"
+      ],
+      "pText": "臀大肌",
+      "sText": "腘绳肌（大腿后侧）、髋屈肌（髂腰肌）",
+      "eq": "foam_roller"
+    },
+    "5393": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hip-flexors": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "hip-flexors"
+      ],
+      "pText": "股四头肌",
+      "sText": "髋屈肌（髂腰肌）",
+      "eq": "foam_roller"
+    },
+    "5392": {
+      "weights": {
+        "hamstring": 1.0,
+        "gluteal": 0.4,
+        "calves": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "gluteal",
+        "calves"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "臀大肌、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "foam_roller"
+    },
+    "5397": {
+      "weights": {
+        "calves": 1.0,
+        "tibialis": 0.4
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [
+        "tibialis"
+      ],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "胫骨前肌",
+      "eq": "foam_roller"
+    },
+    "11572": {
+      "weights": {
+        "lower-back": 1.0,
+        "upper-back": 0.4,
+        "abs": 0.4
+      },
+      "prim": [
+        "lower-back"
+      ],
+      "sec": [
+        "upper-back",
+        "abs"
+      ],
+      "pText": "下背竖脊肌",
+      "sText": "上背肌群（菱形肌/斜方中下束）、腹直肌（核心前侧）",
+      "eq": "foam_roller"
+    },
+    "4509": {
+      "weights": {
+        "trapezius": 1.0
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [],
+      "pText": "斜方肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "6765": {
+      "weights": {
+        "trapezius": 1.0
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [],
+      "pText": "斜方肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "1791": {
+      "weights": {
+        "trapezius": 1.0
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [],
+      "pText": "斜方肌",
+      "sText": "",
+      "eq": "chair_bench"
+    },
+    "1832": {
+      "weights": {
+        "trapezius": 1.0
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [],
+      "pText": "斜方肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "1850": {
+      "weights": {
+        "forearm": 1.0
+      },
+      "prim": [
+        "forearm"
+      ],
+      "sec": [],
+      "pText": "前臂肌群",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "11383": {
+      "weights": {
+        "forearm": 1.0
+      },
+      "prim": [
+        "forearm"
+      ],
+      "sec": [],
+      "pText": "前臂肌群",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "1781": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束",
+      "eq": "wall_door"
+    },
+    "1782": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 1.0
+      },
+      "prim": [
+        "chest",
+        "front-delts"
+      ],
+      "sec": [],
+      "pText": "胸大肌中束、三角肌前束",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "1787": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "胸大肌中束",
+      "sText": "三角肌前束",
+      "eq": "stretch_mat"
+    },
+    "1365": {
+      "weights": {
+        "upper-back": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "upper-back"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "上背肌群（菱形肌/斜方中下束）",
+      "sText": "三角肌前束",
+      "eq": "stretch_mat"
+    },
+    "0794": {
+      "weights": {
+        "obliques": 1.0,
+        "lats": 1.0,
+        "side-delts": 0.4
+      },
+      "prim": [
+        "obliques",
+        "lats"
+      ],
+      "sec": [
+        "side-delts"
+      ],
+      "pText": "腹斜肌、背阔肌",
+      "sText": "三角肌中束",
+      "eq": "stretch_mat"
+    },
+    "1346": {
+      "weights": {
+        "lats": 1.0,
+        "lower-back": 1.0,
+        "front-delts": 0.4,
+        "triceps": 0.4
+      },
+      "prim": [
+        "lats",
+        "lower-back"
+      ],
+      "sec": [
+        "front-delts",
+        "triceps"
+      ],
+      "pText": "背阔肌、下背竖脊肌",
+      "sText": "三角肌前束、肱三头肌",
+      "eq": "stretch_mat"
+    },
+    "1052": {
+      "weights": {
+        "lats": 1.0,
+        "upper-back": 0.4,
+        "front-delts": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "front-delts",
+        "upper-back",
+        "lower-back"
+      ],
+      "pText": "背阔肌",
+      "sText": "三角肌前束、上背肌群（菱形肌/斜方中下束）、下背竖脊肌",
+      "eq": "pullup_bar"
+    },
+    "4601": {
+      "weights": {
+        "lats": 1.0,
+        "upper-back": 0.4,
+        "obliques": 0.4,
+        "front-delts": 0.4,
+        "chest": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "front-delts",
+        "chest",
+        "upper-back",
+        "obliques"
+      ],
+      "pText": "背阔肌",
+      "sText": "三角肌前束、胸大肌中束、上背肌群（菱形肌/斜方中下束）、腹斜肌",
+      "eq": "stretch_mat"
+    },
+    "1491": {
+      "weights": {
+        "lower-back": 1.0,
+        "obliques": 1.0,
+        "gluteal": 0.4,
+        "chest": 0.4
+      },
+      "prim": [
+        "lower-back",
+        "obliques"
+      ],
+      "sec": [
+        "chest",
+        "gluteal"
+      ],
+      "pText": "下背竖脊肌、腹斜肌",
+      "sText": "胸大肌中束、臀大肌",
+      "eq": "stretch_mat"
+    },
+    "3243": {
+      "weights": {
+        "lower-back": 1.0,
+        "gluteal": 0.4,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "lower-back"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "下背竖脊肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "1902": {
+      "weights": {
+        "adductors": 1.0,
+        "hamstring": 1.0
+      },
+      "prim": [
+        "adductors",
+        "hamstring"
+      ],
+      "sec": [],
+      "pText": "大腿内收肌、腘绳肌（大腿后侧）",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "4557": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hip-flexors": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hip-flexors"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、髋屈肌（髂腰肌）",
+      "eq": "chair_bench"
+    },
+    "1943": {
+      "weights": {
+        "gluteal": 1.0,
+        "hip-flexors": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "lower-back",
+        "hip-flexors"
+      ],
+      "pText": "臀大肌",
+      "sText": "下背竖脊肌、髋屈肌（髂腰肌）",
+      "eq": "stretch_mat"
+    },
+    "0692": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "lower-back",
+        "calves"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "下背竖脊肌、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "stretch_mat"
+    },
+    "0789": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 1.0,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "hamstring",
+        "calves"
+      ],
+      "sec": [
+        "lower-back"
+      ],
+      "pText": "腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "下背竖脊肌",
+      "eq": "stretch_mat"
+    },
+    "1916": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 0.4,
+        "lower-back": 0.4
+      },
+      "prim": [
+        "hamstring"
+      ],
+      "sec": [
+        "lower-back",
+        "calves"
+      ],
+      "pText": "腘绳肌（大腿后侧）",
+      "sText": "下背竖脊肌、小腿三头肌（腓肠肌/比目鱼肌）",
+      "eq": "stretch_mat"
+    },
+    "1576": {
+      "weights": {
+        "hamstring": 1.0,
+        "calves": 1.0,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "hamstring",
+        "calves"
+      ],
+      "sec": [
+        "gluteal"
+      ],
+      "pText": "腘绳肌（大腿后侧）、小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "臀大肌",
+      "eq": "stretch_mat"
+    },
+    "1512": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hamstring": 0.4,
+        "gluteal": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "gluteal",
+        "hamstring"
+      ],
+      "pText": "股四头肌",
+      "sText": "臀大肌、腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "0613": {
+      "weights": {
+        "quadriceps": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "quadriceps"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "股四头肌",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "1390": {
+      "weights": {
+        "calves": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "chair_bench"
+    },
+    "11649": {
+      "weights": {
+        "calves": 1.0
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "",
+      "eq": "wall_door"
+    },
+    "1925": {
+      "weights": {
+        "calves": 1.0
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "",
+      "eq": "stairs"
+    },
+    "13001": {
+      "weights": {
+        "lats": 1.0,
+        "biceps": 0.6,
+        "upper-back": 0.4,
+        "forearm": 0.3
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "biceps",
+        "upper-back",
+        "forearm"
+      ],
+      "pText": "背阔肌",
+      "sText": "肱二头肌、上背肌群（菱形肌/斜方中下束）、前臂肌群",
+      "eq": "lat-pulldown"
+    },
+    "13002": {
+      "weights": {
+        "forearm": 1.0
+      },
+      "prim": [
+        "forearm"
+      ],
+      "sec": [],
+      "pText": "前臂肌群",
+      "sText": "",
+      "eq": "barbell"
+    },
+    "13003": {
+      "weights": {
+        "forearm": 1.0
+      },
+      "prim": [
+        "forearm"
+      ],
+      "sec": [],
+      "pText": "前臂肌群",
+      "sText": "",
+      "eq": "barbell"
+    },
+    "13004": {
+      "weights": {
+        "forearm": 0.8,
+        "trapezius": 0.5,
+        "abs": 0.4,
+        "obliques": 0.3
+      },
+      "prim": [
+        "forearm"
+      ],
+      "sec": [
+        "trapezius",
+        "abs",
+        "obliques"
+      ],
+      "pText": "前臂肌群",
+      "sText": "斜方肌、腹直肌（核心前侧）、腹斜肌",
+      "eq": "dumbbell"
+    },
+    "13005": {
+      "weights": {
+        "lats": 1.0,
+        "triceps": 0.4,
+        "upper-back": 0.3
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "triceps",
+        "upper-back"
+      ],
+      "pText": "背阔肌",
+      "sText": "肱三头肌、上背肌群（菱形肌/斜方中下束）",
+      "eq": "cable"
+    },
+    "13006": {
+      "weights": {
+        "forearm": 1.0
+      },
+      "prim": [
+        "forearm"
+      ],
+      "sec": [],
+      "pText": "前臂肌群",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "13007": {
+      "weights": {
+        "trapezius": 1.0
+      },
+      "prim": [
+        "trapezius"
+      ],
+      "sec": [],
+      "pText": "斜方肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "13008": {
+      "weights": {
+        "chest": 1.0,
+        "front-delts": 0.4
+      },
+      "prim": [
+        "chest"
+      ],
+      "sec": [
+        "front-delts"
+      ],
+      "pText": "胸大肌",
+      "sText": "三角肌前束",
+      "eq": "wall_door"
+    },
+    "13009": {
+      "weights": {
+        "biceps": 1.0
+      },
+      "prim": [
+        "biceps"
+      ],
+      "sec": [],
+      "pText": "肱二头肌",
+      "sText": "",
+      "eq": "stretch_mat"
+    },
+    "13010": {
+      "weights": {
+        "lats": 1.0,
+        "upper-back": 0.4
+      },
+      "prim": [
+        "lats"
+      ],
+      "sec": [
+        "upper-back"
+      ],
+      "pText": "背阔肌",
+      "sText": "上背肌群（菱形肌/斜方中下束）",
+      "eq": "pullup_bar"
+    },
+    "13011": {
+      "weights": {
+        "gluteal": 1.0,
+        "hamstring": 0.4
+      },
+      "prim": [
+        "gluteal"
+      ],
+      "sec": [
+        "hamstring"
+      ],
+      "pText": "臀大肌",
+      "sText": "腘绳肌（大腿后侧）",
+      "eq": "stretch_mat"
+    },
+    "13012": {
+      "weights": {
+        "calves": 1.0
+      },
+      "prim": [
+        "calves"
+      ],
+      "sec": [],
+      "pText": "小腿三头肌（腓肠肌/比目鱼肌）",
+      "sText": "",
+      "eq": "stairs"
+    }
+  }
+}

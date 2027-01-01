@@ -396,7 +396,7 @@ fun PluginMarketScreen(
                         p.results.take(8).forEach { Text("• ${it.label}" + if (it.unit.isNotBlank()) " (${it.unit})" else "", fontSize = 12.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp)) }
                     }
                     if (p.kind == "plan_pack") {
-                        Text("包含 ${p.plans.size} 个训练日课表（安装后放入「训练 → 我的计划 → 自定义/插件包」，可继续编辑）：", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                        Text("包含 ${p.plans.size} 个训练日课表（安装后放入「训练 → 训练日 → 自定义/插件包」，可继续编辑）：", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                         p.plans.take(8).forEach { Text("• ${it.name}（${it.exercises.size} 个动作）", fontSize = 12.sp, color = palette.onSurface, modifier = Modifier.padding(top = 3.dp)) }
                     }
                     if (p.kind == "meal_preset_pack") {

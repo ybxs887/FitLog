@@ -147,7 +147,7 @@ Column(modifier = Modifier.fillMaxWidth().heightIn(max = 690.dp)) {
                                 val uniqueTitle = com.personal.fitlog.core.PlanStandards.uniqueName("${termLabel}专项", repo.state.value.plans.map { it.name })
                                 val plan = builtSessionToPlan(session, uniqueTitle, termLabel)
                                 repo.savePlanTemplate(plan)
-                                toast("已保存「$uniqueTitle」到「我的计划 → 自定义/插件包」")
+                                toast("已保存「$uniqueTitle」到「训练日 → 自定义/插件包」")
                                 onDismiss()
                             },
                             enabled = session.picks.isNotEmpty(),

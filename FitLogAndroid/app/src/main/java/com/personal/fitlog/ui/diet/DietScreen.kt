@@ -6,8 +6,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,12 +28,16 @@ import androidx.compose.animation.core.LinearEasing
 import kotlin.math.sin
 import kotlin.math.PI
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.FitApplication
 import com.personal.fitlog.core.Engine
+import com.personal.fitlog.core.MealPresetFilter
 import com.personal.fitlog.core.NutritionSummary
 import com.personal.fitlog.core.LogicV2
 import com.personal.fitlog.model.*
@@ -154,7 +160,8 @@ fun DietScreen(
     var showAiMeal by remember { mutableStateOf(false) }
     var showWatchDialog by remember { mutableStateOf(false) }
     var showHealthHub by remember { mutableStateOf(false) }
-    var showPresetManager by remember { mutableStateOf(false) }
+    var showPresetLibrary by remember { mutableStateOf(false) }
+    var showFirstMealChooser by remember { mutableStateOf(false) }
     var detailMeal by remember { mutableStateOf<MealItem?>(null) }
     val sensorSteps by app.stepSensor.todaySteps.collectAsState()
     LaunchedEffect(sensorSteps, todayStr, day.manualSteps, state.healthDaily[todayStr]?.steps) {
@@ -163,7 +170,6 @@ fun DietScreen(
             repo.saveSensorSteps(todayStr, st)
         }
     }
-    var expandAllPresets by remember { mutableStateOf(false) }
 
     fun slotShortLabel(slotId: String): String {
         val s = settings.mealSlots.firstOrNull { it.id == slotId }
@@ -248,18 +254,34 @@ fun DietScreen(
                     Text(Engine.nutritionTargetSourceHint(summary.activeSource), fontSize = 10.sp, color = palette.onSurfaceVariant.copy(alpha = 0.8f), lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
 
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        TonalButton(
-                            onClick = { showMealEdit = Pair(false, null) },
-                            modifier = Modifier.weight(1f).height(46.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                        ) { Text("手动记一餐", fontSize = 13.sp, fontWeight = FontWeight.Medium) }
+                    if (day.meals.isEmpty()) {
+                        // 新用户/今日尚未记餐：首屏只保留唯一主操作「记第一餐」，三种记录方式收进选择弹窗
                         PrimaryButton(
-                            onClick = { if (onOpenAiMeal != null) onOpenAiMeal() else showAiMeal = true },
-                            modifier = Modifier.weight(1.2f).height(46.dp),
+                            onClick = { showFirstMealChooser = true },
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
                             shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                        ) { Text("AI 拍照/文字识菜", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                        ) { Text("记第一餐", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                        Text(
+                            "支持 AI 拍照/文字识菜 · 手动输入 · 从搭配库选",
+                            fontSize = 10.5.sp, color = palette.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                        )
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            TonalButton(
+                                onClick = { showMealEdit = Pair(false, null) },
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            ) { Text("手动记一餐", fontSize = 13.sp, fontWeight = FontWeight.Medium) }
+                            PrimaryButton(
+                                onClick = { if (onOpenAiMeal != null) onOpenAiMeal() else showAiMeal = true },
+                                modifier = Modifier.weight(1.2f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            ) { Text("AI 拍照/文字识菜", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                        }
                     }
                 }
             }
@@ -335,27 +357,6 @@ fun DietScreen(
                         modifier = Modifier.weight(0.85f).height(44.dp)
                     ) { Text("+500", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                 }
-                if (settings.moduleSupplements) {
-                    HorizontalDivider(color = palette.outline.copy(alpha = 0.4f), modifier = Modifier.padding(vertical = 8.dp), thickness = 0.6.dp)
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable { repo.toggleCreatine(todayStr) }.padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text("今日一水肌酸 5g", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-                            Text(
-                                if (day.creatine) "已记录服用（可选补剂）· 今日饮水目标已上调至 ${summary.waterTargetMl} ml"
-                                else "可选补剂 · 开启后今日饮水目标由 ${settings.waterTargetMl} 上调至 ${settings.waterCreatineTargetMl} ml",
-                                fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
-                            )
-                        }
-                        Switch(
-                            checked = day.creatine,
-                            onCheckedChange = { repo.toggleCreatine(todayStr) },
-                            colors = SwitchDefaults.colors(checkedTrackColor = palette.buttonBg, checkedThumbColor = palette.buttonText)
-                        )
-                    }
-                }
             }
         }
 
@@ -368,41 +369,46 @@ fun DietScreen(
 
         settings.mealSlots.forEach { slot ->
             item(key = "slot_${slot.id}") {
-                SectionCard(contentPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(slot.label, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-                            val slotMeals = day.meals.filter { it.slotId == slot.id }
-                            val sk = slotMeals.sumOf { it.kcal }.toInt()
-                            val sp = slotMeals.sumOf { it.proteinG }.toInt()
-                            Text(if (slotMeals.isEmpty()) slot.guide else "已吃 $sk kcal · 蛋白 ${sp}g", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val slotMeals = day.meals.filter { it.slotId == slot.id }
+                if (slotMeals.isEmpty()) {
+                    // 空餐次极简态：默认单行，不展示示例文案 / 快捷预设；点「+ 记」进入记录面板后才展示快捷项。
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { showMealEdit = Pair(false, slot) },
+                        color = palette.surface, shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.55f))
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(slot.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                            TonalButton(
+                                onClick = { showMealEdit = Pair(false, slot) },
+                                containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                modifier = Modifier.height(36.dp)
+                            ) { Text("+ 记", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                         }
-                        TonalButton(
-                            onClick = { showMealEdit = Pair(false, slot) },
-                            containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) { Text("+ 记", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                     }
-
-                    // In-slot quick presets (1-tap log right where the meal belongs)
-                    val slotPresets = state.mealPresets.filter { it.slotId == slot.id }.take(2)
-                    if (slotPresets.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
-                        HorizontalChipRow {
-                            slotPresets.forEach { p ->
-                                val shortName = p.name.take(10).let { if (p.name.length > 10) "$it…" else it }
-                                TonalButton(
-                                    onClick = { logMealWithUndo(slot.id, p.name, p.kcal, p.proteinG, p.carbG, p.fatG) },
-                                    contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp)
-                                ) { Text("+ $shortName", fontSize = 10.5.sp, color = palette.accentSoftText, maxLines = 1) }
+                } else {
+                    SectionCard(contentPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(slot.label, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                                val sk = slotMeals.sumOf { it.kcal }.toInt()
+                                val sp = slotMeals.sumOf { it.proteinG }.toInt()
+                                Text("已吃 $sk kcal · 蛋白 ${sp}g", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
+                            TonalButton(
+                                onClick = { showMealEdit = Pair(false, slot) },
+                                containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) { Text("+ 记", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                         }
-                    }
 
-                    val slotMeals = day.meals.filter { it.slotId == slot.id }.reversed()
-                    if (slotMeals.isNotEmpty()) {
+                        val slotMealsDesc = slotMeals.reversed()
                         Spacer(Modifier.height(4.dp))
-                        slotMeals.forEachIndexed { idx, m ->
+                        slotMealsDesc.forEachIndexed { idx, m ->
                             Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { detailMeal = m }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (m.photoNames.isNotEmpty()) {
                                     StoredPhoto(m.photoNames.first(), modifier = Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)))
@@ -435,46 +441,63 @@ fun DietScreen(
                                 }
                                 Icon(androidx.compose.material.icons.Icons.Default.KeyboardArrowRight, contentDescription = "查看详情", tint = palette.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
                             }
-                            if (idx < slotMeals.lastIndex) HorizontalDivider(color = palette.outline.copy(alpha = 0.45f), thickness = 0.5.dp)
+                            if (idx < slotMealsDesc.lastIndex) HorizontalDivider(color = palette.outline.copy(alpha = 0.45f), thickness = 0.5.dp)
                         }
                     }
                 }
             }
         }
 
-        // Quick presets grid with slot badges, undo on tap & 全部 › expansion
-        item(key = "presets_grid") {
-            SectionCard(contentPadding = PaddingValues(15.dp)) {
-                SectionTitle("常吃搭配", subtitle = if (state.mealPresets.size > 6) "点一下入账 · 共 ${state.mealPresets.size} 个（可撤销）" else "点一下入账（误点可撤销）") {
-                    if (state.mealPresets.size > 6) {
-                        TextButton(onClick = { expandAllPresets = !expandAllPresets }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-                            Text(if (expandAllPresets) "收起" else "全部 ›", fontSize = 12.sp, color = palette.accentSoftText)
+        // 常吃搭配：默认只露出 4 个快捷项，完整列表/搜索/管理收进「搭配库」弹层。
+        if (state.mealPresets.isNotEmpty()) {
+            item(key = "preset_quick_strip") {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("常吃搭配", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                            Text("点一下入账（可撤销）· 仅显示 4 个常用", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                        }
+                        TonalButton(
+                            onClick = { showPresetLibrary = true },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                        ) { Text("搭配库（${state.mealPresets.size}）›", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText) }
+                    }
+                    HorizontalChipRow {
+                        MealPresetFilter.quickStrip(state.mealPresets).forEach { p ->
+                            val shortName = p.name.take(12).let { if (p.name.length > 12) "$it…" else it }
+                            TonalButton(
+                                onClick = { logMealWithUndo(p.slotId, p.name, p.kcal, p.proteinG, p.carbG, p.fatG) },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Text("+ ${slotShortLabel(p.slotId)} · $shortName · ${p.kcal.toInt()}kcal", fontSize = 11.sp, color = palette.accentSoftText, maxLines = 1)
+                            }
                         }
                     }
-                    TextButton(onClick = { showPresetManager = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("管理", fontSize = 12.sp) }
                 }
-                val shownPresets = if (expandAllPresets) state.mealPresets else state.mealPresets.take(6)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    shownPresets.chunked(2).forEach { row ->
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            row.forEach { p ->
-                                Surface(
-                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).bounceClick {
-                                        logMealWithUndo(p.slotId, p.name, p.kcal, p.proteinG, p.carbG, p.fatG)
-                                    },
-                                    color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Column(modifier = Modifier.padding(11.dp)) {
-                                        Text(slotShortLabel(p.slotId), fontSize = 10.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
-                                        Spacer(Modifier.height(2.dp))
-                                        Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
-                                        Spacer(Modifier.height(4.dp))
-                                        Text("+${p.kcal.toInt()} kcal · ${p.proteinG.toInt()}g蛋白", fontSize = 10.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold)
-                                    }
-                                }
-                            }
-                            if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+
+        // 补剂模块下移到搭配之后，避免新用户首屏被可选项占据
+        if (settings.moduleSupplements) {
+            item(key = "supplement_creatine") {
+                SectionCard(contentPadding = PaddingValues(horizontal = 15.dp, vertical = 10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable { repo.toggleCreatine(todayStr) }.padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text("补剂 · 一水肌酸 5g", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                            Text(
+                                if (day.creatine) "已记录服用（可选补剂）· 今日饮水目标已上调至 ${summary.waterTargetMl} ml"
+                                else "可选补剂 · 开启后今日饮水目标由 ${settings.waterTargetMl} 上调至 ${settings.waterCreatineTargetMl} ml",
+                                fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
+                            )
                         }
+                        Switch(
+                            checked = day.creatine,
+                            onCheckedChange = { repo.toggleCreatine(todayStr) },
+                            colors = SwitchDefaults.colors(checkedTrackColor = palette.buttonBg, checkedThumbColor = palette.buttonText)
+                        )
                     }
                 }
             }
@@ -514,6 +537,7 @@ fun DietScreen(
             initialSlot = initialSlot?.id ?: settings.mealSlots.firstOrNull()?.id ?: "other",
             slots = settings.mealSlots,
             initialPresetMode = presetMode,
+            slotPresetsProvider = { sid -> state.mealPresets.filter { it.slotId == sid } },
             onDismiss = { showMealEdit = null },
             onSave = { slotId, name, kcal, pro, carb, fat, saveAsPreset ->
                 if (presetMode && saveAsPreset) {
@@ -524,6 +548,37 @@ fun DietScreen(
                 }
                 showMealEdit = null
             }
+        )
+    }
+
+    if (showFirstMealChooser) {
+        AlertDialog(
+            onDismissRequest = { showFirstMealChooser = false },
+            containerColor = palette.surface,
+            title = { Text("记第一餐", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = palette.onSurface) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("选一种最顺手的方式开始记账：", fontSize = 12.sp, color = palette.onSurfaceVariant)
+                    PrimaryButton(
+                        onClick = {
+                            showFirstMealChooser = false
+                            if (onOpenAiMeal != null) onOpenAiMeal() else showAiMeal = true
+                        },
+                        modifier = Modifier.fillMaxWidth().height(46.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text("📷 AI 拍照/文字识菜", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold) }
+                    TonalButton(
+                        onClick = { showFirstMealChooser = false; showMealEdit = Pair(false, null) },
+                        modifier = Modifier.fillMaxWidth().height(44.dp)
+                    ) { Text("✍️ 手动记一餐", fontSize = 13.sp) }
+                    TonalButton(
+                        onClick = { showFirstMealChooser = false; showPresetLibrary = true },
+                        modifier = Modifier.fillMaxWidth().height(44.dp)
+                    ) { Text("🍱 从搭配库选（${state.mealPresets.size}）", fontSize = 13.sp) }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showFirstMealChooser = false }) { Text("取消") } }
         )
     }
 
@@ -547,28 +602,28 @@ fun DietScreen(
         )
     }
 
-    if (showPresetManager) {
-        AlertDialog(
-            onDismissRequest = { showPresetManager = false },
-            title = { Text("常吃搭配管理", fontSize = 16.sp) },
-            text = {
-                LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(state.mealPresets, key = { it.id }) { p ->
-                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.onSurface, maxLines = Int.MAX_VALUE, lineHeight = 17.sp)
-                                Text("${p.kcal.toInt()} kcal · 蛋白 ${p.proteinG.toInt()}g · ${slotShortLabel(p.slotId)}", fontSize = 11.sp, color = palette.onSurfaceVariant)
-                            }
-                            TextButton(onClick = { editPreset = p }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)) { Text("编辑", fontSize = 12.sp, color = palette.accentSoftText) }
-                            TextButton(onClick = { repo.deletePreset(p.id) }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)) { Text("删", color = FitRed, fontSize = 12.sp) }
-                        }
-                    }
-                }
+    if (showPresetLibrary) {
+        PresetLibraryDialog(
+            presets = state.mealPresets,
+            slots = settings.mealSlots,
+            slotShortLabel = { slotShortLabel(it) },
+            onPick = { p ->
+                showPresetLibrary = false
+                logMealWithUndo(p.slotId, p.name, p.kcal, p.proteinG, p.carbG, p.fatG)
             },
-            confirmButton = {
-                PrimaryButton(onClick = { showPresetManager = false; showMealEdit = Pair(true, settings.mealSlots.firstOrNull()) }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text("+ 新建搭配", fontSize = 12.5.sp) }
+            onEdit = { p ->
+                showPresetLibrary = false
+                editPreset = p
             },
-            dismissButton = { TextButton(onClick = { showPresetManager = false }) { Text("关闭") } }
+            onDelete = { p ->
+                repo.deletePreset(p.id)
+                toast("已删除搭配「${p.name.take(10)}」")
+            },
+            onCreate = {
+                showPresetLibrary = false
+                showMealEdit = Pair(true, settings.mealSlots.firstOrNull())
+            },
+            onDismiss = { showPresetLibrary = false }
         )
     }
 
@@ -623,6 +678,172 @@ fun DietScreen(
                 }
                 showAiMeal = false
             }
+        )
+    }
+}
+
+@Composable
+private fun PresetLibraryDialog(
+    presets: List<MealPreset>,
+    slots: List<MealSlot>,
+    slotShortLabel: (String) -> String,
+    onPick: (MealPreset) -> Unit,
+    onEdit: (MealPreset) -> Unit,
+    onDelete: (MealPreset) -> Unit,
+    onCreate: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalFitPalette.current
+    var query by remember { mutableStateOf("") }
+    var slotFilter by remember { mutableStateOf("all") }
+    var manageMode by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<MealPreset?>(null) }
+
+    val filtered = remember(presets, query, slotFilter) {
+        MealPresetFilter.filter(
+            presets = presets,
+            query = query,
+            slotId = slotFilter,
+            slotLabel = slotShortLabel
+        )
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        SafeDialogFrame(
+            fixedHeightFraction = 0.88f,
+            maxHeightFraction = 0.92f,
+            widthFraction = 0.95f,
+            shape = RoundedCornerShape(24.dp),
+            color = palette.surface
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("搭配库（${presets.size}）", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                        Text("点一下记入对应餐次 · 误点可撤销", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                    }
+                    TextButton(
+                        onClick = { manageMode = !manageMode },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) { Text(if (manageMode) "完成管理" else "管理", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText) }
+                    IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = "关闭搭配库", tint = palette.onSurfaceVariant) }
+                }
+                HorizontalDivider(color = palette.outline.copy(alpha = 0.5f))
+
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SoftTextField(
+                        value = query, onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("搜索搭配名称或餐次…", fontSize = 12.5.sp) },
+                        singleLine = true,
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = palette.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    HorizontalChipRow {
+                        ChoiceChipSimple("全部", slotFilter == "all", { slotFilter = "all" })
+                        slots.forEach { s ->
+                            ChoiceChipSimple(slotShortLabel(s.id), slotFilter == s.id, { slotFilter = s.id })
+                        }
+                    }
+                }
+
+                if (filtered.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                        Text(
+                            if (presets.isEmpty()) "还没有常吃搭配\n点下方「新建搭配」保存常吃的组合" else "没有找到匹配的搭配",
+                            fontSize = 12.5.sp, color = palette.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 19.sp
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(filtered, key = { it.id }) { p ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).then(
+                                    if (manageMode) Modifier else Modifier.clickable { onPick(p) }
+                                ),
+                                color = palette.surfaceAlt,
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            p.name, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                                            color = palette.onSurface, lineHeight = 18.sp
+                                        )
+                                        Spacer(Modifier.height(3.dp))
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            TagPill(slotShortLabel(p.slotId), bg = palette.accentSoft, fg = palette.accentSoftText)
+                                            Text(
+                                                "${p.kcal.toInt()} kcal · 蛋白 ${p.proteinG.toInt()}g",
+                                                fontSize = 10.5.sp, color = palette.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    if (manageMode) {
+                                        TextButton(onClick = { onEdit(p) }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)) {
+                                            Text("编辑", fontSize = 12.sp, color = palette.accentSoftText)
+                                        }
+                                        TextButton(onClick = { pendingDelete = p }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)) {
+                                            Text("删", fontSize = 12.sp, color = FitRed)
+                                        }
+                                    } else {
+                                        TonalButton(
+                                            onClick = { onPick(p) },
+                                            containerColor = palette.accentSoft,
+                                            contentColor = palette.accentSoftText,
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                            modifier = Modifier.height(36.dp)
+                                        ) { Text("+ 记", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = palette.outline.copy(alpha = 0.5f))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TonalButton(onClick = onCreate, modifier = Modifier.weight(1f).height(44.dp)) {
+                        Text("+ 新建搭配", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                    PrimaryButton(onClick = onDismiss, modifier = Modifier.weight(1f).height(44.dp), shape = RoundedCornerShape(12.dp)) {
+                        Text("关闭", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+
+    pendingDelete?.let { p ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("删除常吃搭配？", fontSize = 16.sp) },
+            text = { Text("「${p.name.take(24)}」删除后不影响已记录的饮食账本。", fontSize = 13.sp, lineHeight = 19.sp) },
+            confirmButton = {
+                PrimaryButton(
+                    onClick = { pendingDelete = null; onDelete(p) },
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("删除", fontSize = 13.sp) }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("取消") } }
         )
     }
 }

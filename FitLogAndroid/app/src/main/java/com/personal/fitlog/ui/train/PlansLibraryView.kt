@@ -102,7 +102,7 @@ fun PlansLibraryView(
                 SectionCard(contentPadding = PaddingValues(18.dp)) {
                     Column {
                         Text(
-                            if (state.plans.isEmpty()) "当前没有任何课表模板" else "「${when (filterPhase) { "P1" -> "阶段一"; "P2" -> "阶段二"; "CUSTOM" -> "自定义/插件包"; else -> "当前" }}」分组下暂无课表",
+                            if (state.plans.isEmpty()) "当前没有任何训练日模板" else "「${when (filterPhase) { "P1" -> "阶段一"; "P2" -> "阶段二"; "CUSTOM" -> "自定义/插件包"; else -> "当前" }}」分组下暂无课表",
                             fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface
                         )
                         Spacer(Modifier.height(6.dp))
@@ -167,7 +167,7 @@ fun PlansLibraryView(
                                     }
                                     TagPill(srcLabel, bg = srcBg, fg = srcFg)
                                 }
-                                if (isCurrent) TagPill(if (draftDone > 0) "练中 $draftDone 组" else "当前课表", bg = palette.accentSoft, fg = palette.accentSoftText)
+                                if (isCurrent) TagPill(if (draftDone > 0) "练中 $draftDone 组" else "当前训练日", bg = palette.accentSoft, fg = palette.accentSoftText)
                                 if (p.note.isNotBlank()) {
                                     Text("说明 ⓘ", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { noteDialogPlan = p }.padding(horizontal = 4.dp, vertical = 3.dp))
                                 }
@@ -267,7 +267,7 @@ fun PlansLibraryView(
             text = {
                 Text(
                     if (hasChecked) "当前这套课表有尚未归档的勾组：删除模板后未归档的本次训练草稿会保留，你可以继续练完并归档。已归档历史记录完全不受影响。"
-                    else "只会删除这套课表模板，不会删除已归档的历史训练记录。" + if (state.plans.size <= 1) "删除后课表列表会暂时为空，之后可在空白处一键套用示例模板恢复。" else "",
+                    else "只会删除这套训练日模板，不会删除已归档的历史训练记录。" + if (state.plans.size <= 1) "删除后课表列表会暂时为空，之后可在空白处一键套用示例模板恢复。" else "",
                     fontSize = 12.5.sp, lineHeight = 19.sp
                 )
             },

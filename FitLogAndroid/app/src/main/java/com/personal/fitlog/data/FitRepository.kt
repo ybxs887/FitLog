@@ -4,6 +4,7 @@ import android.content.Context
 import com.personal.fitlog.BuildConfig
 import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.LogicV2
+import com.personal.fitlog.core.PlanTemplateMerger
 import com.personal.fitlog.core.SeedData
 import com.personal.fitlog.model.*
 import kotlinx.coroutines.Dispatchers
@@ -312,7 +313,7 @@ class FitRepository(private val context: Context) {
         val msg = when {
             fillOnly -> "已补齐「${targetName}」缺失内容（你修改过的课表与搭配保持不变）"
             kind == "calculator" -> "已安装插件「${targetName}」，已加入工具箱"
-            kind == "plan_pack" -> "已安装插件「${targetName}」，课表已放入「训练 → 我的计划（自定义/插件包分组）」"
+            kind == "plan_pack" -> "已安装插件「${targetName}」，课表已放入「训练 → 训练日（自定义/插件包分组）」"
             kind == "meal_preset_pack" -> "已安装插件「${targetName}」，搭配已加入「饮食 → 常吃搭配」（点右上角「全部 ›」展开）"
             kind == "poster_theme" -> "已安装插件「${targetName}」，配色已加入汇报海报配色栏"
             kind == "ai_prompt_pack" -> "已安装插件「${targetName}」，风格已加入 AI 识菜面板"
@@ -578,7 +579,14 @@ class FitRepository(private val context: Context) {
         )
         val newDraft = d.copy(exercises = d.exercises + newEx)
         val newPlans = if (alsoSaveToTemplate) {
-            s.plans.map { p -> if (p.id == d.planId) p.copy(exercises = p.exercises + pe) else p }
+            s.plans.map { p ->
+                if (p.id == d.planId) {
+                    p.copy(
+                        exercises = PlanTemplateMerger.mergePlanExercise(p.exercises, pe),
+                        userModified = true
+                    )
+                } else p
+            }
         } else s.plans
         return s.copy(draft = newDraft, plans = newPlans)
     }
@@ -589,12 +597,42 @@ class FitRepository(private val context: Context) {
         appendPe(s, peWithUniqueId, alsoSaveToTemplate = false)
     }
 
+    /**
+     * 将当前草稿里模板缺失的动作合并回对应训练日模板；已存在动作不覆盖组次。
+     * 返回实际新增到模板的动作数。自由训练（无对应模板）返回 0。
+     */
+    fun syncDraftExercisesToPlan(planId: String? = null): Int {
+        var added = 0
+        update { s ->
+            val draft = s.draft ?: return@update s
+            val targetId = planId ?: draft.planId
+            val plan = s.plans.firstOrNull { it.id == targetId } ?: return@update s
+            val merged = PlanTemplateMerger.mergeDraftExercises(plan.exercises, draft.exercises)
+            added = merged.size - plan.exercises.size
+            if (added <= 0) return@update s
+            val newPlans = s.plans.map { p ->
+                if (p.id == plan.id) p.copy(exercises = merged, userModified = true) else p
+            }
+            s.copy(plans = newPlans)
+        }
+        return added
+    }
+
+    /** 计算当前草稿相对训练日模板缺失、可回写的动作数（供 UI 提前展示确认）。 */
+    fun missingTemplateExerciseCount(planId: String? = null): Int {
+        val s = _state.value
+        val draft = s.draft ?: return 0
+        val targetId = planId ?: draft.planId
+        val plan = s.plans.firstOrNull { it.id == targetId } ?: return 0
+        return PlanTemplateMerger.missingDraftExercises(plan.exercises, draft.exercises).size
+    }
+
     fun addPlanExerciseToDraft(pe: PlanExercise, alsoSaveToTemplate: Boolean = false) = update { s ->
         val peWithUniqueId = if (s.draft?.exercises?.any { it.planExId == pe.id } == true) pe.copy(id = pe.id + "_c" + System.currentTimeMillis()) else pe
         appendPe(s, peWithUniqueId, alsoSaveToTemplate = alsoSaveToTemplate)
     }
 
-    fun addCustomExerciseToPlan(name: String, sets: Int, minReps: Int, maxReps: Int, kg: Double, step: Double, rest: Int, isDuration: Boolean) {
+    fun addCustomExerciseToPlan(name: String, sets: Int, minReps: Int, maxReps: Int, kg: Double, step: Double, rest: Int, isDuration: Boolean, alsoSaveToTemplate: Boolean = false) {
         val pe = PlanExercise(
             id = "pe_" + System.currentTimeMillis(),
             name = name, libId = "", sets = sets.coerceAtLeast(1), minReps = minReps.coerceAtLeast(1),
@@ -602,7 +640,7 @@ class FitRepository(private val context: Context) {
             stepKg = step.coerceAtLeast(0.0), restSec = rest.coerceAtLeast(15), isDuration = isDuration,
             isBodyweight = kg == 0.0, pattern = Engine.guessPattern(name)
         )
-        update { s -> appendPe(s, pe, alsoSaveToTemplate = false) }
+        update { s -> appendPe(s, pe, alsoSaveToTemplate = alsoSaveToTemplate) }
     }
 
     fun addCustomExerciseToTemplate(name: String, sets: Int, minReps: Int, maxReps: Int, kg: Double, step: Double, rest: Int, isDuration: Boolean) {
@@ -926,7 +964,7 @@ class FitRepository(private val context: Context) {
                 )
             } else {
                 // Non-empty library "并存追加": NEVER yanks user away from their current selected workout!
-                msg = if (toAdd.isEmpty()) "这套模板里的训练日已都在你的计划列表中，当前课表未变动" else "已把 ${toAdd.size} 个新训练日并存追加到「我的计划」，当前正在练的课表未变"
+                msg = if (toAdd.isEmpty()) "这套模板里的训练日已都在你的计划列表中，当前课表未变动" else "已把 ${toAdd.size} 个新训练日并存追加到「训练日」，当前正在练的课表未变"
                 s.copy(plans = mergedPlans)
             }
         }

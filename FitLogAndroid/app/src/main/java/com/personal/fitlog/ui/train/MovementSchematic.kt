@@ -218,6 +218,37 @@ private fun poseSpecFor(pose: String, equip: String): PoseSpec {
             JP(off(68, 106), off(42, 110), off(40, 122), off(38, 134), off(58, 114), off(48, 130)),
             "mat", null, Pair("支撑稳定", "交替提膝")
         )
+        "wrist_curl", "wrist_extension" -> PoseSpec(
+            JP(off(48, 106), off(46, 72), off(62, 100), off(78, 110), off(72, 104), off(74, 134)),
+            JP(off(48, 106), off(46, 72), off(62, 100), off(78, 92), off(72, 104), off(74, 134)),
+            equip, Pair(off(78, 110), off(78, 92)),
+            phaseWord = if (pose == "wrist_extension") Pair("掌心朝下", "伸腕抬起") else Pair("前臂贴腿", "屈腕卷起")
+        )
+        "farmer_walk" -> PoseSpec(
+            JP(off(56, 82), off(56, 46), off(54, 68), off(52, 92), off(60, 108), off(56, 134)),
+            JP(off(58, 82), off(58, 46), off(60, 68), off(62, 92), off(72, 108), off(84, 134)),
+            equip, null, Pair("持重站立", "稳定行走")
+        )
+        "stretch_forearm" -> PoseSpec(
+            JP(off(56, 82), off(56, 46), off(74, 52), off(94, 58), off(58, 108), off(56, 134)),
+            JP(off(56, 82), off(56, 46), off(76, 50), off(96, 46), off(58, 108), off(56, 134)),
+            equip, Pair(off(94, 58), off(96, 46)), Pair("伸肘抬臂", "手腕后伸牵拉")
+        )
+        "stretch_biceps" -> PoseSpec(
+            JP(off(58, 82), off(56, 46), off(74, 52), off(94, 56), off(62, 110), off(64, 134)),
+            JP(off(62, 82), off(60, 46), off(80, 50), off(100, 48), off(68, 110), off(74, 134)),
+            equip, Pair(off(58, 82), off(62, 82)), Pair("手臂伸直", "转体拉开")
+        )
+        "stretch_calf" -> PoseSpec(
+            JP(off(58, 84), off(64, 50), off(82, 56), off(98, 60), off(70, 112), off(56, 134)),
+            JP(off(58, 84), off(64, 50), off(82, 56), off(98, 60), off(64, 108), off(48, 134)),
+            equip, Pair(off(56, 134), off(48, 134)), Pair("扶墙弓步", "后腿伸直踩跟")
+        )
+        "stretch_neck" -> PoseSpec(
+            JP(off(56, 112), off(56, 76), off(52, 94), off(48, 108), off(78, 112), off(104, 132)),
+            JP(off(56, 112), off(56, 76), off(52, 94), off(48, 108), off(78, 112), off(104, 132)),
+            equip, Pair(off(50, 58), off(66, 64)), Pair("头颈中立", "缓慢侧屈")
+        )
         "stretch_chest" -> PoseSpec(
             JP(off(58, 82), off(56, 46), off(74, 48), off(94, 44), off(62, 110), off(64, 134)),
             JP(off(62, 82), off(60, 46), off(78, 48), off(96, 44), off(68, 110), off(74, 134)),
@@ -440,6 +471,19 @@ private fun DrawScope.drawEquip(equip: String, jp: JP, sc: Float, ox: Float, oy:
             line(off(56, 108), off(56, 136), 4f * sc, frame); line(off(74, 108), off(78, 136), 4f * sc, frame)
         }
         "mat", "body_mat_only" -> drawRoundRect(pad.copy(alpha = 0.6f), P(off(14, 134)), Size(96 * sc, 4 * sc), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f * sc))
+        "wall" -> {
+            line(off(104, 18), off(104, 136), 5f * sc, frame)
+            line(off(96, 136), off(112, 136), 3f * sc, frame)
+            line(off(100, 42), off(108, 42), 2f * sc, metal)
+        }
+        "wrist_curl_bar" -> {
+            drawRoundRect(pad, P(off(28, 106)), Size(48 * sc, 6 * sc), cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * sc))
+            line(off(34, 112), off(34, 136), 4f * sc, frame)
+            line(off(70, 112), off(70, 136), 4f * sc, frame)
+            line(jp.hand + Offset(-15f, 0f), jp.hand + Offset(15f, 0f), 3.2f * sc, metal)
+            plateAt(jp.hand + Offset(-13f, 0f), 7f)
+            plateAt(jp.hand + Offset(13f, 0f), 7f)
+        }
         "foam_roller" -> {
             drawRoundRect(pad.copy(alpha = 0.5f), P(off(14, 134)), Size(96 * sc, 3f * sc))
             drawRoundRect(Color(0xFF38BDF8).copy(alpha = 0.85f), P(off(jp.shoulder.x - 4f, jp.shoulder.y - 2f)), Size(34 * sc, 13 * sc), cornerRadius = androidx.compose.ui.geometry.CornerRadius(6f * sc))

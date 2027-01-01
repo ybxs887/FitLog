@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.3.4 · versionCode 9）
+# FitLog Android 工程说明（V2.3.5 · versionCode 10）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,7 +18,15 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
-## V2.3.4 最新增量模块速查（应用内更新器；版本号从 2.3.3 升至 2.3.4，`versionCode = 9`）
+## V2.3.5 最新增量模块速查（P0 体验专项；版本号从 2.3.4 升至 2.3.5，`versionCode = 10`）
+- **饮食渐进披露**：`DietScreen.kt` 空餐次折叠为一行、常吃搭配默认 4 个（纯逻辑 `core/MealPresetFilter.kt` + `MealPresetFilterTest` 7 项）+ `PresetLibraryDialog`（搜索/餐次筛选/管理/删除确认）；新用户空状态首屏唯一主 CTA「记第一餐」（AI 识菜/手动/搭配库三选一），补剂行下移至搭配之后；老用户布局不回退。`MealEditDialog` 顶部显示该餐次快捷搭配与可折叠指引。
+- **临时动作回写训练日模板**：`core/PlanTemplateMerger.kt`（去重合并，5 项单测）；`FitRepository` 新增 `appendPe`/`syncDraftExercisesToPlan`/`missingTemplateExerciseCount`/`addPlanExerciseToDraft`/`addCustomExerciseToPlan(alsoSaveToTemplate)`；`TrainScreen` 动作库头部「仅本次 / 同步模板」分段控件（按钮文案联动），归档兜底「保存并归档（推荐）/ 仅归档」；无模板自由训练自动降级仅本次。
+- **动作库 204 条**：`exercises.json` 192→204（新增 ID `13001`–`13012`、15 个别名），`muscle_catalog.json` 同步扩展，`V22FeatureTest` 校验通过。
+- **记录富卡片**：新增 `ui/train/RecordExerciseCard.kt`（缩略图/肌群标签/组次 chips/每组明细/容量小计/动作详情入口），接入 `HistoryReviewScreen` 展开记录与 `DayDetailDialog`；历史列表上提、卡片显示前 3 个动作预览、纠偏清单折叠为「新手科普」。
+- **术语统一**：UI 与 `ai_coach_skill.md` 中「我的计划」→「训练日」、「课表模板」→「训练日模板」。
+- **测试基线**：双 Flavor JVM 单测各 **119 项全过**；`assembleOwnerRelease/FriendRelease`（10 / 2.3.5）成功；模拟器 UI 走查产物见 `../verification/ui_audit_v235/`。
+
+## V2.3.4 增量模块速查（应用内更新器；版本号从 2.3.3 升至 2.3.4，`versionCode = 9`）
 - **应用内更新**：新增 `core/update/`（`UpdateManifest`/`LatestRelease`/`EditionInfo` 序列化模型、`UpdateChecker` 清单解析+渠道选择+版本比较+SHA-256，纯 JVM 可测）、`data/update/UpdateManager`（OkHttp 拉取 `https://ybxs887.cn/fitlog/update.json`、流式下载带进度、SHA-256 + 发布证书指纹双校验、FileProvider 调起系统安装器，文件存 `filesDir/update/`）、`ui/update/UpdateHost`（六种状态弹窗，启动静默检查 + 我的→关于→检查更新手动入口）。
 - **权限/路径**：新增 `REQUEST_INSTALL_PACKAGES`；`res/xml/file_paths.xml` 增加 `files-path update/`。
 - **测试基线**：双 Flavor JVM 单测各 **107 项全过**（新增 `UpdateCheckerTest` 8 项）；`assembleOwnerRelease/FriendRelease` 成功；模拟器实测 V2.3.3→V2.3.4 同签名覆盖安装、启动无崩溃，Nginx 访问日志确认更新器请求清单 200。
@@ -59,7 +67,7 @@ $env:GRADLE_USER_HOME = "D:\gradle-cache"
 .\gradlew.bat :app:testOwnerDebugUnitTest :app:testFriendDebugUnitTest :app:assembleOwnerRelease :app:assembleFriendRelease --offline --no-daemon
 # 正式包测试通过后，在工作区根目录运行通用发版脚本（自动读取版本号、校验 badging/证书/无调试泄漏并回填使用说明 SHA-256）：
 python -X utf8 FitLogAndroid\scripts\package_release.py
-# 当前测试基线（V2.3.4 / versionCode 9）：双 Flavor JVM 单测各 107 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
+# 当前测试基线（V2.3.5 / versionCode 10）：双 Flavor JVM 单测各 119 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
 ```
 
 ## 双版本

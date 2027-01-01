@@ -162,14 +162,14 @@ fun AiCoachScreen(
         val off = AiCoachEngine.offlineProposal(repo.state.value, lib, question)
         val res = autoInsertAddPlans(off.changes)
         val displayProposal = if (res.skipped > 0) off.copy(
-            summary = if (res.ids.isEmpty()) "这些课表已在「我的计划」里（与已有课表完全一致，未重复添加）"
+            summary = if (res.ids.isEmpty()) "这些课表已在「训练日」里（与已有课表完全一致，未重复添加）"
                       else "${off.summary}：新增 ${res.ids.size} 套" + duplicateSuffix(res),
             analysis = off.analysis + "\n④ 查重结果：新增 ${res.ids.size} 套，跳过 ${res.skipped} 套与现有课表完全相同的重复项（同名但内容不同会另存为「（2）」新版本，不覆盖旧课表）。"
         ) else off
         addMsg(CoachUiMsg(role = "coach", proposal = displayProposal, isOffline = true, autoAddedPlanIds = res.ids, autoAddedPlanRefs = res.refs, autoAddSkipped = res.skipped))
         when {
-            res.ids.isNotEmpty() -> toast("已按你的描述生成 ${res.ids.size} 套课表并直接加入「我的计划」" + duplicateSuffix(res))
-            res.skipped > 0 -> toast("这 ${res.skipped} 套课表与「我的计划」已有课表完全一致，未重复添加")
+            res.ids.isNotEmpty() -> toast("已按你的描述生成 ${res.ids.size} 套课表并直接加入「训练日」" + duplicateSuffix(res))
+            res.skipped > 0 -> toast("这 ${res.skipped} 套课表与「训练日」已有课表完全一致，未重复添加")
             else -> toast("已用本机离线规则引擎给出速评（未消耗任何 API 额度）")
         }
     }
@@ -205,7 +205,7 @@ fun AiCoachScreen(
                     val libPrompt = AiCoachEngine.buildExerciseCatalogPrompt(lib)
                     val sys = AiCoachEngine.buildSystemPrompt(skillText)
                     val historyBlock = if (recentCtx.isNotBlank()) "\n\n【我们最近几轮对话摘要（仅供衔接上下文，课表调整以本次新请求为准）】\n$recentCtx" else ""
-                                        val userMsg = "以下是我的最新训练、体测与饮食摘要（JSON）：\n$ctx\n\n$libPrompt\n\n$historyBlock\n\n【我的本次请求】\n$question\n\n【课表输出规则】若我要求制定/新建训练计划或课表，请用 add_plans（放符合周频率的 1~4 套完整课表，App 会自动直接加进我的本地「我的计划」，不要用 replace_plans 覆盖我现有的课表）；若要求修改现有某一套课表请用 update_plans（填 targetPlanId，plans 只放那 1 套）。请按 Skill 约定先写结构化分行分析（要点间换行，不把 ①②③ 挤在一段），why 控制在 60 字内，再输出完整闭合的 ```json 代码块。"
+                                        val userMsg = "以下是我的最新训练、体测与饮食摘要（JSON）：\n$ctx\n\n$libPrompt\n\n$historyBlock\n\n【我的本次请求】\n$question\n\n【课表输出规则】若我要求制定/新建训练计划或课表，请用 add_plans（放符合周频率的 1~4 套完整课表，App 会自动直接加进我的本地「训练日」，不要用 replace_plans 覆盖我现有的课表）；若要求修改现有某一套课表请用 update_plans（填 targetPlanId，plans 只放那 1 套）。请按 Skill 约定先写结构化分行分析（要点间换行，不把 ①②③ 挤在一段），why 控制在 60 字内，再输出完整闭合的 ```json 代码块。"
                     listOf(ctx, libPrompt, sys, userMsg)
                 }
                 history.stage.value = 1
@@ -236,13 +236,13 @@ fun AiCoachScreen(
                 val autoRes = autoInsertAddPlans(result.changes)
                 val hasAddChange = result.changes.any { it.type == "add_plans" }
                 val displayResult = if (hasAddChange && autoRes.skipped > 0) result.copy(
-                    summary = if (autoRes.ids.isEmpty()) "这些课表已在「我的计划」里（与已有课表完全一致，未重复添加）"
+                    summary = if (autoRes.ids.isEmpty()) "这些课表已在「训练日」里（与已有课表完全一致，未重复添加）"
                               else "${result.summary}（新增 ${autoRes.ids.size} 套，跳过 ${autoRes.skipped} 套完全重复）",
                     analysis = result.analysis + "\n④ 查重结果：新增 ${autoRes.ids.size} 套，跳过 ${autoRes.skipped} 套与现有课表完全相同的重复项（同名但内容不同会另存为「（2）」新版本，不覆盖旧课表）。"
                 ) else result
                 when {
-                    autoRes.ids.isNotEmpty() -> toast("已为你制定并新增 ${autoRes.ids.size} 套课表到「训练 → 我的计划」" + duplicateSuffix(autoRes))
-                    autoRes.skipped > 0 -> toast("这 ${autoRes.skipped} 套课表与「我的计划」已有课表完全一致，未重复添加")
+                    autoRes.ids.isNotEmpty() -> toast("已为你制定并新增 ${autoRes.ids.size} 套课表到「训练 → 训练日」" + duplicateSuffix(autoRes))
+                    autoRes.skipped > 0 -> toast("这 ${autoRes.skipped} 套课表与「训练日」已有课表完全一致，未重复添加")
                 }
                 addMsg(CoachUiMsg(role = "coach", proposal = displayResult, autoAddedPlanIds = autoRes.ids, autoAddedPlanRefs = autoRes.refs, autoAddSkipped = autoRes.skipped))
             } catch (e: Exception) {
@@ -278,8 +278,8 @@ fun AiCoachScreen(
         if (ch.type == "add_plans") {
             val res = autoInsertAddPlans(listOf(ch))
             when {
-                res.ids.isNotEmpty() -> toast("已新增 ${res.ids.size} 套课表到「我的计划」" + duplicateSuffix(res) + "（不影响当前已勾组进度；可点上方撤销）")
-                res.skipped > 0 -> toast("这些课表与「我的计划」已有课表完全一致，未重复添加")
+                res.ids.isNotEmpty() -> toast("已新增 ${res.ids.size} 套课表到「训练日」" + duplicateSuffix(res) + "（不影响当前已勾组进度；可点上方撤销）")
+                res.skipped > 0 -> toast("这些课表与「训练日」已有课表完全一致，未重复添加")
                 else -> toast("没有可加入的课表")
             }
         } else if (ch.type == "update_plans") {
@@ -319,7 +319,7 @@ fun AiCoachScreen(
                         draft = if (keepDraft) s.draft else repo.draftForPlan(first)
                     )
                 }
-                toast("已整体应用「${ch.title}」课表模板（历史记录完整保留；可点上方一键撤销）")
+                toast("已整体应用「${ch.title}」训练日模板（历史记录完整保留；可点上方一键撤销）")
             }
         }
         // Bring the green 一键撤销 bar (top of list) straight into view after applying so undo is truly one tap away
@@ -355,7 +355,7 @@ fun AiCoachScreen(
         val oldTarget = ch.plans.firstOrNull()?.let { np -> state.plans.firstOrNull { it.id == (if (ch.targetPlanId.isNotBlank()) ch.targetPlanId else np.id) } }
         AlertDialog(
             onDismissRequest = { replaceConfirm = null },
-            title = { Text(if (isUpd) "确认直接修改这套课表？" else "替换全部课表模板？", fontWeight = FontWeight.Bold) },
+            title = { Text(if (isUpd) "确认直接修改这套课表？" else "替换全部训练日模板？", fontWeight = FontWeight.Bold) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (isUpd && ch.plans.firstOrNull() != null && oldTarget != null) {
@@ -364,9 +364,9 @@ fun AiCoachScreen(
                         AiCoachEngine.diffPlanLines(oldTarget, ch.plans.first()).forEach { d ->
                             Text(d, fontSize = 12.sp, color = palette.onSurface, lineHeight = 18.sp)
                         }
-                        Text("\n\n• 只替换这一套课表，其它课表模板与历史记录 100% 不动\n• 当前草稿若已勾组会保留不动；未勾组则自动同步新计划\n• 应用后可一键撤销恢复到修改前模板", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("\n\n• 只替换这一套课表，其它训练日模板与历史记录 100% 不动\n• 当前草稿若已勾组会保留不动；未勾组则自动同步新计划\n• 应用后可一键撤销恢复到修改前模板", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                     } else {
-                        Text("将把现有全部课表模板替换为「${ch.title}」的 ${ch.plans.size} 套课表。\n\n• 你的历史训练记录、体测、饮食 100% 不动\n• 若当前已有勾组未归档，会保留你正在练的草稿\n• 应用后可一键撤销恢复到替换前模板", fontSize = 12.sp, lineHeight = 19.sp)
+                        Text("将把现有全部训练日模板替换为「${ch.title}」的 ${ch.plans.size} 套课表。\n\n• 你的历史训练记录、体测、饮食 100% 不动\n• 若当前已有勾组未归档，会保留你正在练的草稿\n• 应用后可一键撤销恢复到替换前模板", fontSize = 12.sp, lineHeight = 19.sp)
                     }
                 }
             },
@@ -518,7 +518,7 @@ fun AiCoachScreen(
                                         s.copy(plans = snap, selectedPlanId = keep?.planId ?: snap.firstOrNull()?.id.orEmpty(), draft = keep ?: snap.firstOrNull()?.let { p -> repo.draftForPlan(p) })
                                     }
                                     undoSnapshot = null
-                                    toast("已一键恢复为 AI 修改前的课表模板")
+                                    toast("已一键恢复为 AI 修改前的训练日模板")
                                 }) { Text("一键撤销", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText) }
                             }
                         }
@@ -534,13 +534,13 @@ fun AiCoachScreen(
                             Text("👋 我是你的 FitLog 私教", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                if (state.settings.aiKey.isBlank()) "你还没填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（训练计划可以直接生成并加进你的「我的计划」）；填好 Key 后就能让主模型结合你的全部明细深度定计划。"
-                                else "已连接你的主模型接口。第一次发送前会向你确认要发送的数据摘要；AI 新增的训练计划会自动加进「我的计划」（不覆盖你原有课表，永远可一键撤销），修改现有课表仍会先展示预览等你确认。",
+                                if (state.settings.aiKey.isBlank()) "你还没填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（训练计划可以直接生成并加进你的「训练日」）；填好 Key 后就能让主模型结合你的全部明细深度定计划。"
+                                else "已连接你的主模型接口。第一次发送前会向你确认要发送的数据摘要；AI 新增的训练计划会自动加进「训练日」（不覆盖你原有课表，永远可一键撤销），修改现有课表仍会先展示预览等你确认。",
                                 fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp
                             )
                             Spacer(Modifier.height(12.dp))
                             val quicks = listOf(
-                                Triple("✨ 给我定制专属课表", "根据我的人群特点、体测目标与最近训练，帮我制定一套可执行的定制训练计划（2~4套课表模板），说明理由，不要删除我的历史。", "AI 私教会自动读取你的训练与体测摘要"),
+                                Triple("✨ 给我定制专属课表", "根据我的人群特点、体测目标与最近训练，帮我制定一套可执行的定制训练计划（2~4套训练日模板），说明理由，不要删除我的历史。", "AI 私教会自动读取你的训练与体测摘要"),
                                 Triple("📊 复盘我近4周训练", "请复盘我近28天的训练频率、推拉平衡、容量趋势与恢复情况，指出最需要改进的一点。只给分析和建议，不要改课表。", "只分析不改动"),
                                 Triple("🍱 分析我的饮食与蛋白", "请结合我的体重、体脂目标与近7天饮食记录均值，评估热量和蛋白质吃得够不够，给出接地气的吃法建议。不要改课表。", "只看饮食营养"),
                                 Triple("🛌 今天该练还是休息？", "请根据我最近练了哪些部位与训练量，判断今天适合练什么或该休息恢复，如果适合练就建议这节课怎么安排。", "恢复评估"),
@@ -562,7 +562,7 @@ fun AiCoachScreen(
                     }
                     item(key = "coach_safety_info") {
                         Surface(color = palette.surfaceAlt.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text("安全边界：AI 的所有课表建议都要先通过本地封闭类型校验（动作必须来自内置动作库、组次重量有硬上限、必须给出理由）。新增课表会自动写入「我的计划」并支持一键撤销，不会覆盖你原有课表；修改现有课表仍会先预览、由你确认后才应用。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp, modifier = Modifier.padding(12.dp))
+                            Text("安全边界：AI 的所有课表建议都要先通过本地封闭类型校验（动作必须来自内置动作库、组次重量有硬上限、必须给出理由）。新增课表会自动写入「训练日」并支持一键撤销，不会覆盖你原有课表；修改现有课表仍会先预览、由你确认后才应用。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp, modifier = Modifier.padding(12.dp))
                         }
                     }
                 }
@@ -646,7 +646,7 @@ fun AiCoachScreen(
                                                 }
                                             }
                                             if (ch.type == "add_plans" && chAddedIds.isNotEmpty()) {
-                                                Text("✓ 已生成为正式课表放进「我的计划」列表（新增 ${chAddedIds.size} 套" + (if (m.autoAddSkipped > 0) "，本次跳过 ${m.autoAddSkipped} 套完全重复" else "") + "，你原有计划未动），点下面按钮直接照着练：", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, lineHeight = 17.sp)
+                                                Text("✓ 已生成为正式课表放进「训练日」列表（新增 ${chAddedIds.size} 套" + (if (m.autoAddSkipped > 0) "，本次跳过 ${m.autoAddSkipped} 套完全重复" else "") + "，你原有计划未动），点下面按钮直接照着练：", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, lineHeight = 17.sp)
                                                 PrimaryButton(
                                                     onClick = { if (chFirstPid != null) onStartPlanNow(chFirstPid) },
                                                     enabled = chFirstPid != null,
@@ -699,7 +699,7 @@ fun AiCoachScreen(
                                                     Text(if (ch.type == "update_plans") "确认修改这一套课表（先看改动）" else "确认替换全部课表（保留历史）", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                                 }
                                             } else if (chAddedIds.isEmpty() && m.autoAddSkipped > 0) {
-                                                Text("这些课表与「我的计划」里已有课表完全一致，已跳过未重复添加；同名但内容不同的课表会另存为「（2）」新版本。", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                                                Text("这些课表与「训练日」里已有课表完全一致，已跳过未重复添加；同名但内容不同的课表会另存为「（2）」新版本。", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                                             } else if (chAddedIds.isEmpty()) {
                                                 PrimaryButton(
                                                     onClick = {
@@ -707,15 +707,15 @@ fun AiCoachScreen(
                                                         if (res.ids.isEmpty()) {
                                                             if (res.skipped > 0) {
                                                                 history.updateCurrentMessage(idx, m.timeMs) { it.copy(autoAddSkipped = res.skipped) }
-                                                                toast("这些课表与「我的计划」里已有课表完全一致，未重复添加")
+                                                                toast("这些课表与「训练日」里已有课表完全一致，未重复添加")
                                                             } else toast("没有可加入的课表")
                                                         } else {
                                                             history.updateCurrentMessage(idx, m.timeMs) { it.copy(autoAddedPlanIds = res.ids, autoAddedPlanRefs = res.refs, autoAddSkipped = res.skipped) }
-                                                            toast(if (res.skipped > 0) "新增 ${res.ids.size} 套、跳过重复 ${res.skipped} 套" else "已加入 ${res.ids.size} 套课表到「我的计划」")
+                                                            toast(if (res.skipped > 0) "新增 ${res.ids.size} 套、跳过重复 ${res.skipped} 套" else "已加入 ${res.ids.size} 套课表到「训练日」")
                                                         }
                                                     },
                                                     modifier = Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(10.dp)
-                                                ) { Text("一键加入「我的计划」（新增，不动旧课表）", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                                                ) { Text("一键加入「训练日」（新增，不动旧课表）", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
                                             }
                                         }
                                     }

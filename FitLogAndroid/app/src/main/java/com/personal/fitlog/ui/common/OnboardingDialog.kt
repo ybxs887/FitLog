@@ -112,7 +112,7 @@ fun OnboardingDialog(onComplete: (mode: String, nickname: String, heightCm: Doub
                     }
 
                     Spacer(Modifier.height(28.dp))
-                    Text("初始课表模板", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                    Text("初始训练日模板", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                     Spacer(Modifier.height(4.dp))
                     Text("不含任何他人的身体数据或训练记录，只选择适合你的课表结构", fontSize = 12.sp, color = palette.onSurfaceVariant)
 

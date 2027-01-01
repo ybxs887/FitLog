@@ -189,7 +189,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(displayPlan?.name ?: "还没有课表模板", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(displayPlan?.name ?: "还没有训练日模板", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(5.dp))
                             if (displayPlan != null) {
                                 val setsTotal = displayPlan.exercises.sumOf { it.sets }
@@ -239,7 +239,7 @@ fun HomeScreen(
                                 color = palette.heroSoft, shape = RoundedCornerShape(12.dp)
                             ) {
                                 Box(modifier = Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                                    Text("我的计划", fontSize = 13.sp, color = Color(0xFFE5E7EB), fontWeight = FontWeight.Medium)
+                                    Text("训练日", fontSize = 13.sp, color = Color(0xFFE5E7EB), fontWeight = FontWeight.Medium)
                                 }
                             }
                         }
@@ -399,6 +399,7 @@ fun MealEditDialog(
     initialCarb: Double = 0.0,
     initialFat: Double = 0.0,
     dialogTitle: String? = null,
+    slotPresetsProvider: (String) -> List<MealPreset> = { emptyList() },
     onDismiss: () -> Unit,
     onSave: (slotId: String, name: String, kcal: Double, protein: Double, carb: Double, fat: Double, saveAsPreset: Boolean) -> Unit
 ) {
@@ -411,6 +412,7 @@ fun MealEditDialog(
     var savePreset by remember { mutableStateOf(initialPresetMode) }
     var error by remember { mutableStateOf("") }
     var showGramCalc by remember { mutableStateOf(false) }
+    var showGuide by remember { mutableStateOf(false) }
     var per100Kcal by remember { mutableStateOf("") }
     var gramWeight by remember { mutableStateOf("") }
 
@@ -434,11 +436,45 @@ fun MealEditDialog(
                         ChoiceChipSimple(s.label, slotId == s.id, { slotId = s.id })
                     }
                 }
-                val guide = slots.firstOrNull { it.id == slotId }?.guide
-                if (!guide.isNullOrBlank()) {
-                    Text(guide, fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(bottom = 8.dp))
+                val guide = slots.firstOrNull { it.id == slotId }?.guide.orEmpty()
+                val quickPresets = if (initialPresetMode) emptyList() else slotPresetsProvider(slotId).take(6)
+                if (quickPresets.isNotEmpty()) {
+                    Text("快捷填入（点一下自动填好，可再修改）", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                    HorizontalChipRow(modifier = Modifier.padding(vertical = 6.dp)) {
+                        quickPresets.forEach { p ->
+                            ChoiceChipSimple(
+                                text = p.name.take(12) + if (p.name.length > 12) "…" else "",
+                                selected = false,
+                                onClick = {
+                                    name = p.name
+                                    kcal = p.kcal.toInt().toString()
+                                    pro = p.proteinG.toInt().toString()
+                                    carb = if (p.carbG > 0.0) p.carbG.toInt().toString() else ""
+                                    fat = if (p.fatG > 0.0) p.fatG.toInt().toString() else ""
+                                    error = ""
+                                }
+                            )
+                        }
+                    }
                 }
-                SoftTextField(value = name, onValueChange = { name = it }, label = { Text("餐食名称（如 鸡胸肉糙米饭+西兰花）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                SoftTextField(
+                    value = name, onValueChange = { name = it },
+                    label = { Text("餐食名称（如 鸡胸肉糙米饭+西兰花）") },
+                    placeholder = { Text("如 鸡胸肉糙米饭+西兰花", fontSize = 12.sp) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                if (guide.isNotBlank()) {
+                    Text(
+                        if (showGuide) "收起搭配示例 ▴" else "不知道吃啥？看这一餐的搭配示例 ›",
+                        fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).clickable { showGuide = !showGuide }.padding(vertical = 6.dp)
+                    )
+                    if (showGuide) {
+                        Surface(color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                            Text(guide, fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText, lineHeight = 17.sp, modifier = Modifier.padding(10.dp))
+                        }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SoftTextField(value = kcal, onValueChange = { kcal = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("热量 kcal*") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))

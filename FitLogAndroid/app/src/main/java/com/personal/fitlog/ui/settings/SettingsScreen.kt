@@ -610,7 +610,7 @@ fun SettingsScreen(
                     AlertDialog(
                         onDismissRequest = { confirmClearCoachHistory = false },
                         title = { Text("清空本机 AI 私教会话记录？", fontWeight = FontWeight.Bold) },
-                        text = { Text("只删除保存的聊天对话，不影响你的课表模板、历史训练、体测或饮食记录。") },
+                        text = { Text("只删除保存的聊天对话，不影响你的训练日模板、历史训练、体测或饮食记录。") },
                         confirmButton = {
                             Button(onClick = {
                                 app.coachHistory.clearAll()
@@ -629,7 +629,7 @@ fun SettingsScreen(
                         title = { Text("插件化架构说明", fontWeight = FontWeight.Bold, fontSize = 17.sp) },
                         text = {
                             Text(
-                                "当前版本已上线完整的「声明式沙箱」插件市场（插件市场入口或本页上方「插件市场」即可进入）：\n\n1. 六类插件真实可用：计算工具（进工具箱实时算）、训练课表包（进我的计划）、饮食搭配包（进常吃搭配）、海报皮肤（进海报配色）、应用皮肤主题包（进主题皮肤选择）、AI 分析风格（进识菜面板）；\n2. 安装方式：内置 40 个官方离线插件直接装、SAF 导入 .json 插件文件与朋友互传、自定义 https:// 插件源在线拉取；\n3. 安全底线：插件只是纯数据声明（公式、模板、色板、提示词），不下载执行任何代码，读不到你的 API Key，也不会改动你的历史训练记录；AI 风格提示词末尾始终由宿主追加营养安全底线。",
+                                "当前版本已上线完整的「声明式沙箱」插件市场（插件市场入口或本页上方「插件市场」即可进入）：\n\n1. 六类插件真实可用：计算工具（进工具箱实时算）、训练课表包（进训练日）、饮食搭配包（进常吃搭配）、海报皮肤（进海报配色）、应用皮肤主题包（进主题皮肤选择）、AI 分析风格（进识菜面板）；\n2. 安装方式：内置 40 个官方离线插件直接装、SAF 导入 .json 插件文件与朋友互传、自定义 https:// 插件源在线拉取；\n3. 安全底线：插件只是纯数据声明（公式、模板、色板、提示词），不下载执行任何代码，读不到你的 API Key，也不会改动你的历史训练记录；AI 风格提示词末尾始终由宿主追加营养安全底线。",
                                 fontSize = 12.5.sp, lineHeight = 19.sp, modifier = Modifier.verticalScroll(rememberScrollState())
                             )
                         },
@@ -672,7 +672,7 @@ fun SettingsScreen(
             SectionCard {
                 SectionTitle("数据与分享维护")
                 TextButton(onClick = { showRestoreDefaultConfirm = true }) {
-                    Text("恢复默认课表模板（保留自建课表）", fontSize = 12.sp, color = LocalFitPalette.current.onSurface)
+                    Text("恢复默认训练日模板（保留自建课表）", fontSize = 12.sp, color = LocalFitPalette.current.onSurface)
                 }
                 TextButton(onClick = { showCleanSwitchConfirm = true }) {
                     Text(if (state.seededBaseline) "清空全部个人数据与 Key → 转为纯净模式" else "清空全部记录并重置（重新进入新手设置）", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
@@ -937,10 +937,10 @@ fun SettingsScreen(
     if (showRestoreDefaultConfirm) {
         AlertDialog(
             onDismissRequest = { showRestoreDefaultConfirm = false },
-            title = { Text("恢复默认课表模板？", fontSize = 16.sp) },
-            text = { Text("将把内置课表恢复为出厂版本（你对内置默认课表做过的名称/动作/重量修改会被重置为出厂内容）。\n\n你自建的课表模板（无论在 P1/P2 还是自定义分组）和插件导入的课表都会完整保留，历史训练记录也不受影响。") },
+            title = { Text("恢复默认训练日模板？", fontSize = 16.sp) },
+            text = { Text("将把内置课表恢复为出厂版本（你对内置默认课表做过的名称/动作/重量修改会被重置为出厂内容）。\n\n你自建的训练日模板（无论在 P1/P2 还是自定义分组）和插件导入的课表都会完整保留，历史训练记录也不受影响。") },
             confirmButton = {
-                PrimaryButton(onClick = { repo.restoreDefaultPlans(); showRestoreDefaultConfirm = false; toast("已恢复默认课表模板（你的自建课表已完整保留）") }, shape = RoundedCornerShape(12.dp)) { Text("确认恢复内置模板") }
+                PrimaryButton(onClick = { repo.restoreDefaultPlans(); showRestoreDefaultConfirm = false; toast("已恢复默认训练日模板（你的自建课表已完整保留）") }, shape = RoundedCornerShape(12.dp)) { Text("确认恢复内置模板") }
             },
             dismissButton = { TextButton(onClick = { showRestoreDefaultConfirm = false }) { Text("取消") } }
         )

@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
                 com.personal.fitlog.ui.update.UpdateHost(app = app)
                 val palette = LocalFitPalette.current
                 var tab by rememberSaveable { mutableIntStateOf(0) } // 0 首页, 1 训练, 2 饮食, 3 汇报, 4 我的
-                var trainSubTab by rememberSaveable { mutableIntStateOf(0) } // 0 今日训练, 1 我的计划, 2 动作库, 3 训练记录
+                var trainSubTab by rememberSaveable { mutableIntStateOf(0) } // 0 今日训练, 1 训练日, 2 动作库, 3 训练记录
                 var sessionMode by rememberSaveable { mutableStateOf(false) } // Focused workout session UI
                 var overlayStack by rememberSaveable { mutableStateOf(listOf<String>()) } // Secondary full-screen pages stack
                 var editingPlanId by rememberSaveable { mutableStateOf<String?>(null) } // null means create new plan

@@ -7,7 +7,7 @@
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?logo=kotlin&logoColor=white)
 ![Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)
-![Version](https://img.shields.io/badge/version-2.3.4%20(code%209)-2EA043)
+![Version](https://img.shields.io/badge/version-2.3.5%20(code%2010)-2EA043)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue)
 ![Privacy](https://img.shields.io/badge/无广告-无社区-无会员-important)
 
@@ -28,15 +28,15 @@
 
 FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录 + AI 营养/私教助手**，用 Kotlin + Jetpack Compose 开发。它把健身者每天要用的几件事收进同一个 App：
 
-- 🏋️ **训练**：课表、192 个动作库、肌肉地图组课、组次/重量/RIR 记录、休息计时、容量与进步曲线；
+- 🏋️ **训练**：训练日模板、204 个动作库、肌肉地图组课、组次/重量/RIR 记录、休息计时、容量与进步曲线；
 - 🍱 **饮食**：三餐记账、热量与三大营养素、饮水/补剂、**AI 拍照识菜**与营养快照存档；
 - 📏 **体测**：体重、体脂、腰围、骨骼肌等档案与趋势；
 - ✅ **打卡汇报**：热力图、周报、可分享海报；
-- 🤖 **AI 私教**：自带 Key 的在线模型 + **无需 Key、完全离线的规则私教**，能直接生成课表并加入「我的计划」。
+- 🤖 **AI 私教**：自带 Key 的在线模型 + **无需 Key、完全离线的规则私教**，能直接生成课表并加入「训练日」。
 
 它**没有账号体系、没有社区 Feed、没有排行榜、没有广告、没有会员墙、没有商城**，底部永远只有「首页 / 训练 / 饮食 / 汇报 / 我的」5 个 Tab。
 
-> 本仓库同时维护两个版本：**owner（自用版，包名 `com.personal.fitlog`）** 与 **friend（朋友纯净版，包名 `com.personal.fitlog.friend`）**，同签名证书、可同机共存。
+> 公开分发统一为单一 App（owner 包 `com.personal.fitlog`）；源码中保留 `friend` 构建变体用于双 Flavor 单测，不再公开分发。两个变体使用同一签名证书。
 
 ---
 
@@ -48,7 +48,8 @@ FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录
 | 课表计划 | P1/P2/自定义分组、计划编辑器、示例模板、肌肉地图组课、自由训练/历史训练存模板、插件课表包 |
 | 计划规范化（v2.3.3） | `<方案> · <训练日>` 统一命名（≤30 字）、来源标签、方案/日期元信息、**内容感知查重**、同名不同内容自动 `（2）（3）`、卡片内快速改名、AI 消息 `changeIdx\|planIdx\|planId` 精确映射 |
 | 应用内更新（v2.3.4） | 启动/手动检查服务器 `update.json`、应用内下载带进度、**SHA-256 + 发布证书双校验**、FileProvider 调起系统安装器；静态清单托管在官方下载站，后续版本可在 App 内更新 |
-| 动作库 | 192 个真实动作、21 个肌肉部位、42 种器械、搜索与多维筛选、步骤/要点/示意图/参考图、进步曲线 |
+| 体验优化（v2.3.5） | 饮食渐进披露（空餐次一行、4 个常用搭配 + 搭配库、新用户单一「记第一餐」）、临时动作「仅本次 / 同步模板」回写训练日模板 + 归档兜底、训练记录/日期详情动作富卡片、动作库扩至 204 条、术语统一为「训练日 / 训练日模板」 |
+| 动作库 | 204 个真实动作、21 个肌肉部位、42 种器械、搜索与多维筛选、步骤/要点/示意图/参考图、进步曲线 |
 | AI 私教 | 在线 OpenAI 兼容接口（自带 Key、发送前白名单确认）、**离线规则引擎排课**、训练证据面板、课表 diff 预览、自动入计划/一键撤销、应用内悬浮窗、多会话历史 |
 | 饮食 | 热量环、四餐分组、饮水与一水肌酸目标联动、AI 拍照/相册/文字识菜、克重校准与整餐重算、四层 JSON 容错、营养分析随餐存档 |
 | 汇报 | 打卡热力图、训练/饮食/体测周报、多模板周报海报（可存相册/分享） |
@@ -84,14 +85,14 @@ FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录
 
 ## 📥 下载与安装
 
-- **普通用户**：前往 [Releases](../../releases) 下载最新 APK（`FitLog-vX.Y.Z-owner.apk` 自用版 / `FitLog-vX.Y.Z-friend.apk` 朋友版）。
-- **当前版本**：V2.3.4（`versionName=2.3.4`，`versionCode=9`），Android 8.0（API 26）及以上。
-- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.3.4-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
+- **普通用户**：前往 [Releases](../../releases) 下载最新 APK（`FitLog-vX.Y.Z-owner.apk`）。
+- **当前版本**：V2.3.5（`versionName=2.3.5`，`versionCode=10`），Android 8.0（API 26）及以上。
+- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.3.5-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
 - ⚠️ **覆盖安装不会丢失数据；请不要先卸载旧版**（卸载会清除本机数据）。
-- 两个 APK 使用同一签名证书，证书 SHA-256：
+- 安装包使用固定签名证书，证书 SHA-256：
   `bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`
-- 朋友版包名为 `com.personal.fitlog.friend`，与自用版 `com.personal.fitlog` **可同机共存**；朋友版全新无作者数据与 Key，首启自选新手模板。
-- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.3.4.md`](安装与使用说明-V2.3.4.md)（历史版本说明同目录保留）。
+- 公开发布仅提供 owner 包（`com.personal.fitlog`），全新安装为干净状态 + 新手引导，不含作者个人数据与 Key。
+- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.3.5.md`](安装与使用说明-V2.3.5.md)（历史版本说明同目录保留）。
 
 ---
 
@@ -124,7 +125,7 @@ cd FitLogAndroid
 .\gradlew.bat connectedOwnerDebugAndroidTest   # 需连接模拟器/真机
 ```
 
-> 当前主干验证基线：owner / friend 两个 Flavor 各 **99 个 JVM 单元测试全部通过**，`connectedOwnerDebugAndroidTest` **4/4 通过**。
+> 当前主干验证基线：owner / friend 两个 Flavor 各 **119 个 JVM 单元测试全部通过**，`connectedOwnerDebugAndroidTest` **4/4 通过**。
 
 ### 构建 Release 包
 
@@ -145,7 +146,7 @@ copy FitLogAndroid\keystore.properties.example FitLogAndroid\keystore.properties
 | 文档 | 内容 |
 |---|---|
 | [`FitLog产品介绍.md`](FitLog产品介绍.md) | 面向用户的完整图文产品介绍（官网/应用商店风格） |
-| [`安装与使用说明-V2.3.4.md`](安装与使用说明-V2.3.4.md) | 安装步骤、双版本区别、校验哈希、版本特性（历史 V2.3.3 说明同目录保留） |
+| [`安装与使用说明-V2.3.5.md`](安装与使用说明-V2.3.5.md) | 安装步骤、校验哈希、V2.3.5 特性（历史 V2.3.3 / V2.3.4 说明同目录保留） |
 | [`FitLogAndroid/README.md`](FitLogAndroid/README.md) | 工程模块速查与测试基线 |
 | [`FitLogAndroid/ARCHITECTURE.md`](FitLogAndroid/ARCHITECTURE.md) | 分层架构、状态持久化与并发模型、导航 |
 | [`FitLogAndroid/docs/BUILD_RELEASE_AND_TEST.md`](FitLogAndroid/docs/BUILD_RELEASE_AND_TEST.md) | 发版 SOP、签名、测试、覆盖升级与踩坑手册 |
@@ -154,8 +155,6 @@ copy FitLogAndroid\keystore.properties.example FitLogAndroid\keystore.properties
 | [`FitLogAndroid/docs/DATA_SCHEMA.md`](FitLogAndroid/docs/DATA_SCHEMA.md) | 数据模型、计量类型、迁移链、ZIP 备份格式 |
 | [`FitLogAndroid/docs/AI_AND_NUTRITION.md`](FitLogAndroid/docs/AI_AND_NUTRITION.md) | AI 私教/识菜契约、Prompt、容错与安全边界 |
 | [`FitLogAndroid/PLUGIN_ARCHITECTURE_V3.md`](FitLogAndroid/PLUGIN_ARCHITECTURE_V3.md) | 插件 JSON 规范、校验器、沙箱与开发工具 |
-| [`FitLogAndroid/docs/DYNAMIC_FEATURES_AND_MARKETPLACE.md`](FitLogAndroid/docs/DYNAMIC_FEATURES_AND_MARKETPLACE.md) | 热更新分层、三级插件体系（SDUI/JS/原生）、插件市场服务端与成本、版本路线 |
-| [`FitLogAndroid/docs/IOS_KMP_STRATEGY.md`](FitLogAndroid/docs/IOS_KMP_STRATEGY.md) | 未来 iOS 支持：KMP 复用度评估、CMP vs SwiftUI、App Store/备案/HealthKit 差异 |
 | [`FitLogAndroid/NOTICE.md`](FitLogAndroid/NOTICE.md) | 开源许可与第三方资源声明（动作数据 Unlicense / 图片版权说明 / MuscleMap MIT） |
 
 ---

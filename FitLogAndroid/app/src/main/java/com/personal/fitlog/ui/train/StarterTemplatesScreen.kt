@@ -55,7 +55,7 @@ fun StarterTemplatesScreen(
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.onSurface)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (confirmReplace != null) "确认整套替换" else "示例课表模板", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                Text(if (confirmReplace != null) "确认整套替换" else "示例训练日模板", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                 Text("纯模板课表 · 不含任何个人历史数据", fontSize = 11.sp, color = palette.onSurfaceVariant)
             }
         }
@@ -96,7 +96,7 @@ fun StarterTemplatesScreen(
             ) {
                 item(key = "hint") {
                     Text(
-                        if (state.plans.isEmpty()) "当前还没有课表模板，选一套点「一键使用这套模板」就能立刻开始练：" else "「追加到计划」只把新训练日加入计划列表、绝不切走你正在练的课表；「整套替换」则把课表整体换成这套（二次确认后执行）。",
+                        if (state.plans.isEmpty()) "当前还没有训练日模板，选一套点「一键使用这套模板」就能立刻开始练：" else "「追加到计划」只把新训练日加入计划列表、绝不切走你正在练的课表；「整套替换」则把课表整体换成这套（二次确认后执行）。",
                         fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp
                     )
                 }

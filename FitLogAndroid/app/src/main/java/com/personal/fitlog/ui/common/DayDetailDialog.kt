@@ -21,6 +21,8 @@ import com.personal.fitlog.core.Engine
 import com.personal.fitlog.model.*
 import com.personal.fitlog.ui.diet.MealDetailDialog
 import com.personal.fitlog.ui.theme.*
+import com.personal.fitlog.ui.train.ExerciseDetailDialog
+import com.personal.fitlog.ui.train.RecordExerciseCard
 import java.time.LocalDate
 
 /** Opened by tapping any heatmap cell or recent-date chip: inspect/modify/add workouts, meals, water for that date. */
@@ -43,9 +45,14 @@ fun DayDetailDialog(
     val dayWater = state.nutritionDays[dateStr]?.waterMl ?: 0
 
     var detailMeal by remember { mutableStateOf<MealItem?>(null) }
+    var detailRecordLib by remember { mutableStateOf<LibraryExercise?>(null) }
     var showBackfill by remember { mutableStateOf(false) }
     var showAddMeal by remember { mutableStateOf(false) }
     var deleteSessionTarget by remember { mutableStateOf<WorkoutSession?>(null) }
+    val library = remember(state.customExercises) { app.repo.allLibrary() }
+    fun libForRecord(libId: String, name: String): LibraryExercise? =
+        library.firstOrNull { it.id == libId && libId.isNotBlank() }
+            ?: library.firstOrNull { it.name == name }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         SafeDialogFrame(
@@ -81,9 +88,25 @@ Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                                             TextButton(onClick = { deleteSessionTarget = s }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text("删除", fontSize = 11.sp, color = FitRed) }
                                         }
                                         val cardioMin = s.records.sumOf { r -> r.sets.sumOf { it.minutes } }
-                                        Text("${s.totalSets} 组 · ${s.durationSec / 60} 分钟" + (if (s.volumeKg > 0) " · 容量 ${s.volumeKg.toInt()}kg" else "") + (if (cardioMin > 0) " · 有氧 ${cardioMin.toInt()} 分" else "") + (if (s.avgHeartRate != null) " · 平均心率 ${s.avgHeartRate}" else ""), fontSize = 11.sp, color = palette.onSurfaceVariant)
-                                        s.records.take(5).forEach { r ->
-                                            Text("• ${r.name}：${r.sets.take(4).joinToString(" / ") { Engine.formatRecordSet(Engine.metricTypeOf(r), r.isDuration, it) }}", fontSize = 11.sp, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+                                        Row(modifier = Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            TagPill("${s.totalSets} 组", bg = palette.accentSoft, fg = palette.accentSoftText)
+                                            TagPill("${s.durationSec / 60} 分钟", bg = palette.surface, fg = palette.onSurfaceVariant)
+                                            if (s.volumeKg > 0) TagPill("容量 ${s.volumeKg.toInt()} kg", bg = palette.surface, fg = palette.onSurfaceVariant)
+                                            if (cardioMin > 0) TagPill("有氧 ${cardioMin.toInt()} 分", bg = palette.surface, fg = palette.onSurfaceVariant)
+                                        }
+                                        if (s.avgHeartRate != null) {
+                                            Text("平均心率 ${s.avgHeartRate}", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                                        }
+                                        Spacer(Modifier.height(6.dp))
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            s.records.forEach { r ->
+                                                val lib = libForRecord(r.libId, r.name)
+                                                RecordExerciseCard(
+                                                    record = r,
+                                                    lib = lib,
+                                                    onOpenDetail = if (lib != null) ({ detailRecordLib = lib }) else null
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -149,6 +172,20 @@ Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
     }
     }
 
+    detailRecordLib?.let { lib ->
+        ExerciseDetailDialog(
+            lib = lib,
+            customMediaUri = state.customMedia[lib.id],
+            onSetCustomMedia = { uri -> repo.setCustomMedia(lib.id, uri) },
+            onDismiss = { detailRecordLib = null },
+            onAddToPlan = null,
+            savedLinks = state.customTutorials[lib.id] ?: emptyList(),
+            onAddLink = { title, url -> repo.addTutorialLink(lib.id, title, url); toast("已收藏到「${lib.name}」的教学链接") },
+            onRemoveLink = { idx -> repo.removeTutorialLink(lib.id, idx) },
+            history = state.history
+        )
+    }
+
     detailMeal?.let { m ->
         val liveMeal = state.nutritionDays[dateStr]?.meals?.firstOrNull { it.id == m.id } ?: m
         MealDetailDialog(
@@ -195,7 +232,7 @@ Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         AlertDialog(
             onDismissRequest = { deleteSessionTarget = null },
             title = { Text("删除这条训练记录？") },
-            text = { Text("将从历史记录与热力图中删除 $dateStr 的「${target.planName}」（不会删除课表模板，操作不可撤销）。") },
+            text = { Text("将从历史记录与热力图中删除 $dateStr 的「${target.planName}」（不会删除训练日模板，操作不可撤销）。") },
             confirmButton = {
                 Button(onClick = { repo.deleteHistory(target.id); deleteSessionTarget = null; toast("已删除该训练记录") }, colors = ButtonDefaults.buttonColors(containerColor = FitRed)) { Text("确认删除") }
             },
@@ -213,10 +250,10 @@ private fun DayBackfillDialog(dateStr: String, state: AppState, onDismiss: () ->
         title = { Text("补记 $dateStr 训练", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text("按所选课表模板的组数与参考重量生成一条已完成记录。", fontSize = 12.sp, color = LocalFitPalette.current.onSurfaceVariant)
+                Text("按所选训练日模板的组数与参考重量生成一条已完成记录。", fontSize = 12.sp, color = LocalFitPalette.current.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 if (state.plans.isEmpty()) {
-                    Text("当前没有课表模板，请先创建或套用模板。", fontSize = 12.sp, color = FitRed)
+                    Text("当前没有训练日模板，请先创建或套用模板。", fontSize = 12.sp, color = FitRed)
                 } else {
                     state.plans.forEach { p ->
                         Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { selectedId = p.id }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {

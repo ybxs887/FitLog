@@ -154,7 +154,7 @@ object TrainingInsights {
         }
         return WorkoutPlan(
             id = "plan_from_hist_$nowMs",
-            name = name.ifBlank { "历史课表模板" },
+            name = name.ifBlank { "历史训练日模板" },
             phase = "CUSTOM",
             code = "自定义",
             note = "由 ${session.date} 训练记录「${session.planName}」一键生成（按当日完成组数与重量）",
