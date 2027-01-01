@@ -286,7 +286,7 @@ data class AppSettings(
     val sleepTargetH: Double = 7.5,
     val mealSlots: List<MealSlot> = emptyList(),
     val aiUrl: String = "https://api.deepseek.com/v1/chat/completions",
-    val aiModel: String = "deepseek-chat",
+    val aiModel: String = "deepseek-flash",
     val aiKey: String = "",
     val aiVisionModel: String = "glm-4v-flash",
     val themeSkin: String = "cream",

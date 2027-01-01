@@ -1083,7 +1083,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { trialMode = !trialMode }, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("0. 公共试用额度（¥0.50 / 设备）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
-                                Text("开启后 AI 私教对话经作者服务器（ybxs887.cn）转发到模型，不保存对话正文；每台设备 ¥0.50，用完请填写下方自己的主模型 Key 并关闭本开关。拍照识菜/看图仍需自己的视觉 Key。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("开启后 AI 私教文字对话经作者服务器（ybxs887.cn）转发到 deepseek-flash，不保存对话正文；每台设备 ¥0.50，用完请填写下方自己的主模型 Key 并关闭本开关。公共试用网关暂不含图片/识菜；自己填写 deepseek-flash Key 后可直接看图识菜（deepseek-flash 官方支持图像理解）。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
                             }
                             Switch(checked = trialMode, onCheckedChange = { trialMode = it })
                         }
@@ -1173,13 +1173,13 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("主模型配置", fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
                     TextButton(
-                        onClick = { url = "https://api.deepseek.com/v1/chat/completions" },
+                        onClick = { url = "https://api.deepseek.com/v1/chat/completions"; model = "deepseek-flash" },
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                     ) { Text("填入常用官方接口", fontSize = 11.sp, maxLines = 1) }
                 }
                 SoftTextField(value = url, onValueChange = { url = it }, label = { Text("主模型接口 URL（OpenAI 兼容 /chat/completions）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
-                SoftTextField(value = model, onValueChange = { model = it }, label = { Text("模型名（按你接口支持填写，如支持看图的型号）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                SoftTextField(value = model, onValueChange = { model = it }, label = { Text("模型名（DeepSeek 推荐 deepseek-flash，支持看图）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
                 SoftTextField(
                     value = key, onValueChange = { key = it }, label = { Text("主模型 API Key（sk-...）") }, singleLine = true,
