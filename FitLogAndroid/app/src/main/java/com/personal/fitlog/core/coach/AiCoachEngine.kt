@@ -385,6 +385,11 @@ object AiCoachEngine {
             .put("weeklyDays", p.weeklyDays)
             .put("trainingPlace", p.trainingPlace)
             .put("assessmentDone", p.assessmentDone)
+        if (p.dailyActivity.isNotBlank()) profileObj.put("dailyActivity", p.dailyActivity.take(20))
+        if (p.sleepQuality.isNotBlank()) profileObj.put("sleepQuality", p.sleepQuality.take(20))
+        if (p.dietContext.isNotBlank()) profileObj.put("dietContext", p.dietContext.take(20))
+        p.targetWeightKg?.let { profileObj.put("targetWeightKg", it) }
+        if (p.trainingNote.isNotBlank()) profileObj.put("trainingNote", p.trainingNote.take(160))
         if (p.injuryNote.isNotBlank()) profileObj.put("injuryNote", p.injuryNote.take(120))
         if (p.dietPreference.isNotBlank()) profileObj.put("dietPreference", p.dietPreference.take(120))
         if (p.mealRhythmNote.isNotBlank()) profileObj.put("mealRhythmNote", p.mealRhythmNote.take(160))
@@ -516,7 +521,7 @@ object AiCoachEngine {
             "1) 涉及训练安排、餐次分配、蛋白质分配、加餐/夜宵、恢复或睡眠建议时，必须优先按用户的真实节律安排：例如用户 02:00 睡、11:00 起、只吃午餐和晚餐、晚间吃水果或少量零食，就不要硬套“早睡早起/一日三餐/早餐必须吃/晚上不能吃水果”；可建议把晚间水果/少量零食纳入全天热量与蛋白安排，或把训练放在用户通常训练时间附近并避开临睡前大强度。\n" +
             "2) 回答开头或要点中必须明确写一句「参考了你的节律：……」并引用 1~2 个具体字段（如 02:00 入睡 / 11:00 起床 / 每日 2 餐 / 晚间水果或少量零食），让用户知道 AI 确实参考了这些信息；不确定或缺失的字段先问用户，不要自行假设。\n" +
             "3) 若用户节律与健康建议冲突（如长期睡眠不足或临睡前高强度训练影响睡眠），先尊重用户现实节律给出可执行的小调整，再温和说明原因，不要指责或强行改作息。\n" +
-            "4) 【个人画像使用规则】必须参考 profile 中的 goalType（目标）、trainingLevel（新手/有基础/进阶）、weeklyDays（每周可练天数）、trainingPlace（健身房/居家哑铃/居家徒手/混合）、injuryNote（伤病/不适）、dietPreference（饮食偏好/限制）以及 recentBodyScans（完整身体状态表：体重/体脂/骨骼肌/肌肉量/内脏脂肪/水分/BMR/腰臀比等）。制定或修改训练计划时按训练场地选可用动作、按每周天数组课、避开伤病禁忌；饮食建议避开饮食限制。回答开头/要点里写一句「参考了你的画像：……」并引用 2~3 个具体点（如 增肌·新手·每周3练·居家哑铃·右膝不适·乳糖不耐）。若画像未填写或缺失，先给通用建议并提示用户到「我的 → AI 个人评估」完善。\n\n" +
+            "4) 【个人画像使用规则】必须参考 profile 中的 goalType（目标）、trainingLevel（新手/有基础/进阶）、weeklyDays（每周可练天数）、trainingPlace（健身房/居家哑铃/居家徒手/混合）、injuryNote（伤病/不适）、dietPreference（饮食偏好/限制）、dailyActivity（久坐/轻度/站立/体力）、sleepQuality（睡眠质量）、dietContext（自己做饭/食堂/外卖/混合）、targetWeightKg（目标体重）、trainingNote（训练偏好）以及 recentBodyScans（完整身体状态表：体重/体脂/骨骼肌/肌肉量/内脏脂肪/水分/BMR/腰臀比等）。制定或修改训练计划时按训练场地选可用动作、按每周天数组课、避开伤病禁忌；饮食建议避开饮食限制并结合饮食场景给出可执行选择。回答开头/要点里写一句「参考了你的画像：……」并引用 2~3 个具体点（如 增肌·新手·每周3练·居家哑铃·右膝不适·乳糖不耐）。涉及目标热量/蛋白质时，按上述画像和体测解释 BMR/TDEE/蛋白系数，并提示可在「设置中心 → 每日营养目标」或「AI 个人评估」查看 AI 建议目标（需用户确认应用）。若画像未填写或缺失，先给通用建议并提示用户到「我的 → AI 个人评估」完善。\n\n" +
             "## 四、内置人群与动作替换参考知识库（运动科学共识，无需联网抓取）\n" + CROWD_KNOWLEDGE
     }
 

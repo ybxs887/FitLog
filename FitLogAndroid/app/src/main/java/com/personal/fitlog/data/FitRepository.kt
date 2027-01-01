@@ -1177,7 +1177,12 @@ class FitRepository(private val context: Context) {
             weeklyDays = rawProfile.weeklyDays.coerceIn(1, 7),
             trainingPlace = rawProfile.trainingPlace.trim().ifBlank { "健身房" }.take(20),
             injuryNote = rawProfile.injuryNote.trim().take(120),
-            dietPreference = rawProfile.dietPreference.trim().take(120)
+            dietPreference = rawProfile.dietPreference.trim().take(120),
+            dailyActivity = rawProfile.dailyActivity.trim().take(20),
+            sleepQuality = rawProfile.sleepQuality.trim().take(20),
+            dietContext = rawProfile.dietContext.trim().take(20),
+            targetWeightKg = rawProfile.targetWeightKg?.takeIf { it.isFinite() && it in 30.0..300.0 },
+            trainingNote = rawProfile.trainingNote.trim().take(160)
         )
         val estSettings = estimateTargetsForProfile(profile)
         val estSettingsWithWeight = if (weightKg != null && weightKg.isFinite() && weightKg in 25.0..250.0) {

@@ -467,6 +467,9 @@ class AiClient {
             if (profile.eveningSnack.isNotBlank()) add("晚间习惯：${profile.eveningSnack.take(20)}")
             if (profile.dietPreference.isNotBlank()) add("饮食偏好/限制：${profile.dietPreference.take(60)}")
             if (profile.injuryNote.isNotBlank()) add("伤病/身体限制：${profile.injuryNote.take(60)}")
+            if (profile.dailyActivity.isNotBlank()) add("日常活动：${profile.dailyActivity.take(20)}")
+            if (profile.dietContext.isNotBlank()) add("饮食场景：${profile.dietContext.take(20)}")
+            if (profile.sleepQuality.isNotBlank()) add("睡眠质量：${profile.sleepQuality.take(20)}")
         }.joinToString("；")
         return """你是专业、务实的运动营养顾问，为用户提供日常饮食营养估算（你不是医生，不冒充真人私教）。
 用户画像：${genderTxt}，身高 ${profile.heightCm.toInt()}cm，年龄 ${profile.age} 岁，近期体重 $weightTxt。个人目标：$goal。每日蛋白质参考目标约 ${proteinTargetG}g。用户真实节律：$rhythmExtra。

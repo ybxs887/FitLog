@@ -18,6 +18,12 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.12.0 最新增量模块速查（AI 建议目标 + 评估细化 + 资料/评估去重；`versionCode = 28`）
+- `core/coach/AiTargetAdvisor.kt`（纯 JVM）：根据画像 + 完整体测（BMR/体重）+ 日常活动/每周天数计算 BMR/TDEE、训练日/休息日热量与蛋白建议、餐次分配与依据（BMR × 活动系数 × 目标调整；减脂保底不低于 BMR×1.05）；`V2120FeatureTest` 3 项单测。
+- AI 个人评估更详细：新增日常活动量/睡眠质量/饮食场景/目标体重/训练偏好字段；页底显示 AI 建议目标卡与「预览差异并应用」确认弹窗；「每日营养目标」弹窗显示建议并可一键填入（保存确认）。
+- 个人资料去重：`ProfileEditDialog` 只保留基础身份字段 + AI 画像只读摘要 + 跳转 AI 个人评估；作息/餐次/训练/伤病/饮食偏好统一在 AI 评估维护。
+- AI 上下文/prompt 加入新字段；私有数据保持本地优先，写入目标必须预览确认。
+
 ## V2.11.0 最新增量模块速查（海报 2.0 第一批 + 递归目标树；`versionCode = 27`）
 - 海报预览全屏：`PosterPreviewDialog` 点击海报全屏、双指缩放/拖动查看、关闭恢复；主页面/历史/汇报海报统一应用 `AppSettings.posterThemeId` 所选主题（含插件海报皮肤）；`CheckInScreen.generateWeeklyPoster()` 无本周数据时不出空周报；`createWorkoutCheckIn` 自动加亮点 tags（组数/容量/用时）。
 - 递归目标树 `docs/GOALS_RECURSIVE.md`：G1 UI/UX 收尾 → G2 AI 原生（AI-1 预览确认+撤销/可点选项）→ G3 动作库 → G4 万物插件化 → G5 Wear OS/iOS 最后。

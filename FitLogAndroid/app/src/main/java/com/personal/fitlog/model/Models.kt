@@ -393,7 +393,13 @@ data class UserProfile(
     val dietPreference: String = "",
     // V2.10.0: standalone AI self-assessment completion state
     val assessmentDone: Boolean = false,
-    val assessmentUpdatedAtMs: Long = 0L
+    val assessmentUpdatedAtMs: Long = 0L,
+    // V2.12.0: richer self-assessment for AI target advice (all optional)
+    val dailyActivity: String = "",
+    val sleepQuality: String = "",
+    val dietContext: String = "",
+    val targetWeightKg: Double? = null,
+    val trainingNote: String = ""
 )
 
 @Serializable

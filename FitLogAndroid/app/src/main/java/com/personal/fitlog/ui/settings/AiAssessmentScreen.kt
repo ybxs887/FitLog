@@ -4,6 +4,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -13,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.core.Engine
+import com.personal.fitlog.core.coach.AiTargetAdvisor
 import com.personal.fitlog.model.AppState
 import com.personal.fitlog.model.UserProfile
 import com.personal.fitlog.reminder.ReminderScheduler
@@ -23,15 +26,18 @@ import com.personal.fitlog.ui.common.*
 import com.personal.fitlog.ui.theme.*
 
 /**
- * V2.10.0: standalone AI profile self-assessment ("像付费 App 的入门问卷").
- * Saves structured UserProfile fields; AI coach / meal analyzer / offline planner cite these fields.
- * Body composition table (BodyScan) is read automatically and is NOT duplicated here.
+ * V2.10.0 / V2.12.0: standalone AI profile self-assessment (single source of truth for AI-native profile fields).
+ * - Basic identity (nickname/height/age/gender/bioGoal/avatar) stays in 个人资料;
+ * - Everything here (goals, training, injuries, diet, rhythm, daily activity, sleep, diet context) lives only here;
+ * - Body composition (BodyScan) is read automatically, never duplicated;
+ * - Bottom shows an explainable AI target suggestion with explicit confirm-before-apply.
  */
 @Composable
 fun AiAssessmentScreen(
     state: AppState,
     onBack: () -> Unit,
     onSaved: (UserProfile) -> Unit,
+    onApplyTargets: (trainKcal: Int, restKcal: Int, trainProtein: Int, restProtein: Int) -> Unit = { _, _, _, _ -> },
     toast: (String) -> Unit
 ) {
     val p = state.userProfile
@@ -49,13 +55,62 @@ fun AiAssessmentScreen(
     var mealCount by remember { mutableIntStateOf(p.mealCount.coerceIn(1, 6)) }
     var mealRhythm by remember { mutableStateOf(p.mealRhythmNote) }
     var snack by remember { mutableStateOf(p.eveningSnack) }
+    var dailyActivity by remember { mutableStateOf(p.dailyActivity) }
+    var sleepQuality by remember { mutableStateOf(p.sleepQuality) }
+    var dietContext by remember { mutableStateOf(p.dietContext) }
+    var targetWeight by remember { mutableStateOf(p.targetWeightKg?.let { Engine.formatNum(it, 1) } ?: "") }
+    var trainingNote by remember { mutableStateOf(p.trainingNote) }
     var err by remember { mutableStateOf("") }
+    var showApplyTargets by remember { mutableStateOf(false) }
 
     fun appendChoice(cur: String, v: String): String {
         if (v == "无") return "无"
         val parts = cur.split("、", "，", ",").map { it.trim() }.filter { it.isNotBlank() && it != "无" }.toMutableList()
         if (parts.contains(v)) parts.remove(v) else parts.add(v)
         return parts.joinToString("、")
+    }
+
+    fun previewProfile(): UserProfile = p.copy(
+        goalType = goalType.trim(), trainingLevel = trainingLevel.trim(),
+        weeklyDays = weeklyDays.coerceIn(1, 7), trainingPlace = trainingPlace.trim(),
+        injuryNote = injuryNote.trim().take(120), dietPreference = dietPreference.trim().take(120),
+        bioGoal = bioGoal.trim().ifBlank { "科学增肌 · 健康减脂" },
+        bedTime = bedTime.trim(), wakeTime = wakeTime.trim(), workoutTime = workoutTime.trim(),
+        mealCount = mealCount.coerceIn(1, 6), mealRhythmNote = mealRhythm.trim().take(160), eveningSnack = snack.trim().take(30),
+        dailyActivity = dailyActivity.trim().take(20), sleepQuality = sleepQuality.trim().take(20),
+        dietContext = dietContext.trim().take(20),
+        targetWeightKg = targetWeight.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it in 30.0..300.0 },
+        trainingNote = trainingNote.trim().take(160)
+    )
+
+    val suggestion = remember(
+        goalType, trainingLevel, weeklyDays, trainingPlace, injuryNote, dietPreference,
+        bedTime, wakeTime, workoutTime, mealCount, mealRhythm, snack,
+        dailyActivity, sleepQuality, dietContext, targetWeight, trainingNote, state.bodyScans
+    ) { AiTargetAdvisor.suggest(state.copy(userProfile = previewProfile())) }
+
+    if (showApplyTargets) {
+        AlertDialog(
+            onDismissRequest = { showApplyTargets = false },
+            title = { Text("应用 AI 建议目标？", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("确认后才会写入「每日营养目标」，可随时在 设置中心 → 训练与提醒 → 每日营养目标 手动修改。", fontSize = 12.sp, lineHeight = 18.sp, color = palette.onSurfaceVariant)
+                    Spacer(Modifier.height(2.dp))
+                    Text("训练日：现在 ${state.settings.trainDayTargetKcal} kcal / 蛋白 ${state.settings.trainDayProteinG}g → 建议 ${suggestion.trainKcal} kcal / 蛋白 ${suggestion.trainProteinG}g", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 18.sp)
+                    Text("休息日：现在 ${state.settings.restDayTargetKcal} kcal / 蛋白 ${state.settings.restDayProteinG}g → 建议 ${suggestion.restKcal} kcal / 蛋白 ${suggestion.restProteinG}g", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 18.sp)
+                    Text(suggestion.mealDistribution, fontSize = 11.sp, lineHeight = 16.sp, color = palette.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onApplyTargets(suggestion.trainKcal, suggestion.restKcal, suggestion.trainProteinG, suggestion.restProteinG)
+                    showApplyTargets = false
+                    toast("已应用 AI 建议目标（训练日 ${suggestion.trainKcal}kcal / 休息日 ${suggestion.restKcal}kcal）")
+                }) { Text("确认应用") }
+            },
+            dismissButton = { TextButton(onClick = { showApplyTargets = false }) { Text("先不应用") } }
+        )
     }
 
     Column(modifier = Modifier.fillMaxSize().background(palette.background)) {
@@ -69,7 +124,7 @@ fun AiAssessmentScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text("AI 个人评估", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-                    Text("2 分钟完善画像 · AI 私教 / 识菜 / 离线速评会明确引用你的节律与目标", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                    Text("唯一完整画像入口 · AI 私教/识菜/离线速评会明确引用 · 基础身份在个人资料修改", fontSize = 11.sp, color = palette.onSurfaceVariant)
                 }
             }
         }
@@ -87,7 +142,7 @@ fun AiAssessmentScreen(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "例如：每日 2 餐 + 晚间水果/零食、02:00 入睡 / 11:00 起床、居家哑铃每周 3 练、膝/腰/肩注意、乳糖不耐。AI 不会硬套早睡早起或一日三餐。",
+                        "这里集中维护训练目标、经验、场地、伤病、饮食偏好、作息与餐次节律；昵称/身高/年龄/头像等基础资料在「个人资料」修改，身体体测表自动读取，均不重复填写。",
                         fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
                     )
                 }
@@ -126,6 +181,11 @@ fun AiAssessmentScreen(
                 SoftTextField(
                     value = bioGoal, onValueChange = { bioGoal = it.take(80) },
                     label = { Text("目标补充（选填，如 想改善圆肩/腰腹）") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(6.dp))
+                SoftTextField(
+                    value = trainingNote, onValueChange = { trainingNote = it.take(160) },
+                    label = { Text("训练偏好 / 备注（选填，如 不喜欢波比跳、右膝旧伤）") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
             }
 
@@ -186,9 +246,37 @@ fun AiAssessmentScreen(
             }
 
             SectionCard(contentPadding = PaddingValues(14.dp)) {
+                SectionTitle("4. 日常活动、睡眠与饮食场景", subtitle = "用于 AI 目标热量/蛋白估算，均为可选但建议填写")
+                Text("日常活动量", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
+                    listOf("久坐办公", "轻度走动", "经常站立或走动", "体力工作").forEach { a ->
+                        ChoiceChipSimple(a, dailyActivity == a, { dailyActivity = if (dailyActivity == a) "" else a })
+                    }
+                }
+                Text("睡眠质量", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
+                    listOf("很好", "一般", "容易醒", "经常熬夜").forEach { q ->
+                        ChoiceChipSimple(q, sleepQuality == q, { sleepQuality = if (sleepQuality == q) "" else q })
+                    }
+                }
+                Text("饮食场景", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
+                    listOf("自己做饭", "食堂为主", "外卖为主", "混合").forEach { c ->
+                        ChoiceChipSimple(c, dietContext == c, { dietContext = if (dietContext == c) "" else c })
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                SoftTextField(
+                    value = targetWeight, onValueChange = { v -> targetWeight = v.filter { it.isDigit() || it == '.' }.take(5) },
+                    label = { Text("目标体重 kg（选填，如 68.5）") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            SectionCard(contentPadding = PaddingValues(14.dp)) {
                 val scans = state.bodyScans.sortedByDescending { it.date }
                 val latest = scans.firstOrNull()
-                SectionTitle("4. 身体状态数据（自动读取，无需重复填写）")
+                SectionTitle("5. 身体状态数据（自动读取，无需重复填写）")
                 if (latest == null) {
                     Text("还没有体测记录。可到「身体数据与体测」录入体重/体脂/骨骼肌/内脏脂肪等，AI 会自动读取最近 8 次体测并结合本画像分析。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                 } else {
@@ -202,8 +290,48 @@ fun AiAssessmentScreen(
                     }
                     Text("最近体测（${latest.date}）：" + parts.joinToString(" · ").ifBlank { "已记录" }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 17.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text("已保存共 ${scans.size} 次体测；AI 会自动读取最近 8 次的完整指标（体重/体脂/骨骼肌/肌肉量/内脏脂肪/水分/无机盐/蛋白/BMR/腰臀比/健康评分），无需在这里重复填写。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("已保存共 ${scans.size} 次体测；AI 会自动读取最近 8 次完整指标（体重/体脂/骨骼肌/肌肉量/内脏脂肪/水分/无机盐/蛋白/BMR/腰臀比/健康评分）。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                 }
+            }
+
+            // V2.12.0: AI target suggestion (preview -> explicit confirm -> apply)
+            SectionCard(contentPadding = PaddingValues(14.dp)) {
+                SectionTitle("6. AI 建议每日目标（预览，确认后才应用）", subtitle = "根据画像 + 最新完整体测 + 活动量计算；可解释、可手动覆盖")
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(color = palette.accentSoft, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            Text("训练日", fontSize = 11.sp, color = palette.accentSoftText, fontWeight = FontWeight.Bold)
+                            Text("${suggestion.trainKcal} kcal", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                            Text("蛋白 ${suggestion.trainProteinG} g", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                        }
+                    }
+                    Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            Text("休息日", fontSize = 11.sp, color = palette.onSurfaceVariant, fontWeight = FontWeight.Bold)
+                            Text("${suggestion.restKcal} kcal", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                            Text("蛋白 ${suggestion.restProteinG} g", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(suggestion.mealDistribution, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 17.sp)
+                Spacer(Modifier.height(5.dp))
+                suggestion.basis.forEach { b ->
+                    Text("• $b", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(suggestion.safetyNote, fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "当前设置：训练日 ${state.settings.trainDayTargetKcal} kcal / 蛋白 ${state.settings.trainDayProteinG}g；休息日 ${state.settings.restDayTargetKcal} kcal / 蛋白 ${state.settings.restDayProteinG}g",
+                    fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
+                )
+                Spacer(Modifier.height(6.dp))
+                TonalButton(
+                    onClick = { showApplyTargets = true },
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText
+                ) { Text("预览差异并应用 AI 建议目标 ›", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
             }
 
             if (err.isNotBlank()) {
@@ -224,18 +352,15 @@ fun AiAssessmentScreen(
                             if (!ReminderScheduler.isValidHm(bedTime) || !ReminderScheduler.isValidHm(wakeTime) || !ReminderScheduler.isValidHm(workoutTime)) {
                                 err = "入睡 / 起床 / 训练时间请按 HH:mm 格式填写（如 02:00 / 11:00 / 17:30）"
                             } else {
-                                val updated = p.copy(
-                                    goalType = goalType.trim(), trainingLevel = trainingLevel.trim(),
-                                    weeklyDays = weeklyDays.coerceIn(1, 7), trainingPlace = trainingPlace.trim(),
-                                    injuryNote = injuryNote.trim().take(120), dietPreference = dietPreference.trim().take(120),
-                                    bioGoal = bioGoal.trim().ifBlank { "科学增肌 · 健康减脂" },
-                                    bedTime = bedTime.trim(), wakeTime = wakeTime.trim(), workoutTime = workoutTime.trim(),
-                                    mealCount = mealCount.coerceIn(1, 6), mealRhythmNote = mealRhythm.trim().take(160), eveningSnack = snack.trim().take(30),
-                                    assessmentDone = true, assessmentUpdatedAtMs = System.currentTimeMillis()
-                                )
-                                onSaved(updated)
-                                toast("AI 个人画像已保存：AI 私教、识菜与离线速评会自动引用")
-                                onBack()
+                                val tw = targetWeight.trim().toDoubleOrNull()
+                                if (targetWeight.isNotBlank() && (tw == null || tw !in 30.0..300.0)) {
+                                    err = "目标体重请填写 30~300 kg，或留空"
+                                } else {
+                                    val updated = previewProfile().copy(assessmentDone = true, assessmentUpdatedAtMs = System.currentTimeMillis())
+                                    onSaved(updated)
+                                    toast("AI 个人画像已保存：AI 私教、识菜与离线速评会自动引用")
+                                    onBack()
+                                }
                             }
                         },
                         modifier = Modifier.weight(1.4f).height(46.dp), shape = RoundedCornerShape(12.dp)

@@ -472,6 +472,9 @@ class MainActivity : ComponentActivity() {
                                             state = state,
                                             onBack = { overlayStack = overlayStack.dropLast(1) },
                                             onSaved = { updatedProfile -> repo.updateProfile { updatedProfile } },
+                                            onApplyTargets = { tk, rk, tp, rp ->
+                                                repo.updateSettings { it.copy(trainDayTargetKcal = tk, restDayTargetKcal = rk, trainDayProteinG = tp, restDayProteinG = rp) }
+                                            },
                                             toast = toast
                                         )
                                     }

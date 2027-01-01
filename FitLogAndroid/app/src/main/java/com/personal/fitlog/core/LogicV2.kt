@@ -300,7 +300,12 @@ object LogicV2 {
             weeklyDays = sFinite.userProfile.weeklyDays.coerceIn(1, 7),
             trainingPlace = sFinite.userProfile.trainingPlace.trim().ifBlank { "健身房" }.take(20),
             injuryNote = sFinite.userProfile.injuryNote.trim().take(120),
-            dietPreference = sFinite.userProfile.dietPreference.trim().take(120)
+            dietPreference = sFinite.userProfile.dietPreference.trim().take(120),
+            dailyActivity = sFinite.userProfile.dailyActivity.trim().take(20),
+            sleepQuality = sFinite.userProfile.sleepQuality.trim().take(20),
+            dietContext = sFinite.userProfile.dietContext.trim().take(20),
+            targetWeightKg = sFinite.userProfile.targetWeightKg?.takeIf { it.isFinite() && it in 30.0..300.0 },
+            trainingNote = sFinite.userProfile.trainingNote.trim().take(160)
         )
         val baseNorm = sFinite.copy(
             schemaVersion = 2,
