@@ -18,6 +18,19 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.10.1 修复（`versionCode = 25`）
+- 悬浮 AI 把手恢复即时上下拖动（右侧贴边 48dp 触控区保留；V2.9.0 的长按拖动与 clickable 冲突导致无法拖动）。
+- 动作卡片精简：`Engine.compactProgressionHint` 一行摘要（如「上次 25kg×15次 · 4组｜目标 4×15–20次」），不再把所有历史组次「25kg×20/25kg×15/…」整段堆在卡片上；完整明细仍点「上次明细」查看；训练中专注页同步使用精简摘要；计划备注最多显示 1 行。
+- 热力图三色区分：综合活跃主题绿 / 训练数据蓝 / 饮食打卡琥珀橙。
+
+## V2.10.0 最新增量模块速查（AI 个人评估 + 个人节律画像；`versionCode = 24`）
+- **AI 个人评估（独立功能）**：`ui/settings/AiAssessmentScreen.kt`；入口：首页提示卡（未完成时）、我的 Hub、设置中心分类仪表盘/AI 与子页；字段追加到 `UserProfile`：`bedTime/mealCount/mealRhythmNote/eveningSnack/goalType/trainingLevel/weeklyDays/trainingPlace/injuryNote/dietPreference/assessmentDone/assessmentUpdatedAtMs`；保存后所有 AI 能力共享。
+- **AI 更懂你**：`AiCoachEngine.buildContextSummary` profile 增加完整节律与画像 + `recentBodyScans` 扩展为完整体测指标（BMI/体脂kg/肌肉量/去脂体重/内脏脂肪/水分/无机盐/蛋白/BMR/腰臀比/健康评分/生理年龄）；`buildSystemPrompt` 增加「个人节律使用规则」「个人画像使用规则」（明确要求引用）；`AiClient.systemPromptForUser` 识菜同样注入节律/饮食限制；`offlineProposal` 摘要与分析直接写「参考了你的节律」。
+- **新用户引导**：`OnboardingDialog` 增加作息与饮食节律快捷填写（02:00/11:00/17:30、2/3/4 餐、晚间零食、进餐备注），并提示后续可做完整 AI 个人评估；`ProfileEditDialog` 可修改全部画像字段。
+- **后台更新**：`UpdateDownloadService` 前台服务（specialUse）+ 15 分钟 partial wake lock + 状态栏进度/完成通知；`UpdateManager` 将进度同步到通知，切 App/锁屏继续下载。
+- **热力图配色**：综合活跃主题绿 / 训练数据蓝 `#3B82F6` / 饮食打卡琥珀橙 `#F59E0B`。
+- **验证**：新增 `V2100FeatureTest` 3 项（上下文含节律/画像/完整体测、prompt 与离线引用、旧 JSON 兼容）；截图归档 `verification/ui_audit_v290/`；owner 包与部署信息见 `server/DEPLOYED.md`。
+
 ## V2.8.0 最新增量模块速查（设置中心重构 + 海报配色/插件皮肤统一管理；`versionCode = 22`）
 - **设置中心两层面板**：`SettingsScreen` 新增 `settingsSection` 分类仪表盘 → 聚焦子页（外观与主题 / AI 与识菜 / 健康与手表 / 训练与提醒 / 数据与备份 / 插件与扩展）；顶部返回先回分类页再回「我的」；原「我的」页资料/身体/常用入口保留在 Hub，不再和设置项混在一页。
 - **海报配色管理**：`AppSettings.posterThemeId` 持久化；「设置中心 → 外观与主题」新增「海报配色」卡片网格，展示内置 4 套 + 所有已启用 `poster_theme` 插件皮肤（含公共市场「晨雾薄荷」）；与「汇报」页海报配色同步。`PosterRenderer` 插件名去后缀（晨雾薄荷海报皮肤 → 晨雾薄荷）。

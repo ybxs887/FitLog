@@ -272,6 +272,26 @@ object Engine {
         return base + rirAdviceSuffix(working)
     }
 
+    /** V2.10.1: one-line compact last-session hint for exercise cards (avoid dumping every historical set inline). */
+    fun compactProgressionHint(ex: PlanExercise, history: List<WorkoutSession>): String {
+        val targetDesc = if (ex.isDuration) "${ex.sets}×${ex.minReps}秒" else "${ex.sets}×${if (ex.minReps == ex.maxReps) "${ex.minReps}" else "${ex.minReps}–${ex.maxReps}"}次"
+        val last = findLastExerciseRecord(history, ex.libId, ex.name)
+        if (last == null || last.sets.isEmpty()) return "目标 $targetDesc · RIR 2~3"
+        val working = last.sets.filter { !it.warmup }.ifEmpty { last.sets }
+        val best = working.maxByOrNull { it.kg * it.reps } ?: working.first()
+        val dose = when {
+            ex.isDuration -> "${formatKg(best.kg)}kg×${best.reps}秒"
+            best.kg <= 0.0 -> "自重×${best.reps}次"
+            else -> "${formatKg(best.kg)}kg×${best.reps}次"
+        }
+        val allHitTop = !ex.isDuration && working.size >= ex.sets && working.all { it.reps >= ex.maxReps } && ex.weightKg > 0
+        val nextHint = if (allHitTop) {
+            val nextW = formatKg((working.maxOf { it.kg } + ex.stepKg).let { Math.round(it * 100) / 100.0 })
+            " · 可试 ${nextW}kg"
+        } else ""
+        return "上次 $dose · ${working.size}组｜目标 $targetDesc$nextHint"
+    }
+
     /** Concise next-undone-set dose hint for rest timer label & watch notification, e.g. "下组 10kg×12". */
     fun restNextSetHint(ex: DraftExercise): String {
         val next = ex.sets.firstOrNull { !it.done } ?: return "本动作已勾完"

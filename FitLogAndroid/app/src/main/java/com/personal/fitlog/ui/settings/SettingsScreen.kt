@@ -59,10 +59,12 @@ fun SettingsScreen(
     aiConfigRequestNonce: Int = 0,
     viewMode: String = "detail",
     onOpenSettingsCenter: () -> Unit = {},
-    onBackFromDetail: () -> Unit = {}
+    onBackFromDetail: () -> Unit = {},
+    onOpenAssessment: () -> Unit = {}
 ) {
     val repo = app.repo
     val settings = state.settings
+    val settingsAssessmentDone = state.userProfile.assessmentDone
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -243,6 +245,8 @@ fun SettingsScreen(
                 val posterPluginCount = state.installedPlugins.count { it.kind == "poster_theme" && it.enabled }
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
                     SettingsMenuRow("🎨", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
+                    HubDivider()
+                    SettingsMenuRow("🧠", "AI 个人画像评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟问卷：目标 · 经验 · 场地 · 伤病 · 饮食偏好 · 作息节律", if (settingsAssessmentDone) "已完善 ›" else "去评估 ›") { onOpenAssessment() }
                     HubDivider()
                     SettingsMenuRow("✨", "AI 与识菜", if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)} · 模型 deepseek-flash · 无需自己的 Key" else "主模型 ${settings.aiModel.ifBlank { "未命名" }} · Key 仅存本机", if (settings.aiTrialMode) "公共额度 ›" else "设置 ›") { settingsSection = "ai" }
                     HubDivider()
@@ -728,6 +732,19 @@ fun SettingsScreen(
         }
 
         if (settingsSection == "ai") {
+        item(key = "ai_profile_card") {
+            SectionCard(contentPadding = PaddingValues(14.dp)) {
+                SectionTitle("AI 个人画像（AI 回答会明确引用）")
+                Text(
+                    if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "还没有完成 AI 个人评估。完成 2 分钟问卷后，AI 私教会按你的目标/经验/场地/伤病/饮食偏好/作息节律给建议。",
+                    fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 17.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                TonalButton(onClick = onOpenAssessment, modifier = Modifier.fillMaxWidth().height(44.dp), containerColor = LocalFitPalette.current.accentSoft, contentColor = LocalFitPalette.current.accentSoftText) {
+                    Text(if (settingsAssessmentDone) "更新 AI 个人画像 ›" else "开始 AI 个人评估 ›", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
         // AI Settings card
         item {
             SectionCard {
@@ -798,15 +815,20 @@ fun SettingsScreen(
             onOpenSettingsCenter = onOpenSettingsCenter,
             onOpenBody = onOpenBody, onOpenToolbox = onOpenToolbox, onOpenMarket = onOpenMarket,
             onOpenAiCoach = onOpenAiCoach, onOpenAcademy = onOpenAcademy,
-            onOpenAiConfig = { showAiConfig = true }
+            onOpenAiConfig = { showAiConfig = true },
+            onOpenAssessment = onOpenAssessment
         )
     }
 
     if (showProfileEdit) {
-        ProfileEditDialog(state, onDismiss = { showProfileEdit = false }, onSave = { nick, h, age, g, bio, wake, wo ->
-            repo.updateProfile { it.copy(nickname = nick, heightCm = (h.takeIf { v -> v.isFinite() } ?: 170.0).coerceIn(120.0, 230.0), age = age.coerceIn(12, 100), gender = g, bioGoal = bio, wakeTime = wake, workoutTime = wo) }
+        ProfileEditDialog(state, onDismiss = { showProfileEdit = false }, onSave = { nick, h, age, g, bio, wake, wo, bed, mealCount, mealRhythm, snack ->
+            repo.updateProfile { it.copy(
+                nickname = nick, heightCm = (h.takeIf { v -> v.isFinite() } ?: 170.0).coerceIn(120.0, 230.0), age = age.coerceIn(12, 100),
+                gender = g, bioGoal = bio, wakeTime = wake, workoutTime = wo, bedTime = bed,
+                mealCount = mealCount.coerceIn(1, 6), mealRhythmNote = mealRhythm.take(160), eveningSnack = snack.take(30)
+            ) }
             showProfileEdit = false
-            toast("个人资料已更新")
+            toast("个人资料与节律已更新（AI 会自动参考）")
         })
     }
 
@@ -1076,7 +1098,7 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
 }
 
 @Composable
-fun ProfileEditDialog(state: AppState, onDismiss: () -> Unit, onSave: (String, Double, Int, String, String, String, String) -> Unit) {
+fun ProfileEditDialog(state: AppState, onDismiss: () -> Unit, onSave: (String, Double, Int, String, String, String, String, String, Int, String, String) -> Unit) {
     var nick by remember { mutableStateOf(state.userProfile.nickname) }
     var height by remember { mutableStateOf(state.userProfile.heightCm.toInt().toString()) }
     var age by remember { mutableStateOf(state.userProfile.age.toString()) }
@@ -1084,12 +1106,16 @@ fun ProfileEditDialog(state: AppState, onDismiss: () -> Unit, onSave: (String, D
     var bio by remember { mutableStateOf(state.userProfile.bioGoal) }
     var wake by remember { mutableStateOf(state.userProfile.wakeTime) }
     var wo by remember { mutableStateOf(state.userProfile.workoutTime) }
+    var bed by remember { mutableStateOf(state.userProfile.bedTime) }
+    var mealCount by remember { mutableStateOf(state.userProfile.mealCount) }
+    var mealRhythm by remember { mutableStateOf(state.userProfile.mealRhythmNote) }
+    var snack by remember { mutableStateOf(state.userProfile.eveningSnack) }
     var err by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
-        title = { Text("编辑个人资料", fontWeight = FontWeight.ExtraBold) },
+        title = { Text("编辑个人资料与节律", fontWeight = FontWeight.ExtraBold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 SoftTextField(value = nick, onValueChange = { nick = it }, label = { Text("昵称（首页问候）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -1099,27 +1125,51 @@ fun ProfileEditDialog(state: AppState, onDismiss: () -> Unit, onSave: (String, D
                     SoftTextField(value = age, onValueChange = { age = it.filter { c -> c.isDigit() } }, label = { Text("年龄") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SoftTextField(value = wake, onValueChange = { wake = it }, label = { Text("通常起床 HH:mm") }, singleLine = true, modifier = Modifier.weight(1f))
-                    SoftTextField(value = wo, onValueChange = { wo = it }, label = { Text("通常训练 HH:mm") }, singleLine = true, modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(8.dp))
                 HorizontalChipRow {
                     ChoiceChipSimple("男", gender == "male", { gender = "male" })
                     ChoiceChipSimple("女", gender == "female", { gender = "female" })
                 }
                 Spacer(Modifier.height(8.dp))
                 SoftTextField(value = bio, onValueChange = { bio = it }, label = { Text("个人目标简述（AI 饮食分析也会参考）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                if (err.isNotBlank()) Text(err, color = FitRed, fontSize = 11.5.sp)
+
+                Spacer(Modifier.height(12.dp))
+                Text("作息与饮食节律（AI 会明确参考）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                Text("按你真实的生活节奏填写：跨天作息、两餐制、晚间水果/零食都可以直接写，AI 不会硬套早睡早起或一日三餐。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SoftTextField(value = bed, onValueChange = { bed = it.take(5) }, label = { Text("入睡 HH:mm") }, singleLine = true, modifier = Modifier.weight(1f))
+                    SoftTextField(value = wake, onValueChange = { wake = it.take(5) }, label = { Text("起床 HH:mm") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(8.dp))
+                SoftTextField(value = wo, onValueChange = { wo = it.take(5) }, label = { Text("通常训练 HH:mm") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                Text("每日正餐次数", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
+                    listOf(2 to "2 餐", 3 to "3 餐", 4 to "4 餐及以上").forEach { (n, lbl) ->
+                        ChoiceChipSimple(lbl, if (n == 4) mealCount >= 4 else mealCount == n, { mealCount = n })
+                    }
+                }
+                Text("晚间/夜宵习惯", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
+                    listOf("不吃夜宵", "偶尔水果", "水果", "少量零食", "水果+零食", "看情况").forEach { lbl ->
+                        ChoiceChipSimple(lbl, snack == lbl, { snack = if (snack == lbl) "" else lbl })
+                    }
+                }
+                SoftTextField(
+                    value = mealRhythm, onValueChange = { mealRhythm = it.take(120) },
+                    label = { Text("进餐时间 / 加餐习惯（选填）") },
+                    placeholder = { Text("如 12:00 午餐、19:30 晚餐、22:30 水果或少量零食") },
+                    modifier = Modifier.fillMaxWidth(), maxLines = 2
+                )
+                if (err.isNotBlank()) Text(err, color = FitRed, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp))
             }
         },
         confirmButton = {
             Button(onClick = {
-                if (!ReminderScheduler.isValidHm(wake) || !ReminderScheduler.isValidHm(wo)) {
-                    err = "起床与训练时间请按 HH:mm 格式填写（如 07:30 / 18:00）"
+                if (!ReminderScheduler.isValidHm(wake) || !ReminderScheduler.isValidHm(wo) || !ReminderScheduler.isValidHm(bed)) {
+                    err = "入睡/起床/训练时间请按 HH:mm 格式填写（如 02:00 / 11:00 / 17:30）"
                     return@Button
                 }
-                onSave(nick.trim().ifBlank { "朋友" }, height.toDoubleOrNull() ?: 170.0, age.toIntOrNull() ?: 25, gender, bio.trim().ifBlank { "健康塑形" }, wake.trim(), wo.trim())
+                onSave(nick.trim().ifBlank { "朋友" }, height.toDoubleOrNull() ?: 170.0, age.toIntOrNull() ?: 25, gender, bio.trim().ifBlank { "健康塑形" }, wake.trim(), wo.trim(), bed.trim(), mealCount, mealRhythm.trim(), snack)
             }) { Text("保存") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
@@ -1368,7 +1418,8 @@ private fun SettingsHubView(
     onOpenMarket: () -> Unit,
     onOpenAiCoach: () -> Unit,
     onOpenAcademy: () -> Unit,
-    onOpenAiConfig: () -> Unit = {}
+    onOpenAiConfig: () -> Unit = {},
+    onOpenAssessment: () -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
@@ -1422,6 +1473,8 @@ private fun SettingsHubView(
         }
 
         SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+            HubRow("AI 个人评估", if (state.userProfile.assessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟完善目标、经验、场地、伤病、饮食与作息画像", if (state.userProfile.assessmentDone) "已完善 ›" else "去评估 ›", onOpenAssessment)
+            HubDivider()
             HubRow("身体数据与体测", "体重、体脂、围度与趋势记录", "查看 ›", onOpenBody)
             HubDivider()
             HubRow("插件市场", "工具、课表、饮食包、海报皮肤与界面主题插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
@@ -1459,6 +1512,19 @@ private fun SettingsMenuRow(icon: String, title: String, sub: String, trailing: 
         Text(trailing, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, maxLines = 1)
     }
 }
+
+
+private fun assessmentSummaryText(p: com.personal.fitlog.model.UserProfile): String = buildList {
+    if (p.goalType.isNotBlank()) add("目标 ${p.goalType}")
+    if (p.trainingLevel.isNotBlank()) add(p.trainingLevel)
+    add("每周 ${p.weeklyDays} 练")
+    if (p.trainingPlace.isNotBlank()) add(p.trainingPlace)
+    add("每日 ${p.mealCount} 餐")
+    add("${p.bedTime} 睡 / ${p.wakeTime} 起")
+    if (p.eveningSnack.isNotBlank()) add("晚间 ${p.eveningSnack}")
+    if (p.injuryNote.isNotBlank() && p.injuryNote != "无") add("注意 ${p.injuryNote.take(12)}")
+    if (p.dietPreference.isNotBlank() && p.dietPreference != "无") add(p.dietPreference.take(12))
+}.joinToString(" · ")
 
 @Composable
 private fun HubRow(title: String, sub: String, right: String, onClick: () -> Unit) {

@@ -285,8 +285,22 @@ object LogicV2 {
             sFinite.activePhase in basePlans.map { it.phase }.toSet() -> sFinite.activePhase
             else -> selPlan?.phase ?: sFinite.activePhase
         }
+        val hmRegex = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+        fun hmOr(raw: String, fb: String): String { val v = raw.trim(); return if (hmRegex.matches(v)) v else fb }
         val profile = sFinite.userProfile.copy(
-            nickname = sFinite.userProfile.nickname.trim().ifBlank { if (seeded) "迷亭" else "朋友" }
+            nickname = sFinite.userProfile.nickname.trim().ifBlank { if (seeded) "迷亭" else "朋友" },
+            wakeTime = hmOr(sFinite.userProfile.wakeTime, "11:00"),
+            workoutTime = hmOr(sFinite.userProfile.workoutTime, "17:30"),
+            bedTime = hmOr(sFinite.userProfile.bedTime, "02:00"),
+            mealCount = sFinite.userProfile.mealCount.coerceIn(1, 6),
+            mealRhythmNote = sFinite.userProfile.mealRhythmNote.trim().take(160),
+            eveningSnack = sFinite.userProfile.eveningSnack.trim().take(30),
+            goalType = sFinite.userProfile.goalType.trim().take(20),
+            trainingLevel = sFinite.userProfile.trainingLevel.trim().take(20),
+            weeklyDays = sFinite.userProfile.weeklyDays.coerceIn(1, 7),
+            trainingPlace = sFinite.userProfile.trainingPlace.trim().ifBlank { "健身房" }.take(20),
+            injuryNote = sFinite.userProfile.injuryNote.trim().take(120),
+            dietPreference = sFinite.userProfile.dietPreference.trim().take(120)
         )
         val baseNorm = sFinite.copy(
             schemaVersion = 2,

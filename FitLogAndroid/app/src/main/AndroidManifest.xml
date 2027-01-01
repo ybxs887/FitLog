@@ -100,6 +100,15 @@
                 android:value="Workout rest interval countdown timer with lockscreen and smartwatch mirror notification" />
         </service>
 
+        <service
+            android:name=".data.update.UpdateDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="In-app APK update download kept alive in background with progress notification and wake lock" />
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

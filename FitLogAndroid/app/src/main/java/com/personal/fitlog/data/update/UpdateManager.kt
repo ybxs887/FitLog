@@ -1,6 +1,7 @@
 package com.personal.fitlog.data.update
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -121,6 +122,9 @@ class UpdateManager(private val app: Application) {
         val (release, edition) = available
         _state.value = UpdateState.Downloading(release, edition, 0)
         canResumeDownload = true
+        // V2.9.0: keep download alive in background via foreground service + progress notification + partial wake lock
+        UpdateDownloadService.start(app)
+        UpdateDownloadService.updateProgress(app, 0, release.versionName)
         downloadJob = scope.launch {
             var tmp: File? = null
             var target: File? = null
@@ -137,11 +141,14 @@ class UpdateManager(private val app: Application) {
                     try {
                         val existing = if (tmp.exists()) tmp.length() else 0L
                         if (attempt == 1 && existing > 0 && edition.sizeBytes > 0 && existing < edition.sizeBytes) {
-                            _state.value = UpdateState.Downloading(release, edition, ((existing * 100) / edition.sizeBytes).toInt().coerceIn(0, 99))
+                            val startPct = ((existing * 100) / edition.sizeBytes).toInt().coerceIn(0, 99)
+                            _state.value = UpdateState.Downloading(release, edition, startPct)
+                            UpdateDownloadService.updateProgress(app, startPct, release.versionName)
                         }
                         withContext(Dispatchers.IO) {
                             downloadToFile(url, tmp, edition.sizeBytes) { percent ->
                                 _state.value = UpdateState.Downloading(release, edition, percent)
+                                UpdateDownloadService.updateProgress(app, percent, release.versionName)
                             }
                         }
                         lastError = null
@@ -152,7 +159,9 @@ class UpdateManager(private val app: Application) {
                         if (t.message?.contains("校验失败") == true || t.message?.contains("签名") == true) throw t
                         if (attempt < 4) {
                             // Preserve partial tmp so next attempt uses Range: bytes=<len>-
-                            _state.value = UpdateState.Downloading(release, edition, ((if (tmp.exists()) tmp.length() else 0L) * 100 / edition.sizeBytes.coerceAtLeast(1L)).toInt().coerceIn(0, 99))
+                            val retryPct = ((if (tmp.exists()) tmp.length() else 0L) * 100 / edition.sizeBytes.coerceAtLeast(1L)).toInt().coerceIn(0, 99)
+                            _state.value = UpdateState.Downloading(release, edition, retryPct)
+                            UpdateDownloadService.updateProgress(app, retryPct, release.versionName)
                             delay(1200L * attempt)
                         }
                     }
@@ -177,8 +186,10 @@ class UpdateManager(private val app: Application) {
                     tmp.delete()
                 }
                 canResumeDownload = false
+                UpdateDownloadService.notifyReady(app, release.versionName)
                 _state.value = UpdateState.Ready(release, edition, target)
             } catch (t: Throwable) {
+                UpdateDownloadService.stop(app)
                 val msg = friendlyMessage(t)
                 // Keep partial .tmp for Range resume unless it was a hash/signature failure (already deleted above)
                 val keepPartial = tmp?.exists() == true && !msg.contains("校验失败") && !msg.contains("签名")
@@ -196,6 +207,7 @@ class UpdateManager(private val app: Application) {
 
     /** 调起系统安装器；若未授予「安装未知应用」权限，先跳到授权页，授权后再次点击安装即可。 */
     fun install(apk: File) {
+        runCatching { (app.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(UpdateDownloadService.READY_NOTIF_ID) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !app.packageManager.canRequestPackageInstalls()) {
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,

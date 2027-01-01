@@ -118,7 +118,7 @@ fun TrainScreen(
                     onClick = { onStartTimer(90, "手动计时") },
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     shape = RoundedCornerShape(10.dp)
-                ) { Text("计时 90s", fontSize = 12.sp, fontWeight = FontWeight.Medium) }
+                ) { Text("休息计时", fontSize = 12.sp, fontWeight = FontWeight.Medium) }
             }
             Spacer(Modifier.height(8.dp))
             Row(
@@ -304,6 +304,7 @@ private fun WorkoutLoggerView(
     // Keypad state: (exIdx, setIdx, isWeight)
     var keypadTarget by remember { mutableStateOf<Triple<Int, Int, Boolean>?>(null) }
     var rirPickerTarget by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var restEditTarget by remember { mutableStateOf<Int?>(null) }
 
 
     var finishedSession by remember { mutableStateOf<WorkoutSession?>(null) }
@@ -543,7 +544,7 @@ private fun WorkoutLoggerView(
                                 add("休 ${ex.restSec}s")
                             }
                             Text(subParts.joinToString(" · "), fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (ex.notes.isNotBlank()) Text(ex.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp))
+                            if (ex.notes.isNotBlank()) Text(ex.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                         IconButton(onClick = { confirmPrompt = Triple("从本次移除「${ex.name}」？", "只移除本次训练草稿中的这个动作，不会删除训练日模板里的原动作。", { repo.removeDraftExercise(exIdx); toast("已从本次移除「${ex.name}」") }) }, modifier = Modifier.size(34.dp)) {
                             Icon(Icons.Default.Close, contentDescription = "移除", tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
@@ -551,8 +552,12 @@ private fun WorkoutLoggerView(
                     }
 
                     Spacer(Modifier.height(6.dp))
-                    // Double progression advice — subtle helper line (keeps the card calm)
-                    Text("💡 " + Engine.progressionAdvice(pe, state.history), fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp)
+                    // V2.10.1: concise one-line last-session hint (full details via 上次明细) instead of dumping every historical set
+                    Text(
+                        Engine.compactProgressionHint(pe, state.history),
+                        fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
                     Spacer(Modifier.height(4.dp))
                     val lastRec = remember(state.history, ex.libId, ex.name) { Engine.findLastExerciseRecord(state.history, ex.libId, ex.name) }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -568,11 +573,11 @@ private fun WorkoutLoggerView(
                                 }
                             }
                             Surface(
-                                modifier = Modifier.heightIn(min = 36.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { onStartTimer(ex.restSec, "${ex.name} · ${Engine.restNextSetHint(ex)}") },
+                                modifier = Modifier.heightIn(min = 36.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { restEditTarget = exIdx },
                                 color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                    Text("⏱ 休${ex.restSec}s", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface)
+                                    Text("⏱ 休${ex.restSec}s ✎", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface)
                                 }
                             }
                         }
@@ -880,6 +885,58 @@ private fun WorkoutLoggerView(
                     }
                 }
             }
+        }
+    }
+
+    // V2.10.1: rest seconds editor (presets + custom 10~600s + optional template sync + start timer)
+    restEditTarget?.let { exIdx ->
+        val ex = draft?.exercises?.getOrNull(exIdx)
+        if (ex != null) {
+            var restInput by remember(exIdx, ex.restSec) { mutableStateOf(ex.restSec.toString()) }
+            var syncTemplate by remember(exIdx) { mutableStateOf(currentPlan != null) }
+            AlertDialog(
+                onDismissRequest = { restEditTarget = null },
+                title = { Text("休息时间 · ${ex.name.take(14)}", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("当前 ${ex.restSec} 秒；可选常用值或输入 10~600 秒。设置为 0 不可用。", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 16.sp)
+                        HorizontalChipRow {
+                            listOf(30, 45, 60, 90, 120, 180).forEach { sec ->
+                                ChoiceChipSimple("${sec}s", restInput == sec.toString(), { restInput = sec.toString() })
+                            }
+                        }
+                        SoftTextField(
+                            value = restInput, onValueChange = { v -> restInput = v.filter { it.isDigit() }.take(3) },
+                            label = { Text("休息秒数（10~600）") }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth()
+                        )
+                        if (currentPlan != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { syncTemplate = !syncTemplate }) {
+                                Checkbox(checked = syncTemplate, onCheckedChange = { syncTemplate = it })
+                                Text("同时保存为该训练日模板的默认休息时间", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurface)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    PrimaryButton(onClick = {
+                        val v = restInput.toIntOrNull()
+                        if (v == null || v !in 10..600) {
+                            toast("请输入 10~600 之间的休息秒数")
+                        } else {
+                            repo.updateDraftRestSec(exIdx, v, applyToTemplate = syncTemplate && currentPlan != null)
+                            toast("已设置休息 ${v}s" + if (syncTemplate && currentPlan != null) "（已同步模板）" else "")
+                            restEditTarget = null
+                        }
+                    }, shape = RoundedCornerShape(10.dp)) { Text("保存", fontSize = 12.5.sp) }
+                },
+                dismissButton = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { onStartTimer(ex.restSec, "${ex.name} · ${Engine.restNextSetHint(ex)}"); restEditTarget = null }) { Text("开始计时", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText) }
+                        TextButton(onClick = { restEditTarget = null }) { Text("取消", fontSize = 12.sp) }
+                    }
+                }
+            )
         }
     }
 
@@ -1430,7 +1487,7 @@ private fun ActiveWorkoutSessionView(
                     val pe = currentPlan?.exercises?.firstOrNull { it.id == ex.planExId }
                         ?: PlanExercise(ex.planExId, ex.name, ex.libId, ex.targetSets, ex.minReps, ex.maxReps, ex.sets.firstOrNull()?.kg ?: 0.0, ex.stepKg, ex.restSec, ex.isDuration, ex.isBodyweight, ex.pattern, ex.notes)
                     Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text(Engine.progressionAdvice(pe, state.history), fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), lineHeight = 16.sp)
+                        Text(Engine.compactProgressionHint(pe, state.history), fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
 
                     Spacer(Modifier.height(6.dp))

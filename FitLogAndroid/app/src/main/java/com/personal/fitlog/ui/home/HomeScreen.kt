@@ -80,7 +80,8 @@ fun HomeScreen(
     onOpenAiMeal: () -> Unit = {},
     onOpenPlansLibrary: () -> Unit = onOpenTrain,
     onOpenAiConfig: () -> Unit = {},
-    onOpenStarterTemplates: () -> Unit = onOpenTrain
+    onOpenStarterTemplates: () -> Unit = onOpenTrain,
+    onOpenAssessment: () -> Unit = {}
 ) {
     val repo = app.repo
     val today = LocalDate.now()
@@ -145,6 +146,29 @@ fun HomeScreen(
                             Text(when (state.activePhase) { "P2" -> "阶段二"; "CUSTOM" -> "自定义"; else -> "阶段一" }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                             Icon(Icons.Default.KeyboardArrowDown, contentDescription = "切换阶段", tint = palette.onSurfaceVariant, modifier = Modifier.size(14.dp))
                         }
+                    }
+                }
+            }
+        }
+
+        // V2.10.0: prompt new users to complete the standalone AI self-assessment (not shown once completed)
+        if (!state.userProfile.assessmentDone) {
+            item(key = "ai_assessment_prompt") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpenAssessment() },
+                    color = palette.accentSoft, shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(palette.surface), contentAlignment = Alignment.Center) {
+                            Text("🧠", fontSize = 19.sp)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("让 AI 更懂你 · 2 分钟个人评估", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+                            Text("目标、训练经验、场地、伤病、饮食偏好与作息节律；完成后 AI 回答会明确写「参考了你的…」", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text("去评估 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
                     }
                 }
             }

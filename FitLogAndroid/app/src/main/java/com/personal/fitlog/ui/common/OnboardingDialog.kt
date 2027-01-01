@@ -24,13 +24,25 @@ import com.personal.fitlog.ui.theme.*
 import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
-fun OnboardingDialog(onComplete: (mode: String, nickname: String, heightCm: Double, age: Int, gender: String, weightKg: Double?) -> Unit) {
+fun OnboardingDialog(
+    onComplete: (
+        mode: String, nickname: String, heightCm: Double, age: Int, gender: String, weightKg: Double?,
+        bedTime: String, wakeTime: String, workoutTime: String, mealCount: Int, mealRhythmNote: String, eveningSnack: String
+    ) -> Unit
+) {
     var nickname by remember { mutableStateOf("") }
     var height by remember { mutableStateOf("170") }
     var weight by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("25") }
     var gender by remember { mutableStateOf("male") }
     var mode by remember { mutableStateOf("clean") }
+    var bedTime by remember { mutableStateOf("02:00") }
+    var wakeTime by remember { mutableStateOf("11:00") }
+    var workoutTime by remember { mutableStateOf("17:30") }
+    var mealCount by remember { mutableStateOf(3) }
+    var mealRhythmNote by remember { mutableStateOf("") }
+    var eveningSnack by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf("") }
     val palette = LocalFitPalette.current
 
     // In-Activity full-screen layer (NOT an android.app.Dialog window) so WindowInsets (navigationBars/systemBars/ime)
@@ -111,6 +123,64 @@ fun OnboardingDialog(onComplete: (mode: String, nickname: String, heightCm: Doub
                         }
                     }
 
+                    Spacer(Modifier.height(26.dp))
+                    Text("你的作息与饮食节律", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                    Spacer(Modifier.height(4.dp))
+                    Text("AI 会参考这些信息安排训练与给出饮食建议，不会硬套“早睡早起/一日三餐”。例如：02:00 睡、11:00 起、只吃午餐和晚餐、晚上吃点水果或零食。之后可在「我的 → 编辑资料」修改。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SoftTextField(
+                            value = bedTime, onValueChange = { bedTime = it.take(5) },
+                            label = { Text("通常入睡 HH:mm") }, placeholder = { Text("02:00") }, singleLine = true,
+                            shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)
+                        )
+                        SoftTextField(
+                            value = wakeTime, onValueChange = { wakeTime = it.take(5) },
+                            label = { Text("通常起床 HH:mm") }, placeholder = { Text("11:00") }, singleLine = true,
+                            shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SoftTextField(
+                        value = workoutTime, onValueChange = { workoutTime = it.take(5) },
+                        label = { Text("通常训练时间 HH:mm（选填）") }, placeholder = { Text("17:30") }, singleLine = true,
+                        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text("每天通常吃几顿正餐？", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        listOf(2 to "2 餐", 3 to "3 餐", 4 to "4 餐及以上").forEach { (n, lbl) ->
+                            val sel = if (n == 4) mealCount >= 4 else mealCount == n
+                            Surface(
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { mealCount = n },
+                                color = if (sel) palette.buttonBg else palette.surface,
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(lbl, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (sel) palette.buttonText else palette.onSurfaceVariant, modifier = Modifier.padding(vertical = 11.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text("晚间/夜宵习惯（可多选感觉最接近的一项）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                    Spacer(Modifier.height(6.dp))
+                    HorizontalChipRow {
+                        listOf("不吃夜宵", "偶尔水果", "水果", "少量零食", "水果+零食", "看情况").forEach { lbl ->
+                            ChoiceChipSimple(lbl, eveningSnack == lbl, { eveningSnack = if (eveningSnack == lbl) "" else lbl })
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SoftTextField(
+                        value = mealRhythmNote, onValueChange = { mealRhythmNote = it.take(120) },
+                        label = { Text("进餐时间 / 加餐习惯（选填）") },
+                        placeholder = { Text("如 12:00 午餐、19:30 晚餐、22:30 水果或少量零食") },
+                        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(), maxLines = 2
+                    )
+                    if (err.isNotBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(err, fontSize = 12.sp, color = com.personal.fitlog.ui.theme.FitRed)
+                    }
+
                     Spacer(Modifier.height(28.dp))
                     Text("初始训练日模板", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                     Spacer(Modifier.height(4.dp))
@@ -151,14 +221,22 @@ fun OnboardingDialog(onComplete: (mode: String, nickname: String, heightCm: Doub
                 Surface(color = palette.background, modifier = Modifier.navigationBarsPadding()) {
                     Button(
                         onClick = {
-                            onComplete(
-                                mode,
-                                nickname.trim().ifBlank { "朋友" },
-                                height.toDoubleOrNull() ?: 170.0,
-                                age.toIntOrNull() ?: 25,
-                                gender,
-                                weight.toDoubleOrNull()?.takeIf { it in 25.0..250.0 }
-                            )
+                            val hm = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+                            if (!hm.matches(bedTime.trim()) || !hm.matches(wakeTime.trim()) || !hm.matches(workoutTime.trim())) {
+                                err = "作息时间请按 HH:mm 格式填写，例如 02:00 / 11:00 / 17:30"
+                            } else {
+                                err = ""
+                                onComplete(
+                                    mode,
+                                    nickname.trim().ifBlank { "朋友" },
+                                    height.toDoubleOrNull() ?: 170.0,
+                                    age.toIntOrNull() ?: 25,
+                                    gender,
+                                    weight.toDoubleOrNull()?.takeIf { it in 25.0..250.0 },
+                                    bedTime.trim(), wakeTime.trim(), workoutTime.trim(),
+                                    mealCount, mealRhythmNote.trim(), eveningSnack
+                                )
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).heightIn(min = 52.dp),
                         shape = RoundedCornerShape(16.dp),

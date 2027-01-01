@@ -450,6 +450,23 @@ class FitRepository(private val context: Context) {
         s.draft?.let { d -> s.copy(draft = d.copy(cardioNote = cardio, notes = notes)) } ?: s
     }
 
+    /** V2.10.1: configure rest seconds on the current draft exercise; optionally sync it into the training-day template. */
+    fun updateDraftRestSec(exIdx: Int, restSec: Int, applyToTemplate: Boolean = false) {
+        val sec = restSec.coerceIn(10, 600)
+        update { s ->
+            val d = s.draft ?: return@update s
+            val ex = d.exercises.getOrNull(exIdx) ?: return@update s
+            val newDraft = d.copy(exercises = d.exercises.mapIndexed { i, e -> if (i == exIdx) e.copy(restSec = sec) else e })
+            val newPlans = if (applyToTemplate) {
+                s.plans.map { pl ->
+                    if (pl.id == d.planId) pl.copy(exercises = pl.exercises.map { pe -> if (pe.id == ex.planExId) pe.copy(restSec = sec) else pe })
+                    else pl
+                }
+            } else s.plans
+            s.copy(draft = newDraft, plans = newPlans)
+        }
+    }
+
     /** Toggles set completion; returns true if it became DONE (to trigger rest timer). */
     fun toggleSet(exIdx: Int, setIdx: Int): Pair<Boolean, Int> {
         var becameDone = false
@@ -1125,14 +1142,42 @@ class FitRepository(private val context: Context) {
         )
     }
 
-    fun completeOnboarding(mode: String, nickname: String, heightCm: Double, age: Int, gender: String, weightKg: Double? = null) {
-        val safeH = (if (heightCm.isFinite()) heightCm else 170.0).coerceIn(120.0, 230.0)
-        val profile = UserProfile(
-            nickname = nickname.trim().ifBlank { "朋友" },
-            heightCm = safeH,
-            age = age.coerceIn(12, 100),
-            gender = gender,
-            bioGoal = "科学增肌 · 健康减脂"
+    /** V2.10.0 compatibility overload for onboarding basic+rhythm fields; full self-assessment fields default empty. */
+    fun completeOnboarding(
+        mode: String, nickname: String, heightCm: Double, age: Int, gender: String, weightKg: Double? = null,
+        bedTime: String = "02:00", wakeTime: String = "11:00", workoutTime: String = "17:30",
+        mealCount: Int = 3, mealRhythmNote: String = "", eveningSnack: String = ""
+    ) {
+        completeOnboarding(
+            mode,
+            UserProfile(
+                nickname = nickname, heightCm = heightCm, age = age, gender = gender,
+                bedTime = bedTime, wakeTime = wakeTime, workoutTime = workoutTime,
+                mealCount = mealCount, mealRhythmNote = mealRhythmNote, eveningSnack = eveningSnack
+            ),
+            weightKg
+        )
+    }
+
+    fun completeOnboarding(mode: String, rawProfile: UserProfile, weightKg: Double? = null) {
+        fun hm(raw: String, fb: String): String = raw.trim().takeIf { Regex("^([01]\\d|2[0-3]):[0-5]\\d$").matches(it) } ?: fb
+        val profile = rawProfile.copy(
+            nickname = rawProfile.nickname.trim().ifBlank { "朋友" },
+            heightCm = (if (rawProfile.heightCm.isFinite()) rawProfile.heightCm else 170.0).coerceIn(120.0, 230.0),
+            age = rawProfile.age.coerceIn(12, 100),
+            bioGoal = rawProfile.bioGoal.trim().ifBlank { "科学增肌 · 健康减脂" },
+            wakeTime = hm(rawProfile.wakeTime, "11:00"),
+            workoutTime = hm(rawProfile.workoutTime, "17:30"),
+            bedTime = hm(rawProfile.bedTime, "02:00"),
+            mealCount = rawProfile.mealCount.coerceIn(1, 6),
+            mealRhythmNote = rawProfile.mealRhythmNote.trim().take(160),
+            eveningSnack = rawProfile.eveningSnack.trim().take(30),
+            goalType = rawProfile.goalType.trim().take(20),
+            trainingLevel = rawProfile.trainingLevel.trim().take(20),
+            weeklyDays = rawProfile.weeklyDays.coerceIn(1, 7),
+            trainingPlace = rawProfile.trainingPlace.trim().ifBlank { "健身房" }.take(20),
+            injuryNote = rawProfile.injuryNote.trim().take(120),
+            dietPreference = rawProfile.dietPreference.trim().take(120)
         )
         val estSettings = estimateTargetsForProfile(profile)
         val estSettingsWithWeight = if (weightKg != null && weightKg.isFinite() && weightKg in 25.0..250.0) {

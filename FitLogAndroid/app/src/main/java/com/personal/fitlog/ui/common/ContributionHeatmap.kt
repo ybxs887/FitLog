@@ -34,9 +34,10 @@ fun GitHubContributionCard(
     var dayDialogDate by remember { mutableStateOf<String?>(null) }
     var selectedDate by remember { mutableStateOf(LocalDate.now().toString()) }
 
+    // V2.10.0: distinguish heatmap modes by color — 综合活跃 green / 训练数据 blue / 饮食打卡 amber-orange
     val accentColor = when (mode) {
         "train" -> Color(0xFF3B82F6)
-        "diet" -> Color(0xFF10B981)
+        "diet" -> Color(0xFFF59E0B)
         else -> palette.accent
     }
     val colors = heatColors(palette, accentColor)

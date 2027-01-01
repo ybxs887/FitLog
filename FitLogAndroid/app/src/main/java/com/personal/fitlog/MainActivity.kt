@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -460,6 +461,14 @@ class MainActivity : ComponentActivity() {
                                             toast = toast
                                         )
                                     }
+                                    "assessment" -> {
+                                        com.personal.fitlog.ui.settings.AiAssessmentScreen(
+                                            state = state,
+                                            onBack = { overlayStack = overlayStack.dropLast(1) },
+                                            onSaved = { updatedProfile -> repo.updateProfile { updatedProfile } },
+                                            toast = toast
+                                        )
+                                    }
                                     "settingsCenter" -> {
                                         com.personal.fitlog.ui.settings.SettingsScreen(
                                             state = state, app = app, healthSyncing = healthSyncing,
@@ -471,7 +480,8 @@ class MainActivity : ComponentActivity() {
                                             onOpenAcademy = { overlayStack = overlayStack + "academy" },
                                             onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" },
                                             viewMode = "detail",
-                                            onBackFromDetail = { overlayStack = overlayStack.dropLast(1) }
+                                            onBackFromDetail = { overlayStack = overlayStack.dropLast(1) },
+                                            onOpenAssessment = { overlayStack = overlayStack + "assessment" }
                                         )
                                     }
                                     "aiCoach" -> {
@@ -516,7 +526,8 @@ class MainActivity : ComponentActivity() {
                                             onOpenPlansLibrary = { sessionMode = false; tab = 1; trainSubTab = 1 },
                                             onOpenAiConfig = { tab = 4; aiConfigRequestNonce += 1 },
                                             onOpenStarterTemplates = { overlayStack = overlayStack + "starterTemplates" },
-                                            onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" }
+                                            onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" },
+                                            onOpenAssessment = { overlayStack = overlayStack + "assessment" }
                                         )
                                         1 -> TrainScreen(
                                             state = state, app = app, subTab = trainSubTab, onSubTabChange = { trainSubTab = it },
@@ -554,7 +565,8 @@ class MainActivity : ComponentActivity() {
                                             aiConfigRequestNonce = aiConfigRequestNonce,
                                             viewMode = "hub",
                                             onOpenSettingsCenter = { overlayStack = overlayStack + "settingsCenter" },
-                                            onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" }
+                                            onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" },
+                                            onOpenAssessment = { overlayStack = overlayStack + "assessment" }
                                         )
                                     }
                                 }
@@ -587,29 +599,34 @@ class MainActivity : ComponentActivity() {
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                                 val maxH = maxHeight
                                 val yOff = (maxH * coachBubbleYFrac - 26.dp).coerceIn(8.dp, (maxH - 62.dp).coerceAtLeast(8.dp))
-                                Surface(
-                                    modifier = Modifier.align(Alignment.TopStart)
+                                // V2.9.0: right edge + 48dp touch zone + long-press drag only (no accidental drags, no overlap with back gesture/text)
+                                Box(
+                                    modifier = Modifier.align(Alignment.TopEnd)
                                         .offset(y = yOff)
-                                        .width(36.dp).height(52.dp)
-                                        .clip(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
+                                        .width(48.dp).height(56.dp)
+                                        .clip(RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp))
                                         .clickable { coachFloatOpen = true }
                                         .pointerInput(maxH) {
+                                            // V2.10.1: keep immediate vertical drag (touch-slop gated); long-press-only conflicted with clickable on some phones.
                                             detectVerticalDragGestures(
                                                 onDragEnd = { navPrefs.edit().putFloat("coach_bubble_y", coachBubbleYFrac).apply() }
                                             ) { change, dragAmount ->
                                                 change.consume()
                                                 val totalPx = maxH.toPx().coerceAtLeast(1f)
-                                                val curTopPx = coachBubbleYFrac * totalPx - 26.dp.toPx()
-                                                val nextTopPx = (curTopPx + dragAmount).coerceIn(8.dp.toPx(), (totalPx - 62.dp.toPx()).coerceAtLeast(8.dp.toPx()))
-                                                coachBubbleYFrac = ((nextTopPx + 26.dp.toPx()) / totalPx).coerceIn(0.06f, 0.88f)
+                                                val curTopPx = coachBubbleYFrac * totalPx - 28.dp.toPx()
+                                                val nextTopPx = (curTopPx + dragAmount).coerceIn(8.dp.toPx(), (totalPx - 64.dp.toPx()).coerceAtLeast(8.dp.toPx()))
+                                                coachBubbleYFrac = ((nextTopPx + 28.dp.toPx()) / totalPx).coerceIn(0.06f, 0.90f)
                                             }
                                         },
-                                    shape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
-                                    color = palette.buttonBg.copy(alpha = 0.86f),
-                                    shadowElevation = 4.dp
+                                    contentAlignment = Alignment.CenterEnd
                                 ) {
-                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                        Icon(Icons.Default.AutoAwesome, contentDescription = "悬浮 AI 私教小把手（点按唤出，上下可拖动）", tint = palette.buttonText, modifier = Modifier.size(19.dp))
+                                    Box(
+                                        modifier = Modifier.width(32.dp).height(48.dp)
+                                            .clip(RoundedCornerShape(topStart = 15.dp, bottomStart = 15.dp))
+                                            .background(palette.buttonBg.copy(alpha = 0.80f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Default.AutoAwesome, contentDescription = "悬浮 AI 私教小把手：点按唤出，上下拖动", tint = palette.buttonText, modifier = Modifier.size(18.dp))
                                     }
                                 }
                             }
@@ -696,9 +713,9 @@ class MainActivity : ComponentActivity() {
 
                 // First-install welcome wizard (NEVER shown to existing users upgrading with data!)
                 if (!state.onboardingDone) {
-                    OnboardingDialog { mode, nick, h, age, gender, weightKg ->
-                        repo.completeOnboarding(mode, nick, h, age, gender, weightKg)
-                        toast("欢迎加入 FitLog，$nick！已根据你的档案生成专属参考目标 🎉")
+                    OnboardingDialog { mode, nick, h, age, gender, weightKg, bedTime, wakeTime, workoutTime, mealCount, mealRhythmNote, eveningSnack ->
+                        repo.completeOnboarding(mode, nick, h, age, gender, weightKg, bedTime, wakeTime, workoutTime, mealCount, mealRhythmNote, eveningSnack)
+                        toast("欢迎加入 FitLog，$nick！已根据你的档案与节律生成专属参考目标 🎉")
                     }
                 }
 

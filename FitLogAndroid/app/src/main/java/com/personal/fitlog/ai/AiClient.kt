@@ -457,10 +457,19 @@ class AiClient {
         }
         val bodyExtra = if (bodyNotes.isEmpty()) "暂无体成分异常记录，按均衡膳食分析" else bodyNotes.joinToString("；")
         val goal = profile.bioGoal.ifBlank { "科学增肌 · 健康减脂" }
-        val wake = if (ReminderTimeOk(profile.wakeTime)) profile.wakeTime else "08:00"
-        val wo = if (ReminderTimeOk(profile.workoutTime)) profile.workoutTime else "18:00"
+        val wake = if (ReminderTimeOk(profile.wakeTime)) profile.wakeTime else "11:00"
+        val wo = if (ReminderTimeOk(profile.workoutTime)) profile.workoutTime else "17:30"
+        val bed = if (ReminderTimeOk(profile.bedTime)) profile.bedTime else "02:00"
+        val rhythmExtra = buildList {
+            add("${bed} 左右入睡，${wake} 左右起床，${wo} 左右训练")
+            add("每日约 ${profile.mealCount.coerceIn(1, 6)} 顿正餐")
+            if (profile.mealRhythmNote.isNotBlank()) add("进餐节律：${profile.mealRhythmNote.take(100)}")
+            if (profile.eveningSnack.isNotBlank()) add("晚间习惯：${profile.eveningSnack.take(20)}")
+            if (profile.dietPreference.isNotBlank()) add("饮食偏好/限制：${profile.dietPreference.take(60)}")
+            if (profile.injuryNote.isNotBlank()) add("伤病/身体限制：${profile.injuryNote.take(60)}")
+        }.joinToString("；")
         return """你是专业、务实的运动营养顾问，为用户提供日常饮食营养估算（你不是医生，不冒充真人私教）。
-用户画像：${genderTxt}，身高 ${profile.heightCm.toInt()}cm，年龄 ${profile.age} 岁，近期体重 $weightTxt。个人目标：$goal。每日蛋白质参考目标约 ${proteinTargetG}g。参考作息：$wake 左右起床，$wo 左右训练。
+用户画像：${genderTxt}，身高 ${profile.heightCm.toInt()}cm，年龄 ${profile.age} 岁，近期体重 $weightTxt。个人目标：$goal。每日蛋白质参考目标约 ${proteinTargetG}g。用户真实节律：$rhythmExtra。
 体测补充：$bodyExtra。
 请只输出纯 JSON（不要 Markdown 代码块或解释），格式：
 {"name":"这餐简短名称","kcal":620,"proteinG":32,"carbG":58,"fatG":21,"score":76,"items":[{"food":"米饭","portion":"约150g","kcal":175}],"tags":["含主食"],"warnings":["油脂略高"],"advice":"30~60字、1~2句最实用的建议"}
@@ -479,7 +488,8 @@ class AiClient {
    - 严格按上面字段顺序输出，先完整写完 items 再写后面的字段；最后一个字符必须是 `}`，绝不允许漏掉收尾花括号！
    - items 最多 8 项（混合配菜合并成一项写，不要拆太碎），每项 food 不超过 12 字、portion 简短如「约150g」；
    - tags 给 1~3 个短词（每个不超过 6 字）；warnings 最多 2 条（每条不超过 14 字）；advice 严格控制在 30~60 字（1~2 句）。
-   - 只输出纯 JSON 本体，不要 Markdown 代码块标记，不要在 JSON 前后写任何开场白或结束语。"""
+   - 只输出纯 JSON 本体，不要 Markdown 代码块标记，不要在 JSON 前后写任何开场白或结束语。
+8. 【个人节律优先】必须按上面「用户真实节律」理解这餐：用户可能只吃两餐、晚间吃水果/少量零食、凌晨才睡；不要默认早餐必须吃、不要因为22:30吃东西就批评“太晚/不健康”，应把它纳入全天热量与蛋白分配评估；advice 里可自然提到“按你的两餐+晚间水果节律……”。"""
     }
 
     private fun ReminderTimeOk(s: String): Boolean = Regex("""^([01]\d|2[0-3]):[0-5]\d$""").matches(s.trim())

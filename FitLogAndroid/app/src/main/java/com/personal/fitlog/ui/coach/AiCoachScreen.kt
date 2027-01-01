@@ -883,6 +883,9 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
     var topic by rememberSaveable { mutableStateOf("ALL") }
     val prefs = remember { context.getSharedPreferences("fitlog_kp_feedback", Context.MODE_PRIVATE) }
     var fbRev by remember { mutableStateOf(0) }
+    var expandedIds by remember { mutableStateOf(setOf<String>()) }
+    var displayLimit by remember { mutableStateOf(12) }
+    LaunchedEffect(topic, query) { displayLimit = 12 }
     val usefulIds = remember(fbRev) { prefs.getStringSet("useful", emptySet())?.toSet() ?: emptySet() }
     var noteFor by remember { mutableStateOf<KnowledgeEntry?>(null) }
     val topics = remember(pack) { pack?.let { KnowledgeSearch.topics(it) } ?: emptyList() }
@@ -892,7 +895,7 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
     }
     val results = remember(pack, query, topic, rag) {
         val p = pack ?: return@remember emptyList()
-        if (query.isBlank()) KnowledgeSearch.browse(p, topic, 12) else rag?.hits ?: emptyList()
+        if (query.isBlank()) KnowledgeSearch.browse(p, topic, displayLimit) else rag?.hits ?: emptyList()
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -983,6 +986,7 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
             items(results.size, key = { i -> "kp_${results[i].entry.id}" }) { i ->
                 val hit = results[i]
                 val e = hit.entry
+                val expanded = e.id in expandedIds
                 SectionCard(contentPadding = PaddingValues(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TagPill(e.topic, bg = palette.accentSoft, fg = palette.accentSoftText)
@@ -993,37 +997,71 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
                         Text(e.summary, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, lineHeight = 17.sp)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text(e.content, fontSize = 12.sp, color = palette.onSurface, lineHeight = 18.sp)
+                    if (e.content.isNotBlank()) {
+                        Text(
+                            e.content, fontSize = 12.sp, color = palette.onSurface, lineHeight = 18.sp,
+                            maxLines = if (expanded) Int.MAX_VALUE else 3,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (e.content.length > 48) {
+                            Text(
+                                if (expanded) "收起全文 ▴" else "展开全文 ▾",
+                                fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).clickable {
+                                    expandedIds = if (expanded) expandedIds - e.id else expandedIds + e.id
+                                }.padding(top = 10.dp, bottom = 4.dp)
+                            )
+                        }
+                    }
                     if (hit.matched.isNotEmpty()) {
-                        Spacer(Modifier.height(5.dp))
+                        Spacer(Modifier.height(3.dp))
                         Text("命中：${hit.matched.joinToString(" · ")}", fontSize = 10.sp, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.height(3.dp))
                     Text(e.source, fontSize = 9.5.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f), lineHeight = 13.sp)
                     Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         val isUseful = e.id in usefulIds
-                        Text(
-                            if (isUseful) "👍 有用 ✓" else "👍 有用",
-                            fontSize = 10.5.sp, fontWeight = FontWeight.Medium,
-                            color = if (isUseful) palette.accentSoftText else palette.onSurfaceVariant,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable {
+                        Box(
+                            modifier = Modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(8.dp)).clickable {
                                 val next = if (isUseful) usefulIds - e.id else usefulIds + e.id
                                 prefs.edit().putStringSet("useful", next).apply()
                                 fbRev++
-                            }.padding(horizontal = 6.dp, vertical = 5.dp)
-                        )
+                            }.padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                if (isUseful) "👍 有用 ✓" else "👍 有用",
+                                fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                                color = if (isUseful) palette.accentSoftText else palette.onSurfaceVariant
+                            )
+                        }
                         val hasNote = !prefs.getString("note_${e.id}", "").isNullOrBlank()
-                        Text(
-                            if (hasNote) "✎ 已纠错" else "✎ 纠错",
-                            fontSize = 10.5.sp, fontWeight = FontWeight.Medium,
-                            color = if (hasNote) palette.accentSoftText else palette.onSurfaceVariant,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { noteFor = e }.padding(horizontal = 6.dp, vertical = 5.dp)
-                        )
+                        Box(
+                            modifier = Modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(8.dp)).clickable { noteFor = e }.padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                if (hasNote) "✎ 已纠错" else "✎ 纠错",
+                                fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                                color = if (hasNote) palette.accentSoftText else palette.onSurfaceVariant
+                            )
+                        }
                         Spacer(Modifier.weight(1f))
                         TonalButton(
                             onClick = { onAskCoach("关于「${e.title}」：请结合我的训练与饮食数据，告诉我怎么用、注意什么，并给一条今天就能执行的建议。") },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), modifier = Modifier.height(32.dp)
-                        ) { Text("问私教 ›", fontSize = 10.5.sp, color = palette.accentSoftText, maxLines = 1, softWrap = false) }
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp), modifier = Modifier.height(40.dp)
+                        ) { Text("问私教 ›", fontSize = 11.sp, color = palette.accentSoftText, maxLines = 1, softWrap = false) }
+                    }
+                }
+            }
+            if (query.isBlank()) {
+                val totalForTopic = if (topic == "ALL") pack.entries.size else pack.entries.count { it.topic == topic }
+                if (results.size < totalForTopic) {
+                    item(key = "kp_load_more") {
+                        TonalButton(
+                            onClick = { displayLimit += 12 },
+                            modifier = Modifier.fillMaxWidth().height(46.dp)
+                        ) { Text("加载更多（还有 ${totalForTopic - results.size} 条）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                     }
                 }
             }

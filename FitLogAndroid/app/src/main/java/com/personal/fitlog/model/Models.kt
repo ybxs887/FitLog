@@ -378,7 +378,22 @@ data class UserProfile(
     val avatarPhotoName: String = "",
     val bioGoal: String = "科学增肌 · 健康减脂",
     val wakeTime: String = "11:00",
-    val workoutTime: String = "17:30"
+    val workoutTime: String = "17:30",
+    // V2.10.0 appended: 个人节律档案（AI 规划/饮食分析必须参考，不硬套三餐早睡早起）
+    val bedTime: String = "02:00",
+    val mealCount: Int = 3,
+    val mealRhythmNote: String = "",
+    val eveningSnack: String = "",
+    // V2.10.0: AI 初始自我评估画像（目标/经验/频率/场地/伤病/饮食偏好）
+    val goalType: String = "",
+    val trainingLevel: String = "",
+    val weeklyDays: Int = 3,
+    val trainingPlace: String = "健身房",
+    val injuryNote: String = "",
+    val dietPreference: String = "",
+    // V2.10.0: standalone AI self-assessment completion state
+    val assessmentDone: Boolean = false,
+    val assessmentUpdatedAtMs: Long = 0L
 )
 
 @Serializable

@@ -370,11 +370,28 @@ object AiCoachEngine {
         val root = JSONObject()
         // 1) Profile allowlist (NO nickname, NO keys)
         val p = state.userProfile
-        root.put("profile", JSONObject()
+        val profileObj = JSONObject()
             .put("gender", p.gender)
             .put("age", p.age)
             .put("heightCm", p.heightCm)
-            .put("goal", p.bioGoal))
+            .put("goal", p.bioGoal)
+            .put("wakeTime", p.wakeTime)
+            .put("bedTime", p.bedTime)
+            .put("workoutTime", p.workoutTime)
+            .put("sleepWindow", "${p.bedTime} 入睡 ~ ${p.wakeTime} 起床")
+            .put("mealCount", p.mealCount)
+            .put("goalType", p.goalType)
+            .put("trainingLevel", p.trainingLevel)
+            .put("weeklyDays", p.weeklyDays)
+            .put("trainingPlace", p.trainingPlace)
+            .put("assessmentDone", p.assessmentDone)
+        if (p.injuryNote.isNotBlank()) profileObj.put("injuryNote", p.injuryNote.take(120))
+        if (p.dietPreference.isNotBlank()) profileObj.put("dietPreference", p.dietPreference.take(120))
+        if (p.mealRhythmNote.isNotBlank()) profileObj.put("mealRhythmNote", p.mealRhythmNote.take(160))
+        if (p.eveningSnack.isNotBlank()) profileObj.put("eveningSnack", p.eveningSnack)
+        val slotLabels = state.settings.mealSlots.joinToString("、") { it.label.take(18) }
+        if (slotLabels.isNotBlank()) profileObj.put("appMealSlots", slotLabels.take(120))
+        root.put("profile", profileObj)
 
         // 2) Bodyweight / body composition trend
         val scans = state.bodyScans.sortedBy { it.date }.takeLast(8)
@@ -383,9 +400,22 @@ object AiCoachEngine {
             bodyArr.put(JSONObject()
                 .put("date", s.date)
                 .put("weightKg", s.weightKg ?: JSONObject.NULL)
+                .put("bmi", s.bmi ?: JSONObject.NULL)
                 .put("bodyFatPct", s.bodyFatPct ?: JSONObject.NULL)
+                .put("bodyFatKg", s.bodyFatKg ?: JSONObject.NULL)
                 .put("waistCm", s.waistCm ?: JSONObject.NULL)
-                .put("skeletalMuscleKg", s.skeletalMuscleKg ?: JSONObject.NULL))
+                .put("skeletalMuscleKg", s.skeletalMuscleKg ?: JSONObject.NULL)
+                .put("muscleMassKg", s.muscleMassKg ?: JSONObject.NULL)
+                .put("fatFreeMassKg", s.fatFreeMassKg ?: JSONObject.NULL)
+                .put("visceralFat", s.visceralFat ?: JSONObject.NULL)
+                .put("bodyWaterKg", s.bodyWaterKg ?: JSONObject.NULL)
+                .put("inorganicSaltKg", s.inorganicSaltKg ?: JSONObject.NULL)
+                .put("proteinKg", s.proteinKg ?: JSONObject.NULL)
+                .put("bmrKcal", s.bmrKcal ?: JSONObject.NULL)
+                .put("whr", s.whr ?: JSONObject.NULL)
+                .put("healthScore", s.healthScore ?: JSONObject.NULL)
+                .put("physicalAge", s.physicalAge ?: JSONObject.NULL)
+                .put("source", s.source))
         }
         root.put("recentBodyScans", bodyArr)
         val latestW = scans.lastOrNull { it.weightKg != null }?.weightKg
@@ -481,7 +511,13 @@ object AiCoachEngine {
 
     /** Builds a prompt suffix combining skill prompt, crowd knowledge and library catalog. */
     fun buildSystemPrompt(skillAssetText: String): String {
-        return skillAssetText.trim() + "\n\n## 四、内置人群与动作替换参考知识库（运动科学共识，无需联网抓取）\n" + CROWD_KNOWLEDGE
+        return skillAssetText.trim() + "\n\n【个人节律使用规则（最高优先级之一，必须遵守）】\n" +
+            "上下文 profile 中的 bedTime（入睡）、wakeTime（起床）、workoutTime（通常训练时间）、mealCount（每日正餐次数）、mealRhythmNote（进餐时间/加餐习惯）、eveningSnack（晚间/夜宵习惯）是用户真实生活节律。\n" +
+            "1) 涉及训练安排、餐次分配、蛋白质分配、加餐/夜宵、恢复或睡眠建议时，必须优先按用户的真实节律安排：例如用户 02:00 睡、11:00 起、只吃午餐和晚餐、晚间吃水果或少量零食，就不要硬套“早睡早起/一日三餐/早餐必须吃/晚上不能吃水果”；可建议把晚间水果/少量零食纳入全天热量与蛋白安排，或把训练放在用户通常训练时间附近并避开临睡前大强度。\n" +
+            "2) 回答开头或要点中必须明确写一句「参考了你的节律：……」并引用 1~2 个具体字段（如 02:00 入睡 / 11:00 起床 / 每日 2 餐 / 晚间水果或少量零食），让用户知道 AI 确实参考了这些信息；不确定或缺失的字段先问用户，不要自行假设。\n" +
+            "3) 若用户节律与健康建议冲突（如长期睡眠不足或临睡前高强度训练影响睡眠），先尊重用户现实节律给出可执行的小调整，再温和说明原因，不要指责或强行改作息。\n" +
+            "4) 【个人画像使用规则】必须参考 profile 中的 goalType（目标）、trainingLevel（新手/有基础/进阶）、weeklyDays（每周可练天数）、trainingPlace（健身房/居家哑铃/居家徒手/混合）、injuryNote（伤病/不适）、dietPreference（饮食偏好/限制）以及 recentBodyScans（完整身体状态表：体重/体脂/骨骼肌/肌肉量/内脏脂肪/水分/BMR/腰臀比等）。制定或修改训练计划时按训练场地选可用动作、按每周天数组课、避开伤病禁忌；饮食建议避开饮食限制。回答开头/要点里写一句「参考了你的画像：……」并引用 2~3 个具体点（如 增肌·新手·每周3练·居家哑铃·右膝不适·乳糖不耐）。若画像未填写或缺失，先给通用建议并提示用户到「我的 → AI 个人评估」完善。\n\n" +
+            "## 四、内置人群与动作替换参考知识库（运动科学共识，无需联网抓取）\n" + CROWD_KNOWLEDGE
     }
 
     val CROWD_KNOWLEDGE = """
@@ -541,11 +577,22 @@ object AiCoachEngine {
             }
         }
 
+        val prof = state.userProfile
+        val rhythmBits = buildList {
+            add("${prof.bedTime} 入睡 / ${prof.wakeTime} 起床")
+            add("每日约 ${prof.mealCount} 顿正餐")
+            if (prof.workoutTime.isNotBlank()) add("通常 ${prof.workoutTime} 训练")
+            if (prof.mealRhythmNote.isNotBlank()) add(prof.mealRhythmNote.take(40))
+            if (prof.eveningSnack.isNotBlank()) add("晚间习惯：${prof.eveningSnack}")
+        }.joinToString("，")
+        val snackTip = if (prof.eveningSnack.isNotBlank() && prof.eveningSnack != "不吃夜宵") {
+            "按你的晚间习惯（${prof.eveningSnack.take(12)}）优先水果/无糖酸奶/水煮蛋，纳入全天热量与蛋白"
+        } else "训练前 1~1.5 小时补充适量碳水，训练后正常进餐帮助恢复"
         return CoachProposal(
-            summary = "离线速评：${wText}，近 28 天训练 $recentCount 次",
-            analysis = "（当前未连接主模型 API 或你选择了本地速评，以下由内置规则引擎生成）\n• $freqAdvice\n• $nutAdvice\n• 推拉与恢复：久坐人群建议拉力动作（划船/下拉/面拉）组数不少于推类动作；练后做 8 分钟静态拉伸。\n• 想让我直接给你排一套能练的训练计划？直接对我说「帮我制定一个新手一周三练计划」或「给我排个徒手减脂计划」，就算不联网配 Key 我也能直接生成并加进你的「训练日」！",
+            summary = "离线速评（参考了你的节律：$rhythmBits）：$wText，近 28 天训练 $recentCount 次",
+            analysis = "（当前未连接主模型 API 或你选择了本地速评，以下由内置规则引擎生成）\n• 参考了你的节律：$rhythmBits；下方建议已按你的作息与 ${prof.mealCount} 餐节奏调整，不硬套早睡早起或一日三餐。\n• $freqAdvice\n• $nutAdvice\n• 推拉与恢复：久坐人群建议拉力动作（划船/下拉/面拉）组数不少于推类动作；练后做 8 分钟静态拉伸。\n• 想让我直接给你排一套能练的训练计划？直接对我说「帮我制定一个新手一周三练计划」或「给我排个徒手减脂计划」，就算不联网配 Key 我也能直接生成并加进你的「训练日」！",
             changes = emptyList(),
-            nutritionTips = listOf("每餐保证 1~2 掌心优质蛋白（约 25~35g 蛋白质）", "训练前 1~1.5 小时补充适量碳水，训练后正常吃晚餐帮助恢复"),
+            nutritionTips = listOf("按你的 ${prof.mealCount} 餐节奏把蛋白质分到各餐（每餐约 25~35g，按体重调整）", snackTip),
             rawText = ""
         )
     }
