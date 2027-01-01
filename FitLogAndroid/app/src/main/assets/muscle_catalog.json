@@ -4103,13 +4103,13 @@
     },
     "13007": {
       "weights": {
-        "trapezius": 1.0
+        "tibialis": 1.0
       },
       "prim": [
-        "trapezius"
+        "tibialis"
       ],
       "sec": [],
-      "pText": "斜方肌",
+      "pText": "胫骨前肌",
       "sText": "",
       "eq": "stretch_mat"
     },
@@ -4142,18 +4142,18 @@
     },
     "13010": {
       "weights": {
-        "lats": 1.0,
-        "upper-back": 0.4
+        "adductors": 1.0,
+        "gluteal": 0.3
       },
       "prim": [
-        "lats"
+        "adductors"
       ],
       "sec": [
-        "upper-back"
+        "gluteal"
       ],
-      "pText": "背阔肌",
-      "sText": "上背肌群（菱形肌/斜方中下束）",
-      "eq": "pullup_bar"
+      "pText": "大腿内收肌群",
+      "sText": "臀大肌",
+      "eq": "stretch_mat"
     },
     "13011": {
       "weights": {

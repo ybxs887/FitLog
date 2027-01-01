@@ -1029,6 +1029,18 @@ class FitRepository(private val context: Context) {
 
     // ==================== Health Connect ====================
 
+    /** V2.5.0: anonymous install id for public trial API gateway (generated once, stored locally). */
+    fun ensureTrialInstallId(): String {
+        val cur = _state.value.settings.aiTrialInstallId
+        if (cur.isNotBlank()) return cur
+        val newId = "fl_" + java.util.UUID.randomUUID().toString().replace("-", "").take(24)
+        update { s ->
+            if (s.settings.aiTrialInstallId.isNotBlank()) s
+            else s.copy(settings = s.settings.copy(aiTrialInstallId = newId))
+        }
+        return _state.value.settings.aiTrialInstallId.ifBlank { newId }
+    }
+
     fun updateHealthCache(cache: HealthDailyCache) = update { s ->
         s.copy(healthDaily = s.healthDaily + (cache.date to cache))
     }

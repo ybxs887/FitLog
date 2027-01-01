@@ -7355,14 +7355,14 @@
     "enName": "farmer carry",
     "equipment": "哑铃",
     "ogEquipment": "dumbbell",
-    "category": "手臂",
-    "pattern": "pull",
+    "category": "核心",
+    "pattern": "core",
     "muscles": [
       "前臂屈肌",
       "斜方肌",
       "核心"
     ],
-    "target": "forearms",
+    "target": "core",
     "restSec": 90,
     "isDuration": false,
     "description": "",
@@ -7455,32 +7455,33 @@
   },
   {
     "id": "13007",
-    "name": "颈部侧屈拉伸",
-    "ogName": "颈部侧屈拉伸",
-    "enName": "neck side stretch",
-    "equipment": "徒手",
+    "name": "胫骨前肌拉伸",
+    "ogName": "胫骨前肌拉伸",
+    "enName": "tibialis anterior stretch",
+    "equipment": "瑜伽垫/徒手",
     "ogEquipment": "body weight",
     "category": "练后静态拉伸",
     "pattern": "mobility",
     "muscles": [
-      "斜方肌"
+      "胫骨前肌"
     ],
-    "target": "neck",
+    "target": "tibialis",
     "restSec": 30,
     "isDuration": true,
     "description": "",
     "steps": [
-      "坐或站直，肩膀下沉，右手轻放头部左侧。",
-      "缓慢将右耳带向右肩，左手可向下延伸以加强左侧颈肩拉伸。",
-      "保持 20~30 秒，自然呼吸，不要用力压头；换边。"
+      "跪坐在瑜伽垫上，脚背贴地，脚趾自然向后。",
+      "双手轻放身体两侧或大腿上，保持腰背直立。",
+      "脚踝前方与小腿前侧出现温和牵拉感时保持 20~30 秒，缓慢放松。",
+      "脚踝或膝关节不适时减小幅度或垫毛巾。"
     ],
-    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "tip": "拉伸小腿前侧（胫骨前肌），适合跑步/爬楼后放松；脚踝急性扭伤或肿胀时不要做，动作轻柔不弹震。",
     "aliases": [
-      "颈部侧屈拉伸",
-      "脖子拉伸",
-      "斜方肌拉伸",
-      "颈部放松",
-      "neck stretch"
+      "胫骨前肌拉伸",
+      "小腿前侧拉伸",
+      "脚背拉伸",
+      "tibialis anterior stretch",
+      "shin stretch"
     ],
     "img0": "",
     "img1": "",
@@ -7495,7 +7496,7 @@
     "enName": "doorway chest stretch",
     "equipment": "徒手",
     "ogEquipment": "body weight",
-    "category": "练前动态热身",
+    "category": "练后静态拉伸",
     "pattern": "mobility",
     "muscles": [
       "胸大肌"
@@ -7558,31 +7559,33 @@
   },
   {
     "id": "13010",
-    "name": "背阔肌扶杆拉伸",
-    "ogName": "背阔肌扶杆拉伸",
-    "enName": "lat stretch at bar",
+    "name": "大腿内收肌站姿拉伸",
+    "ogName": "大腿内收肌站姿拉伸",
+    "enName": "standing adductor stretch",
     "equipment": "徒手",
     "ogEquipment": "body weight",
-    "category": "练前动态热身",
+    "category": "练后静态拉伸",
     "pattern": "mobility",
     "muscles": [
-      "背阔肌"
+      "大腿内收肌",
+      "内收肌群"
     ],
-    "target": "back",
+    "target": "adductors",
     "restSec": 30,
     "isDuration": true,
     "description": "",
     "steps": [
-      "双手扶住固定杆/门框，身体缓慢向后下沉，手臂伸直、臀部后坐。",
-      "感受腋下到背部两侧的延展，保持 20~30 秒，自然呼吸。"
+      "双脚大幅分开站立，脚尖朝前或略外展，双手叉腰或扶墙保持平衡。",
+      "重心缓慢移向右侧，屈右膝、左腿保持伸直，感受左侧大腿内侧牵拉。",
+      "保持 20~30 秒后缓慢回正换侧，每侧 2 组。"
     ],
-    "tip": "动作轻柔、以有牵拉感不疼痛为度；保持均匀呼吸，不要弹震。",
+    "tip": "拉开大腿内侧内收肌群；膝盖不适时减少下蹲幅度，不要弹震或强压。",
     "aliases": [
-      "背阔肌扶杆拉伸",
-      "背阔肌拉伸",
-      "背阔拉伸",
-      "扶杆拉伸",
-      "背部放松"
+      "大腿内侧拉伸",
+      "内收肌拉伸",
+      "内收肌群拉伸",
+      "standing adductor stretch",
+      "side lunge stretch"
     ],
     "img0": "",
     "img1": "",

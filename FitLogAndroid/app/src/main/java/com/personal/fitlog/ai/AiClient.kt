@@ -41,6 +41,8 @@ data class MealAnalysis(
     val advice: String
 )
 
+data class TrialChatResult(val text: String, val remainingFen: Double)
+
 data class VisionPreset(
     val label: String,
     val url: String,
@@ -240,6 +242,50 @@ class AiClient {
     }
 
     /** Generic OpenAI-compatible text chat (used by FitLog AI Personal Coach with user-configured URL/model/Key). */
+    /** V2.5.0: public trial quota gateway call (author server forwards to provider; no provider key in APK). */
+    suspend fun chatTextTrial(
+        settings: AppSettings,
+        installId: String,
+        systemPrompt: String,
+        userPrompt: String,
+        maxTokens: Int = 1600
+    ): TrialChatResult = withContext(Dispatchers.IO) {
+        val base = settings.aiTrialUrl.trim().trimEnd('/').ifBlank { "https://ybxs887.cn/ai-gateway" }
+        val endpoint = if (base.endsWith("/chat/completions")) base else "$base/v1/chat/completions"
+        val payload = JSONObject()
+            .put("install_id", installId)
+            .put("max_tokens", maxTokens.coerceIn(16, 1600))
+            .put("temperature", 0.4)
+            .put("messages", JSONArray()
+                .put(JSONObject().put("role", "system").put("content", systemPrompt.take(12000)))
+                .put(JSONObject().put("role", "user").put("content", userPrompt.take(12000)))
+            )
+            .toString()
+        val req = Request.Builder()
+            .url(endpoint)
+            .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))
+            .header("User-Agent", "FitLog-Android")
+            .build()
+        client.newCall(req).execute().use { resp ->
+            val raw = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) {
+                val msg = runCatching { JSONObject(raw).optJSONObject("error")?.optString("message") }.getOrNull().orEmpty()
+                throw IllegalStateException(
+                    when {
+                        resp.code == 402 && msg.isBlank() -> "¥0.50 试用额度已用完，请在「我的 → AI 接口」填写自己的 API Key 继续使用"
+                        msg.isNotBlank() -> msg
+                        else -> "公共试用接口错误（HTTP ${resp.code}）"
+                    }
+                )
+            }
+            val obj = JSONObject(raw)
+            val text = obj.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?.optString("content").orEmpty()
+            if (text.isBlank()) throw IllegalStateException("公共试用接口返回空内容，请重试或填写自己的 API Key")
+            val rem = obj.optJSONObject("fitlog_trial")?.optDouble("remaining_fen", settings.aiTrialRemainingFen) ?: settings.aiTrialRemainingFen
+            TrialChatResult(text = text, remainingFen = if (rem.isNaN()) settings.aiTrialRemainingFen else rem)
+        }
+    }
+
     suspend fun chatText(settings: AppSettings, systemPrompt: String, userPrompt: String, maxTokens: Int = 3200): String {
         return postChat(settings.aiUrl, settings.aiModel, settings.aiKey, systemPrompt, userPrompt, imageBase64 = null, maxTokens = maxTokens)
     }

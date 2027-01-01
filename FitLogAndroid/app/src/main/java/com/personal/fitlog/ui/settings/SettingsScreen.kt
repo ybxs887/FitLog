@@ -1061,6 +1061,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
     var bKey by remember { mutableStateOf(initial.baiduApiKey) }
     var bSecret by remember { mutableStateOf(initial.baiduSecretKey) }
     var showKeys by remember { mutableStateOf(false) }
+    var trialMode by remember { mutableStateOf(initial.aiTrialMode) }
 
     SafeFormDialog(
         title = "AI 与拍照识菜配置",
@@ -1071,10 +1072,33 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
             onSave(initial.copy(
                 foodRecogMode = mode, aiUrl = url.trim(), aiModel = model.trim(), aiKey = key.trim(),
                 aiVisionUrl = vUrl.trim(), aiVisionModel = vModel.trim(), aiVisionKey = vKey.trim(), visionChannel = vChannel,
-                baiduApiKey = bKey.trim(), baiduSecretKey = bSecret.trim()
+                baiduApiKey = bKey.trim(), baiduSecretKey = bSecret.trim(),
+                aiTrialMode = trialMode
             ))
         }
     ) {
+                // V2.5.0: public trial quota switch
+                Surface(color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(12.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { trialMode = !trialMode }, verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("0. 公共试用额度（¥0.50 / 设备）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                                Text("开启后 AI 私教对话经作者服务器（ybxs887.cn）转发到模型，不保存对话正文；每台设备 ¥0.50，用完请填写下方自己的主模型 Key 并关闭本开关。拍照识菜/看图仍需自己的视觉 Key。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                            }
+                            Switch(checked = trialMode, onCheckedChange = { trialMode = it })
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            when {
+                                initial.aiTrialRemainingFen < 0 -> "尚未使用过试用额度（首次对话后显示剩余金额）"
+                                initial.aiTrialRemainingFen <= 0.0001 -> "试用额度已用完，请填写自己的主模型 Key 或明天再试"
+                                else -> "当前剩余试用额度约 ¥" + com.personal.fitlog.core.Engine.formatNum(initial.aiTrialRemainingFen, 2)
+                            },
+                            fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 // Mode selector
                 Text("1. 选择「拍照识菜」默认模式", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {

@@ -134,8 +134,9 @@ fun AiCoachScreen(
         }
     }
 
-    val currentHost = remember(state.settings.aiUrl) {
-        runCatching { java.net.URI(AiUrls.normalizeChatUrl(state.settings.aiUrl)).host }.getOrNull()?.takeIf { it.isNotBlank() } ?: "api.deepseek.com"
+    val currentHost = remember(state.settings.aiUrl, state.settings.aiTrialMode, state.settings.aiTrialUrl) {
+        if (state.settings.aiTrialMode) "ybxs887.cn（FitLog 试用网关）"
+        else runCatching { java.net.URI(AiUrls.normalizeChatUrl(state.settings.aiUrl)).host }.getOrNull()?.takeIf { it.isNotBlank() } ?: "api.deepseek.com"
     }
 
     fun autoInsertAddPlans(changes: List<AiCoachEngine.CoachChange>, changeIndexOffset: Int = 0): AutoAddUiResult {
@@ -194,6 +195,28 @@ fun AiCoachScreen(
     }
 
     suspend fun chatWithNetRetry(sys: String, msg: String): String {
+        val sNow = repo.state.value.settings
+        if (sNow.aiTrialMode) {
+            val iid = repo.ensureTrialInstallId()
+            try {
+                val res = withContext(Dispatchers.IO) { aiClient.chatTextTrial(sNow, iid, sys, msg, maxTokens = 1600) }
+                repo.update { st -> st.copy(settings = st.settings.copy(aiTrialRemainingFen = res.remainingFen)) }
+                return res.text
+            } catch (e: Exception) {
+                val m = e.message.orEmpty()
+                val nonRetry = m.contains("额度已用完") || m.contains("尚未配置") || m.contains("HTTP 4") || m.contains("停用") || m.contains("上限")
+                if (nonRetry) throw e
+                history.statusNote.value = "网络波动或限流，正在自动重试…"
+                kotlinx.coroutines.delay(1200)
+                try {
+                    val res = withContext(Dispatchers.IO) { aiClient.chatTextTrial(sNow, iid, sys, msg, maxTokens = 1600) }
+                    repo.update { st -> st.copy(settings = st.settings.copy(aiTrialRemainingFen = res.remainingFen)) }
+                    return res.text
+                } finally {
+                    history.statusNote.value = ""
+                }
+            }
+        }
         return try {
             withContext(Dispatchers.IO) { aiClient.chatText(repo.state.value.settings, sys, msg, maxTokens = 6000) }
         } catch (e: Exception) {
@@ -290,7 +313,7 @@ fun AiCoachScreen(
         val cleanQ = q.trim()
         if (cleanQ.isEmpty() || busy) return
         val s = repo.state.value.settings
-        if (forceOffline || s.aiKey.isBlank()) {
+        if (forceOffline || (!s.aiTrialMode && s.aiKey.isBlank())) {
             addMsg(CoachUiMsg(role = "user", text = cleanQ))
             runOfflineAdvice(cleanQ)
             return
@@ -508,7 +531,7 @@ fun AiCoachScreen(
                 Text("AI 私教助手", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                 Text(if (isFloating) "悬浮窗模式 · 收起后对话与后台任务继续保留" else "读懂你的训练数据 · 你批准才改课表 · 可一键撤销", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            TextButton(onClick = { onOpenAiConfig() }) { Text(if (state.settings.aiKey.isBlank()) "配 Key" else "API 设置", fontSize = 12.sp, color = palette.accentSoftText) }
+            TextButton(onClick = { onOpenAiConfig() }) { Text(when { state.settings.aiTrialMode -> "试用中 · ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0).let { if (state.settings.aiTrialRemainingFen < 0) 0.5 else it }, 2)}"; state.settings.aiKey.isBlank() -> "配 Key"; else -> "API 设置" }, fontSize = 12.sp, color = palette.accentSoftText) }
         }
 
         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
@@ -567,8 +590,13 @@ fun AiCoachScreen(
                             Text("👋 我是你的 FitLog 私教", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                if (state.settings.aiKey.isBlank()) "你还没填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（训练计划可以直接生成并加进你的「训练日」）；填好 Key 后就能让主模型结合你的全部明细深度定计划。"
-                                else "已连接你的主模型接口。第一次发送前会向你确认要发送的数据摘要；AI 新增的训练计划会自动加进「训练日」（不覆盖你原有课表，永远可一键撤销），修改现有课表仍会先展示预览等你确认。",
+                                when {
+                                    state.settings.aiTrialMode -> "公共试用额度已开启：提问会经作者服务器（ybxs887.cn）转发到模型，每台设备 ¥0.50 试用" +
+                                        (if (state.settings.aiTrialRemainingFen < 0) "（首次对话后显示剩余额度）" else "（剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}）") +
+                                        "；不保存对话正文。额度用完或不想用可到「我的 → AI 接口」填写自己的 Key 并关闭试用模式。"
+                                    state.settings.aiKey.isBlank() -> "你还没填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（训练计划可以直接生成并加进你的「训练日」）；也可以到「我的 → AI 接口」开启 ¥0.50 公共试用额度，或填自己的 Key 解锁在线主模型。"
+                                    else -> "已连接你的主模型接口。第一次发送前会向你确认要发送的数据摘要；AI 新增的训练计划会自动加进「训练日」（不覆盖你原有课表，永远可一键撤销），修改现有课表仍会先展示预览等你确认。"
+                                },
                                 fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp
                             )
                             Spacer(Modifier.height(12.dp))
