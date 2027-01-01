@@ -145,6 +145,24 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(coachFloatOpen) { if (coachFloatOpen) coachPanelLoaded = true }
                 var coachBubbleYFrac by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_y", 0.60f).coerceIn(0.06f, 0.88f)) }
 
+                // V2.7.0: public trial is enabled by default; sync remaining quota / optional Baidu quota quietly on launch.
+                LaunchedEffect(Unit) {
+                    if (repo.state.value.settings.aiTrialMode) {
+                        runCatching {
+                            val iid = repo.ensureTrialInstallId()
+                            val s0 = repo.state.value.settings
+                            val st = withContext(Dispatchers.IO) { com.personal.fitlog.ai.AiClient().fetchTrialStatus(s0, iid) }
+                            repo.update { st0 ->
+                                st0.copy(settings = st0.settings.copy(
+                                    aiTrialRemainingFen = st.remainingFen,
+                                    aiTrialBaiduLimit = st.baiduLimit,
+                                    aiTrialBaiduRemaining = if (st.baiduConfigured) st.baiduRemaining else -1
+                                ))
+                            }
+                        }
+                    }
+                }
+
                 var pendingStartPlanId by remember { mutableStateOf<String?>(null) }
 
                 fun performStartSessionForPlan(pid: String) {
@@ -643,6 +661,9 @@ class MainActivity : ComponentActivity() {
                     SmartAiMealDialog(
                         state = state, slots = state.settings.mealSlots,
                         onOpenAiConfig = { showGlobalAiMeal = false; tab = 4; aiConfigRequestNonce += 1 },
+                        ensureTrialInstallId = { repo.ensureTrialInstallId() },
+                        onTrialRemaining = { fen -> repo.update { st -> st.copy(settings = st.settings.copy(aiTrialRemainingFen = fen)) } },
+                        onBaiduRemaining = { rem -> repo.update { st -> st.copy(settings = st.settings.copy(aiTrialBaiduRemaining = rem)) } },
                         onDismiss = { showGlobalAiMeal = false },
                         onSaved = { name, slotId, kcal, pro, carb, fat, photoNames, aiDetail ->
                             repo.addMealWithPhotos(LocalDate.now().toString(), slotId, name, kcal, pro, carb, fat, savePreset = false, photoNames = photoNames.take(2), aiDetail = aiDetail)

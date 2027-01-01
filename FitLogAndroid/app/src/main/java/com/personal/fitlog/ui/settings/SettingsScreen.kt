@@ -660,7 +660,11 @@ fun SettingsScreen(
                         else -> "百度识菜"
                     }, bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
                 }
-                Text("主模型(${settings.aiModel.ifBlank { "未命名" }})：${if (settings.aiKey.isBlank()) "未填Key" else "已配Key"} · 百度：${if (settings.baiduApiKey.isNotBlank()) "已填" else "未填"} · 看图(${if (settings.visionChannel == "dedicated") "专用视觉" else "主模型"})：${if (if (settings.visionChannel == "dedicated") settings.aiVisionKey.isNotBlank() else settings.aiKey.isNotBlank()) "可用" else "未配"}", fontSize = 11.5.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                Text(
+                    if (settings.aiTrialMode) "公共额度试用中：约剩 ¥${com.personal.fitlog.core.Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}（AI 私教 + 识菜共用，默认开启）· 模型 deepseek-flash · 无需自己的 Key"
+                    else "主模型(${settings.aiModel.ifBlank { "未命名" }})：${if (settings.aiKey.isBlank()) "未填Key" else "已配Key"} · 百度：${if (settings.baiduApiKey.isNotBlank()) "已填" else "未填"} · 看图(${if (settings.visionChannel == "dedicated") "专用视觉" else "主模型"})：${if (if (settings.visionChannel == "dedicated") settings.aiVisionKey.isNotBlank() else settings.aiKey.isNotBlank()) "可用" else "未配"}",
+                    fontSize = 11.5.sp, lineHeight = 17.sp, color = if (settings.aiTrialMode) LocalFitPalette.current.accentSoftText else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2
+                )
                 Spacer(Modifier.height(8.dp))
                 PrimaryButton(onClick = { showAiConfig = true }, modifier = Modifier.fillMaxWidth().height(46.dp), shape = RoundedCornerShape(12.dp)) {
                     Text("配置识菜与 AI 接口", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -1073,7 +1077,8 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 foodRecogMode = mode, aiUrl = url.trim(), aiModel = model.trim(), aiKey = key.trim(),
                 aiVisionUrl = vUrl.trim(), aiVisionModel = vModel.trim(), aiVisionKey = vKey.trim(), visionChannel = vChannel,
                 baiduApiKey = bKey.trim(), baiduSecretKey = bSecret.trim(),
-                aiTrialMode = trialMode
+                aiTrialMode = trialMode,
+                aiTrialExplicitOff = !trialMode
             ))
         }
     ) {
@@ -1082,20 +1087,25 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     Column(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
                         Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { trialMode = !trialMode }, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("0. 公共试用额度（¥0.50 / 设备）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
-                                Text("开启后 AI 私教文字对话经作者服务器（ybxs887.cn）转发到 deepseek-flash，不保存对话正文；每台设备 ¥0.50，用完请填写下方自己的主模型 Key 并关闭本开关。公共试用网关暂不含图片/识菜；自己填写 deepseek-flash Key 后可直接看图识菜（deepseek-flash 官方支持图像理解）。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("0. 公共试用额度（默认开启 · ¥0.50 / 设备）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                                Text("开启后 AI 私教、拍照识菜、文字营养分析都经作者服务器（ybxs887.cn）转发到 deepseek-flash（支持看图），不保存对话正文；每台设备 ¥0.50 由全部功能共用，用完可填写下方自己的 Key 并关闭本开关。默认开启，无需自己申请 Key；公共百度识菜如服务器开通则每设备最多 30 次，未开通/用完会自动用 AI 直接看图。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
                             }
                             Switch(checked = trialMode, onCheckedChange = { trialMode = it })
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
                             when {
-                                initial.aiTrialRemainingFen < 0 -> "尚未使用过试用额度（首次对话后显示剩余金额）"
-                                initial.aiTrialRemainingFen <= 0.0001 -> "试用额度已用完，请填写自己的主模型 Key 或明天再试"
-                                else -> "当前剩余试用额度约 ¥" + com.personal.fitlog.core.Engine.formatNum(initial.aiTrialRemainingFen, 2)
+                                initial.aiTrialRemainingFen <= 0.0001 -> "公共试用额度已用完：请填写下方自己的主模型 Key 并关闭本开关（或等下一版本预算刷新）"
+                                else -> "当前剩余公共额度约 ¥" + com.personal.fitlog.core.Engine.formatNum(initial.aiTrialRemainingFen.coerceAtLeast(0.0), 2) + "（AI 私教 + 识菜共用）"
                             },
                             fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText
                         )
+                        if (initial.aiTrialBaiduRemaining >= 0) {
+                            Text(
+                                "公共百度识菜：剩 ${initial.aiTrialBaiduRemaining} / ${initial.aiTrialBaiduLimit} 次（每设备上限；用完自动用公共 AI 看图）",
+                                fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -1104,15 +1114,15 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "baidu_plus_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "baidu_plus_llm", onClick = { mode = "baidu_plus_llm" })
-                        Column { Text("百度标签参考 + AI 看图分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("百度给候选菜名，再把照片+标签一起发给你的模型看图复核，避免低置信标签带偏分量", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Column { Text("百度标签参考 + AI 看图分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("百度给候选菜名，再把照片+标签一起发给模型看图复核；公共试用下无需填百度 Key（服务器公共识菜每设备 30 次，未开通自动直接看图）", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "vision_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "vision_llm", onClick = { mode = "vision_llm" })
-                        Column { Text("AI 直接看图分析（默认推荐）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("把照片直接发给你选的看图模型（支持主模型如 deepseek-flash 或专用视觉模型）", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Column { Text("AI 直接看图分析（默认推荐）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("把照片直接发给看图模型；公共试用下用 deepseek-flash 看图，无需填 Key，自己填 Key 后也可切专用视觉模型", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "text_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "text_llm", onClick = { mode = "text_llm" })
-                        Column { Text("纯文字描述分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("不发送照片，打字描述吃了什么交给主模型估算分量", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Column { Text("纯文字描述分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("不发送照片，打字描述吃了什么交给模型估算分量（公共试用下也可用）", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
 
@@ -1120,8 +1130,9 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     Spacer(Modifier.height(8.dp))
                     Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("2. 百度智能云「菜品识别」免费额度配置", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
-                            Text("步骤：电脑打开 ai.baidu.com → 控制台 → 产品「图像识别」→ 创建应用（勾选菜品识别）→ 在应用列表复制 API Key 与 Secret Key 填到下方。新应用自动送最高 3000 次免费测试量（1年有效，10 QPS）！", fontSize = 11.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
+                            Text(if (trialMode) "2. 百度识菜 Key（公共试用下选填）" else "2. 百度智能云「菜品识别」免费额度配置", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                            Text(if (trialMode) "公共试用开启时，留空会自动使用作者服务器的公共百度识菜（每设备 30 次，需服务器已开通；未开通则直接用公共 deepseek-flash 看图），不需要自己申请百度 Key。只有想用自己百度账号额度时才填下方 Key。"
+                            else "步骤：电脑打开 ai.baidu.com → 控制台 → 产品「图像识别」→ 创建应用（勾选菜品识别）→ 在应用列表复制 API Key 与 Secret Key 填到下方。新应用自动送最高 3000 次免费测试量（1年有效，10 QPS）！", fontSize = 11.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
                             SoftTextField(value = bKey, onValueChange = { bKey = it }, label = { Text("百度 API Key") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                             Spacer(Modifier.height(6.dp))
                             SoftTextField(value = bSecret, onValueChange = { bSecret = it }, label = { Text("百度 Secret Key") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
@@ -1141,7 +1152,11 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         ChoiceChipSimple("主模型看图", vChannel == "main", { vChannel = "main" })
                         ChoiceChipSimple("专用视觉模型", vChannel == "dedicated", { vChannel = "dedicated" })
                     }
-                    if (vChannel != "dedicated") {
+                    if (trialMode) {
+                        Surface(color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Text("公共试用已开启：拍照识菜/文字分析默认走公共额度 · deepseek-flash（支持看图），无需自己的 Key；下面的视觉模型与 Key 仅在关闭公共试用后使用。", fontSize = 11.sp, lineHeight = 16.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(10.dp))
+                        }
+                    } else if (vChannel != "dedicated") {
                         Surface(color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Text("当前看图模型：${model.ifBlank { "未填写主模型名" }}\n直接用主模型接口与 Key 传照片给该模型看（如你的 deepseek-flash 支持图片输入即可直接看图，无需额外申请视觉 Key）。若接口不支持图片会自动提示或降级。", fontSize = 11.sp, lineHeight = 16.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(10.dp))
                         }

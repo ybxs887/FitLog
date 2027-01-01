@@ -719,6 +719,9 @@ fun DietScreen(
         SmartAiMealDialog(
             state = state, slots = settings.mealSlots, onDismiss = { showAiMeal = false },
             onOpenAiConfig = { showAiMeal = false; onOpenAiConfig() },
+            ensureTrialInstallId = { repo.ensureTrialInstallId() },
+            onTrialRemaining = { fen -> repo.update { st -> st.copy(settings = st.settings.copy(aiTrialRemainingFen = fen)) } },
+            onBaiduRemaining = { rem -> repo.update { st -> st.copy(settings = st.settings.copy(aiTrialBaiduRemaining = rem)) } },
             onSaved = { name, slotId, kcal, pro, carb, fat, photoNames, aiDetail ->
                 val saved = repo.addMealWithPhotos(todayStr, slotId, name, kcal, pro, carb, fat, savePreset = false, photoNames = photoNames.take(2), aiDetail = aiDetail)
                 if (actionSnack != null) {

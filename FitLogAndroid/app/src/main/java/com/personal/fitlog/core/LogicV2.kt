@@ -244,7 +244,14 @@ object LogicV2 {
                 else listOf(SeedData.defaultMealSlots().first { it.id == "breakfast" }) + rawSlots
             val rawSkin = if (st.themeSkin == "cream" && st.darkTheme == "dark") "dark" else st.themeSkin
             val skin = if (rawSkin.startsWith("plugin:")) "cream" else rawSkin // validated against enabled plugins below
-            st.copy(
+            val trialMigrated = if (!st.aiTrialMode && !st.aiTrialExplicitOff && st.aiKey.isBlank() && sFinite.lastAppVersionCode < 20) {
+                st.copy(
+                    aiTrialMode = true,
+                    aiTrialRemainingFen = if (st.aiTrialRemainingFen < 0.0) 0.5 else st.aiTrialRemainingFen,
+                    aiTrialBaiduLimit = st.aiTrialBaiduLimit.coerceAtLeast(1)
+                )
+            } else st.copy(aiTrialBaiduLimit = st.aiTrialBaiduLimit.coerceAtLeast(1))
+            trialMigrated.copy(
                 breakfastPresetsSeeded = st.breakfastPresetsSeeded || sFinite.mealPresets.any { it.slotId == "breakfast" },
                 mealSlots = slots,
                 themeSkin = skin,

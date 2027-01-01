@@ -1,5 +1,7 @@
 # iOS（苹果版）支持策略：Kotlin Multiplatform 渐进路线
 
+> **优先级确认（2027-01-02，用户要求）**：iOS/KMP 支持放到最后阶段才实现；当前不构建、不投入开发，仅保留规划文档。
+
 > 状态：技术规划（ADR）· 最后更新：2027-01
 > 结论：**不建议用 Flutter/RN 重写**。本项目核心业务规则几乎是纯 Kotlin，最划算的路线是 **Kotlin Multiplatform（KMP）先下沉领域层，再按团队情况选择 Compose Multiplatform 共享 UI 或 SwiftUI 原生壳 + KMP 逻辑**。iOS 受 App Store 与系统能力限制，分发、热更新、插件、后台计时都要单独设计。
 

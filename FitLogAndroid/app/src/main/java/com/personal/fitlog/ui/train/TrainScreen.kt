@@ -295,8 +295,10 @@ private fun WorkoutLoggerView(
     var pendingSwitchPlanId by remember { mutableStateOf<String?>(null) }
     var showImportExport by remember { mutableStateOf(false) }
     var confirmPrompt by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
+    val palette = LocalFitPalette.current
     var showAddExercise by remember { mutableStateOf(false) }
     var showEditPlan by remember { mutableStateOf(false) }
+    var showPlanPicker by remember { mutableStateOf(false) }
     var detailLib by remember { mutableStateOf<LibraryExercise?>(null) }
 
     // Keypad state: (exIdx, setIdx, isWeight)
@@ -374,236 +376,143 @@ private fun WorkoutLoggerView(
         }
     }
 
+    Column(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 110.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth(),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Phase & Template library & Import row
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                HorizontalChipRow(modifier = Modifier.weight(1f)) {
-                    if (hasPhases) {
-                        if (state.plans.any { it.phase == "P1" }) ChoiceChipSimple("阶段一 P1", phase == "P1", { switchPhase("P1") })
-                        ChoiceChipSimple("阶段二 P2", phase == "P2", { switchPhase("P2") })
-                        if (state.plans.any { it.phase == "CUSTOM" }) ChoiceChipSimple("自定义/导入", phase == "CUSTOM", { switchPhase("CUSTOM") })
-                    }
-                }
-                Spacer(Modifier.width(6.dp))
-                TonalButton(
-                    onClick = onOpenTemplateLibrary,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                ) { Text("模板库", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
-                Spacer(Modifier.width(6.dp))
-                TonalButton(
-                    onClick = { showImportExport = true },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                ) { Text("导入/导出", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+        // V2.7.0 Training Center 2.0: focused daily session hero; phase/plan management moves into the plan picker sheet.
+        item(key = "train_hero") {
+            val exs = draft?.exercises ?: emptyList()
+            val totSets = exs.sumOf { e -> e.sets.count { !it.warmup } }
+            val doneSets = exs.sumOf { e -> e.sets.count { it.done && !it.warmup } }
+            val vol = exs.sumOf { e -> e.sets.filter { it.done && !it.warmup }.sumOf { it.kg * it.reps } }.toInt()
+            val started = draft?.startedAtMs
+            val elapsedSec = if (started != null) ((nowMs - started) / 1000L).coerceAtLeast(0) else 0L
+            val elapsedStr = String.format(java.util.Locale.US, "%02d:%02d", elapsedSec / 60, elapsedSec % 60)
+            val planTitle = currentPlan?.name ?: draft?.planName
+            val estMin = if (totSets > 0) (totSets * 2.4).toInt().coerceIn(20, 75) else 0
+            val hasExercises = exs.isNotEmpty()
+            val lastS = state.history.filter { it.totalSets > 0 }.maxByOrNull { it.endEpochMs }
+            val hintLine: String? = when {
+                safeAdvice.warning != null -> safeAdvice.warning
+                nextSuggest != null && currentPlan?.id != nextSuggest.id ->
+                    "建议下一课：${nextSuggest.name}" + (lastS?.let { " · 上次 ${it.date.takeLast(5)} ${it.planName}" } ?: "")
+                lastS != null -> "上次训练：${lastS.date.takeLast(5)} ${lastS.planName} · ${lastS.totalSets} 组 · 容量 ${lastS.volumeKg.toInt()} kg"
+                else -> "还没有训练记录，从第一课开始吧"
             }
-        }
-
-        // Routine chips
-        item {
-            HorizontalChipRow {
-                phasePlans.forEach { p ->
-                    val isCur = draft?.planId == p.id || (draft == null && state.selectedPlanId == p.id)
-                    ChoiceChipSimple(
-                        text = if (nextSuggest?.id == p.id && nextSuggest.id != draft?.planId) "${p.name}·荐" else p.name,
-                        selected = isCur,
-                        onClick = {
-                            val hasChecked = draft?.exercises?.any { e -> e.sets.any { it.done } } == true
-                            if (hasChecked && draft.planId != p.id) pendingSwitchPlanId = p.id
-                            else {
-                                repo.selectPlan(p.id)
-                                if (draft?.planId != p.id) {
+            Surface(modifier = Modifier.fillMaxWidth(), color = Color.Transparent, shape = RoundedCornerShape(22.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(palette.heroBg, palette.heroSoft)), RoundedCornerShape(22.dp))
+                        .padding(16.dp)
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("今日训练", color = Color(0xFFF3F4F6), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.height(4.dp))
+                            Text(planTitle ?: "还没有训练计划", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { showPlanPicker = true },
+                            color = Color(0x33FFFFFF), shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("切换计划", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    if (hasExercises) {
+                        Text("${exs.size} 个动作 · 共 $totSets 组 · 约 $estMin~${estMin + 15} 分钟", color = Color(0xFFE5E7EB), fontSize = 12.sp)
+                        Spacer(Modifier.height(10.dp))
+                        RoundedProgressBar(pct = if (totSets > 0) doneSets.toFloat() / totSets else 0f, color = if (palette.isDark) palette.accent else Color(0xFFA3E635), height = 6.dp)
+                        Spacer(Modifier.height(7.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("已完成 $doneSets / $totSets 组 · 容量 $vol kg", color = Color(0xFFF3F4F6), fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+                            Text(if (started != null) "⏱ $elapsedStr" else "勾第 1 组开始计时", color = Color(0xFFA3E635), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Text("选一套训练日模板，或从动作库自由组合；每个动作都能记录组数、重量、次数与 RIR。", color = Color(0xFFE5E7EB), fontSize = 12.sp, lineHeight = 17.sp)
+                    }
+                    if (!hintLine.isNullOrBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(hintLine, color = Color(0xFFD1D5DB), fontSize = 11.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (hasExercises) {
+                            Button(
+                                onClick = onEnterFocusMode,
+                                modifier = Modifier.weight(1.25f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = if (palette.isDark) palette.accent else Color.White, contentColor = if (palette.isDark) palette.buttonText else Color(0xFF17191F))
+                            ) { Text(if (doneSets > 0) "继续训练（已勾 $doneSets/$totSets）" else "进入专注训练 →", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        } else {
+                            Button(
+                                onClick = onOpenTemplateLibrary,
+                                modifier = Modifier.weight(1.25f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = if (palette.isDark) palette.accent else Color.White, contentColor = if (palette.isDark) palette.buttonText else Color(0xFF17191F))
+                            ) { Text("选择训练模板", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold) }
+                        }
+                        Surface(
+                            modifier = Modifier.weight(0.9f).height(46.dp).clip(RoundedCornerShape(12.dp)).clickable {
+                                if (hasExercises) showPlanPicker = true else onOpenLibrary()
+                            },
+                            color = Color(0x33FFFFFF), shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Box(modifier = Modifier.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+                                Text(if (hasExercises) "换训练日" else "动作库组装", fontSize = 12.5.sp, color = Color.White, fontWeight = FontWeight.Medium, maxLines = 1)
+                            }
+                        }
+                    }
+                    if (!hasExercises) {
+                        Text(
+                            "一键套用新手示例模板 ›",
+                            color = Color(0xFFA3E635), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.fillMaxWidth().padding(top = 9.dp).clip(RoundedCornerShape(6.dp)).clickable {
+                                val msg = repo.applyStarterTemplatePack(com.personal.fitlog.core.SeedData.starterTemplateOptions().first(), replaceExisting = false)
+                                toast(msg)
+                            }.padding(vertical = 2.dp)
+                        )
+                    }
+                    if (hasExercises) {
+                        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (doneSets > 0) {
+                                Text(
+                                    "重置勾选", color = Color(0xFFD1D5DB), fontSize = 11.sp,
+                                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable {
+                                        confirmPrompt = Triple("重置本节勾选？", "所有已勾选的组会恢复为未完成状态（保留动作与重量设置）。", { repo.resetDraftSets(); toast("已重置本节勾选") })
+                                    }.padding(horizontal = 4.dp, vertical = 4.dp)
+                                )
+                            }
+                            if (!currentPlan?.note.isNullOrBlank()) {
+                                var expandNote by remember { mutableStateOf(false) }
+                                Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+                                    Text(currentPlan?.note ?: "", color = Color(0xFFD1D5DB), fontSize = 10.5.sp, lineHeight = 15.sp, maxLines = if (expandNote) 10 else 1, overflow = TextOverflow.Ellipsis)
+                                    Text(if (expandNote) "收起说明" else "展开训练日说明 ›", color = Color(0xFFA3E635), fontSize = 10.sp, modifier = Modifier.clickable { expandNote = !expandNote })
                                 }
                             }
-                        },
-                    )
-                }
-            }
-        }
-
-        // Rotation hint (compact single card, details in info dialog)
-        item(key = "rotation_compact_hint") {
-            val rotBg = if (safeAdvice.warning != null) (if (LocalFitPalette.current.isDark) Color(0xFF422006) else Color(0xFFFFFBEB)) else MaterialTheme.colorScheme.surface
-            var showRotInfo by remember { mutableStateOf(false) }
-            Surface(color = rotBg, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        val lastS = state.history.filter { it.totalSets > 0 }.maxByOrNull { it.endEpochMs }
-                        val curPlanLast = currentPlan?.let { cp -> state.history.filter { h -> h.totalSets > 0 && (h.planId == cp.id || h.planName == cp.name) }.maxByOrNull { it.endEpochMs } }
-                        val gap = lastS?.let { Engine.daysBetween(it.date, java.time.LocalDate.now()) }
-                        val pgap = curPlanLast?.let { Engine.daysBetween(it.date, java.time.LocalDate.now()) }
-                        Text(
-                            when {
-                                lastS == null -> "还未训练，从第一课开始即可"
-                                curPlanLast != null -> "本课上次：${curPlanLast.date.takeLast(5)}（${if (pgap == 0L) "今天" else "${pgap}天前"}）" + (if (lastS.id != curPlanLast.id) " · 最近练过：${lastS.planName}" else "")
-                                else -> "本课还没练过 · 上次练：${lastS.planName}（${if (gap == 0L) "今天" else "${gap}天前"}）"
-                            },
-                            fontSize = 11.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface
-                        )
-                        if (nextSuggest != null && currentPlan?.id != nextSuggest.id) {
-                            Text("建议下一课：「${nextSuggest.name}」", fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    if (nextSuggest != null && currentPlan?.id != nextSuggest.id) {
-                        TextButton(onClick = {
-                            val hasChecked = draft?.exercises?.any { e -> e.sets.any { it.done } } == true
-                            if (hasChecked) pendingSwitchPlanId = nextSuggest.id else repo.selectPlan(nextSuggest.id, discardDraft = true)
-                        }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) { Text("切换", fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText) }
-                    }
-                    if (safeAdvice.warning != null) {
-                        IconButton(onClick = { showRotInfo = true }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Outlined.Info, contentDescription = "防伤建议详情", tint = LocalFitPalette.current.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
-            }
-            if (showRotInfo) {
-                AlertDialog(
-                    onDismissRequest = { showRotInfo = false },
-                    title = { Text("防伤轮换提醒") },
-                    text = { Text(safeAdvice.warning ?: "", fontSize = 13.sp, lineHeight = 20.sp) },
-                    confirmButton = { TonalButton(onClick = { showRotInfo = false }) { Text("知道了") } }
-                )
             }
         }
 
         // Current draft exercises
         if (draft == null || draft.exercises.isEmpty()) {
             item(key = "empty_plan_quick_template") {
-                SectionCard(contentPadding = PaddingValues(18.dp)) {
-                    Column {
-                        Text(
-                            if (draft == null) "还没有可练的训练日模板" else "当前训练日还没有动作",
-                            fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            if (draft == null) "新手直接套用一套示例模板就能开练，也可以到模板库一键切换整套模板或去动作库自由组合（不影响已归档历史）："
-                            else "可以给这节课挑选动作自由组装，或者换一套示例模板。",
-                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 18.sp
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Button(
-                            onClick = {
-                                val msg = repo.applyStarterTemplatePack(com.personal.fitlog.core.SeedData.starterTemplateOptions().first(), replaceExisting = false)
-                                toast(msg)
-                            },
-                            modifier = Modifier.fillMaxWidth().height(44.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText)
-                        ) { Text("一键使用新手示例模板", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold) }
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            TonalButton(onClick = onOpenTemplateLibrary, modifier = Modifier.weight(1f)) {
-                                Text("模板库切换 ›", fontSize = 12.5.sp, maxLines = 1)
-                            }
-                            TonalButton(onClick = onOpenLibrary, modifier = Modifier.weight(1f)) {
-                                Text("动作库组装 ›", fontSize = 12.5.sp, maxLines = 1)
-                            }
-                        }
-                        if (state.plans.isNotEmpty()) {
-                            Spacer(Modifier.height(4.dp))
-                            TextButton(onClick = onOpenPlansLibrary, modifier = Modifier.fillMaxWidth()) {
-                                Text("或去「训练日」挑选已有模板（共 ${state.plans.size} 套）›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText)
-                            }
-                        }
+                SectionCard(contentPadding = PaddingValues(16.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SectionTitle("第一次练？三步就上手", subtitle = "不用研究复杂设置，先把今天练完并记录下来")
+                        TrainHowStep("1", "选训练日", "点上方「选择训练模板」挑推/拉/腿，或到「训练日」换一套；也可以去动作库自由组装")
+                        TrainHowStep("2", "跟练勾组", "点重量/次数直接输入，做完一组按 ✓，自动启动组间休息计时；RIR 帮你判断还能做几次")
+                        TrainHowStep("3", "归档复盘", "点底部「完成训练」保存历史、自动算容量/PR 与下次建议，还能生成打卡海报")
                     }
                 }
             }
         } else {
-            // Progress card
-            val totSets = draft.exercises.sumOf { e -> e.sets.count { !it.warmup } }
-            val doneSets = draft.exercises.sumOf { e -> e.sets.count { it.done && !it.warmup } }
-            val vol = draft.exercises.sumOf { e -> e.sets.filter { it.done && !it.warmup }.sumOf { it.kg * it.reps } }.toInt()
-            item(key = "progress_card") {
-                SectionCard {
-                    val started = draft.startedAtMs
-                    val elapsedSec = if (started != null) ((nowMs - started) / 1000L).coerceAtLeast(0) else 0L
-                    val elapsedStr = String.format(java.util.Locale.US, "%02d:%02d", elapsedSec / 60, elapsedSec % 60)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(currentPlan?.name ?: draft.planName, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                                if (currentPlan == null) {
-                                    Spacer(Modifier.width(6.dp))
-                                    TagPill("临时组合", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
-                                }
-                            }
-                            Text("已完成 $doneSets / $totSets 正式组 · 容量 ${vol} kg", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(if (started != null) "⏱ 正式组计时 $elapsedStr（勾第 1 组起算）" else "⏱ 尚未勾选正式组（勾选第 1 组开始计时）", fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, fontWeight = FontWeight.Bold)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            PrimaryButton(
-                                onClick = { showQuickFinish = true },
-                                enabled = doneSets > 0,
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                shape = RoundedCornerShape(10.dp)
-                            ) { Text("✓ 完成训练", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
-                            TextButton(
-                                onClick = {
-                                    if (doneSets == 0) toast("当前还没有勾选的正式组")
-                                    else confirmPrompt = Triple("重置本节勾选？", "所有已勾选的组会恢复为未完成状态（保留动作与重量设置）。", {
-                                        repo.resetDraftSets()
-                                        toast("已重置本节勾选")
-                                    })
-                                },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                            ) { Text("重置勾选", fontSize = 11.sp) }
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    RoundedProgressBar(pct = if (totSets > 0) doneSets.toFloat() / totSets else 0f, color = FitGreen, height = 7.dp)
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TonalButton(onClick = onEnterFocusMode, modifier = Modifier.weight(1f).height(42.dp), containerColor = LocalFitPalette.current.accentSoft, contentColor = LocalFitPalette.current.accentSoftText) {
-                            Text("进入专注训练 →", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                        if (currentPlan == null) {
-                            TonalButton(
-                                onClick = {
-                                    val ts = System.currentTimeMillis()
-                                    val uniqueName = com.personal.fitlog.core.PlanStandards.uniqueName("${draft.planName}模板", repo.state.value.plans.map { it.name })
-                                    val newPlan = WorkoutPlan(
-                                        id = "plan_$ts",
-                                        name = uniqueName, phase = "CUSTOM", code = "自",
-                                        note = "由本次自由组合训练保存",
-                                        exercises = draft.exercises.mapIndexed { i, de ->
-                                            PlanExercise(id = "pe_${i}_$ts", name = de.name, libId = de.libId, sets = de.targetSets, minReps = de.minReps, maxReps = de.maxReps, weightKg = de.sets.firstOrNull()?.kg ?: 0.0, stepKg = de.stepKg, restSec = de.restSec, isDuration = de.isDuration, isBodyweight = de.isBodyweight, pattern = de.pattern, notes = de.notes)
-                                        },
-                                        isCustom = true,
-                                        source = com.personal.fitlog.core.PlanStandards.SRC_DRAFT,
-                                        batchTitle = "自由训练",
-                                        createdAtMs = ts
-                                    )
-                                    repo.savePlanTemplate(newPlan)
-                                    toast("已保存为训练日模板「$uniqueName」，可在「训练日」查看")
-                                },
-                                modifier = Modifier.weight(1f).height(42.dp)
-                            ) { Text("存为训练日模板", fontSize = 12.5.sp, maxLines = 1) }
-                        }
-                    }
-                    if (!currentPlan?.note.isNullOrBlank()) {
-                        Spacer(Modifier.height(8.dp))
-                        var expandNote by remember { mutableStateOf(false) }
-                        Text(
-                            currentPlan?.note ?: "",
-                            fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 17.sp,
-                            maxLines = if (expandNote) 20 else 2,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable { expandNote = !expandNote }
-                        )
-                        Text(
-                            if (expandNote) "收起说明" else "展开热身/有氧说明 ›",
-                            fontSize = 10.5.sp, color = LocalFitPalette.current.accentSoftText,
-                            modifier = Modifier.clickable { expandNote = !expandNote }.padding(top = 2.dp)
-                        )
-                    }
-                }
-            }
-
             itemsIndexed(draft.exercises, key = { _, e -> e.planExId }) { exIdx, ex ->
                 val pe = currentPlan?.exercises?.firstOrNull { it.id == ex.planExId }
                     ?: PlanExercise(ex.planExId, ex.name, ex.libId, ex.targetSets, ex.minReps, ex.maxReps, ex.sets.firstOrNull()?.kg ?: 0.0, ex.stepKg, ex.restSec, ex.isDuration, ex.isBodyweight, ex.pattern, ex.notes)
@@ -612,45 +521,58 @@ private fun WorkoutLoggerView(
                 }
                 var showLastDetail by remember(ex.planExId) { mutableStateOf(false) }
 
-                SectionCard {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                SectionCard(contentPadding = PaddingValues(14.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(modifier = Modifier.size(30.dp), color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("${exIdx + 1}", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                            }
+                        }
+                        Spacer(Modifier.width(9.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("${exIdx + 1}. ${ex.name}", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f, fill = false), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                IconButton(onClick = { detailLib = lib }) {
-                                    Icon(Icons.Outlined.Info, contentDescription = "动作要领", tint = LocalFitPalette.current.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                Text(ex.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f, fill = false), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                IconButton(onClick = { detailLib = lib }, modifier = Modifier.size(34.dp)) {
+                                    Icon(Icons.Outlined.Info, contentDescription = "动作要领", tint = LocalFitPalette.current.onSurfaceVariant, modifier = Modifier.size(17.dp))
                                 }
                             }
-                            if (ex.notes.isNotBlank()) Text(ex.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp)
+                            val subParts = buildList {
+                                val targetTxt = lib?.target?.takeIf { it.isNotBlank() } ?: lib?.category.orEmpty()
+                                if (targetTxt.isNotBlank()) add(targetTxt)
+                                add("${ex.sets.count { !it.warmup }} 组")
+                                add("休 ${ex.restSec}s")
+                            }
+                            Text(subParts.joinToString(" · "), fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (ex.notes.isNotBlank()) Text(ex.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp))
                         }
-                        IconButton(onClick = { confirmPrompt = Triple("从本次移除「${ex.name}」？", "只移除本次训练草稿中的这个动作，不会删除训练日模板里的原动作。", { repo.removeDraftExercise(exIdx); toast("已从本次移除「${ex.name}」") }) }) {
-                            Icon(Icons.Default.Close, contentDescription = "移除", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
+                        IconButton(onClick = { confirmPrompt = Triple("从本次移除「${ex.name}」？", "只移除本次训练草稿中的这个动作，不会删除训练日模板里的原动作。", { repo.removeDraftExercise(exIdx); toast("已从本次移除「${ex.name}」") }) }, modifier = Modifier.size(34.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "移除", tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
                         }
                     }
 
-                    Spacer(Modifier.height(4.dp))
-                    // Double progression advice
-                    Surface(color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) { Text(Engine.progressionAdvice(pe, state.history), fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), lineHeight = 16.sp) }
+                    Spacer(Modifier.height(6.dp))
+                    // Double progression advice — subtle helper line (keeps the card calm)
+                    Text("💡 " + Engine.progressionAdvice(pe, state.history), fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     val lastRec = remember(state.history, ex.libId, ex.name) { Engine.findLastExerciseRecord(state.history, ex.libId, ex.name) }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (lastRec != null) {
                                 Surface(
-                                    modifier = Modifier.heightIn(min = 40.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { repo.applyLastSessionToDraftExercise(exIdx); toast("已填入未完成组数据（已勾组保持不变）") },
-                                    color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(8.dp)
+                                    modifier = Modifier.heightIn(min = 36.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { repo.applyLastSessionToDraftExercise(exIdx); toast("已填入未完成组数据（已勾组保持不变）") },
+                                    color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                        Text("⇣ 套上次数据", fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                                        Text("⇣ 套上次", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
                                     }
                                 }
                             }
                             Surface(
-                                modifier = Modifier.heightIn(min = 40.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { onStartTimer(ex.restSec, "${ex.name} · ${Engine.restNextSetHint(ex)}") },
-                                color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(8.dp)
+                                modifier = Modifier.heightIn(min = 36.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { onStartTimer(ex.restSec, "${ex.name} · ${Engine.restNextSetHint(ex)}") },
+                                color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                    Text("⏱ 休${ex.restSec}s", fontSize = 10.5.sp)
+                                    Text("⏱ 休${ex.restSec}s", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface)
                                 }
                             }
                         }
@@ -672,7 +594,7 @@ private fun WorkoutLoggerView(
                         LastSessionPeekCard(lastRec = lastRec, lastDate = lastDate)
                     }
 
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
                     // Header row
                     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("组", modifier = Modifier.width(38.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -796,64 +718,168 @@ private fun WorkoutLoggerView(
 
         // Add exercise & edit plan buttons (hidden when there is no draft at all)
         if (draft != null) {
-        item {
+        item(key = "add_exercise_actions") {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TonalButton(onClick = { showAddExercise = true }, modifier = Modifier.weight(1f)) {
-                    Text("+ 添加动作", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                TonalButton(
+                    onClick = { showAddExercise = true }, modifier = Modifier.weight(1f),
+                    containerColor = LocalFitPalette.current.accentSoft, contentColor = LocalFitPalette.current.accentSoftText
+                ) {
+                    Text("＋ 添加动作", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 if (currentPlan != null) {
                     TonalButton(onClick = { onEditPlanTemplate(currentPlan.id) }, modifier = Modifier.weight(1f)) {
-                        Text("编辑训练日模板", fontSize = 13.sp)
+                        Text("编辑训练日", fontSize = 13.sp)
                     }
                 }
             }
         }
 
-        // Warm-up & Cooldown stretch quick builders (#6: measure by seconds/reps, never pollute lifting tonnage)
+        // Warm-up & Cooldown stretch quick builders (compact; explanation lives in the toast / action library)
         item(key = "warmup_cooldown_builders") {
-            Surface(color = LocalFitPalette.current.surfaceAlt.copy(alpha = 0.65f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TonalButton(
-                            onClick = { val n = repo.addWarmupDynamicToDraft(); toast(if (n > 0) "已在最前面加入 $n 个动态热身（每个30秒，标W不占力量容量）" else "动态热身已经加好啦") },
-                            modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
-                        ) { Text("🔥 + 练前热身", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
-                        TonalButton(
-                            onClick = { val n = repo.addStretchCooldownToDraft(); toast(if (n > 0) "已按本次练的部位在末尾加入 $n 个静态拉伸（每侧30秒）" else "练后拉伸已加全啦") },
-                            modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
-                        ) { Text("🧘 + 练后拉伸", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
-                    }
-                    Text("拉伸特征看「保持秒数 + 完成组数 + 轻微牵拉感」，均匀呼吸不弹振；热身与拉伸不计入力量容量统计。", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp)
-                }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TonalButton(
+                    onClick = { val n = repo.addWarmupDynamicToDraft(); toast(if (n > 0) "已在最前面加入 $n 个动态热身（每个30秒，标W不占力量容量）" else "动态热身已经加好啦") },
+                    modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
+                ) { Text("🔥 练前热身", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                TonalButton(
+                    onClick = { val n = repo.addStretchCooldownToDraft(); toast(if (n > 0) "已按本次练的部位在末尾加入 $n 个静态拉伸（每侧30秒）" else "练后拉伸已加全啦") },
+                    modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
+                ) { Text("🧘 练后拉伸", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
             }
         }
+        }
+    }
 
-        // Finish workout card
-        item {
-            SectionCard {
-                SectionTitle("完成训练 & 归档")
-                SoftTextField(
-                    value = cardioNote, onValueChange = { repo.updateDraftNotes(it, workoutNotes) },
-                    label = { Text("练后有氧记录（如 爬坡20分钟 速4.5 坡9）") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(8.dp))
-                SoftTextField(
-                    value = workoutNotes, onValueChange = { repo.updateDraftNotes(cardioNote, it) },
-                    label = { Text("备注（可选，如 状态/关节感受/护肩情况）") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(10.dp))
-                PrimaryButton(
-                    onClick = { requestArchive { completeInlineWorkout() } },
-                    enabled = (state.draft?.exercises?.any { e -> e.sets.any { it.done && !it.warmup } } == true),
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(12.dp)
+    // V2.7.0: sticky finish bar — primary action never scrolls away, no giant empty bottom padding
+    if (draft != null && draft.exercises.isNotEmpty()) {
+        val barTot = draft.exercises.sumOf { e -> e.sets.count { !it.warmup } }
+        val barDone = draft.exercises.sumOf { e -> e.sets.count { it.done && !it.warmup } }
+        val barVol = draft.exercises.sumOf { e -> e.sets.filter { it.done && !it.warmup }.sumOf { it.kg * it.reps } }.toInt()
+        Surface(color = palette.surface, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
+            Column {
+                HorizontalDivider(color = palette.outline.copy(alpha = 0.6f), thickness = 0.6.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("✓ 完成并归档本次训练", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            if (barDone > 0) "已完成 $barDone / $barTot 组" else "共 $barTot 组 · 勾选第 1 组开始计时",
+                            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                        Text("容量 $barVol kg" + if (barDone > 0) " · 可归档" else " · 至少完成 1 个正式组", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1)
+                    }
+                    PrimaryButton(
+                        onClick = { showQuickFinish = true },
+                        enabled = barDone > 0,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.height(44.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp)
+                    ) { Text("完成训练", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
                 }
             }
         }
+    }
+    }
+
+    // V2.7.0: plan picker sheet (phase switch / routine switch / template library / import-export)
+    if (showPlanPicker) {
+        Dialog(
+            onDismissRequest = { showPlanPicker = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            SafeDialogFrame(
+                fixedHeightFraction = 0.76f,
+                maxHeightFraction = 0.82f,
+                widthFraction = 0.94f,
+                shape = RoundedCornerShape(22.dp),
+                color = palette.surface
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("切换训练计划", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                            Text("历史记录不受影响；若有未归档勾组会先二次确认", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { showPlanPicker = false }) { Text("✕", fontSize = 17.sp, color = palette.onSurfaceVariant) }
+                    }
+                    HorizontalDivider(color = palette.outline.copy(alpha = 0.5f))
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (hasPhases) {
+                            Text("训练阶段", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurfaceVariant)
+                            HorizontalChipRow {
+                                if (state.plans.any { it.phase == "P1" }) ChoiceChipSimple("阶段一 P1", phase == "P1", { switchPhase("P1") })
+                                ChoiceChipSimple("阶段二 P2", phase == "P2", { switchPhase("P2") })
+                                if (state.plans.any { it.phase == "CUSTOM" }) ChoiceChipSimple("自定义/导入", phase == "CUSTOM", { switchPhase("CUSTOM") })
+                            }
+                        }
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("当前阶段训练日", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurfaceVariant)
+                            Text("${phasePlans.size} 套", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                        }
+                        phasePlans.forEach { p ->
+                            val isCur = draft?.planId == p.id || (draft == null && state.selectedPlanId == p.id)
+                            val pSets = p.exercises.sumOf { it.sets }
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
+                                    if (isCur) {
+                                        showPlanPicker = false
+                                    } else {
+                                        val hasChecked = draft?.exercises?.any { e -> e.sets.any { it.done } } == true
+                                        if (hasChecked) {
+                                            pendingSwitchPlanId = p.id
+                                            showPlanPicker = false
+                                        } else {
+                                            repo.selectPlan(p.id, discardDraft = true)
+                                            showPlanPicker = false
+                                        }
+                                    }
+                                },
+                                color = if (isCur) palette.accentSoft else palette.surfaceAlt,
+                                shape = RoundedCornerShape(14.dp),
+                                border = if (isCur) BorderStroke(1.dp, palette.accent.copy(alpha = 0.45f)) else null
+                            ) {
+                                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(p.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                            if (nextSuggest?.id == p.id && !isCur) {
+                                                Spacer(Modifier.width(6.dp))
+                                                TagPill("推荐下一课", bg = palette.accentSoft, fg = palette.accentSoftText)
+                                            }
+                                        }
+                                        Text(
+                                            "${p.exercises.size} 个动作 · $pSets 组" + if (p.note.isNotBlank()) " · ${p.note.take(24)}" else "",
+                                            fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Spacer(Modifier.width(6.dp))
+                                    if (isCur) TagPill("当前", bg = palette.accent, fg = palette.accentText) else Text("选择 ›", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                                }
+                            }
+                        }
+                        if (phasePlans.isEmpty()) {
+                            Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                                Text("这个阶段还没有训练日模板，试试从模板库挑一套或导入已有计划。", fontSize = 12.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(14.dp), lineHeight = 18.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(2.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TonalButton(onClick = { showPlanPicker = false; onOpenTemplateLibrary() }, modifier = Modifier.weight(1f).height(44.dp)) { Text("模板库切换", fontSize = 12.5.sp) }
+                            TonalButton(onClick = { showPlanPicker = false; showImportExport = true }, modifier = Modifier.weight(1f).height(44.dp)) { Text("导入 / 导出", fontSize = 12.5.sp) }
+                        }
+                        if (currentPlan != null) {
+                            TextButton(
+                                onClick = { showPlanPicker = false; onEditPlanTemplate(currentPlan.id) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("编辑当前训练日模板（名称 / 动作 / 组次）", fontSize = 12.sp, color = palette.accentSoftText) }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -1244,6 +1270,22 @@ fun EditPlanTemplateDialog(plan: WorkoutPlan, onDismiss: () -> Unit, onSave: (Wo
     }
 }
 
+
+
+@Composable
+private fun TrainHowStep(no: String, title: String, desc: String) {
+    val palette = LocalFitPalette.current
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Surface(modifier = Modifier.size(24.dp), color = palette.accentSoft, shape = RoundedCornerShape(8.dp)) {
+            Box(contentAlignment = Alignment.Center) { Text(no, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText) }
+        }
+        Spacer(Modifier.width(9.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+            Text(desc, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+        }
+    }
+}
 
 @Composable
 private fun ActiveWorkoutSessionView(

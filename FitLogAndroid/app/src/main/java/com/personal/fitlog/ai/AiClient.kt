@@ -41,7 +41,30 @@ data class MealAnalysis(
     val advice: String
 )
 
-data class TrialChatResult(val text: String, val remainingFen: Double)
+data class TrialChatResult(
+    val text: String,
+    val remainingFen: Double,
+    val model: String = "deepseek-flash",
+    val budgetFen: Double = 0.5
+)
+
+data class TrialStatusResult(
+    val remainingFen: Double,
+    val requests: Int = 0,
+    val configured: Boolean = true,
+    val baiduConfigured: Boolean = false,
+    val baiduRemaining: Int = -1,
+    val baiduLimit: Int = 30
+)
+
+data class BaiduTrialResult(
+    val candidates: List<DishCandidate>,
+    val used: Int,
+    val limit: Int,
+    val remaining: Int
+)
+
+class TrialGatewayException(val code: String, message: String) : Exception(message)
 
 data class VisionPreset(
     val label: String,
@@ -241,25 +264,49 @@ class AiClient {
         return cleaned
     }
 
-    /** Generic OpenAI-compatible text chat (used by FitLog AI Personal Coach with user-configured URL/model/Key). */
-    /** V2.5.0: public trial quota gateway call (author server forwards to provider; no provider key in APK). */
-    suspend fun chatTextTrial(
+    private fun trialBase(settings: AppSettings): String =
+        settings.aiTrialUrl.trim().trimEnd('/').ifBlank { "https://ybxs887.cn/ai-gateway" }
+
+    private fun parseGatewayError(raw: String, code: Int): TrialGatewayException {
+        val errObj = runCatching { JSONObject(raw).optJSONObject("error") }.getOrNull()
+        val errCode = errObj?.optString("code").orEmpty()
+        val msg = errObj?.optString("message").orEmpty()
+        val friendly = when {
+            code == 402 && msg.isBlank() -> "¥0.50 公共试用额度已用完，请在「我的 → AI 接口」填写自己的 API Key 继续使用"
+            msg.isNotBlank() -> msg
+            else -> "公共试用接口错误（HTTP $code）"
+        }
+        return TrialGatewayException(errCode, friendly)
+    }
+
+    /**
+     * V2.5.0/V2.7.0: public trial quota gateway call (author server forwards to DeepSeek; no provider key in APK).
+     * Supports both text and meal-photo (vision) requests. Quota is shared by AI coach + meal recognition + text analysis.
+     */
+    suspend fun chatTrial(
         settings: AppSettings,
         installId: String,
         systemPrompt: String,
         userPrompt: String,
+        imageBase64: String? = null,
         maxTokens: Int = 1600
     ): TrialChatResult = withContext(Dispatchers.IO) {
-        val base = settings.aiTrialUrl.trim().trimEnd('/').ifBlank { "https://ybxs887.cn/ai-gateway" }
+        val base = trialBase(settings)
         val endpoint = if (base.endsWith("/chat/completions")) base else "$base/v1/chat/completions"
+        val sysMsg = JSONObject().put("role", "system").put("content", systemPrompt.take(12000))
+        val userMsg = if (imageBase64 != null) {
+            val contentArr = JSONArray()
+                .put(JSONObject().put("type", "text").put("text", userPrompt.take(4000)))
+                .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64,$imageBase64")))
+            JSONObject().put("role", "user").put("content", contentArr)
+        } else {
+            JSONObject().put("role", "user").put("content", userPrompt.take(12000))
+        }
         val payload = JSONObject()
             .put("install_id", installId)
             .put("max_tokens", maxTokens.coerceIn(16, 1600))
             .put("temperature", 0.4)
-            .put("messages", JSONArray()
-                .put(JSONObject().put("role", "system").put("content", systemPrompt.take(12000)))
-                .put(JSONObject().put("role", "user").put("content", userPrompt.take(12000)))
-            )
+            .put("messages", JSONArray().put(sysMsg).put(userMsg))
             .toString()
         val req = Request.Builder()
             .url(endpoint)
@@ -268,23 +315,84 @@ class AiClient {
             .build()
         client.newCall(req).execute().use { resp ->
             val raw = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) {
-                val msg = runCatching { JSONObject(raw).optJSONObject("error")?.optString("message") }.getOrNull().orEmpty()
-                throw IllegalStateException(
-                    when {
-                        resp.code == 402 && msg.isBlank() -> "¥0.50 试用额度已用完，请在「我的 → AI 接口」填写自己的 API Key 继续使用"
-                        msg.isNotBlank() -> msg
-                        else -> "公共试用接口错误（HTTP ${resp.code}）"
-                    }
-                )
-            }
+            if (!resp.isSuccessful) throw parseGatewayError(raw, resp.code)
             val obj = JSONObject(raw)
             val text = obj.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?.optString("content").orEmpty()
             if (text.isBlank()) throw IllegalStateException("公共试用接口返回空内容，请重试或填写自己的 API Key")
-            val rem = obj.optJSONObject("fitlog_trial")?.optDouble("remaining_fen", settings.aiTrialRemainingFen) ?: settings.aiTrialRemainingFen
-            TrialChatResult(text = text, remainingFen = if (rem.isNaN()) settings.aiTrialRemainingFen else rem)
+            val trial = obj.optJSONObject("fitlog_trial")
+            val rem = trial?.optDouble("remaining_fen", settings.aiTrialRemainingFen) ?: settings.aiTrialRemainingFen
+            val model = trial?.optString("model").orEmpty().ifBlank { "deepseek-flash" }
+            val budget = trial?.optDouble("budget_fen", 0.5) ?: 0.5
+            TrialChatResult(
+                text = text,
+                remainingFen = if (rem.isNaN()) settings.aiTrialRemainingFen else rem,
+                model = model,
+                budgetFen = if (budget.isNaN()) 0.5 else budget
+            )
         }
     }
+
+    /** Backward-compatible text-only public trial call. */
+    suspend fun chatTextTrial(
+        settings: AppSettings,
+        installId: String,
+        systemPrompt: String,
+        userPrompt: String,
+        maxTokens: Int = 1600
+    ): TrialChatResult = chatTrial(settings, installId, systemPrompt, userPrompt, imageBase64 = null, maxTokens = maxTokens)
+
+    /** Reads remaining public trial quota + optional public Baidu recognition quota for this install id. */
+    suspend fun fetchTrialStatus(settings: AppSettings, installId: String): TrialStatusResult = withContext(Dispatchers.IO) {
+        val base = trialBase(settings)
+        val endpoint = "$base/v1/trial/status?install_id=" + java.net.URLEncoder.encode(installId, "UTF-8")
+        val req = Request.Builder().url(endpoint).get().header("User-Agent", "FitLog-Android").build()
+        client.newCall(req).execute().use { resp ->
+            val raw = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) throw parseGatewayError(raw, resp.code)
+            val obj = JSONObject(raw)
+            val trial = obj.optJSONObject("trial")
+            val baidu = obj.optJSONObject("baidu")
+            TrialStatusResult(
+                remainingFen = trial?.optDouble("remaining_fen", settings.aiTrialRemainingFen) ?: settings.aiTrialRemainingFen,
+                requests = obj.optInt("requests", 0),
+                configured = obj.optBoolean("configured", true),
+                baiduConfigured = baidu?.optBoolean("configured", false) ?: false,
+                baiduRemaining = baidu?.optInt("remaining", -1) ?: -1,
+                baiduLimit = baidu?.optInt("limit", 30) ?: 30
+            )
+        }
+    }
+
+    /** Optional public Baidu dish recognition (server-side shared author key, capped per device e.g. 30 calls). */
+    suspend fun recognizeDishesTrial(settings: AppSettings, installId: String, imageBase64: String): BaiduTrialResult = withContext(Dispatchers.IO) {
+        val base = trialBase(settings)
+        val endpoint = "$base/v1/baidu/dish"
+        val cleanB64 = imageBase64.substringAfter("base64,", imageBase64).trim()
+        val payload = JSONObject().put("install_id", installId).put("image_base64", cleanB64).toString()
+        val req = Request.Builder()
+            .url(endpoint)
+            .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))
+            .header("User-Agent", "FitLog-Android")
+            .build()
+        client.newCall(req).execute().use { resp ->
+            val raw = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) {
+                val err = parseGatewayError(raw, resp.code)
+                throw err
+            }
+            val candidates = BaiduProtocol.parseDishResponse(raw)
+            val fb = JSONObject(raw).optJSONObject("fitlog_baidu")
+            BaiduTrialResult(
+                candidates = candidates,
+                used = fb?.optInt("used", 0) ?: 0,
+                limit = fb?.optInt("limit", 30) ?: 30,
+                remaining = fb?.optInt("remaining", 0) ?: 0
+            )
+        }
+    }
+
+    /** True when public trial mode is active (gateway routes provider calls; no client-side Key needed). */
+    fun trialReady(settings: AppSettings): Boolean = settings.aiTrialMode && settings.aiTrialUrl.isNotBlank()
 
     suspend fun chatText(settings: AppSettings, systemPrompt: String, userPrompt: String, maxTokens: Int = 3200): String {
         return postChat(settings.aiUrl, settings.aiModel, settings.aiKey, systemPrompt, userPrompt, imageBase64 = null, maxTokens = maxTokens)

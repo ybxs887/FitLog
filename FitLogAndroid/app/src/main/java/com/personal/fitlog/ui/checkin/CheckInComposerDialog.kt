@@ -258,7 +258,12 @@ Column(modifier = Modifier.fillMaxSize()) {
                                 )
                                 if (showAiPanel) {
                                     Spacer(Modifier.height(8.dp))
-                                    FoodAiAnalyzerPanel(state) { analysis, photos, engineLabel ->
+                                    FoodAiAnalyzerPanel(
+                                        state,
+                                        ensureTrialInstallId = { repo.ensureTrialInstallId() },
+                                        onTrialRemaining = { fen -> repo.update { st -> st.copy(settings = st.settings.copy(aiTrialRemainingFen = fen)) } },
+                                        onBaiduRemaining = { rem -> repo.update { st -> st.copy(settings = st.settings.copy(aiTrialBaiduRemaining = rem)) } }
+                                    ) { analysis, photos, engineLabel ->
                                         if (analysis.name.isNotBlank()) title = analysis.name.take(20)
                                         if (analysis.kcal > 0) kcal = analysis.kcal.toInt().toString()
                                         if (analysis.proteinG > 0) protein = analysis.proteinG.toInt().toString()

@@ -385,7 +385,11 @@ fun AiCoachScreen(
             title = { Text("发送数据给 AI 前请确认", fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("将从本机直接请求：$host", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+                    Text(
+                        if (state.settings.aiTrialMode) "将经公共试用网关发送：$host（作者服务器转发到 deepseek-flash，不保存对话正文）"
+                        else "将从本机直接请求：$host",
+                        fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText
+                    )
                     Text("会发送的摘要数据（白名单字段）：", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text("• 身体基本参数：性别、年龄、身高、目标\n• 最近体测：日期、体重、体脂率、腰围、骨骼肌\n• 近 28 天最多 24 次训练摘要：课表名、时长、容量、部分主项重量次数\n• 近 7 天饮食热量/蛋白均值与目标\n• 现有课表的名称、动作与组次重量摘要（供你要求修改计划时定位）\n• 最近 4 条历史对话摘要（用于衔接上下文，非全部历史）\n• 你这次输入的问题文本", fontSize = 11.5.sp, color = palette.onSurface, lineHeight = 18.sp)
                     Text("绝不发送：你的昵称、API Key、训练照片、打卡照片、提醒配置。Key 只用于 HTTPS 请求头发给接口方，本身不会写入提示词。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
@@ -531,7 +535,7 @@ fun AiCoachScreen(
                 Text("AI 私教助手", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                 Text(if (isFloating) "悬浮窗模式 · 收起后对话与后台任务继续保留" else "读懂你的训练数据 · 你批准才改课表 · 可一键撤销", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            TextButton(onClick = { onOpenAiConfig() }) { Text(when { state.settings.aiTrialMode -> "试用中 · ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0).let { if (state.settings.aiTrialRemainingFen < 0) 0.5 else it }, 2)}"; state.settings.aiKey.isBlank() -> "配 Key"; else -> "API 设置" }, fontSize = 12.sp, color = palette.accentSoftText) }
+            TextButton(onClick = { onOpenAiConfig() }) { Text(when { state.settings.aiTrialMode -> "公共额度 · ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}"; state.settings.aiKey.isBlank() -> "配 Key"; else -> "API 设置" }, fontSize = 12.sp, color = palette.accentSoftText) }
         }
 
         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
@@ -591,10 +595,8 @@ fun AiCoachScreen(
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 when {
-                                    state.settings.aiTrialMode -> "公共试用额度已开启：提问会经作者服务器（ybxs887.cn）转发到模型，每台设备 ¥0.50 试用" +
-                                        (if (state.settings.aiTrialRemainingFen < 0) "（首次对话后显示剩余额度）" else "（剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}）") +
-                                        "；不保存对话正文。额度用完或不想用可到「我的 → AI 接口」填写自己的 Key 并关闭试用模式。"
-                                    state.settings.aiKey.isBlank() -> "你还没填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（训练计划可以直接生成并加进你的「训练日」）；也可以到「我的 → AI 接口」开启 ¥0.50 公共试用额度，或填自己的 Key 解锁在线主模型。"
+                                    state.settings.aiTrialMode -> "正在使用公共额度试用（默认开启）：提问会经作者服务器（ybxs887.cn）转发到 deepseek-flash，剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}；AI 私教与拍照识菜共用每设备 ¥0.50，不保存对话正文。额度用完或不想用可到「我的 → AI 接口」填写自己的 Key 并关闭试用。"
+                                    state.settings.aiKey.isBlank() -> "你已关闭公共试用且未填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（训练计划可以直接生成并加进你的「训练日」）；也可以到「我的 → AI 接口」重新开启公共额度或填自己的 Key。"
                                     else -> "已连接你的主模型接口。第一次发送前会向你确认要发送的数据摘要；AI 新增的训练计划会自动加进「训练日」（不覆盖你原有课表，永远可一键撤销），修改现有课表仍会先展示预览等你确认。"
                                 },
                                 fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp

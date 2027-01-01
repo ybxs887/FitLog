@@ -305,11 +305,15 @@ data class AppSettings(
     val aiCoachConsentHost: String = "",
     val visionChannel: String = "main", // main (主模型看图，默认——适配支持看图的主模型) | auto (主模型优先，Key不全回退专用) | dedicated (专用视觉模型)
     val coachBubbleEnabled: Boolean = true, // App 内左边缘 AI 私教悬浮小把手（仅应用内显示，不需跨应用悬浮窗权限）
-    // V2.5.0 appended: 公共 API 试用额度模式（经作者服务器网关转发，每设备 ¥0.50）
-    val aiTrialMode: Boolean = false,
+    // V2.5.0 appended: 公共 API 试用额度模式（经作者服务器网关转发，每设备 ¥0.50；V2.7.0 起默认开启）
+    val aiTrialMode: Boolean = true,
     val aiTrialUrl: String = "https://ybxs887.cn/ai-gateway",
     val aiTrialInstallId: String = "",
-    val aiTrialRemainingFen: Double = -1.0
+    val aiTrialRemainingFen: Double = 0.5,
+    // V2.7.0 appended: 用户是否主动关闭过公共试用（避免升级迁移再次自动打开）；公共百度识菜剩余次数
+    val aiTrialExplicitOff: Boolean = false,
+    val aiTrialBaiduRemaining: Int = -1,
+    val aiTrialBaiduLimit: Int = 30
 )
 
 @Serializable

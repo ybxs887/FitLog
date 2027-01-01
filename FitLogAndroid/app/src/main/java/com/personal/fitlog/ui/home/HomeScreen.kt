@@ -627,6 +627,9 @@ fun SmartAiMealDialog(
     slots: List<MealSlot>,
     onDismiss: () -> Unit,
     onOpenAiConfig: () -> Unit = {},
+    ensureTrialInstallId: () -> String = { state.settings.aiTrialInstallId },
+    onTrialRemaining: (Double) -> Unit = {},
+    onBaiduRemaining: (Int) -> Unit = {},
     initialResult: com.personal.fitlog.ai.MealAnalysis? = null,
     onSaved: (name: String, slotId: String, kcal: Double, pro: Double, carb: Double, fat: Double, photoNames: List<String>, aiDetail: MealAiDetail?) -> Unit
 ) {
@@ -736,7 +739,10 @@ Column(modifier = Modifier.fillMaxSize()) {
                             onStatusChange = { b, st, err ->
                                 panelBusy = b; panelStatus = st; panelError = err
                             },
-                            onOpenAiConfig = { onDismiss(); onOpenAiConfig() }
+                            onOpenAiConfig = { onDismiss(); onOpenAiConfig() },
+                            ensureTrialInstallId = ensureTrialInstallId,
+                            onTrialRemaining = onTrialRemaining,
+                            onBaiduRemaining = onBaiduRemaining
                         ) { analysis, photos, engineLabel ->
                             lastResult = analysis
                             lastPhotos = photos

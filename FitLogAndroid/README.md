@@ -18,6 +18,13 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.7.0 最新增量模块速查（公共额度默认开启 + 识菜公共模型 + 训练中心 2.0；`versionCode = 20`）
+- **公共额度默认开启**：`AppSettings.aiTrialMode` 默认 `true`（¥0.50/设备、余额默认 0.5）；旧版无 Key 用户升级自动开启，已配置 Key 用户保持直连；用户主动关闭记录 `aiTrialExplicitOff` 不再被迁移覆盖；启动时静默同步 `/v1/trial/status`。
+- **识菜/营养走公共额度**：服务器网关 `/v1/chat/completions` 支持 OpenAI 多模态图片内容（data:image base64，Nginx 8MB、网关单图 ≤6MB 字符、最多 2 张）；`SmartFoodAnalyzer` 在试用模式下所有识菜/文字分析走公共 `deepseek-flash` 并回传剩余额度；`FoodAiAnalyzerPanel`、AI 私教、设置页全程提示「公共额度」与剩余金额。
+- **公共百度识菜**：网关新增 `/v1/baidu/dish`（服务器共享百度 Key，`BAIDU_TRIAL_MAX_CALLS=30` 次/设备、全站日 500 次）；App 公共试用选择百度识菜且未填自己百度 Key 时优先走该接口，未开通/用完自动降级公共 AI 看图；自己的百度 Key 仍走原直连。
+- **训练中心 2.0**：`TrainScreen` 今日训练重构为深色聚焦大卡（计划名/统计/进度/容量/计时/推荐）+ 计划切换弹窗（阶段、训练日、模板库、导入导出）；动作卡片重排；底部固定完成条；移除 110dp 底部留白与旧进度/结束大卡；空状态三步上手引导。
+- **测试基线**：双 Flavor JVM 单测各 **158 项全过**（新增 `V270FeatureTest` 5 项）；发布 V2.7.0 / code 20。
+
 ## V2.4.3 最新增量模块速查（手表健康数据 + 大型知识库 RAG；版本号从 2.4.2 升至 2.4.3，`versionCode = 14`）
 - **健康/手表**：`HealthConnectHelper` 读取权限扩至 12 类（步数/活动/总消耗/距离/运动/睡眠/心率/静息心率/HRV/血氧/体重/体脂），`HealthDailyCache` 末尾追加对应字段；首页新增今日手表卡片，饮食页对话框展示授权状态/三星健康引导/全部指标；`AiCoachEngine.buildContextSummary` 增加 `todayHealthWatch`。新增 `HealthContextTest` 2 项。
 - **大型知识库 v3 + 离线 RAG**：`knowledge_pack.json` 383 条 / 10 主题（动作库 204、食物热量 44、学院课程 30、肌肉百科 21、原创 84）；`KnowledgeSearch` 升级为 BM25 + 同义词 + 编辑距离模糊 + 问题清洗，新增 `ragAnswer()`；知识包页显示离线 RAG 综合要点卡片；AI 在线注入 Top-5、离线速评引用知识库；服务器签名包 v4（384 条）。

@@ -44,6 +44,9 @@ fun FoodAiAnalyzerPanel(
     refineRequest: Pair<String, Int>? = null,
     onOpenAiConfig: () -> Unit = {},
     onStatusChange: (busy: Boolean, statusText: String, error: String) -> Unit = { _, _, _ -> },
+    ensureTrialInstallId: () -> String = { state.settings.aiTrialInstallId },
+    onTrialRemaining: (Double) -> Unit = {},
+    onBaiduRemaining: (Int) -> Unit = {},
     onResult: (MealAnalysis, List<String>, String) -> Unit
 ) {
     val context = LocalContext.current
@@ -86,6 +89,9 @@ fun FoodAiAnalyzerPanel(
         error = ""
         busy = true
         statusText = when {
+            settings.aiTrialMode && mode == "baidu_plus_llm" && photoNames.isNotEmpty() -> "公共额度：百度菜品识别 + AI 看图复核中..."
+            settings.aiTrialMode && photoNames.isNotEmpty() -> "公共额度 · deepseek-flash 正在看图分析..."
+            settings.aiTrialMode -> "公共额度 · deepseek-flash 正在分析营养..."
             mode == "baidu_plus_llm" && photoNames.isNotEmpty() -> "第1步：百度菜品识别中..."
             mode == "vision_llm" && photoNames.isNotEmpty() -> "视觉模型正在看图..."
             else -> "${settings.aiModel} 正在分析营养..."
@@ -101,6 +107,7 @@ fun FoodAiAnalyzerPanel(
             } else null
 
             val effSettings = settings.copy(foodRecogMode = if (photoNames.isEmpty()) "text_llm" else mode)
+            val trialInstallId = if (effSettings.aiTrialMode) runCatching { ensureTrialInstallId() }.getOrDefault("") else ""
             val sortedSc = state.bodyScans.sortedByDescending { it.date }
             val wKg = sortedSc.firstOrNull { it.weightKg != null }?.weightKg
             val vFat = sortedSc.firstOrNull { it.visceralFat != null }?.visceralFat
@@ -108,15 +115,19 @@ fun FoodAiAnalyzerPanel(
             val proTarget = if (LogicV2.effectiveTrainDay(state, LocalDate.now().toString())) settings.trainDayProteinG else settings.restDayProteinG
 
             if (photoNames.isNotEmpty() && mode == "baidu_plus_llm") {
-                statusText = "百度识别后，${settings.aiModel} 正在生成成分拆解与建议..."
+                statusText = if (settings.aiTrialMode) "公共额度：食材识别后，deepseek-flash 正在生成成分拆解与建议..."
+                else "百度识别后，${settings.aiModel} 正在生成成分拆解与建议..."
             }
 
             analyzer.analyze(
                 effSettings, state.userProfile,
                 wKg, vFat, wWater,
                 proTarget, desc, b64,
+                installId = trialInstallId,
                 promptAddition = promptPlugins.firstOrNull { it.id == effectivePromptId }?.promptAddition ?: "",
-                onStatus = { st -> statusText = st }
+                onStatus = { st -> statusText = st },
+                onTrialRemaining = { rem -> onTrialRemaining(rem) },
+                onBaiduRemaining = { rem -> onBaiduRemaining(rem) }
             ).onSuccess { res ->
                 outcome = res
                 onResult(res.analysis, photoNames, res.engineLabel)
@@ -157,20 +168,53 @@ fun FoodAiAnalyzerPanel(
             ChoiceChipSimple("AI 看图", mode == "vision_llm", { mode = "vision_llm" })
             ChoiceChipSimple("文字描述", mode == "text_llm", { mode = "text_llm" })
         }
-        val modeHint = when (mode) {
-            "baidu_plus_llm" -> "百度标签作参考 + 视觉/主模型亲眼看照片分析（防止把杂粮饭肉蛋盘错认成单一沙拉）"
-            "vision_llm" -> {
-                val vTarget = runCatching { AiUrls.resolveMealVisionTarget(settings).second }.getOrDefault(settings.aiModel)
-                "直接看图模型：$vTarget（看照片估分量；可在 AI 设置切换主模型或专用视觉模型）"
+        // V2.7.0: public quota reminder + per-device remaining (shared by AI coach & meal recognition)
+        if (settings.aiTrialMode) {
+            val trialLeft = settings.aiTrialRemainingFen
+            val trialOut = trialLeft <= 0.0001
+            Surface(
+                color = if (trialOut) FitRed.copy(alpha = 0.08f) else palette.accentSoft,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+            ) {
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            if (trialOut) "公共试用额度已用完" else "正在使用公共额度 · 约剩 ¥${String.format(java.util.Locale.US, "%.2f", trialLeft.coerceAtLeast(0.0))}",
+                            fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = if (trialOut) FitRed else palette.accentSoftText
+                        )
+                        Text(
+                            if (trialOut) "可填写自己的 Key 继续用；也可稍后再试" else "无需填写 Key，与 AI 私教共用 ¥0.50/设备 · deepseek-flash 看图/文字",
+                            fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
+                        )
+                    }
+                    TagPill("公共额度", bg = palette.surface, fg = if (trialOut) FitRed else palette.accentSoftText)
+                }
             }
-            else -> "纯文字描述估算营养，使用你配置的 ${settings.aiModel}（不上传照片）。"
+        }
+        val modeHint = when (mode) {
+            "baidu_plus_llm" -> if (settings.aiTrialMode && (settings.baiduApiKey.isBlank() || settings.baiduSecretKey.isBlank()))
+                "公共试用：优先用服务器公共百度识菜（每设备 30 次，需作者开通），再由 deepseek-flash 看照片复核；未开通/次数用完会自动改为 AI 直接看图"
+            else "百度标签作参考 + 视觉/主模型亲眼看照片分析（防止把杂粮饭肉蛋盘错认成单一沙拉）"
+            "vision_llm" -> {
+                if (settings.aiTrialMode) "公共额度 · deepseek-flash 直接看图（看照片估分量，与 AI 私教共用试用额度）"
+                else {
+                    val vTarget = runCatching { AiUrls.resolveMealVisionTarget(settings).second }.getOrDefault(settings.aiModel)
+                    "直接看图模型：$vTarget（看照片估分量；可在 AI 设置切换主模型或专用视觉模型）"
+                }
+            }
+            else -> if (settings.aiTrialMode) "公共额度 · deepseek-flash 纯文字估算营养（不上传照片，与 AI 私教共用试用额度）"
+            else "纯文字描述估算营养，使用你配置的 ${settings.aiModel}（不上传照片）。"
         }
         Text(modeHint, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
 
         // Inline missing-key helper with one-tap direct open of AI settings dialog
-        val missingKeyMsg: String? = when (mode) {
-            "baidu_plus_llm" -> if (settings.baiduApiKey.isBlank() || settings.baiduSecretKey.isBlank()) "百度识菜 Key 未填写（或自动降级到已配好的看图/文字模型）" else null
-            "vision_llm" -> {
+        val trialExhausted = settings.aiTrialMode && settings.aiTrialRemainingFen <= 0.0001
+        val missingKeyMsg: String? = when {
+            trialExhausted -> "公共试用额度已用完，填写自己的 API Key 可继续识菜"
+            settings.aiTrialMode -> null
+            mode == "baidu_plus_llm" -> if (settings.baiduApiKey.isBlank() || settings.baiduSecretKey.isBlank()) "百度识菜 Key 未填写（或自动降级到已配好的看图/文字模型）" else null
+            mode == "vision_llm" -> {
                 val visionOk = runCatching { AiUrls.resolveMealVisionTarget(settings); true }.getOrDefault(false)
                 if (!visionOk) "视觉模型 Key 未配置" else null
             }
@@ -250,7 +294,11 @@ fun FoodAiAnalyzerPanel(
             Text(if (busy) statusText else "✨ 开始智能识菜与营养分析", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         Spacer(Modifier.height(4.dp))
-        Text("云端 AI 分析会将你提交的照片或文字发送至你配置的模型接口（额度与计费以服务商为准）", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+        Text(
+            if (settings.aiTrialMode) "公共额度试用：照片/文字经作者服务器（ybxs887.cn）转发给 deepseek-flash，不保存对话正文，每设备 ¥0.50（与 AI 私教共用）；不扣自己的 Key。"
+            else "云端 AI 分析会将你提交的照片或文字发送至你配置的模型接口（额度与计费以服务商为准）",
+            fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
+        )
 
         if (error.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
