@@ -147,10 +147,12 @@ fun DietScreen(
     val palette = LocalFitPalette.current
     val repo = app.repo
     val actionSnack = LocalSnackAction.current
+    val context = LocalContext.current
 
     val todayStr = LocalDate.now().toString()
     val hasWorkoutToday = state.history.any { it.date == todayStr }
     val day = state.nutritionDays[todayStr] ?: DayNutrition(todayStr, mode = "auto")
+    val hcCache = state.healthDaily[todayStr]
     val bmr = LogicV2.effectiveBmr(state.bodyScans, state.userProfile)
     val summary = Engine.computeNutrition(day, state.healthDaily[todayStr], bmr, state.settings, hasWorkoutToday)
     val settings = state.settings
@@ -160,6 +162,19 @@ fun DietScreen(
     var showAiMeal by remember { mutableStateOf(false) }
     var showWatchDialog by remember { mutableStateOf(false) }
     var showHealthHub by remember { mutableStateOf(false) }
+    var hcGrantedLabels by remember { mutableStateOf<List<String>>(emptyList()) }
+    var hcMissingLabels by remember { mutableStateOf<List<String>>(emptyList()) }
+    var hcAvailable by remember { mutableStateOf(true) }
+    LaunchedEffect(showHealthHub, healthSyncing) {
+        if (showHealthHub) {
+            hcAvailable = app.healthHelper.isAvailable()
+            if (hcAvailable) {
+                val st = app.healthHelper.permissionStatus()
+                hcGrantedLabels = st.grantedLabels
+                hcMissingLabels = st.missingLabels
+            }
+        }
+    }
     var showPresetLibrary by remember { mutableStateOf(false) }
     var showFirstMealChooser by remember { mutableStateOf(false) }
     var detailMeal by remember { mutableStateOf<MealItem?>(null) }
@@ -632,24 +647,60 @@ fun DietScreen(
             onDismissRequest = { showHealthHub = false },
             title = { Text("手表与每日健康数据", fontSize = 16.sp) },
             text = {
-                Column {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    if (!hcAvailable) {
+                        Text("当前设备未安装/未启用 Health Connect。可先「手动填写」今日活动消耗与步数，或在应用商店更新 Health Connect。", fontSize = 11.5.sp, color = FitRed, lineHeight = 17.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
                     Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                            WatchChipValue(summary.activeKcal?.toInt()?.toString() ?: "--", "活动 kcal")
-                            WatchChipValue(summary.steps?.toString() ?: "--", "步数")
-                            WatchChipValue(summary.sleepHours?.let { "${Engine.formatNum(it, 1)}h" } ?: "--", "睡眠")
+                        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                                WatchChipValue(summary.activeKcal?.toInt()?.toString() ?: "--", "活动 kcal")
+                                WatchChipValue(summary.steps?.toString() ?: "--", "步数")
+                                WatchChipValue(summary.sleepHours?.let { "${Engine.formatNum(it, 1)}h" } ?: "--", "睡眠")
+                                WatchChipValue(hcCache?.heartRateAvg?.let { "$it" } ?: "--", "平均心率")
+                            }
+                            if (hcCache?.heartRateMin != null && hcCache.heartRateMax != null || hcCache?.restingHeartRate != null || hcCache?.hrvRmssd != null || hcCache?.spo2Avg != null) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                                    WatchChipValue(hcCache?.heartRateMin?.let { mn -> hcCache.heartRateMax?.let { mx -> "$mn~$mx" } ?: "$mn" } ?: "--", "心率区间")
+                                    WatchChipValue(hcCache?.restingHeartRate?.toString() ?: "--", "静息心率")
+                                    WatchChipValue(hcCache?.hrvRmssd?.let { "${Engine.formatNum(it, 1)}ms" } ?: "--", "HRV")
+                                    WatchChipValue(hcCache?.spo2Avg?.let { "${Engine.formatNum(it, 1)}%" } ?: "--", "血氧")
+                                }
+                            }
+                            if (hcCache?.totalKcal != null || hcCache?.distanceKm != null || hcCache?.exerciseMin != null || hcCache?.weightKg != null) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                                    WatchChipValue(hcCache?.totalKcal?.toInt()?.toString() ?: "--", "总消耗")
+                                    WatchChipValue(hcCache?.distanceKm?.let { "${Engine.formatNum(it, 2)}km" } ?: "--", "距离")
+                                    WatchChipValue(hcCache?.exerciseMin?.let { "${it}分" } ?: "--", "运动时长")
+                                    WatchChipValue(hcCache?.weightKg?.let { "${Engine.formatNum(it, 1)}kg" } ?: "--", "体重")
+                                }
+                            }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("连接健康服务（Health Connect）或开启本机计步传感器后自动读取活动数据；日常手表同步只小幅上调目标，不会把中午累计不足的目标压低到 BMR 以下。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                    if (hcAvailable) {
+                        Text(
+                            if (hcGrantedLabels.isEmpty()) "尚未授权 Health Connect 读取权限。点下方按钮按需勾选：步数、活动消耗、总消耗、距离、运动记录、心率、静息心率、HRV、血氧、睡眠、体重、体脂。"
+                            else "已授权：" + hcGrantedLabels.joinToString("、") + if (hcMissingLabels.isNotEmpty()) "\n未授权：" + hcMissingLabels.joinToString("、") else "",
+                            fontSize = 11.sp, color = if (hcMissingLabels.isEmpty() && hcGrantedLabels.isNotEmpty()) palette.accentSoftText else palette.onSurfaceVariant, lineHeight = 16.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    Text("⌚ 三星手表 / Galaxy Watch：在 Samsung Health 中开启「与 Health Connect 同步」，再到 Health Connect → 应用权限 → FitLog 勾选上述全部读取项；同步后步数、心率、睡眠、运动等会保存到当日数据并供 AI 分析。若只读到了步数，多半是心率/体重等权限未勾选或三星健康未同步到 Health Connect。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                     Spacer(Modifier.height(8.dp))
-                    TonalButton(onClick = { onRequestHcPermissions() }, modifier = Modifier.fillMaxWidth()) { Text("授权 Health Connect 读取权限", fontSize = 12.sp) }
+                    TonalButton(onClick = { onRequestHcPermissions() }, modifier = Modifier.fillMaxWidth()) { Text(if (hcGrantedLabels.isEmpty()) "授权 Health Connect 读取权限" else "补充 / 重新授权健康权限", fontSize = 12.sp) }
+                    val settingsIntent = remember { app.healthHelper.settingsIntent() }
+                    if (settingsIntent != null) {
+                        Spacer(Modifier.height(6.dp))
+                        TonalButton(onClick = { runCatching { context.startActivity(settingsIntent) } }, modifier = Modifier.fillMaxWidth()) { Text("打开 Health Connect 设置", fontSize = 12.sp) }
+                    }
                     Spacer(Modifier.height(6.dp))
-                    TonalButton(onClick = { showHealthHub = false; showWatchDialog = true }, modifier = Modifier.fillMaxWidth()) { Text("手动填写今日活动消耗/步数", fontSize = 12.sp) }
+                    TonalButton(onClick = { showHealthHub = false; showWatchDialog = true }, modifier = Modifier.fillMaxWidth()) { Text("手动填写今日活动消耗/步数/睡眠", fontSize = 12.sp) }
                 }
             },
             confirmButton = {
-                PrimaryButton(onClick = onSyncHealth, enabled = !healthSyncing, shape = RoundedCornerShape(12.dp)) { Text(if (healthSyncing) "同步中..." else "立即同步") }
+                PrimaryButton(onClick = onSyncHealth, enabled = !healthSyncing, shape = RoundedCornerShape(12.dp)) { Text(if (healthSyncing) "同步中..." else "立即同步", fontSize = 13.sp) }
             },
             dismissButton = { TextButton(onClick = { showHealthHub = false }) { Text("关闭") } }
         )

@@ -248,6 +248,46 @@ fun HomeScreen(
             }
         }
 
+        // 3.5 今日手表 / Health Connect 数据（步数、活动、睡眠、心率等保存到当日数据并供 AI 分析）
+        item(key = "watch_today_card") {
+            val hc = state.healthDaily[today.toString()]
+            val dn = state.nutritionDays[today.toString()]
+            val stepsVal = dn?.manualSteps ?: hc?.steps ?: dn?.sensorSteps
+            val actVal = dn?.manualActiveKcal ?: hc?.activeKcal
+            val sleepVal = dn?.manualSleepHours ?: hc?.sleepHours
+            SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("⌚ 今日手表 / 健康数据", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                        Text(
+                            if (healthSyncing) "同步中…" else "同步",
+                            fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !healthSyncing) { onSyncHealth() }.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                        HomeWatchMetric("步数", stepsVal?.toString() ?: "--")
+                        HomeWatchMetric("活动 kcal", actVal?.toInt()?.toString() ?: "--")
+                        HomeWatchMetric("睡眠", sleepVal?.let { "${Engine.formatNum(it, 1)}h" } ?: "--")
+                        HomeWatchMetric("平均心率", hc?.heartRateAvg?.let { "$it" } ?: "--")
+                    }
+                    val extraLine = buildList {
+                        hc?.restingHeartRate?.let { add("静息 $it bpm") }
+                        hc?.hrvRmssd?.let { add("HRV ${Engine.formatNum(it, 1)}ms") }
+                        hc?.spo2Avg?.let { add("血氧 ${Engine.formatNum(it, 1)}%") }
+                        hc?.exerciseMin?.let { add("运动 ${it} 分钟") }
+                        hc?.distanceKm?.let { add("距离 ${Engine.formatNum(it, 2)}km") }
+                    }.joinToString(" · ")
+                    if (extraLine.isNotBlank()) {
+                        Text(extraLine, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                    } else if (hc == null && stepsVal == null) {
+                        Text("点「同步」读取 Samsung Health / Health Connect 的步数、心率、睡眠等；也可到饮食 → 手表/同步 查看权限与手动填写", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
+        }
+
         // 4. Two quick overview cards: Diet & Body (tap to open dedicated pages)
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -895,4 +935,13 @@ fun AiMealDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !loading) { Text("取消") } }
     )
+}
+
+@Composable
+private fun HomeWatchMetric(label: String, value: String) {
+    val palette = LocalFitPalette.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1)
+        Text(label, fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1)
+    }
 }

@@ -436,6 +436,30 @@ object AiCoachEngine {
         root.put("targetKcal", state.settings.trainDayTargetKcal)
         root.put("targetProteinG", state.settings.trainDayProteinG)
 
+        // 5.5) Today's watch / Health Connect data (stored in healthDaily cache; also manual overrides) for AI analysis
+        val todayStr = today.toString()
+        val hc = state.healthDaily[todayStr]
+        val dn = state.nutritionDays[todayStr]
+        if (hc != null || dn != null) {
+            val h = JSONObject()
+            (dn?.manualSteps ?: hc?.steps ?: dn?.sensorSteps)?.let { h.put("steps", it) }
+            (dn?.manualActiveKcal ?: hc?.activeKcal)?.let { h.put("activeKcal", it.toInt()) }
+            (dn?.manualSleepHours ?: hc?.sleepHours)?.let { h.put("sleepHours", it) }
+            hc?.totalKcal?.let { h.put("totalKcal", it.toInt()) }
+            hc?.distanceKm?.let { h.put("distanceKm", it) }
+            hc?.exerciseMin?.let { h.put("exerciseMin", it) }
+            hc?.heartRateAvg?.let { h.put("heartRateAvg", it) }
+            hc?.heartRateMin?.let { h.put("heartRateMin", it) }
+            hc?.heartRateMax?.let { h.put("heartRateMax", it) }
+            hc?.restingHeartRate?.let { h.put("restingHeartRate", it) }
+            hc?.hrvRmssd?.let { h.put("hrvRmssdMs", it) }
+            hc?.spo2Avg?.let { h.put("spo2Avg", it) }
+            hc?.weightKg?.let { h.put("weightKg", it) }
+            hc?.bodyFatPct?.let { h.put("bodyFatPct", it) }
+            if (hc != null) h.put("source", hc.source)
+            if (h.length() > 0) root.put("todayHealthWatch", h)
+        }
+
         // 6) Existing plans summary
         val plansArr = JSONArray()
         state.plans.take(12).forEach { pl ->

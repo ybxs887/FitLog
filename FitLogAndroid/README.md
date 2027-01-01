@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.4.2 · versionCode 13）
+# FitLog Android 工程说明（V2.4.3 · versionCode 14）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,7 +18,13 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
-## V2.4.2 最新增量模块速查（组次全量展示 + 知识库 v2；版本号从 2.4.1 升至 2.4.2，`versionCode = 13`）
+## V2.4.3 最新增量模块速查（手表健康数据 + 大型知识库 RAG；版本号从 2.4.2 升至 2.4.3，`versionCode = 14`）
+- **健康/手表**：`HealthConnectHelper` 读取权限扩至 12 类（步数/活动/总消耗/距离/运动/睡眠/心率/静息心率/HRV/血氧/体重/体脂），`HealthDailyCache` 末尾追加对应字段；首页新增今日手表卡片，饮食页对话框展示授权状态/三星健康引导/全部指标；`AiCoachEngine.buildContextSummary` 增加 `todayHealthWatch`。新增 `HealthContextTest` 2 项。
+- **大型知识库 v3 + 离线 RAG**：`knowledge_pack.json` 383 条 / 10 主题（动作库 204、食物热量 44、学院课程 30、肌肉百科 21、原创 84）；`KnowledgeSearch` 升级为 BM25 + 同义词 + 编辑距离模糊 + 问题清洗，新增 `ragAnswer()`；知识包页显示离线 RAG 综合要点卡片；AI 在线注入 Top-5、离线速评引用知识库；服务器签名包 v4（384 条）。
+- **海报与规划**：修复海报早餐/其他餐次误标与插件主题不生效；新增 `docs/WEAR_OS_COMPANION_PLAN.md`（三星 Wear OS 伴生 App 规划）；两轮子代理评审意见纳入后续待办。
+- **测试基线**：双 Flavor JVM 单测各 **153 项全过**；`assembleOwnerRelease/FriendRelease`（14 / 2.4.3）成功；模拟器走查产物见 `../verification/ui_audit_v243/`。
+
+## V2.4.2 增量模块速查（组次全量展示 + 知识库 v2；版本号从 2.4.1 升至 2.4.2，`versionCode = 13`）
 - **组次展示修复**：`RecordExerciseCard` 组次 chips 改为 `FlowRow` 自动换行展示全部组型（不再 `take(2)` + 「+N 组型」），「每组明细」保持单行并在需要时换行，不裁切不竖排。
 - **知识库 v2**：`assets/knowledge_pack.json` 扩至 84 条 / v2（6 主题）；新增 `KnowledgeManifest` / `KnowledgeTrust`（ECDSA P-256 签名校验，公钥内置 APK）与 `KnowledgePackRepo.checkForUpdate()`（拉取 `https://ybxs887.cn/fitlog/knowledge/manifest.json`，校验签名/SHA-256/大小/版本，写入私有目录并优先加载，离线回退内置包）；`KnowledgePackTab` 新增「检查更新」、卡片「👍 有用 / ✎ 纠错（本机 SharedPreferences）/ 问私教 ›」；`AiCoachScreen.startRemoteJob` 端上检索 Top-3 注入上下文。服务器知识包 v3（85 条）已托管在服务器 `/var/www/html/fitlog/knowledge/`。
 - **测试基线**：双 Flavor JVM 单测各 **150 项全过**；`assembleOwnerRelease/FriendRelease`（13 / 2.4.2）成功；模拟器走查产物见 `../verification/ui_audit_v242/`。
@@ -84,7 +90,7 @@ $env:GRADLE_USER_HOME = "D:\gradle-cache"
 .\gradlew.bat :app:testOwnerDebugUnitTest :app:testFriendDebugUnitTest :app:assembleOwnerRelease :app:assembleFriendRelease --offline --no-daemon
 # 正式包测试通过后，在工作区根目录运行通用发版脚本（自动读取版本号、校验 badging/证书/无调试泄漏并回填使用说明 SHA-256）：
 python -X utf8 FitLogAndroid\scripts\package_release.py
-# 当前测试基线（V2.4.2 / versionCode 13）：双 Flavor JVM 单测各 150 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
+# 当前测试基线（V2.4.3 / versionCode 14）：双 Flavor JVM 单测各 153 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
 ```
 
 ## 双版本

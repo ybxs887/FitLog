@@ -54,7 +54,7 @@ fun CheckInComposerDialog(
 
     fun cleanSlotName(sid: String): String {
         val lbl = state.settings.mealSlots.firstOrNull { it.id == sid }?.label
-            ?: when (sid) { "lunch" -> "午餐"; "pre_workout" -> "练前加餐"; "dinner" -> "晚餐"; else -> "加餐" }
+            ?: when (sid) { "breakfast" -> "早餐"; "lunch" -> "午餐"; "pre_workout" -> "练前加餐"; "dinner" -> "晚餐"; "other" -> "其他/加餐"; else -> "加餐" }
         return lbl.replace(Regex("^\\d{2}:\\d{2}\\s*"), "").substringBefore("（").substringBefore(" /").trim()
     }
 

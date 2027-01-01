@@ -247,7 +247,14 @@ object PosterRenderer {
                 "meal" -> {
                     drawPillStat(c, r1, "本餐热量", item.kcal?.let { "$it" } ?: "—", theme.accentSoft, theme.accentSoftText, theme.subText)
                     drawPillStat(c, r2, "蛋白质", item.proteinG?.let { "${it}g" } ?: "—", theme.pillBg, theme.primaryText, theme.subText)
-                    val slotTxt = when (item.slotId) { "lunch" -> "午餐"; "pre_workout" -> "练前加餐"; "dinner" -> "晚餐"; else -> "加餐记录" }
+                    val slotTxt = when (item.slotId) {
+                        "breakfast" -> "早餐"
+                        "lunch" -> "午餐"
+                        "pre_workout" -> "练前加餐"
+                        "dinner" -> "晚餐"
+                        "other" -> "其他/加餐"
+                        else -> "加餐记录"
+                    }
                     drawPillStat(c, r3, "所属餐次", slotTxt, theme.pillBg, theme.primaryText, theme.subText)
                 }
                 "workout" -> {

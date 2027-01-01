@@ -171,7 +171,14 @@ fun AiCoachScreen(
     fun duplicateSuffix(res: AutoAddUiResult): String = if (res.skipped > 0) "（跳过 ${res.skipped} 套完全重复）" else ""
 
     fun runOfflineAdvice(question: String) {
-        val off = AiCoachEngine.offlineProposal(repo.state.value, lib, question)
+        runCatching { KnowledgePackRepo.ensureLoaded(context) }
+        val offBase = AiCoachEngine.offlineProposal(repo.state.value, lib, question)
+        val rag = if (question.isNotBlank() && offBase.changes.isEmpty()) KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, question, limit = 5) } else null
+        val off = if (rag != null && rag.hits.isNotEmpty()) {
+            val withKb = offBase.copy(analysis = offBase.analysis + "\n\n【离线知识库 RAG 检索（本地模糊匹配）】\n" + rag.summaryLines.joinToString("\n") { "• $it" })
+            val tips = listOf("知识库参考：" + rag.hits.take(2).joinToString("、") { it.entry.title }) + offBase.nutritionTips
+            withKb.copy(nutritionTips = tips.distinct().take(4))
+        } else offBase
         val res = autoInsertAddPlans(off.changes)
         val displayProposal = if (res.skipped > 0) off.copy(
             summary = if (res.ids.isEmpty()) "这些课表已在「训练日」里（与已有课表完全一致，未重复添加）"
@@ -216,10 +223,14 @@ fun AiCoachScreen(
                 val prep = withContext(Dispatchers.Default) {
                     val ctx = AiCoachEngine.buildContextSummary(repo.state.value, MuscleCatalogRepo.catalog)
                     val libBase = AiCoachEngine.buildExerciseCatalogPrompt(lib)
-                    // V2.4.2: 端上知识包检索 Top-3 注入上下文（仅公共科普，不上传用户数据）
-                    val kpHits = KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.search(pk, question, limit = 3) } ?: emptyList()
-                    val kpBlock = if (kpHits.isEmpty()) "" else "\n\n【FitLog 离线知识包检索结果（公共科普，仅供参考，不替代医生诊断；如与用户数据冲突以用户数据为准）】\n" +
-                        kpHits.mapIndexed { i, h -> "${i + 1}. [${h.entry.topic}] ${h.entry.title}：${h.entry.summary} ${h.entry.content.take(160)}" }.joinToString("\n")
+                    // V2.4.3: 端上离线 RAG 检索 Top-5（模糊/同义词/问题清洗）注入上下文（仅公共知识库，不上传用户私有数据）
+                    val kpRag = KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, question, limit = 5) }
+                    val kpHits = kpRag?.hits ?: emptyList()
+                    val kpBlock = if (kpHits.isEmpty()) "" else "\n\n【FitLog 离线知识库 RAG 检索结果（公共科普，仅供参考，不替代医生诊断；如与用户数据冲突以用户数据为准）】\n" +
+                        kpHits.mapIndexed { i, h ->
+                            val e = h.entry
+                            "${i + 1}. [${e.topic}] ${e.title}：${e.summary} ${e.content.replace(Regex("\\s+"), " ").take(180)}"
+                        }.joinToString("\n")
                     val libPrompt = libBase + kpBlock
                     val sys = AiCoachEngine.buildSystemPrompt(skillText)
                     val historyBlock = if (recentCtx.isNotBlank()) "\n\n【我们最近几轮对话摘要（仅供衔接上下文，课表调整以本次新请求为准）】\n$recentCtx" else ""
@@ -841,9 +852,13 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
     val usefulIds = remember(fbRev) { prefs.getStringSet("useful", emptySet())?.toSet() ?: emptySet() }
     var noteFor by remember { mutableStateOf<KnowledgeEntry?>(null) }
     val topics = remember(pack) { pack?.let { KnowledgeSearch.topics(it) } ?: emptyList() }
-    val results = remember(pack, query, topic) {
+    val rag = remember(pack, query, topic) {
+        val p = pack ?: return@remember null
+        if (query.isBlank()) null else KnowledgeSearch.ragAnswer(p, query, topic, limit = 12)
+    }
+    val results = remember(pack, query, topic, rag) {
         val p = pack ?: return@remember emptyList()
-        if (query.isBlank()) KnowledgeSearch.browse(p, topic, 12) else KnowledgeSearch.search(p, query, topic, 12)
+        if (query.isBlank()) KnowledgeSearch.browse(p, topic, 12) else rag?.hits ?: emptyList()
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -858,7 +873,7 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("拉伸放松 · 动作要领 · 营养 · 补剂 · 伤病预防 · 训练原则，随包离线可搜，不联网也不读取你的私有数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.weight(1f))
+                    Text("内置 383 条专业内容（动作库 / 拉伸 / 肌肉百科 / 营养食物 / 学院课程 / 补剂 / 伤病 / 原则），支持服务器签名更新与离线 RAG 模糊检索，不读取你的私有数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.weight(1f))
                     TextButton(
                         onClick = {
                             checking = true
@@ -879,7 +894,7 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
                         // 输入搜索词时自动回到「全部」主题，避免带着旧主题筛出 0 条造成困惑
                         if (it.isNotBlank()) topic = "ALL"
                     },
-                    placeholder = { Text("搜：小臂拉伸 / 肌酸 / 卧推 / 圆肩…", fontSize = 12.5.sp) },
+                    placeholder = { Text("搜：小臂拉伸 / 肌酸 / 卧推 / 鸡胸肉热量…", fontSize = 12.5.sp) },
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = palette.onSurfaceVariant, modifier = Modifier.size(18.dp)) },
                     shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()
@@ -905,12 +920,31 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
             item(key = "kp_count") {
                 Text(
                     when {
-                        query.isNotBlank() -> "找到 ${results.size} 条相关结果"
+                        query.isNotBlank() -> "找到 ${results.size} 条相关结果 · 已按相关度排序"
                         topic != "ALL" -> "「$topic」共 ${results.size} 条"
                         else -> "共 ${pack.entries.size} 条 · 当前显示 ${results.size} 条（可按主题筛选或直接搜索）"
                     },
                     fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 2.dp)
                 )
+            }
+            if (rag != null && rag.summaryLines.isNotEmpty()) {
+                item(key = "kp_rag_answer") {
+                    Surface(color = palette.accentSoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                TagPill("离线 RAG", bg = palette.surface, fg = palette.accentSoftText)
+                                Text("综合要点（引用 ${rag.summaryLines.size} 条知识）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                            }
+                            rag.summaryLines.forEach { line ->
+                                Text("• $line", fontSize = 11.5.sp, color = palette.onSurface, lineHeight = 17.sp)
+                            }
+                            if (rag.matchedTerms.isNotEmpty()) {
+                                Text("匹配词：${rag.matchedTerms.joinToString(" · ")}", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            Text("离线本地检索综合，仅供科普参考；可继续看下方来源条目或点「问私教」", fontSize = 10.sp, color = palette.onSurfaceVariant)
+                        }
+                    }
+                }
             }
             items(results.size, key = { i -> "kp_${results[i].entry.id}" }) { i ->
                 val hit = results[i]

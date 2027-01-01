@@ -248,7 +248,15 @@ class MainActivity : ComponentActivity() {
                         app.healthHelper.readDailySummary(LocalDate.now().toString())
                             .onSuccess { cache ->
                                 repo.updateHealthCache(cache)
-                                toast("已同步：活动消耗 ${cache.activeKcal?.toInt() ?: 0}kcal · ${cache.steps ?: 0} 步 · 睡眠 ${cache.sleepHours?.let { "${it}h" } ?: "未记录"}")
+                                val extras = buildList {
+                                    cache.heartRateAvg?.let { add("心率 ${it}bpm") }
+                                    cache.restingHeartRate?.let { add("静息 $it") }
+                                    cache.hrvRmssd?.let { add("HRV ${it}ms") }
+                                    cache.spo2Avg?.let { add("血氧 ${it}%") }
+                                    cache.distanceKm?.let { add("距离 ${it}km") }
+                                    cache.exerciseMin?.let { add("运动 $it 分钟") }
+                                }.joinToString(" · ")
+                                toast("已同步：活动 ${cache.activeKcal?.toInt() ?: 0}kcal · ${cache.steps ?: 0} 步 · 睡眠 ${cache.sleepHours?.let { "${it}h" } ?: "未记录"}" + if (extras.isNotBlank()) " · $extras" else "")
                             }
                             .onFailure { e -> toast("读取失败：${e.message}") }
                         healthSyncing = false

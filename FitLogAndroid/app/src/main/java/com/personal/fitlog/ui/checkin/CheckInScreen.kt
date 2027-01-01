@@ -110,6 +110,11 @@ fun CheckInScreen(
         return list.indexOfFirst { it.id == posterThemeId }.coerceAtLeast(0)
     }
 
+    fun themeNow(): PosterRenderer.PosterTheme {
+        val list = PosterRenderer.themesFor(repo.state.value.installedPlugins)
+        return list.getOrElse(themeIndexNow()) { PosterRenderer.THEMES[0] }
+    }
+
     fun generatePosterFor(item: CheckInItem) {
         posterJob?.cancel()
         posterTitle = "打卡海报 · 一键发微信给教练"
@@ -120,7 +125,7 @@ fun CheckInScreen(
         posterJob = scope.launch {
             try {
                 val bmp = runCatching {
-                    withContext(Dispatchers.IO) { PosterRenderer.renderCheckInPoster(context, item, themeIndexNow()) }
+                    withContext(Dispatchers.IO) { PosterRenderer.renderCheckInPoster(context, item, themeNow()) }
                 }.getOrNull()
                 if (bmp != null) {
                     posterBitmap = bmp
@@ -149,7 +154,7 @@ fun CheckInScreen(
         posterJob = scope.launch {
             try {
                 val bmp = runCatching {
-                    withContext(Dispatchers.IO) { PosterRenderer.renderWeeklyCoachPoster(context, repo.state.value, weekStart, themeIndexNow()) }
+                    withContext(Dispatchers.IO) { PosterRenderer.renderWeeklyCoachPoster(context, repo.state.value, weekStart, themeNow()) }
                 }.getOrNull()
                 if (bmp != null) {
                     posterBitmap = bmp

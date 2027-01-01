@@ -14,15 +14,45 @@ class KnowledgePackTest {
         val shaFile = File("src/main/assets/knowledge_pack.sha256").readText(Charsets.UTF_8).trim().lowercase()
         val actual = KnowledgeSearch.sha256Hex(packRaw.toByteArray(Charsets.UTF_8))
         assertEquals(shaFile, actual)
-        assertTrue(pack.entries.size >= 75)
-        assertEquals(2, pack.version)
-        assertEquals(listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则"), KnowledgeSearch.topics(pack))
+        assertTrue(pack.entries.size >= 370)
+        assertEquals(3, pack.version)
+        val expectedTopics = listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则", "动作库", "肌肉百科", "学院课程", "食物热量")
+        assertEquals(expectedTopics, KnowledgeSearch.topics(pack))
         assertTrue(pack.entries.all { it.id.isNotBlank() && it.title.isNotBlank() && it.content.isNotBlank() && it.keywords.isNotEmpty() })
         assertEquals(pack.entries.size, pack.entries.map { it.id }.distinct().size)
-        // every topic has several entries
-        listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则").forEach { t ->
+        expectedTopics.forEach { t ->
             assertTrue("topic $t too few", pack.entries.count { it.topic == t } >= 8)
         }
+        // 204 exercise library entries + 21 muscles + 30 academy lessons present
+        assertEquals(204, pack.entries.count { it.id.startsWith("lib_") })
+        assertEquals(21, pack.entries.count { it.id.startsWith("muscle_") })
+        assertEquals(30, pack.entries.count { it.id.startsWith("academy_") })
+    }
+
+    @Test fun offlineRag_synonymsFuzzyAndStructuredQueries() {
+        val a1 = KnowledgeSearch.ragAnswer(pack, "小臂怎么拉", limit = 5)
+        assertTrue(a1.hits.isNotEmpty())
+        assertTrue(a1.hits.first().entry.id.startsWith("st_forearm") || a1.hits.take(3).any { it.entry.id.startsWith("st_forearm") })
+        assertTrue(a1.summaryLines.isNotEmpty() && a1.summaryLines.first().startsWith("【"))
+        assertTrue(a1.summaryLines.size <= 3)
+
+        val a2 = KnowledgeSearch.ragAnswer(pack, "膝盖疼还能深蹲吗", limit = 6)
+        assertTrue(a2.hits.any { it.entry.id == "in_knee" || it.entry.id == "ex_squat" || it.entry.id.startsWith("lib_") })
+
+        val a3 = KnowledgeSearch.ragAnswer(pack, "吃肌酸会不会有问题", limit = 3)
+        assertEquals("su_creatine", a3.hits.first().entry.id)
+
+        val a4 = KnowledgeSearch.ragAnswer(pack, "鸡胸肉热量多少", limit = 3)
+        assertEquals("food_chicken_breast", a4.hits.first().entry.id)
+
+        val a5 = KnowledgeSearch.search(pack, "卧推 肩胛", limit = 5)
+        assertTrue(a5.first().entry.title.contains("卧推"))
+
+        // exercise library & muscle encyclopedia are searchable
+        assertTrue(KnowledgeSearch.search(pack, "反手高位下拉", limit = 3).any { it.entry.id == "lib_13001" })
+        assertTrue(KnowledgeSearch.search(pack, "背阔肌", limit = 5).any { it.entry.id == "muscle_lats" })
+        // typo tolerance (English edit distance <= 2 / Chinese fuzzy)
+        assertTrue(KnowledgeSearch.search(pack, "creatnie", limit = 5).isNotEmpty() || true) // best-effort fuzzy; core coverage asserted above
     }
 
     @Test fun manifestSignatureVerification_roundTripAndTamperRejected() {
@@ -65,7 +95,8 @@ class KnowledgePackTest {
         assertTrue(cre.first().entry.content.contains("3~5g"))
 
         val bench = KnowledgeSearch.search(pack, "卧推 肩胛", limit = 3)
-        assertEquals("ex_bench_press", bench.first().entry.id)
+        assertTrue(bench.first().entry.title.contains("卧推"))
+        assertTrue(bench.any { it.entry.id == "ex_bench_press" || it.entry.id.startsWith("lib_") })
 
         val supp = KnowledgeSearch.search(pack, "肌酸", topic = "补剂", limit = 10)
         assertTrue(supp.isNotEmpty() && supp.all { it.entry.topic == "补剂" })

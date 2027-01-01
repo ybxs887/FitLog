@@ -5,10 +5,16 @@ import android.content.Intent
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BodyFatRecord
+import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -21,12 +27,27 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.round
 
+/**
+ * V2.4.3 健康/手表数据读取（经 Health Connect，兼容三星健康、Galaxy Watch、Garmin、小米等）：
+ * 读：活动消耗/总消耗/步数/距离/睡眠/心率(均/最低/最高)/静息心率/HRV/血氧/体重/体脂/运动时长；
+ * 写：完成的训练（ExerciseSessionRecord）。
+ * 所有权限均按“用户逐项授权”处理：未授予的项返回空值，不影响已授权项。
+ */
 class HealthConnectHelper(private val context: Context) {
 
     val readPermissions: Set<String> = setOf(
         HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
+        HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
         HealthPermission.getReadPermission(StepsRecord::class),
-        HealthPermission.getReadPermission(SleepSessionRecord::class)
+        HealthPermission.getReadPermission(DistanceRecord::class),
+        HealthPermission.getReadPermission(SleepSessionRecord::class),
+        HealthPermission.getReadPermission(HeartRateRecord::class),
+        HealthPermission.getReadPermission(RestingHeartRateRecord::class),
+        HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
+        HealthPermission.getReadPermission(OxygenSaturationRecord::class),
+        HealthPermission.getReadPermission(WeightRecord::class),
+        HealthPermission.getReadPermission(BodyFatRecord::class),
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class)
     )
 
     val writePermissions: Set<String> = setOf(
@@ -35,8 +56,7 @@ class HealthConnectHelper(private val context: Context) {
 
     private val heartRatePermission: String = HealthPermission.getReadPermission(HeartRateRecord::class)
 
-    // HR included in optional grant request set (readPermissions itself unchanged so partial grants still read steps/calories)
-    val allPermissions: Set<String> = readPermissions + writePermissions + setOf(heartRatePermission)
+    val allPermissions: Set<String> = readPermissions + writePermissions
 
     fun sdkStatus(): Int = HealthConnectClient.getSdkStatus(context)
 
@@ -57,12 +77,40 @@ class HealthConnectHelper(private val context: Context) {
         } catch (_: Exception) { null }
     }
 
-    /** Reads today's active calories & steps and last night's sleep duration. */
+    data class PermissionStatus(
+        val grantedLabels: List<String>,
+        val missingLabels: List<String>
+    )
+
+    /** Human-readable permission overview for the 手表与健康数据 dialog. */
+    suspend fun permissionStatus(): PermissionStatus {
+        val granted = grantedPermissions()
+        val labels = listOf(
+            HealthPermission.getReadPermission(StepsRecord::class) to "步数",
+            HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class) to "活动消耗",
+            HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class) to "总消耗",
+            HealthPermission.getReadPermission(DistanceRecord::class) to "距离",
+            HealthPermission.getReadPermission(ExerciseSessionRecord::class) to "运动记录",
+            HealthPermission.getReadPermission(HeartRateRecord::class) to "心率",
+            HealthPermission.getReadPermission(RestingHeartRateRecord::class) to "静息心率",
+            HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class) to "HRV",
+            HealthPermission.getReadPermission(OxygenSaturationRecord::class) to "血氧",
+            HealthPermission.getReadPermission(SleepSessionRecord::class) to "睡眠",
+            HealthPermission.getReadPermission(WeightRecord::class) to "体重",
+            HealthPermission.getReadPermission(BodyFatRecord::class) to "体脂",
+            HealthPermission.getWritePermission(ExerciseSessionRecord::class) to "写入训练记录"
+        )
+        val ok = labels.filter { granted.contains(it.first) }.map { it.second }
+        val miss = labels.filter { !granted.contains(it.first) }.map { it.second }
+        return PermissionStatus(ok, miss)
+    }
+
+    /** Reads today's comprehensive health/watch metrics. Unauthorized types are skipped safely. */
     suspend fun readDailySummary(dateStr: String): Result<HealthDailyCache> {
         val c = clientOrNull() ?: return Result.failure(IllegalStateException("当前设备未安装或未启用 Health Connect"))
         val granted = grantedPermissions()
         if (granted.none { it in readPermissions }) {
-            return Result.failure(SecurityException("尚未授予健康读取权限（活动消耗、步数、睡眠任意一项即可读取对应数据）"))
+            return Result.failure(SecurityException("尚未授予健康读取权限（步数、心率、睡眠等任意一项即可读取对应数据）"))
         }
         return runCatching {
             val date = LocalDate.parse(dateStr)
@@ -70,29 +118,37 @@ class HealthConnectHelper(private val context: Context) {
             val start = date.atStartOfDay(zone).toInstant()
             val end = minOf(date.plusDays(1).atStartOfDay(zone).toInstant(), Instant.now())
             val range = TimeRangeFilter.between(start, end)
+            val now = Instant.now()
 
             var activeKcal: Double? = null
-            if (granted.contains(HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class))) {
-                runCatching {
-                    val res = c.aggregate(
-                        AggregateRequest(
-                            metrics = setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL),
-                            timeRangeFilter = range
-                        )
-                    )
-                    activeKcal = res[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
-                }
+            if (granted.contains(HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class))) runCatching {
+                val res = c.aggregate(AggregateRequest(metrics = setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL), timeRangeFilter = range))
+                activeKcal = res[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+            }
+
+            var totalKcal: Double? = null
+            if (granted.contains(HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class))) runCatching {
+                val res = c.aggregate(AggregateRequest(metrics = setOf(TotalCaloriesBurnedRecord.ENERGY_TOTAL), timeRangeFilter = range))
+                totalKcal = res[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories
             }
 
             var steps: Long? = null
             if (granted.contains(HealthPermission.getReadPermission(StepsRecord::class))) runCatching {
-                val res = c.aggregate(
-                    AggregateRequest(
-                        metrics = setOf(StepsRecord.COUNT_TOTAL),
-                        timeRangeFilter = range
-                    )
-                )
+                val res = c.aggregate(AggregateRequest(metrics = setOf(StepsRecord.COUNT_TOTAL), timeRangeFilter = range))
                 steps = res[StepsRecord.COUNT_TOTAL]
+            }
+
+            var distanceKm: Double? = null
+            if (granted.contains(HealthPermission.getReadPermission(DistanceRecord::class))) runCatching {
+                val res = c.aggregate(AggregateRequest(metrics = setOf(DistanceRecord.DISTANCE_TOTAL), timeRangeFilter = range))
+                distanceKm = res[DistanceRecord.DISTANCE_TOTAL]?.inKilometers
+            }
+
+            var exerciseMin: Int? = null
+            if (granted.contains(HealthPermission.getReadPermission(ExerciseSessionRecord::class))) runCatching {
+                val res = c.aggregate(AggregateRequest(metrics = setOf(ExerciseSessionRecord.EXERCISE_DURATION_TOTAL), timeRangeFilter = range))
+                val dur = res[ExerciseSessionRecord.EXERCISE_DURATION_TOTAL]
+                if (dur != null && dur.toMinutes() > 0) exerciseMin = dur.toMinutes().toInt()
             }
 
             var sleepHours: Double? = null
@@ -104,20 +160,11 @@ class HealthConnectHelper(private val context: Context) {
                     var pageToken: String? = null
                     var totalSec = 0L
                     do {
-                        val resp = c.readRecords(
-                            ReadRecordsRequest(
-                                recordType = SleepSessionRecord::class,
-                                timeRangeFilter = sRange,
-                                pageSize = 500,
-                                pageToken = pageToken
-                            )
-                        )
+                        val resp = c.readRecords(ReadRecordsRequest(recordType = SleepSessionRecord::class, timeRangeFilter = sRange, pageSize = 500, pageToken = pageToken))
                         for (r in resp.records) {
-                            val d = Duration.between(r.startTime, r.endTime)
-                            // Clamp overlap into window so we never double count outside window
                             val s = if (r.startTime.isAfter(sStart)) r.startTime else sStart
                             val e = if (r.endTime.isBefore(sEnd)) r.endTime else sEnd
-                            if (e.isAfter(s)) totalSec += Duration.between(s, e).seconds else totalSec += d.seconds.coerceAtLeast(0)
+                            if (e.isAfter(s)) totalSec += Duration.between(s, e).seconds
                         }
                         pageToken = resp.pageToken
                     } while (!pageToken.isNullOrBlank())
@@ -125,17 +172,54 @@ class HealthConnectHelper(private val context: Context) {
                 }
             }
 
+            // 心率：当天所有样本的平均 / 最低 / 最高
+            var hrAvg: Int? = null; var hrMin: Int? = null; var hrMax: Int? = null
+            if (granted.contains(heartRatePermission)) runCatching {
+                var pageToken: String? = null
+                var sum = 0.0; var cnt = 0; var mn = 999; var mx = 0; var pages = 0
+                do {
+                    val resp = c.readRecords(ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = range, pageSize = 500, pageToken = pageToken))
+                    for (rec in resp.records) for (s in rec.samples) {
+                        val bpm = s.beatsPerMinute
+                        if (bpm in 25..240) { sum += bpm; cnt++; if (bpm < mn) mn = bpm.toInt(); if (bpm > mx) mx = bpm.toInt() }
+                    }
+                    pageToken = resp.pageToken; pages++
+                } while (!pageToken.isNullOrBlank() && pages < 12)
+                if (cnt > 0) { hrAvg = (sum / cnt).toInt(); hrMin = mn; hrMax = mx }
+            }
+
+            var restingHr: Int? = null
+            if (granted.contains(HealthPermission.getReadPermission(RestingHeartRateRecord::class))) runCatching {
+                val resp = c.readRecords(ReadRecordsRequest(recordType = RestingHeartRateRecord::class, timeRangeFilter = TimeRangeFilter.between(date.minusDays(1).atStartOfDay(zone).toInstant(), now), pageSize = 5, ascendingOrder = false))
+                val v = resp.records.firstOrNull()?.beatsPerMinute
+                if (v != null && v in 25..220) restingHr = v.toInt()
+            }
+
+            var hrv: Double? = null
+            if (granted.contains(HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class))) runCatching {
+                val resp = c.readRecords(ReadRecordsRequest(recordType = HeartRateVariabilityRmssdRecord::class, timeRangeFilter = TimeRangeFilter.between(date.minusDays(1).atStartOfDay(zone).toInstant(), now), pageSize = 5, ascendingOrder = false))
+                val v = resp.records.firstOrNull()?.heartRateVariabilityMillis
+                if (v != null && v in 1.0..400.0) hrv = round(v * 10.0) / 10.0
+            }
+
+            var spo2: Double? = null
+            if (granted.contains(HealthPermission.getReadPermission(OxygenSaturationRecord::class))) runCatching {
+                val resp = c.readRecords(ReadRecordsRequest(recordType = OxygenSaturationRecord::class, timeRangeFilter = TimeRangeFilter.between(date.minusDays(1).atStartOfDay(zone).toInstant(), now), pageSize = 5, ascendingOrder = false))
+                val v = resp.records.firstOrNull()?.percentage?.value
+                if (v != null && v in 70.0..100.0) spo2 = round(v * 10.0) / 10.0
+            }
+
             var weightKg: Double? = null
             if (granted.contains(HealthPermission.getReadPermission(WeightRecord::class))) runCatching {
-                val resp = c.readRecords(
-                    ReadRecordsRequest(
-                        recordType = WeightRecord::class,
-                        timeRangeFilter = TimeRangeFilter.between(date.minusDays(7).atStartOfDay(zone).toInstant(), Instant.now()),
-                        pageSize = 20,
-                        ascendingOrder = false
-                    )
-                )
+                val resp = c.readRecords(ReadRecordsRequest(recordType = WeightRecord::class, timeRangeFilter = TimeRangeFilter.between(date.minusDays(7).atStartOfDay(zone).toInstant(), now), pageSize = 20, ascendingOrder = false))
                 weightKg = resp.records.firstOrNull()?.weight?.inKilograms?.let { round(it * 100) / 100.0 }
+            }
+
+            var bodyFatPct: Double? = null
+            if (granted.contains(HealthPermission.getReadPermission(BodyFatRecord::class))) runCatching {
+                val resp = c.readRecords(ReadRecordsRequest(recordType = BodyFatRecord::class, timeRangeFilter = TimeRangeFilter.between(date.minusDays(7).atStartOfDay(zone).toInstant(), now), pageSize = 20, ascendingOrder = false))
+                val v = resp.records.firstOrNull()?.percentage?.value
+                if (v != null && v in 2.0..70.0) bodyFatPct = round(v * 10.0) / 10.0
             }
 
             HealthDailyCache(
@@ -144,12 +228,23 @@ class HealthConnectHelper(private val context: Context) {
                 steps = steps?.toInt(),
                 sleepHours = sleepHours,
                 weightKg = weightKg,
-                syncedAtMs = System.currentTimeMillis()
+                syncedAtMs = System.currentTimeMillis(),
+                totalKcal = totalKcal?.let { round(it) },
+                distanceKm = distanceKm?.let { round(it * 100) / 100.0 },
+                exerciseMin = exerciseMin,
+                heartRateAvg = hrAvg,
+                heartRateMin = hrMin,
+                heartRateMax = hrMax,
+                restingHeartRate = restingHr,
+                hrvRmssd = hrv,
+                spo2Avg = spo2,
+                bodyFatPct = bodyFatPct,
+                source = "health_connect"
             )
         }
     }
 
-    /** Reads average heart rate (bpm) during [startMs, endMs] from Health Connect (Garmin/Samsung/Pixel/小米 synced HR). Returns null if unavailable/unauthorized. */
+    /** Reads average heart rate (bpm) during [startMs, endMs] from Health Connect (for archived workout). */
     suspend fun readAverageHeartRate(startMs: Long, endMs: Long): Int? {
         val c = clientOrNull() ?: return null
         if (endMs <= startMs) return null
@@ -158,25 +253,13 @@ class HealthConnectHelper(private val context: Context) {
             if (heartRatePermission !in granted) return@runCatching null
             val range = TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs))
             var pageToken: String? = null
-            var sumBpm = 0.0
-            var count = 0
-            var pages = 0
+            var sumBpm = 0.0; var count = 0; var pages = 0
             do {
-                val resp = c.readRecords(
-                    ReadRecordsRequest(
-                        recordType = HeartRateRecord::class,
-                        timeRangeFilter = range,
-                        pageSize = 500,
-                        pageToken = pageToken
-                    )
-                )
-                for (rec in resp.records) {
-                    for (s in rec.samples) {
-                        if (s.beatsPerMinute in 25..240) { sumBpm += s.beatsPerMinute; count++ }
-                    }
+                val resp = c.readRecords(ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = range, pageSize = 500, pageToken = pageToken))
+                for (rec in resp.records) for (s in rec.samples) {
+                    if (s.beatsPerMinute in 25..240) { sumBpm += s.beatsPerMinute; count++ }
                 }
-                pageToken = resp.pageToken
-                pages++
+                pageToken = resp.pageToken; pages++
             } while (!pageToken.isNullOrBlank() && pages < 10)
             if (count > 0) (sumBpm / count).toInt().coerceIn(30, 240) else null
         }.getOrNull()

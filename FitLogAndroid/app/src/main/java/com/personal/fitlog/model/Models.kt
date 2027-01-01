@@ -253,7 +253,19 @@ data class HealthDailyCache(
     val steps: Int? = null,
     val sleepHours: Double? = null,
     val weightKg: Double? = null,
-    val syncedAtMs: Long = 0L
+    val syncedAtMs: Long = 0L,
+    // V2.4.3 appended (all optional default null for old JSON compatibility): 手表/Health Connect 当日扩展指标
+    val totalKcal: Double? = null,
+    val distanceKm: Double? = null,
+    val exerciseMin: Int? = null,
+    val heartRateAvg: Int? = null,
+    val heartRateMin: Int? = null,
+    val heartRateMax: Int? = null,
+    val restingHeartRate: Int? = null,
+    val hrvRmssd: Double? = null,
+    val spo2Avg: Double? = null,
+    val bodyFatPct: Double? = null,
+    val source: String = "health_connect"
 )
 
 @Serializable

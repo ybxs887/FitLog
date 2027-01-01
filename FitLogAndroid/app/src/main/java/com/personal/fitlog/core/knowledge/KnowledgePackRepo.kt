@@ -71,7 +71,7 @@ object KnowledgePackRepo {
         }
 
         val remote = runCatching { loadVerifiedRemote(context) }.getOrNull()
-        if (remote != null && (bundled == null || remote.version >= bundled.version)) {
+        if (remote != null && (bundled == null || remote.version > bundled.version)) {
             pack = remote
             source = "remote"
             status = "已更新 · v${remote.version} · ${remote.entries.size} 条 · 服务器签名校验通过"

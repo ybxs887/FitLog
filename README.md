@@ -7,7 +7,7 @@
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?logo=kotlin&logoColor=white)
 ![Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)
-![Version](https://img.shields.io/badge/version-2.4.2%20(code%2013)-2EA043)
+![Version](https://img.shields.io/badge/version-2.4.3%20(code%2014)-2EA043)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue)
 ![Privacy](https://img.shields.io/badge/无广告-无社区-无会员-important)
 
@@ -52,6 +52,7 @@ FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录
 | 数据洞察与修复（v2.4.0） | 修复多组型记录卡片「每组明细」竖排挤压；新增离线「你的数据洞察」（推拉平衡/蛋白/频率/容量趋势/力量/体重/节奏，带依据+建议+深链）；训练日术语彻底统一；AI 输出「单日课表/多日方案/阶段计划」粒度标签；动作库缺失搜索词本地反馈 |
 | 富卡片二期与知识包（v2.4.1） | 动作 PR 角标（重量/1RM/容量/次数/时长/距离）、历史卡片肌群分布 mini 条、同训练日容量趋势小图、「再练一次（载入为新草稿）」；离线知识包 41 条（拉伸/动作/营养/补剂/伤病预防/训练原则）+ SHA-256 校验 + 关键词/主题检索（AI 私教页「知识包」） |
 | 知识库 v2 与组次展示（v2.4.2） | 动作卡片自动换行展示全部组型（不再隐藏「+N 组型」）；内置知识包扩至 84 条，新增服务器 ECDSA 签名版本化知识包（检查更新 v3 85 条）、AI 私教在线提问端上检索 Top-3 注入上下文、知识卡片「有用 / 纠错（本机）/ 问私教」 |
+| 手表数据与大型知识库（v2.4.3） | Health Connect 扩展读取 12 类指标（步数/活动与总消耗/距离/运动/睡眠/心率均低高/静息心率/HRV/血氧/体重/体脂）+ 首页今日手表卡片 + AI 上下文；知识库 v3 383 条 / 10 主题 + 离线 RAG 模糊检索（同义词/容错/IDF）+ RAG 综合要点 + 在线 Top-5/离线引用；服务器签名知识包 v4 384 条；海报早餐餐次与插件皮肤修复；Wear OS 手表伴生 App 规划 |
 | 动作库 | 204 个真实动作、21 个肌肉部位、42 种器械、搜索与多维筛选、步骤/要点/示意图/参考图、进步曲线 |
 | AI 私教 | 在线 OpenAI 兼容接口（自带 Key、发送前白名单确认）、**离线规则引擎排课**、训练证据面板、课表 diff 预览、自动入计划/一键撤销、应用内悬浮窗、多会话历史 |
 | 饮食 | 热量环、四餐分组、饮水与一水肌酸目标联动、AI 拍照/相册/文字识菜、克重校准与整餐重算、四层 JSON 容错、营养分析随餐存档 |
@@ -89,13 +90,13 @@ FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录
 ## 📥 下载与安装
 
 - **普通用户**：前往 [Releases](../../releases) 下载最新 APK（`FitLog-vX.Y.Z-owner.apk`）。
-- **当前版本**：V2.4.2（`versionName=2.4.2`，`versionCode=13`），Android 8.0（API 26）及以上。
-- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.4.2-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
+- **当前版本**：V2.4.3（`versionName=2.4.3`，`versionCode=14`），Android 8.0（API 26）及以上。
+- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.4.3-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
 - ⚠️ **覆盖安装不会丢失数据；请不要先卸载旧版**（卸载会清除本机数据）。
 - 安装包使用固定签名证书，证书 SHA-256：
   `bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`
 - 公开发布仅提供 owner 包（`com.personal.fitlog`），全新安装为干净状态 + 新手引导，不含作者个人数据与 Key。
-- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.4.2.md`](安装与使用说明-V2.4.2.md)（历史版本说明同目录保留）。
+- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.4.3.md`](安装与使用说明-V2.4.3.md)（历史版本说明同目录保留）。
 
 ---
 
@@ -128,7 +129,7 @@ cd FitLogAndroid
 .\gradlew.bat connectedOwnerDebugAndroidTest   # 需连接模拟器/真机
 ```
 
-> 当前主干验证基线：owner / friend 两个 Flavor 各 **150 个 JVM 单元测试全部通过**，`connectedOwnerDebugAndroidTest` **4/4 通过**。
+> 当前主干验证基线：owner / friend 两个 Flavor 各 **153 个 JVM 单元测试全部通过**，`connectedOwnerDebugAndroidTest` **4/4 通过**。
 
 ### 构建 Release 包
 
@@ -149,7 +150,7 @@ copy FitLogAndroid\keystore.properties.example FitLogAndroid\keystore.properties
 | 文档 | 内容 |
 |---|---|
 | [`FitLog产品介绍.md`](FitLog产品介绍.md) | 面向用户的完整图文产品介绍（官网/应用商店风格） |
-| [`安装与使用说明-V2.4.2.md`](安装与使用说明-V2.4.2.md) | 安装步骤、校验哈希、V2.4.2 特性（历史 V2.3.3～V2.4.1 说明同目录保留） |
+| [`安装与使用说明-V2.4.3.md`](安装与使用说明-V2.4.3.md) | 安装步骤、校验哈希、V2.4.3 特性（历史 V2.3.3～V2.4.2 说明同目录保留） |
 | [`FitLogAndroid/README.md`](FitLogAndroid/README.md) | 工程模块速查与测试基线 |
 | [`FitLogAndroid/ARCHITECTURE.md`](FitLogAndroid/ARCHITECTURE.md) | 分层架构、状态持久化与并发模型、导航 |
 | [`FitLogAndroid/docs/BUILD_RELEASE_AND_TEST.md`](FitLogAndroid/docs/BUILD_RELEASE_AND_TEST.md) | 发版 SOP、签名、测试、覆盖升级与踩坑手册 |
