@@ -77,7 +77,8 @@ object PosterRenderer {
                 fun col(k: String, fallback: Int) = runCatching { Color.parseColor(c[k]) }.getOrDefault(fallback)
                 out.add(
                     PosterTheme(
-                        id = p.id, label = p.name.take(7),
+                        id = p.id,
+                        label = p.name.trim().removeSuffix("海报皮肤").removeSuffix("海报主题").removeSuffix("主题").trim().ifBlank { p.name.take(7) },
                         bgStart = col("bgStart", THEMES[1].bgStart),
                         bgEnd = col("bgEnd", THEMES[1].bgEnd),
                         cardBg = col("cardBg", THEMES[1].cardBg),

@@ -84,6 +84,8 @@ fun SettingsScreen(
     var showResetConfirm by remember { mutableStateOf(false) }
     var showCleanSwitchConfirm by remember { mutableStateOf(false) }
     var showNotices by remember { mutableStateOf(false) }
+    // V2.8.0: two-level Settings Center (category dashboard -> focused section page)
+    var settingsSection by remember { mutableStateOf("") }
 
     // Backup/Restore V2 states
     var pendingRestoreFile by remember { mutableStateOf<java.io.File?>(null) }
@@ -152,14 +154,32 @@ fun SettingsScreen(
     }
 
     if (viewMode == "detail") {
+        val headerTitle = when (settingsSection) {
+            "" -> "设置中心"
+            "appearance" -> "外观与主题"
+            "ai" -> "AI 与识菜"
+            "health" -> "健康与手表"
+            "training" -> "训练与提醒"
+            "data" -> "数据与备份"
+            else -> "插件与扩展"
+        }
+        val headerSubtitle = when (settingsSection) {
+            "" -> "外观、AI、健康、训练、数据与插件分区管理"
+            "appearance" -> "界面皮肤 · 海报配色（含插件海报皮肤）"
+            "ai" -> "公共额度 · 模型接口 · 拍照识菜"
+            "health" -> "Health Connect · 多品牌手表 · 硬件计步"
+            "training" -> "每日营养目标 · 作息提醒"
+            "data" -> "备份恢复 · 清理重置 · 检查更新"
+            else -> "插件市场 · 工具箱 · 功能模块开关"
+        }
         Column(modifier = Modifier.fillMaxSize()) {
             Row(modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBackFromDetail) {
-                    Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回我的", tint = LocalFitPalette.current.onSurface)
+                IconButton(onClick = { if (settingsSection.isNotEmpty()) settingsSection = "" else onBackFromDetail() }) {
+                    Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = if (settingsSection.isEmpty()) "返回我的" else "返回设置中心", tint = LocalFitPalette.current.onSurface)
                 }
                 Column {
-                    Text("设置中心", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = LocalFitPalette.current.onSurface)
-                    Text("主题、AI、健康、提醒、备份与模块开关都在这里调", fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant)
+                    Text(headerTitle, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = LocalFitPalette.current.onSurface)
+                    Text(headerSubtitle, fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant)
                 }
             }
     LazyColumn(
@@ -167,105 +187,106 @@ fun SettingsScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            Text("我的", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
-            Text("FitLog v${BuildConfig.VERSION_NAME} · 训练与体测记录默认保存在本机", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-
-        // Profile card
-        item {
-            SectionCard {
-                Row(modifier = Modifier.fillMaxWidth().clickable { showProfileEdit = true }, verticalAlignment = Alignment.CenterVertically) {
-                    Surface(modifier = Modifier.size(54.dp), shape = CircleShape, color = LocalFitPalette.current.accentSoft) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (state.userProfile.avatarPhotoName.isNotBlank()) {
-                                StoredPhoto(state.userProfile.avatarPhotoName, modifier = Modifier.fillMaxSize().clip(CircleShape))
-                            } else {
-                                Text(state.userProfile.nickname.take(1), fontSize = 22.sp, fontWeight = FontWeight.Black, color = LocalFitPalette.current.accentSoftText)
+        if (settingsSection.isEmpty()) {
+            item {
+                val posterThemes = com.personal.fitlog.share.PosterRenderer.themesFor(state.installedPlugins)
+                val curPoster = posterThemes.firstOrNull { it.id == settings.posterThemeId } ?: posterThemes.firstOrNull()
+                val appThemeLabel = if (settings.themeSkin.startsWith("plugin:")) {
+                    state.installedPlugins.firstOrNull { it.id == settings.themeSkin.removePrefix("plugin:") }?.name ?: "插件界面主题"
+                } else FitPalettes.get(settings.themeSkin).label
+                val posterPluginCount = posterThemes.size - com.personal.fitlog.share.PosterRenderer.THEMES.size
+                val currentPalette = LocalFitPalette.current
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { settingsSection = "appearance" },
+                    color = currentPalette.surface, shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, currentPalette.outline.copy(alpha = 0.6f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("外观与主题", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = currentPalette.accentSoftText)
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    if (curPoster != null) "$appThemeLabel · 海报 ${curPoster.label}" else appThemeLabel,
+                                    fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = currentPalette.onSurface, maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    if (posterPluginCount > 0) "已装 ${posterPluginCount} 个海报皮肤 · 点击切换界面皮肤 / 海报配色"
+                                    else "点击切换界面皮肤 / 海报配色；去插件市场安装海报皮肤（如晨雾薄荷）后会自动出现在这里",
+                                    fontSize = 11.sp, color = currentPalette.onSurfaceVariant, lineHeight = 15.sp
+                                )
                             }
+                            Spacer(Modifier.width(8.dp))
+                            Text("›", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = currentPalette.accentSoftText)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(currentPalette.heroBg))
+                            Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(currentPalette.accent))
+                            Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(currentPalette.background).border(1.dp, currentPalette.outline, CircleShape))
+                            Spacer(Modifier.width(4.dp))
+                            if (curPoster != null) {
+                                Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(Color(curPoster.bgStart)).border(1.dp, currentPalette.outline, CircleShape))
+                                Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(Color(curPoster.accent)))
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Text("界面 + 海报", fontSize = 10.5.sp, color = currentPalette.onSurfaceVariant)
                         }
                     }
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(state.userProfile.nickname, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("${if (state.userProfile.gender == "male") "男" else "女"} · ${state.userProfile.heightCm.toInt()}cm · ${state.userProfile.age}岁", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(state.userProfile.bioGoal, fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText)
-                    }
                 }
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = avatarPicker, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) { Text("换头像", fontSize = 12.sp, color = LocalFitPalette.current.onSurfaceVariant) }
-                    TextButton(onClick = { showProfileEdit = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) { Text("编辑资料 ›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText) }
+            }
+
+            item {
+                val hcOk = runCatching { app.healthHelper.isAvailable() }.getOrDefault(false)
+                val posterPluginCount = state.installedPlugins.count { it.kind == "poster_theme" && it.enabled }
+                SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+                    SettingsMenuRow("🎨", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
+                    HubDivider()
+                    SettingsMenuRow("✨", "AI 与识菜", if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)} · 模型 deepseek-flash · 无需自己的 Key" else "主模型 ${settings.aiModel.ifBlank { "未命名" }} · Key 仅存本机", if (settings.aiTrialMode) "公共额度 ›" else "设置 ›") { settingsSection = "ai" }
+                    HubDivider()
+                    SettingsMenuRow("⌚", "健康与手表", if (hcOk) "Health Connect 可用 · 已授权 ${grantedSet.size}/${app.healthHelper.allPermissions.size} · 多品牌与硬件计步" else "Health Connect 不可用 · 支持手动填写与硬件计步", "管理 ›") { settingsSection = "health" }
+                    HubDivider()
+                    SettingsMenuRow("🎯", "训练与提醒", "每日营养目标 · 作息提醒", "›") { settingsSection = "training" }
+                    HubDivider()
+                    SettingsMenuRow("💾", "数据与备份", "本地备份/恢复 · 安全快照 · 清理重置 · 检查更新", "›") { settingsSection = "data" }
+                    HubDivider()
+                    SettingsMenuRow("🧩", "插件与扩展", "插件市场 · 工具箱 · 功能模块开关 · 插件说明", "已装 ${state.installedPlugins.size} ›") { settingsSection = "plugins" }
+                }
+            }
+        } else {
+            item {
+                val sectionDesc = when (settingsSection) {
+                    "appearance" -> "界面皮肤与海报配色分开管理；已安装的海报皮肤会出现在下方「海报配色」。"
+                    "ai" -> "公共额度默认开启，AI 私教与识菜共用；也可以关闭公共试用，改填自己的主模型 Key（仅存本机）。"
+                    "health" -> "Health Connect 授权、多品牌手表说明、本机硬件计步传感器。"
+                    "training" -> "每日营养目标与作息提醒。"
+                    "data" -> "备份、恢复、清理重置与检查更新。"
+                    else -> "插件入口、功能模块开关与安全说明。"
+                }
+                Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { settingsSection = "" }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("‹ 返回设置中心", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText)
+                }
+                Text(sectionDesc, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
+
+        if (settingsSection == "plugins") {
+            item {
+                SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                    HubRow("插件市场", "工具、课表、饮食包、海报皮肤、界面主题与 AI 风格插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
+                    HubDivider()
+                    HubRow("工具箱", "由工具插件组成的计算工具合集", "进入 ›", onOpenToolbox)
                 }
             }
         }
 
-        // Body Archive entry card
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { onOpenBody() },
-                color = LocalFitPalette.current.surface, shape = RoundedCornerShape(20.dp)
-            ) {
-                Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("身体数据与体测", fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.onSurface, modifier = Modifier.weight(1f))
-                    Text("已存 ${state.bodyScans.size} 次记录 ›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText)
-                }
-            }
-        }
-
-        // Plugin Market & Toolbox entry cards
-        item {
-            SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onOpenMarket() }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("插件市场", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.onSurface)
-                        Text("工具、课表包、海报皮肤、AI 风格插件可装可卸", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
-                    }
-                    Text("已装 ${state.installedPlugins.size} ›", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText)
-                }
-                HorizontalDivider(color = LocalFitPalette.current.outline.copy(alpha = 0.45f), thickness = 0.5.dp)
-                Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onOpenToolbox() }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("工具箱", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.onSurface)
-                        Text("由工具插件组成的计算工具合集", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
-                    }
-                    val toolCount = state.installedPlugins.count { it.kind == "calculator" && it.enabled }
-                    Text("$toolCount 个工具 ›", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText)
-                }
-                HorizontalDivider(color = LocalFitPalette.current.outline.copy(alpha = 0.45f), thickness = 0.5.dp)
-                Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onOpenAcademy() }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("新手健身学院", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.onSurface)
-                        Text("发力、进阶、饮食与恢复的系统入门课", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
-                    }
-                    Text("30 节 ›", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText)
-                }
-                HorizontalDivider(color = LocalFitPalette.current.outline.copy(alpha = 0.45f), thickness = 0.5.dp)
-                Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onOpenAiCoach() }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("AI 私教助手", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.onSurface)
-                        Text("定制课表、复盘训练、饮食与恢复建议（可离线速评）", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
-                    }
-                    Text("进入 ›", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText)
-                }
-            }
-        }
-
+        if (settingsSection == "appearance") {
         // Theme skins picker (5 curated palettes)
         item {
             SectionCard {
-                SectionTitle("主题皮肤")
+                SectionTitle("界面皮肤", subtitle = "切换整个 App 的配色，与海报配色分开管理")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FitPalettes.map.values.toList().chunked(2).forEach { rowItems ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -296,7 +317,7 @@ fun SettingsScreen(
                     val pluginThemes = state.installedPlugins.filter { it.kind == "theme_pack" && it.enabled && settings.enabledPlugins[it.id] != false }
                     if (pluginThemes.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))
-                        Text("插件皮肤主题包（来自插件市场）：", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.onSurfaceVariant)
+                        Text("插件界面皮肤（来自插件市场 · 切换整个 App 配色）：", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.onSurfaceVariant)
                         pluginThemes.chunked(2).forEach { rowItems ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 rowItems.forEach { pt ->
@@ -326,14 +347,61 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(color = LocalFitPalette.current.outline.copy(alpha = 0.5f))
+                    Spacer(Modifier.height(8.dp))
+                    val posterThemes = com.personal.fitlog.share.PosterRenderer.themesFor(state.installedPlugins)
+                    val builtinPosterIds = remember { com.personal.fitlog.share.PosterRenderer.THEMES.map { it.id }.toSet() }
+                    val selectedPosterId = settings.posterThemeId.ifBlank { posterThemes.firstOrNull()?.id ?: "" }
+                    Text("海报配色（打卡 / 训练 / 周报海报）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
+                    Text("只改变生成海报的配色，不影响 App 界面；已安装的海报皮肤会出现在这里，点一下立即生效并保存。", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
+                    posterThemes.chunked(2).forEach { rowItems ->
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            rowItems.forEach { th ->
+                                val psel = th.id == selectedPosterId
+                                val isPluginPoster = th.id !in builtinPosterIds
+                                Surface(
+                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).bounceClick {
+                                        repo.updateSettings { it.copy(posterThemeId = th.id) }
+                                        toast("已切换海报配色：${th.label}" + if (isPluginPoster) "（插件皮肤）" else "")
+                                    },
+                                    color = LocalFitPalette.current.surface,
+                                    border = BorderStroke(if (psel) 2.dp else 1.dp, if (psel) LocalFitPalette.current.accent else LocalFitPalette.current.outline),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp)) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Box(modifier = Modifier.size(18.dp).clip(CircleShape).background(Color(th.bgStart)).border(1.dp, LocalFitPalette.current.outline, CircleShape))
+                                            Box(modifier = Modifier.size(18.dp).clip(CircleShape).background(Color(th.bgEnd)))
+                                            Box(modifier = Modifier.size(18.dp).clip(CircleShape).background(Color(th.accent)))
+                                        }
+                                        Spacer(Modifier.height(7.dp))
+                                        Text(th.label + if (psel) " ✓" else "", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                        Text(
+                                            when {
+                                                psel && isPluginPoster -> "插件海报皮肤 · 当前使用"
+                                                isPluginPoster -> "插件海报皮肤 · 点击选用"
+                                                psel -> "内置海报配色 · 当前使用"
+                                                else -> "内置海报配色 · 点击选用"
+                                            },
+                                            fontSize = 10.sp, color = if (psel) LocalFitPalette.current.accentSoftText else LocalFitPalette.current.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
                     TextButton(onClick = onOpenMarket, contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)) {
-                        Text("去插件市场安装更多「界面主题」皮肤 ›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText)
+                        Text("去插件市场安装更多界面皮肤 / 海报皮肤 ›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText)
                     }
                 }
             }
         }
+        }
 
+        if (settingsSection == "data") {
         // Data Backup & Seamless Update Center
         item {
             SectionCard {
@@ -408,7 +476,9 @@ fun SettingsScreen(
                 Text("点「管理备份包」可找回恢复前的自动安全快照", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             }
         }
+        }
 
+        if (settingsSection == "health") {
         // Health Connect card
         if (PluginRegistry.isEnabled(settings, "health_connect")) item {
             SectionCard {
@@ -487,7 +557,9 @@ fun SettingsScreen(
                 ) { Text("Health Connect 设置 / 授权管理 ›", fontSize = 12.sp) }
             }
         }
+        }
 
+        if (settingsSection == "training") {
         // Reminders card
         item {
             val rem = settings.reminders
@@ -534,7 +606,9 @@ fun SettingsScreen(
                 }
             }
         }
+        }
 
+        if (settingsSection == "plugins") {
         // Plugin Module Center (Stage-1 plugin architecture live toggle)
         item {
             SectionCard {
@@ -640,7 +714,9 @@ fun SettingsScreen(
                 }
             }
         }
+        }
 
+        if (settingsSection == "training") {
         // Goals & 1RM tools
         item {
             SectionCard {
@@ -649,7 +725,9 @@ fun SettingsScreen(
                 }
             }
         }
+        }
 
+        if (settingsSection == "ai") {
         // AI Settings card
         item {
             SectionCard {
@@ -671,7 +749,9 @@ fun SettingsScreen(
                 }
             }
         }
+        }
 
+        if (settingsSection == "data") {
         // Maintenance & About
         item {
             SectionCard {
@@ -706,6 +786,7 @@ fun SettingsScreen(
                     Text("检查更新", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText)
                 }
             }
+        }
         }
     }
         }
@@ -1336,14 +1417,14 @@ private fun SettingsHubView(
                     Text("›", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = palette.accent)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("内含：主题皮肤 · AI 接口 · 健康 · 提醒 · 备份 · 模块开关", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
+                Text("内含：外观与海报皮肤 · AI 接口 · 健康 · 提醒 · 备份 · 插件", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
             }
         }
 
         SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
             HubRow("身体数据与体测", "体重、体脂、围度与趋势记录", "查看 ›", onOpenBody)
             HubDivider()
-            HubRow("插件市场", "工具、课表、饮食包与主题皮肤插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
+            HubRow("插件市场", "工具、课表、饮食包、海报皮肤与界面主题插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
             HubDivider()
             HubRow("工具箱", "计算器、挂片器与实用小工具", "进入 ›", onOpenToolbox)
             HubDivider()
@@ -1355,6 +1436,27 @@ private fun SettingsHubView(
         }
 
         Text("FitLog v${com.personal.fitlog.BuildConfig.VERSION_NAME} · 训练与体测记录默认保存在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+
+@Composable
+private fun SettingsMenuRow(icon: String, title: String, sub: String, trailing: String, onClick: () -> Unit) {
+    val palette = LocalFitPalette.current
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(modifier = Modifier.size(38.dp), shape = RoundedCornerShape(12.dp), color = palette.accentSoft) {
+            Box(contentAlignment = Alignment.Center) { Text(icon, fontSize = 18.sp) }
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+            Text(sub, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(trailing, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, maxLines = 1)
     }
 }
 

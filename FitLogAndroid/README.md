@@ -18,6 +18,12 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.8.0 最新增量模块速查（设置中心重构 + 海报配色/插件皮肤统一管理；`versionCode = 22`）
+- **设置中心两层面板**：`SettingsScreen` 新增 `settingsSection` 分类仪表盘 → 聚焦子页（外观与主题 / AI 与识菜 / 健康与手表 / 训练与提醒 / 数据与备份 / 插件与扩展）；顶部返回先回分类页再回「我的」；原「我的」页资料/身体/常用入口保留在 Hub，不再和设置项混在一页。
+- **海报配色管理**：`AppSettings.posterThemeId` 持久化；「设置中心 → 外观与主题」新增「海报配色」卡片网格，展示内置 4 套 + 所有已启用 `poster_theme` 插件皮肤（含公共市场「晨雾薄荷」）；与「汇报」页海报配色同步。`PosterRenderer` 插件名去后缀（晨雾薄荷海报皮肤 → 晨雾薄荷）。
+- **引导修复**：`FitRepository` 安装海报皮肤 toast、`PluginMarketScreen` 详情说明明确指向「我的 → 设置中心 → 外观与主题 → 海报配色」或「汇报 → 海报配色」。
+- **验证**：双 Flavor 单测各 **159 项全过**（新增海报主题设置序列化测试）；模拟器截图 `verification/ui_audit_v280/02_settings_dashboard.png`、`04_appearance_poster.png`；owner 包 20,875,913 字节，SHA-256 `11f232a6f9af8f82f14053aa1441691e0f92e19e1a82adb3af026a2209eb4c53`。
+
 ## V2.7.1 最新增量模块速查（悬浮输入/健康提示/更新续传三处修复；`versionCode = 21`）
 - **悬浮 AI 私教键盘空白**：根容器改为与 `Scaffold` 同级，悬浮窗以 `WindowInsets.systemBars ∪ ime` 贴底（修正 Scaffold bottomBar 内边距 + 居中导致的键盘上方大块空白）；`MainActivity` 悬浮层不再受页面 `innerPadding` 影响。
 - **Health Connect 不可用提示**：`syncHealthNow()/requestHcPermissions()` 在不可用时置顶层 `hcUnsupportedDialog`，Dialog 文字说明 + 「打开健康设置」+ 手动填写引导，不再依赖会被 Dialog 遮住的 Snackbar。

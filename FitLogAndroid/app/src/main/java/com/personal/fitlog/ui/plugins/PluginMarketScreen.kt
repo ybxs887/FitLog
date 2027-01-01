@@ -447,7 +447,10 @@ fun PluginMarketScreen(
                             }
                         }
                     }
-                    if (p.kind == "theme_pack") {
+                    if (p.kind == "poster_theme") {
+                    Text("安装后可在「我的 → 设置中心 → 外观与主题 → 海报配色」或「汇报 → 海报配色」一键选用；海报配色已支持持久保存。", fontSize = 11.5.sp, color = palette.accentSoftText, lineHeight = 16.sp)
+                }
+                if (p.kind == "theme_pack") {
                         Text("界面皮肤实时预览（安装后去「我的 → 主题皮肤」一键切换）：", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                         Spacer(Modifier.height(6.dp))
                         fun tc(k: String, fb: Long) = runCatching { Color(android.graphics.Color.parseColor(p.themeColors[k])) }.getOrDefault(Color(fb))

@@ -313,7 +313,9 @@ data class AppSettings(
     // V2.7.0 appended: 用户是否主动关闭过公共试用（避免升级迁移再次自动打开）；公共百度识菜剩余次数
     val aiTrialExplicitOff: Boolean = false,
     val aiTrialBaiduRemaining: Int = -1,
-    val aiTrialBaiduLimit: Int = 30
+    val aiTrialBaiduLimit: Int = 30,
+    // V2.8.0 appended: selected poster style (built-in or poster_theme plugin id), shared by Settings and Report poster picker
+    val posterThemeId: String = ""
 )
 
 @Serializable

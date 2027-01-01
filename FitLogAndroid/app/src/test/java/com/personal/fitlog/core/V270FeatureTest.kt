@@ -59,6 +59,17 @@ class V270FeatureTest {
     }
 
     @Test
+    fun posterThemeSelection_roundTripsAndOldJsonDefaultsEmpty() {
+        val s = json.decodeFromString(AppSettings.serializer(), """{"aiUrl":"https://api.deepseek.com/v1/chat/completions"}""")
+        assertEquals("", s.posterThemeId)
+        val saved = s.copy(posterThemeId = "pub_poster_mint")
+        val raw = json.encodeToString(AppSettings.serializer(), saved)
+        val restored = json.decodeFromString(AppSettings.serializer(), raw)
+        assertEquals("pub_poster_mint", restored.posterThemeId)
+        assertEquals("deepseek-flash", restored.aiModel)
+    }
+
+    @Test
     fun currentVersionUserTurningTrialOff_isNotAutoReenabled() {
         val current = AppState(
             lastAppVersionCode = 20,

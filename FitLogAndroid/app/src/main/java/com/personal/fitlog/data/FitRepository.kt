@@ -316,7 +316,7 @@ class FitRepository(private val context: Context) {
             kind == "calculator" -> "已安装插件「${targetName}」，已加入工具箱"
             kind == "plan_pack" -> "已安装插件「${targetName}」，课表已放入「训练 → 训练日（自定义/插件包分组）」"
             kind == "meal_preset_pack" -> "已安装插件「${targetName}」，搭配已加入「饮食 → 常吃搭配」（点右上角「全部 ›」展开）"
-            kind == "poster_theme" -> "已安装插件「${targetName}」，配色已加入汇报海报配色栏"
+            kind == "poster_theme" -> "已安装海报皮肤「${targetName}」，可在「我的 → 设置中心 → 外观与主题」或「汇报 → 海报配色」选用"
             kind == "ai_prompt_pack" -> "已安装插件「${targetName}」，风格已加入 AI 识菜面板"
             else -> "已安装插件「${targetName}」"
         }

@@ -62,7 +62,7 @@ fun CheckInScreen(
 
     var showComposer by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf("all") }
-    var posterThemeId by rememberSaveable { mutableStateOf("") }
+    val posterThemeId = state.settings.posterThemeId
 
     var posterBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var posterLoading by remember { mutableStateOf(false) }
@@ -214,7 +214,9 @@ fun CheckInScreen(
                             allPosterThemes.forEach { th ->
                                 val sel = th.id == selectedTheme.id
                                 Box(
-                                    modifier = Modifier.size(42.dp).clip(CircleShape).semantics { contentDescription = "海报主题_" + th.label }.clickable { posterThemeId = th.id },
+                                    modifier = Modifier.size(42.dp).clip(CircleShape).semantics { contentDescription = "海报主题_" + th.label }.clickable {
+                                            repo.updateSettings { it.copy(posterThemeId = th.id) }
+                                        },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Box(
