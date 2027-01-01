@@ -71,10 +71,32 @@ class HealthConnectHelper(private val context: Context) {
     }
 
     fun settingsIntent(): Intent? {
-        return try {
-            val intent = Intent("android.settings.HEALTH_CONNECT_SETTINGS")
-            if (intent.resolveActivity(context.packageManager) != null) intent else null
-        } catch (_: Exception) { null }
+        val candidates = settingsIntents()
+        return candidates.firstOrNull { it.resolveActivity(context.packageManager) != null } ?: candidates.firstOrNull()
+    }
+
+    /** V2.4.5: robust Health Connect settings opener for Android 14+/One UI 9 (do not trust resolveActivity under package visibility). */
+    fun openHealthConnectSettings(): Boolean {
+        for (raw in settingsIntents()) {
+            val intent = raw.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val ok = runCatching { context.startActivity(intent); true }.getOrDefault(false)
+            if (ok) return true
+        }
+        return false
+    }
+
+    private fun settingsIntents(): List<Intent> {
+        val list = mutableListOf<Intent>()
+        if (isAvailable()) runCatching { list.add(HealthConnectClient.getHealthConnectManageDataIntent(context)) }
+        list.add(Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"))
+        list.add(Intent("android.settings.HEALTH_CONNECT_SETTINGS"))
+        // One UI 9: 健康连接入口也可能在 三星健康 App → 设置；没有独立设置页时回退到三星健康/系统设置
+        runCatching {
+            val launch = context.packageManager.getLaunchIntentForPackage("com.sec.android.app.shealth")
+            if (launch != null) list.add(launch)
+        }
+        list.add(Intent(android.provider.Settings.ACTION_SETTINGS))
+        return list
     }
 
     data class PermissionStatus(

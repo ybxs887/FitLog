@@ -206,14 +206,20 @@ class MainActivity : ComponentActivity() {
                 ) { granted ->
                     scope.launch {
                         val readOk = granted.any { it in app.healthHelper.readPermissions }
-                        toast("已授权 ${granted.size}/${app.healthHelper.allPermissions.size} 项健康权限（读取按已授权项分别读取）")
+                        val total = app.healthHelper.allPermissions.size
+                        val miss = (total - granted.size).coerceAtLeast(0)
+                        toast(
+                            if (miss == 0) "已授权全部 $total 项健康权限"
+                            else "已授权 ${granted.size}/$total 项健康权限，剩余 $miss 项可在 Health Connect → 应用 → FitLog 逐项开启"
+                        )
                         if (pendingSyncAfterGrant && readOk) {
                             pendingSyncAfterGrant = false
                             healthSyncing = true
                             app.healthHelper.readDailySummary(LocalDate.now().toString())
                                 .onSuccess { cache ->
                                     repo.updateHealthCache(cache)
-                                    toast("已同步健康数据：活动 ${cache.activeKcal?.toInt() ?: 0}kcal · 步数 ${cache.steps ?: 0} · 睡眠 ${cache.sleepHours?.let { "${it}h" } ?: "—"}")
+                                    val hr = cache.heartRateAvg?.let { " · 心率 ${it}bpm" } ?: ""
+                                    toast("已同步健康数据：活动 ${cache.activeKcal?.toInt() ?: 0}kcal · 步数 ${cache.steps ?: 0} · 睡眠 ${cache.sleepHours?.let { "${it}h" } ?: "—"}$hr")
                                 }
                                 .onFailure { e -> toast("同步失败：${e.message}") }
                             healthSyncing = false
@@ -223,11 +229,19 @@ class MainActivity : ComponentActivity() {
 
                 fun requestHcPermissions() {
                     if (!app.healthHelper.isAvailable()) {
-                        toast("当前设备未检测到可用的 Health Connect，请在系统设置/应用商店检查「健康连接」")
+                        val opened = app.healthHelper.openHealthConnectSettings()
+                        toast(
+                            if (opened) "已打开健康设置：请确认「健康连接 / Health Connect」已启用或更新，返回后再点「授权权限」"
+                            else "当前设备未检测到可用的 Health Connect，请在系统设置搜索「健康连接」启用/更新"
+                        )
                         return
                     }
+                    pendingSyncAfterGrant = true
                     runCatching { hcPermissionLauncher.launch(app.healthHelper.allPermissions) }
-                        .onFailure { toast("无法打开 Health Connect 授权页：${it.message}") }
+                        .onFailure {
+                            val opened = app.healthHelper.openHealthConnectSettings()
+                            toast("无法直接打开授权页：${it.message}" + if (opened) "；已打开系统健康设置" else "；请手动打开系统健康设置")
+                        }
                 }
 
                 fun syncHealthNow() {

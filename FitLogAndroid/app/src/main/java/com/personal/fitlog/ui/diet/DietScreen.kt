@@ -690,11 +690,10 @@ fun DietScreen(
                     Text("⌚ 三星手表 / Galaxy Watch：在 Samsung Health 中开启「与 Health Connect 同步」，再到 Health Connect → 应用权限 → FitLog 勾选上述全部读取项；同步后步数、心率、睡眠、运动等会保存到当日数据并供 AI 分析。若只读到了步数，多半是心率/体重等权限未勾选或三星健康未同步到 Health Connect。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                     Spacer(Modifier.height(8.dp))
                     TonalButton(onClick = { onRequestHcPermissions() }, modifier = Modifier.fillMaxWidth()) { Text(if (hcGrantedLabels.isEmpty()) "授权 Health Connect 读取权限" else "补充 / 重新授权健康权限", fontSize = 12.sp) }
-                    val settingsIntent = remember { app.healthHelper.settingsIntent() }
-                    if (settingsIntent != null) {
-                        Spacer(Modifier.height(6.dp))
-                        TonalButton(onClick = { runCatching { context.startActivity(settingsIntent) } }, modifier = Modifier.fillMaxWidth()) { Text("打开 Health Connect 设置", fontSize = 12.sp) }
-                    }
+                    Spacer(Modifier.height(6.dp))
+                    TonalButton(onClick = {
+                        if (!app.healthHelper.openHealthConnectSettings()) toast("未能打开系统健康设置，请手动打开：设置 → 安全与隐私 → 健康连接 / 三星健康 → 设置 → Health Connect")
+                    }, modifier = Modifier.fillMaxWidth()) { Text("打开 Health Connect 设置 / 三星健康", fontSize = 12.sp) }
                     Spacer(Modifier.height(6.dp))
                     TonalButton(onClick = { showHealthHub = false; showWatchDialog = true }, modifier = Modifier.fillMaxWidth()) { Text("手动填写今日活动消耗/步数/睡眠", fontSize = 12.sp) }
                 }

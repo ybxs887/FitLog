@@ -479,11 +479,12 @@ fun SettingsScreen(
                 TonalButton(
                     onClick = {
                         refreshTick++
-                        val intent = app.healthHelper.settingsIntent()
-                        if (intent != null) runCatching { context.startActivity(intent) } else toast("请在「三星健康 → 设置 → Health Connect」中打开")
+                        if (!app.healthHelper.openHealthConnectSettings()) {
+                            toast("未能打开系统健康设置，请手动打开：设置 → 安全与隐私 → 健康连接 / 三星健康 → 设置 → Health Connect")
+                        }
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("系统 Health Connect 设置 ›", fontSize = 12.sp) }
+                ) { Text("Health Connect 设置 / 授权管理 ›", fontSize = 12.sp) }
             }
         }
 
