@@ -99,12 +99,12 @@ FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录
 
 - **普通用户**：前往 [Releases](../../releases) 下载最新 APK（`FitLog-vX.Y.Z-owner.apk`）。
 - **当前版本**：V2.10.0（`versionName=2.8.0`，`versionCode=22`），Android 8.0（API 26）及以上。
-- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.10.2-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
+- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.11.0-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
 - ⚠️ **覆盖安装不会丢失数据；请不要先卸载旧版**（卸载会清除本机数据）。
 - 安装包使用固定签名证书，证书 SHA-256：
   `bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`
 - 公开发布仅提供 owner 包（`com.personal.fitlog`），全新安装为干净状态 + 新手引导，不含作者个人数据与 Key。
-- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.10.2.md`](安装与使用说明-V2.10.2.md)（历史版本说明同目录保留）。
+- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.11.0.md`](安装与使用说明-V2.11.0.md)（历史版本说明同目录保留）。
 
 ---
 
@@ -158,7 +158,7 @@ copy FitLogAndroid\keystore.properties.example FitLogAndroid\keystore.properties
 | 文档 | 内容 |
 |---|---|
 | [`FitLog产品介绍.md`](FitLog产品介绍.md) | 面向用户的完整图文产品介绍（官网/应用商店风格） |
-| [`安装与使用说明-V2.10.2.md`](安装与使用说明-V2.10.2.md) | 安装步骤、校验哈希、V2.4.5 特性（历史 V2.3.3～V2.4.4 说明同目录保留） |
+| [`安装与使用说明-V2.11.0.md`](安装与使用说明-V2.11.0.md) | 安装步骤、校验哈希、V2.4.5 特性（历史 V2.3.3～V2.4.4 说明同目录保留） |
 | [`FitLogAndroid/README.md`](FitLogAndroid/README.md) | 工程模块速查与测试基线 |
 | [`FitLogAndroid/ARCHITECTURE.md`](FitLogAndroid/ARCHITECTURE.md) | 分层架构、状态持久化与并发模型、导航 |
 | [`FitLogAndroid/docs/BUILD_RELEASE_AND_TEST.md`](FitLogAndroid/docs/BUILD_RELEASE_AND_TEST.md) | 发版 SOP、签名、测试、覆盖升级与踩坑手册 |

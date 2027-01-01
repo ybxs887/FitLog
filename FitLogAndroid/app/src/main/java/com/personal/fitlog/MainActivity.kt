@@ -215,7 +215,13 @@ class MainActivity : ComponentActivity() {
                     if (item != null) {
                         globalPosterLoading = true
                         globalPosterBmp = null
-                        globalPosterBmp = withContext(Dispatchers.IO) { PosterRenderer.renderCheckInPoster(context, item, 0) }
+                        globalPosterBmp = withContext(Dispatchers.IO) {
+                            // V2.11.0: honor the selected poster palette (Settings / Report picker, incl. plugin skins)
+                            val sNow = repo.state.value
+                            val themes = PosterRenderer.themesFor(sNow.installedPlugins)
+                            val th = themes.firstOrNull { it.id == sNow.settings.posterThemeId } ?: themes.first()
+                            PosterRenderer.renderCheckInPoster(context, item, th)
+                        }
                         globalPosterLoading = false
                     }
                 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -326,6 +327,9 @@ fun PosterPreviewDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
+    var zoomed by remember { mutableStateOf(false) }
+    var zoomScale by remember { mutableStateOf(1f) }
+    var zoomOffset by remember { mutableStateOf(Offset.Zero) }
     val wechatInstalled = remember {
         runCatching {
             ShareUtils.isWeChatInstalled(context)
@@ -336,6 +340,41 @@ fun PosterPreviewDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        if (zoomed && bitmap != null) {
+            // V2.11.0: full-screen pinch-zoom / pan poster preview
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black)
+                    .pointerInput(Unit) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            val ns = (zoomScale * zoom).coerceIn(1f, 5f)
+                            zoomScale = ns
+                            zoomOffset = if (ns <= 1.01f) Offset.Zero else Offset(zoomOffset.x + pan.x, zoomOffset.y + pan.y)
+                        }
+                    }
+            ) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "全屏海报预览",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        scaleX = zoomScale
+                        scaleY = zoomScale
+                        translationX = zoomOffset.x
+                        translationY = zoomOffset.y
+                    }
+                )
+                IconButton(
+                    onClick = { zoomed = false; zoomScale = 1f; zoomOffset = Offset.Zero },
+                    modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(6.dp)
+                ) { Text("✕", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                Text(
+                    "双指缩放 · 拖动查看 · 点右上角 ✕ 返回",
+                    color = Color.White.copy(alpha = 0.9f), fontSize = 11.5.sp,
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 22.dp)
+                        .clip(RoundedCornerShape(50)).background(Color(0x88000000)).padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        } else {
         SafeDialogFrame(
         fixedHeightFraction = null,
         maxHeightFraction = 0.88f,
@@ -356,13 +395,21 @@ Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                         Box(modifier = Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     } else {
                         val ar = bitmap.width.toFloat() / bitmap.height.toFloat().coerceAtLeast(1f)
-                        val imgMod = Modifier.fillMaxWidth().heightIn(max = 380.dp).aspectRatio(ar, matchHeightConstraintsFirst = true)
-                        Image(
-                            bitmap = bitmap.asImageBitmap(),
-                            contentDescription = "海报预览",
-                            contentScale = ContentScale.Fit,
-                            modifier = imgMod.clip(RoundedCornerShape(14.dp))
-                        )
+                        val imgMod = Modifier.fillMaxWidth().heightIn(max = 400.dp).aspectRatio(ar, matchHeightConstraintsFirst = true)
+                        Box(modifier = imgMod.clip(RoundedCornerShape(14.dp)).clickable { zoomScale = 1f; zoomOffset = Offset.Zero; zoomed = true }) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "海报预览（点击放大）",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Text(
+                                "点击放大 / 双指缩放",
+                                color = Color.White.copy(alpha = 0.92f), fontSize = 10.5.sp,
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
+                                    .clip(RoundedCornerShape(50)).background(Color(0x99000000)).padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                 }
 
@@ -415,6 +462,7 @@ Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                 }
             }
     }
+        }
     }
 }
 

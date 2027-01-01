@@ -18,6 +18,10 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.11.0 最新增量模块速查（海报 2.0 第一批 + 递归目标树；`versionCode = 27`）
+- 海报预览全屏：`PosterPreviewDialog` 点击海报全屏、双指缩放/拖动查看、关闭恢复；主页面/历史/汇报海报统一应用 `AppSettings.posterThemeId` 所选主题（含插件海报皮肤）；`CheckInScreen.generateWeeklyPoster()` 无本周数据时不出空周报；`createWorkoutCheckIn` 自动加亮点 tags（组数/容量/用时）。
+- 递归目标树 `docs/GOALS_RECURSIVE.md`：G1 UI/UX 收尾 → G2 AI 原生（AI-1 预览确认+撤销/可点选项）→ G3 动作库 → G4 万物插件化 → G5 Wear OS/iOS 最后。
+
 ## V2.10.2 修复（`versionCode = 26`）
 - 设置中心返回层级：分类子页内按系统返回键先回设置中心仪表盘，第二次返回才回「我的」；`settingsSection` 改 `rememberSaveable`，从 AI 个人评估/插件市场等子功能返回时保留当前分类；30 项单测/构建继续通过。
 

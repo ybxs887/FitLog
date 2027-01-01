@@ -144,8 +144,19 @@ fun CheckInScreen(
     }
 
     fun generateWeeklyPoster() {
+        val weekStartCheck = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        val weekEndStr = weekStartCheck.plusDays(6).toString()
+        val startStr = weekStartCheck.toString()
+        val snapNow = repo.state.value
+        val hasWeekData = snapNow.history.any { it.date in startStr..weekEndStr } ||
+            snapNow.nutritionDays.values.any { it.date in startStr..weekEndStr && it.meals.isNotEmpty() } ||
+            snapNow.checkIns.any { it.date in startStr..weekEndStr }
+        if (!hasWeekData) {
+            toast("本周还没有训练、饮食或打卡记录，先记录后再生成周报海报")
+            return
+        }
         posterJob?.cancel()
-        val weekStart = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        val weekStart = weekStartCheck
         posterTitle = "本周给教练的汇报海报"
         posterShareText = "教练好！这是我本周的训练和饮食执行周报："
         posterBitmap = null

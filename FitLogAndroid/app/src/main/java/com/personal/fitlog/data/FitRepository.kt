@@ -1302,7 +1302,12 @@ class FitRepository(private val context: Context) {
             timeMs = session.endEpochMs,
             title = session.planName,
             note = listOf(session.cardioNote, session.notes, note).map { it.trim() }.filter { it.isNotBlank() }.distinct().joinToString("；"),
-            tags = listOf("力量训练完成"),
+            tags = buildList {
+                add("力量训练完成")
+                add("${session.totalSets} 组")
+                if (session.volumeKg > 0) add("容量 ${session.volumeKg.toInt()}kg")
+                if (session.durationSec > 0) add("用时 ${(session.durationSec / 60).coerceAtLeast(1)} 分钟")
+            }.take(4),
             volumeKg = session.volumeKg.toInt(),
             durationSec = session.durationSec,
             setsDone = session.totalSets,

@@ -90,7 +90,9 @@ fun HistoryReviewView(
             try {
                 val bmp = runCatching {
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        com.personal.fitlog.share.PosterRenderer.renderCheckInPoster(context, item, 0)
+                        val themes = com.personal.fitlog.share.PosterRenderer.themesFor(state.installedPlugins)
+                        val th = themes.firstOrNull { it.id == state.settings.posterThemeId } ?: themes.first()
+                        com.personal.fitlog.share.PosterRenderer.renderCheckInPoster(context, item, th)
                     }
                 }.getOrNull()
                 if (posterForHistory?.id == item.id) {
