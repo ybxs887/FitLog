@@ -14,7 +14,9 @@ import com.personal.fitlog.core.update.UpdateChecker
 import com.personal.fitlog.core.update.UpdateManifest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,10 +61,23 @@ class UpdateManager(private val app: Application) {
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
     private var lastAvailable: UpdateState.Available? = null
+    private var downloadJob: Job? = null
+    // V2.7.1: keep partial .tmp and auto-resume when returning from background (Android may freeze/throttle background apps)
+    private var canResumeDownload = false
 
     fun dismiss() {
         // 下载中不允许误关；其它状态关闭弹窗。
-        if (_state.value !is UpdateState.Downloading) _state.value = UpdateState.Hidden
+        if (_state.value !is UpdateState.Downloading) {
+            canResumeDownload = false
+            _state.value = UpdateState.Hidden
+        }
+    }
+
+    /** Called from Activity.onResume: if a background download was interrupted, silently resume it instead of leaving an error dialog. */
+    fun onAppForeground() {
+        if (canResumeDownload && lastAvailable != null && _state.value is UpdateState.Error) {
+            startDownload()
+        }
     }
 
     /** manual=true 时展示检查中/已是最新/错误；自动静默检查只在有新版时弹窗。 */
@@ -101,32 +116,58 @@ class UpdateManager(private val app: Application) {
             _state.value = UpdateState.Error("更新信息已失效，请重新检查更新。")
             return
         }
+        // Never run two downloads at once (foreground resume could race with an already active job)
+        if (downloadJob?.isActive == true) return
         val (release, edition) = available
         _state.value = UpdateState.Downloading(release, edition, 0)
-        scope.launch {
-            var tmpFile: File? = null
+        canResumeDownload = true
+        downloadJob = scope.launch {
+            var tmp: File? = null
+            var target: File? = null
             try {
                 val dir = File(app.filesDir, DIR).apply { mkdirs() }
                 val safeName = edition.fileName.ifBlank { "FitLog-update.apk" }
-                val target = File(dir, safeName)
-                val tmp = File(dir, "$safeName.tmp")
-                tmpFile = tmp
-                if (tmp.exists()) tmp.delete()
-
+                target = File(dir, safeName)
+                tmp = File(dir, "$safeName.tmp")
                 val url = resolveUrl(MANIFEST_URL, edition.apkPath)
-                withContext(Dispatchers.IO) {
-                    downloadToFile(url, tmp, edition.sizeBytes) { percent ->
-                        _state.value = UpdateState.Downloading(release, edition, percent)
+
+                // Up to 4 attempts; transient failures (background freeze, network switch, timeout) resume with HTTP Range.
+                var lastError: Throwable? = null
+                for (attempt in 1..4) {
+                    try {
+                        val existing = if (tmp.exists()) tmp.length() else 0L
+                        if (attempt == 1 && existing > 0 && edition.sizeBytes > 0 && existing < edition.sizeBytes) {
+                            _state.value = UpdateState.Downloading(release, edition, ((existing * 100) / edition.sizeBytes).toInt().coerceIn(0, 99))
+                        }
+                        withContext(Dispatchers.IO) {
+                            downloadToFile(url, tmp, edition.sizeBytes) { percent ->
+                                _state.value = UpdateState.Downloading(release, edition, percent)
+                            }
+                        }
+                        lastError = null
+                        break
+                    } catch (t: Throwable) {
+                        lastError = t
+                        // Hash/cert failures are handled below and must not be retried blindly.
+                        if (t.message?.contains("校验失败") == true || t.message?.contains("签名") == true) throw t
+                        if (attempt < 4) {
+                            // Preserve partial tmp so next attempt uses Range: bytes=<len>-
+                            _state.value = UpdateState.Downloading(release, edition, ((if (tmp.exists()) tmp.length() else 0L) * 100 / edition.sizeBytes.coerceAtLeast(1L)).toInt().coerceIn(0, 99))
+                            delay(1200L * attempt)
+                        }
                     }
                 }
+                if (lastError != null) throw lastError
 
                 val actualHash = withContext(Dispatchers.IO) { UpdateChecker.sha256(tmp) }
                 if (!UpdateChecker.hashEquals(edition.sha256, actualHash)) {
                     tmp.delete()
+                    canResumeDownload = false
                     throw IOException("安装包校验失败（SHA-256 不一致），为安全起见已阻止安装，请重试。")
                 }
                 if (!verifySignerCertificate(tmp)) {
                     tmp.delete()
+                    canResumeDownload = false
                     throw IOException("安装包签名与官方发布证书不一致，已阻止安装。")
                 }
 
@@ -135,10 +176,20 @@ class UpdateManager(private val app: Application) {
                     tmp.copyTo(target, overwrite = true)
                     tmp.delete()
                 }
+                canResumeDownload = false
                 _state.value = UpdateState.Ready(release, edition, target)
             } catch (t: Throwable) {
-                tmpFile?.let { runCatching { if (it.exists()) it.delete() } }
-                _state.value = UpdateState.Error(friendlyMessage(t))
+                val msg = friendlyMessage(t)
+                // Keep partial .tmp for Range resume unless it was a hash/signature failure (already deleted above)
+                val keepPartial = tmp?.exists() == true && !msg.contains("校验失败") && !msg.contains("签名")
+                if (!keepPartial) tmp?.let { runCatching { if (it.exists()) it.delete() } }
+                canResumeDownload = keepPartial
+                _state.value = UpdateState.Error(
+                    if (keepPartial) "$msg\n\n已保留已下载部分（${((tmp?.length() ?: 0L) / 1024)} KB），回到应用会自动续传，也可点「重试」继续。"
+                    else msg
+                )
+            } finally {
+                downloadJob = null
             }
         }
     }
@@ -176,16 +227,34 @@ class UpdateManager(private val app: Application) {
     }
 
     private fun downloadToFile(url: String, tmp: File, expectedSize: Long, onPercent: (Int) -> Unit) {
-        val request = Request.Builder().url(url).build()
-        http.newCall(request).execute().use { resp ->
+        val existing = if (tmp.exists()) tmp.length() else 0L
+        if (expectedSize > 0 && existing >= expectedSize) {
+            onPercent(100)
+            return
+        }
+        val reqBuilder = Request.Builder().url(url)
+        if (existing > 0) reqBuilder.header("Range", "bytes=$existing-")
+        http.newCall(reqBuilder.build()).execute().use { resp ->
+            if (resp.code == 416 && existing > 0) {
+                // Server says range is beyond EOF: partial file may already be complete.
+                onPercent(100)
+                return
+            }
             if (!resp.isSuccessful) throw IOException("下载失败（HTTP ${resp.code}）")
             val body = resp.body ?: throw IOException("下载响应为空")
-            val total = body.contentLength().takeIf { it > 0 } ?: expectedSize
+            val serverLen = body.contentLength()
+            val append = existing > 0 && resp.code == 206
+            val baseBytes = if (append) existing else 0L
+            val total = when {
+                append && serverLen > 0 -> existing + serverLen
+                serverLen > 0 -> serverLen
+                else -> expectedSize
+            }
             var lastPercent = -1
             body.byteStream().use { input ->
-                tmp.outputStream().use { output ->
+                java.io.FileOutputStream(tmp, append).use { output ->
                     val buffer = ByteArray(64 * 1024)
-                    var readTotal = 0L
+                    var readTotal = baseBytes
                     while (true) {
                         val n = input.read(buffer)
                         if (n <= 0) break
@@ -201,6 +270,9 @@ class UpdateManager(private val app: Application) {
                     }
                     output.flush()
                 }
+            }
+            if (expectedSize > 0 && tmp.length() < expectedSize) {
+                throw IOException("下载不完整（${tmp.length()}/$expectedSize 字节）")
             }
         }
         onPercent(100)

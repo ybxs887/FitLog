@@ -201,6 +201,8 @@ class MainActivity : ComponentActivity() {
                 }
                 var healthSyncing by remember { mutableStateOf(false) }
                 var pendingSyncAfterGrant by remember { mutableStateOf(false) }
+                // V2.7.1: top-level dialog so unsupported Health Connect guidance is never hidden behind snackbar/card/dialog
+                var hcUnsupportedDialog by remember { mutableStateOf(false) }
 
                 // Global poster host (can be triggered from Train summary, Body, Home, etc.)
                 var globalPosterItem by remember { mutableStateOf<CheckInItem?>(null) }
@@ -247,11 +249,7 @@ class MainActivity : ComponentActivity() {
 
                 fun requestHcPermissions() {
                     if (!app.healthHelper.isAvailable()) {
-                        val opened = app.healthHelper.openHealthConnectSettings()
-                        toast(
-                            if (opened) "已打开健康设置：请确认「健康连接 / Health Connect」已启用或更新，返回后再点「授权权限」"
-                            else "当前设备未检测到可用的 Health Connect，请在系统设置搜索「健康连接」启用/更新"
-                        )
+                        hcUnsupportedDialog = true
                         return
                     }
                     pendingSyncAfterGrant = true
@@ -265,7 +263,7 @@ class MainActivity : ComponentActivity() {
                 fun syncHealthNow() {
                     if (healthSyncing) return
                     if (!app.healthHelper.isAvailable()) {
-                        toast("Health Connect 不可用")
+                        hcUnsupportedDialog = true
                         return
                     }
                     healthSyncing = true
@@ -315,6 +313,8 @@ class MainActivity : ComponentActivity() {
                     val observer = LifecycleEventObserver { _, event ->
                         when (event) {
                             Lifecycle.Event.ON_RESUME -> {
+                                // V2.7.1: if Android froze the background app mid-download, resume quietly when user returns
+                                runCatching { app.updateManager.onAppForeground() }
                                 if (currentState.settings.autoReadHealthConnect && app.healthHelper.isAvailable()) {
                                     scope.launch {
                                         val granted = app.healthHelper.grantedPermissions()
@@ -333,6 +333,8 @@ class MainActivity : ComponentActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
+                // V2.7.1: root Box hosts Scaffold + floating AI overlay as siblings (avoids Scaffold bottomBar padding gap above IME)
+                Box(modifier = Modifier.fillMaxSize()) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = palette.background,
@@ -577,7 +579,9 @@ class MainActivity : ComponentActivity() {
                     
                         }
 
-                        // ---- App-internal AI Coach floating bubble & floating window (no SYSTEM_ALERT_WINDOW permission) ----
+                    }
+                }
+
                         val onFullCoachPage = overlayStack.lastOrNull() == "aiCoach"
                         if (state.settings.coachBubbleEnabled && !coachFloatOpen && !onFullCoachPage && state.onboardingDone) {
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -618,43 +622,48 @@ class MainActivity : ComponentActivity() {
                                 BackHandler { coachFloatOpen = false }
                                 Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).clickable { coachFloatOpen = false })
                             }
-                            // V2.4.4: 键盘弹出时整体抬升/压缩悬浮面板，避免输入框被顶到顶部、下方出现大片空白
+                            // V2.7.1: anchor panel to bottom of safe area (system bars ∪ IME). Input bar sits directly on the keyboard,
+                            // no Scaffold bottomBar double padding / no blank gap below the panel.
                             Box(
-                                modifier = Modifier.fillMaxSize().then(if (panelOpen) Modifier.imePadding() else Modifier)
+                                modifier = Modifier.fillMaxSize().then(
+                                    if (panelOpen) Modifier.windowInsetsPadding(
+                                        androidx.compose.foundation.layout.WindowInsets.systemBars.union(androidx.compose.foundation.layout.WindowInsets.ime)
+                                    ) else Modifier
+                                )
                             ) {
-                            Box(
-                                modifier = Modifier.align(Alignment.Center)
-                                    .fillMaxWidth(0.94f).fillMaxHeight(0.86f)
-                                    .then(
-                                        if (panelOpen) Modifier
-                                        else Modifier.layout { measurable, constraints ->
-                                            measurable.measure(constraints)
-                                            layout(0, 0) { }
-                                        }
-                                    )
-                                    .alpha(if (panelOpen) 1f else 0f)
-                                    .clip(RoundedCornerShape(22.dp))
-                                    .shadow(if (panelOpen) 16.dp else 0.dp, RoundedCornerShape(22.dp))
-                                    .clickable(enabled = panelOpen, onClick = { })
-                            ) {
-                                Surface(color = palette.surface, modifier = Modifier.fillMaxSize()) {
-                                    com.personal.fitlog.ui.coach.AiCoachScreen(
-                                        state = state, app = app,
-                                        onBack = { coachFloatOpen = false },
-                                        onOpenAiConfig = { coachFloatOpen = false; tab = 4; aiConfigRequestNonce += 1 },
-                                        toast = toast,
-                                        isFloating = true,
-                                        onGoPlans = { coachFloatOpen = false; sessionMode = false; tab = 1; trainSubTab = 1 },
-                                        onStartPlanNow = { pid -> coachFloatOpen = false; overlayStack = emptyList(); startSessionForPlan(pid) },
-                                        isActive = panelOpen,
-                                        initialPrompt = coachDraftPrompt,
-                                        onInitialPromptConsumed = { coachDraftPrompt = "" }
-                                    )
+                                Box(
+                                    modifier = Modifier.align(Alignment.BottomCenter)
+                                        .fillMaxWidth(0.94f).widthIn(max = 680.dp)
+                                        .fillMaxHeight(0.92f)
+                                        .then(
+                                            if (panelOpen) Modifier
+                                            else Modifier.layout { measurable, constraints ->
+                                                measurable.measure(constraints)
+                                                layout(0, 0) { }
+                                            }
+                                        )
+                                        .alpha(if (panelOpen) 1f else 0f)
+                                        .clip(RoundedCornerShape(22.dp))
+                                        .shadow(if (panelOpen) 16.dp else 0.dp, RoundedCornerShape(22.dp))
+                                        .clickable(enabled = panelOpen, onClick = { })
+                                ) {
+                                    Surface(color = palette.surface, modifier = Modifier.fillMaxSize()) {
+                                        com.personal.fitlog.ui.coach.AiCoachScreen(
+                                            state = state, app = app,
+                                            onBack = { coachFloatOpen = false },
+                                            onOpenAiConfig = { coachFloatOpen = false; tab = 4; aiConfigRequestNonce += 1 },
+                                            toast = toast,
+                                            isFloating = true,
+                                            onGoPlans = { coachFloatOpen = false; sessionMode = false; tab = 1; trainSubTab = 1 },
+                                            onStartPlanNow = { pid -> coachFloatOpen = false; overlayStack = emptyList(); startSessionForPlan(pid) },
+                                            isActive = panelOpen,
+                                            initialPrompt = coachDraftPrompt,
+                                            onInitialPromptConsumed = { coachDraftPrompt = "" }
+                                        )
+                                    }
                                 }
                             }
-                            }
                         }
-                    }
                 }
 
                 if (showGlobalAiMeal) {
@@ -712,6 +721,31 @@ class MainActivity : ComponentActivity() {
                     withContext(Dispatchers.IO) {
                         runCatching { com.personal.fitlog.core.muscle.MuscleCatalogRepo.ensureLoaded(context) }
                     }
+                }
+
+                if (hcUnsupportedDialog) {
+                    AlertDialog(
+                        onDismissRequest = { hcUnsupportedDialog = false },
+                        title = { Text("当前设备暂不支持 Health Connect", fontWeight = FontWeight.ExtraBold) },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("这台设备未安装或未启用系统「健康连接 / Health Connect」，所以无法自动同步手表健康数据。", fontSize = 13.sp, lineHeight = 19.sp)
+                                Text("• 先在系统设置或应用商店启用 / 更新 Health Connect", fontSize = 12.sp, lineHeight = 18.sp)
+                                Text("• 三星手表：在 Samsung Health 中开启「与 Health Connect 同步」", fontSize = 12.sp, lineHeight = 18.sp)
+                                Text("• 也可以回到「饮食 → 手表/同步」手动填写今日活动消耗、步数与睡眠", fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                        },
+                        confirmButton = {
+                            PrimaryButton(onClick = {
+                                hcUnsupportedDialog = false
+                                val opened = app.healthHelper.openHealthConnectSettings()
+                                if (!opened) toast("未能打开系统健康设置，请手动打开：设置 → 安全与隐私 → 健康连接 / Health Connect")
+                            }) { Text("打开健康设置", fontSize = 12.5.sp) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { hcUnsupportedDialog = false }) { Text("知道了") }
+                        }
+                    )
                 }
 
                 if (showLoadErrorDialog && loadErrorMsg != null) {

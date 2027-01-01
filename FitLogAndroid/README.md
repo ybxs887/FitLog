@@ -18,6 +18,12 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.7.1 最新增量模块速查（悬浮输入/健康提示/更新续传三处修复；`versionCode = 21`）
+- **悬浮 AI 私教键盘空白**：根容器改为与 `Scaffold` 同级，悬浮窗以 `WindowInsets.systemBars ∪ ime` 贴底（修正 Scaffold bottomBar 内边距 + 居中导致的键盘上方大块空白）；`MainActivity` 悬浮层不再受页面 `innerPadding` 影响。
+- **Health Connect 不可用提示**：`syncHealthNow()/requestHcPermissions()` 在不可用时置顶层 `hcUnsupportedDialog`，Dialog 文字说明 + 「打开健康设置」+ 手动填写引导，不再依赖会被 Dialog 遮住的 Snackbar。
+- **应用内更新后台续传**：`UpdateManager` 支持 `Range: bytes=` 断点续传、`.tmp` 保留、最多 4 次自动重试；`Activity ON_RESUME` 调 `onAppForeground()` 对中断状态静默续传；哈希/签名校验失败仍删除临时包并阻止安装。
+- **验证**：模拟器实测悬浮窗键盘贴合（`verification/ui_audit_v270/07_float_kb_fixed.png`）、训练中心 2.0（`08_train_v270.png`）、应用内更新弹窗（`09_update_available.png`）；单测通过；owner 包 20,859,529 字节，SHA-256 `3c5a271fbaeed2519d990a6f0515583813d8286f92a4f7aa01ad8f9f71e8dec4`。
+
 ## V2.7.0 最新增量模块速查（公共额度默认开启 + 识菜公共模型 + 训练中心 2.0；`versionCode = 20`）
 - **公共额度默认开启**：`AppSettings.aiTrialMode` 默认 `true`（¥0.50/设备、余额默认 0.5）；旧版无 Key 用户升级自动开启，已配置 Key 用户保持直连；用户主动关闭记录 `aiTrialExplicitOff` 不再被迁移覆盖；启动时静默同步 `/v1/trial/status`。
 - **识菜/营养走公共额度**：服务器网关 `/v1/chat/completions` 支持 OpenAI 多模态图片内容（data:image base64，Nginx 8MB、网关单图 ≤6MB 字符、最多 2 张）；`SmartFoodAnalyzer` 在试用模式下所有识菜/文字分析走公共 `deepseek-flash` 并回传剩余额度；`FoodAiAnalyzerPanel`、AI 私教、设置页全程提示「公共额度」与剩余金额。

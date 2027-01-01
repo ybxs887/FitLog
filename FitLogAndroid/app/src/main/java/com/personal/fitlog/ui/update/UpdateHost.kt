@@ -106,7 +106,7 @@ fun UpdateHost(app: FitApplication) {
                     Spacer(Modifier.height(10.dp))
                     Text("${s.percent}% · 安装包约 ${s.edition.sizeBytes / 1024 / 1024} MB，请保持网络畅通", fontSize = 12.5.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text("下载完成后会自动校验并弹出安装，请勿关闭应用。", fontSize = 11.sp, lineHeight = 16.sp)
+                    Text("下载完成后会自动校验并弹出安装；切到其他应用后回来会自动续传（支持断点续传），请勿清理应用后台。", fontSize = 11.sp, lineHeight = 16.sp)
                 }
             },
             confirmButton = { }
