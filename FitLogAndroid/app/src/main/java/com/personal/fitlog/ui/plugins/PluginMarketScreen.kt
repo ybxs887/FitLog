@@ -1,0 +1,625 @@
+package com.personal.fitlog.ui.plugins
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.personal.fitlog.FitApplication
+import com.personal.fitlog.core.plugin.BuiltinMarket
+import com.personal.fitlog.model.PluginPackage
+import com.personal.fitlog.core.plugin.PluginValidator
+import com.personal.fitlog.data.BackupManager
+import com.personal.fitlog.model.AppState
+import com.personal.fitlog.ui.common.*
+import com.personal.fitlog.ui.theme.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.util.concurrent.TimeUnit
+
+private val marketJson = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+
+@Composable
+fun PluginMarketScreen(
+    state: AppState,
+    app: FitApplication,
+    onBack: () -> Unit,
+    toast: (String) -> Unit
+) {
+    val palette = LocalFitPalette.current
+    val context = LocalContext.current
+    val repo = app.repo
+    val scope = rememberCoroutineScope()
+
+    var tab by rememberSaveable { mutableStateOf("store") }
+    var kindFilter by rememberSaveable { mutableStateOf("all") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var detailPkgId by remember { mutableStateOf<String?>(null) }
+    var uninstallTargetId by remember { mutableStateOf<String?>(null) }
+    var removeImported by remember { mutableStateOf(false) }
+    var showRepoDialog by remember { mutableStateOf(false) }
+    var showDevTool by remember { mutableStateOf(false) }
+    var repoUrlInput by remember { mutableStateOf(state.settings.marketRepoUrl) }
+    var remoteLoading by remember { mutableStateOf(false) }
+    var remotePlugins by remember { mutableStateOf<List<PluginPackage>>(emptyList()) }
+
+    val officialIds = remember { (BuiltinMarket.all.map { it.id } + listOf("tool_1rm", "tool_plates")).toSet() }
+    val remoteCacheFile = remember { File(context.filesDir, "fitlog_remote_plugins_cache.json") }
+
+    fun parsePluginListFromText(textRaw: String): List<PluginPackage> {
+        val text = textRaw.trim().removePrefix("\uFEFF").trim()
+        require(text.isNotEmpty()) { "插件内容为空" }
+        return when {
+            text.startsWith("[") -> marketJson.decodeFromString(ListSerializer(PluginPackage.serializer()), text)
+            text.startsWith("{") && marketJson.parseToJsonElement(text).jsonObject.containsKey("plugins") -> {
+                val arr = marketJson.parseToJsonElement(text).jsonObject["plugins"]?.toString() ?: "[]"
+                marketJson.decodeFromString(ListSerializer(PluginPackage.serializer()), arr)
+            }
+            text.startsWith("{") -> listOf(marketJson.decodeFromString(PluginPackage.serializer(), text))
+            else -> throw IllegalArgumentException("不是有效的 JSON 插件格式（支持单个对象、数组或 {\"plugins\":[...]}）")
+        }
+    }
+
+    // Load cached remote catalog off main thread; clear legacy large SP cache
+    LaunchedEffect(Unit) {
+        runCatching {
+            context.getSharedPreferences("fitlog_market_remote", android.content.Context.MODE_PRIVATE).edit().clear().apply()
+        }
+        val loaded = withContext(Dispatchers.IO) {
+            runCatching {
+                if (!remoteCacheFile.exists() || remoteCacheFile.length() > 3L * 1024 * 1024) return@runCatching emptyList<PluginPackage>()
+                val text = remoteCacheFile.readText(Charsets.UTF_8)
+                marketJson.decodeFromString(ListSerializer(PluginPackage.serializer()), text)
+                    .filter { runCatching { PluginValidator.validate(it); true }.getOrDefault(false) }
+                    .filterNot { it.id in officialIds }
+                    .take(200)
+            }.getOrDefault(emptyList())
+        }
+        if (loaded.isNotEmpty()) remotePlugins = loaded
+    }
+
+    val catalog = remember(remotePlugins) {
+        val map = linkedMapOf<String, PluginPackage>()
+        BuiltinMarket.all.forEach { map[it.id] = it }
+        // Custom sources add new plugins only; official plugins & default tools cannot be hijacked by same-id spoofing
+        remotePlugins.forEach { if (it.id !in officialIds) map[it.id] = it }
+        map.values.toList()
+    }
+    val installedMap = remember(state.installedPlugins) { state.installedPlugins.associateBy { it.id } }
+
+    val filteredStore = remember(catalog, kindFilter, query) {
+        catalog.filter { p ->
+            val kindOk = when (kindFilter) {
+                "all" -> true
+                "calc" -> p.kind == "calculator"
+                "plan" -> p.kind == "plan_pack"
+                "meal" -> p.kind == "meal_preset_pack"
+                "poster" -> p.kind == "poster_theme"
+                "theme" -> p.kind == "theme_pack"
+                "ai" -> p.kind == "ai_prompt_pack"
+                else -> true
+            }
+            val qOk = query.isBlank() || p.name.contains(query, ignoreCase = true) || p.summary.contains(query, ignoreCase = true) || p.tags.any { it.contains(query) }
+            kindOk && qOk
+        }
+    }
+
+    fun installBatch(list: List<PluginPackage>): String {
+        require(list.isNotEmpty() && list.size <= 50) { "插件列表数量须为 1~50 个（当前 ${list.size} 个）" }
+        val results = list.map { p -> p.id to repo.installPluginPackage(p) }
+        val okCount = results.count { it.second.isSuccess }
+        val failed = results.filter { it.second.isFailure }
+        if (okCount == 0) {
+            val reason = failed.firstOrNull()?.second?.exceptionOrNull()?.message ?: "未知原因"
+            throw IllegalArgumentException("0 个插件导入成功。首个失败原因：$reason")
+        }
+        return buildString {
+            append("成功导入 $okCount / ${list.size} 个插件")
+            if (failed.isNotEmpty()) {
+                append("，${failed.size} 个失败（${failed.first().first}：${failed.first().second.exceptionOrNull()?.message}）")
+            }
+        }
+    }
+
+    // SAF import plugin file — bounded to 4MB at stream read layer (never read 300MB into heap first!)
+    val importFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val bytes = BackupManager.readBytesFromUri(context, uri, 4 * 1024 * 1024)
+                        require(bytes.size <= 4 * 1024 * 1024) { "插件文件不能超过 4MB" }
+                        val text = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
+                        installBatch(parsePluginListFromText(text))
+                    }
+                }
+                res.onSuccess { toast(it) }.onFailure { e -> toast("导入失败：${e.message ?: "文件格式不正确"}") }
+            }
+        }
+    }
+
+    fun kindLabel(k: String) = when (k) {
+        "calculator" -> "工具插件"; "plan_pack" -> "课表包"; "meal_preset_pack" -> "饮食包"
+        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; else -> "插件"
+    }
+
+    fun kindColor(k: String): Color = when (k) {
+        "calculator" -> if (palette.isDark) Color(0xFF60A5FA) else Color(0xFF2563EB)
+        "plan_pack" -> if (palette.isDark) Color(0xFFFB923C) else Color(0xFFEA580C)
+        "meal_preset_pack" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+        "poster_theme" -> if (palette.isDark) Color(0xFFA78BFA) else Color(0xFF7C3AED)
+        "ai_prompt_pack" -> if (palette.isDark) Color(0xFFF472B6) else Color(0xFFDB2777)
+        else -> palette.accent
+    }
+
+    fun kindIcon(k: String): ImageVector = when (k) {
+        "calculator" -> Icons.Default.Calculate
+        "plan_pack" -> Icons.Default.FitnessCenter
+        "meal_preset_pack" -> Icons.Default.Restaurant
+        "poster_theme" -> Icons.Default.Palette
+        "ai_prompt_pack" -> Icons.Default.AutoAwesome
+        "theme_pack" -> Icons.Default.Palette
+        else -> Icons.Default.Extension
+    }
+
+    Column(modifier = Modifier.fillMaxSize().background(palette.background)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().background(palette.surface).padding(horizontal = 6.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.onSurface)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text("插件市场", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1)
+                Text("官方工具、课表与皮肤 · 本地安全运行", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TonalButton(onClick = { showDevTool = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
+                    Text("开发工具", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurface)
+                }
+                TonalButton(onClick = { importFileLauncher.launch(arrayOf("*/*")) }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)) {
+                    Text("导入文件", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
+                }
+            }
+        }
+
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            SegmentedControl(
+                options = listOf("store" to "插件商店", "installed" to "已安装 (${state.installedPlugins.size})"),
+                selectedKey = tab,
+                onSelect = { tab = it }
+            )
+        }
+
+        if (tab == "store") {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SoftTextField(
+                    value = query, onValueChange = { query = it },
+                    placeholder = { Text("搜索插件：体脂、课表、海报、增肌...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = palette.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
+                    singleLine = true, shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                HorizontalChipRow {
+                    listOf("all" to "全部", "calc" to "工具插件", "theme" to "界面主题", "plan" to "课表包", "meal" to "饮食包", "poster" to "海报皮肤", "ai" to "AI 风格").forEach { (k, lbl) ->
+                        ChoiceChipSimple(lbl, kindFilter == k, { kindFilter = k })
+                    }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("共 ${filteredStore.size} 个插件 · 点击卡片看详情", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                    Text(
+                        if (remoteLoading) "拉取中..." else "管理插件源",
+                        fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
+                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(enabled = !remoteLoading) { repoUrlInput = state.settings.marketRepoUrl; showRepoDialog = true }.padding(6.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (filteredStore.isEmpty()) {
+                    item(key = "store_empty_filtered") {
+                        SectionCard {
+                            EmptyBoxHint("没有找到匹配的插件，换个关键词试试？")
+                            TonalButton(onClick = { query = ""; kindFilter = "all" }, modifier = Modifier.fillMaxWidth()) { Text("清空搜索与筛选") }
+                        }
+                    }
+                }
+                items(filteredStore, key = { it.id }) { p ->
+                    val inst = installedMap[p.id]
+                    SectionCard(contentPadding = PaddingValues(14.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { detailPkgId = p.id }, verticalAlignment = Alignment.CenterVertically) {
+                            Surface(modifier = Modifier.size(44.dp), shape = RoundedCornerShape(12.dp), color = kindColor(p.kind).copy(alpha = 0.14f)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(kindIcon(p.kind), contentDescription = kindLabel(p.kind), tint = kindColor(p.kind), modifier = Modifier.size(22.dp))
+                                }
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(p.name, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                    if (p.id in officialIds) {
+                                        Spacer(Modifier.width(6.dp))
+                                        TagPill("官方", bg = palette.accentSoft, fg = palette.accentSoftText)
+                                    }
+                                }
+                                Text(p.summary, fontSize = 12.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    "${p.author} · ${kindLabel(p.kind)}" + (if (inst != null) (if (inst.enabled) " · 已启用" else " · 已停用") else ""),
+                                    fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            if (inst == null) {
+                                TonalButton(
+                                    onClick = { repo.installPluginPackage(p).fold({ toast(it) }, { e -> toast("安装失败：${e.message}") }) },
+                                    containerColor = palette.accentSoft,
+                                    contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp)
+                                ) { Text("安装", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                            } else if (inst.version != p.version) {
+                                TonalButton(
+                                    onClick = { repo.installPluginPackage(p).fold({ toast("已更新到 v${p.version}（你修改过的课表保留）") }, { e -> toast("更新失败：${e.message}") }) },
+                                    containerColor = palette.accentSoft,
+                                    contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp)
+                                ) { Text("更新", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                            } else {
+                                Text("已装 ✓", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
+                            }
+                        }
+                    }
+                }
+
+                item(key = "store_footer_note") {
+                    Text("安全说明：所有插件都在本机声明式沙箱内运行（公式、模板、色板或提示词片段），不执行外部代码，也不能读取你的 API Key 或历史训练记录。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (state.installedPlugins.isEmpty()) {
+                    item(key = "none_installed") { SectionCard { EmptyBoxHint("还没有安装插件，去「插件商店」挑选吧") } }
+                }
+                items(state.installedPlugins, key = { it.id }) { p ->
+                    SectionCard(contentPadding = PaddingValues(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(modifier = Modifier.size(38.dp), shape = RoundedCornerShape(10.dp), color = kindColor(p.kind).copy(alpha = 0.14f)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(kindIcon(p.kind), contentDescription = kindLabel(p.kind), tint = kindColor(p.kind), modifier = Modifier.size(20.dp))
+                                }
+                            }
+                            Spacer(Modifier.width(11.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(p.name, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(kindLabel(p.kind) + " · v${p.version}" + (if (!p.enabled && p.kind != "plan_pack" && p.kind != "meal_preset_pack") " · 已停用" else ""), fontSize = 11.sp, color = if (p.enabled) palette.accentSoftText else palette.onSurfaceVariant)
+                            }
+                            if (p.kind == "plan_pack" || p.kind == "meal_preset_pack") {
+                                TagPill("已导入")
+                            } else {
+                                Switch(
+                                    checked = p.enabled,
+                                    onCheckedChange = { enabled ->
+                                        if (repo.isWriteBlocked) toast("当前处于数据保护模式，请先恢复备份") else {
+                                            repo.setPluginPackageEnabled(p.id, enabled)
+                                            toast(if (enabled) "已启用「${p.name}」" else "已停用「${p.name}」")
+                                        }
+                                    },
+                                    colors = SwitchDefaults.colors(checkedTrackColor = palette.buttonBg, checkedThumbColor = palette.buttonText)
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            if (p.kind == "plan_pack" || p.kind == "meal_preset_pack") {
+                                TonalButton(
+                                    onClick = {
+                                        val src = catalog.firstOrNull { it.id == p.id } ?: p
+                                        repo.installPluginPackage(src, fillOnly = true).fold({ toast("已补齐「${p.name}」缺失内容（保留你的修改与启停设置）") }, { e -> toast("补齐失败：${e.message}") })
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 5.dp)
+                                ) { Text("补齐缺失内容", fontSize = 12.sp, color = palette.accentSoftText) }
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            TonalButton(
+                                onClick = { uninstallTargetId = p.id; removeImported = false },
+                                containerColor = FitRed.copy(alpha = 0.10f), contentColor = FitRed,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                            ) { Text("卸载插件", fontSize = 12.sp, fontWeight = FontWeight.Medium) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Derived detail dialog from latest catalog (never stale snapshot)
+    if (showDevTool) {
+        PluginDevToolDialog(
+            onDismiss = { showDevTool = false },
+            onInstall = { pkg -> repo.installPluginPackage(pkg) },
+            toast = toast
+        )
+    }
+
+    val detailPkg = detailPkgId?.let { id -> catalog.firstOrNull { it.id == id } }
+    detailPkg?.let { p ->
+        val inst = installedMap[p.id]
+        AlertDialog(
+            onDismissRequest = { detailPkgId = null },
+            shape = RoundedCornerShape(24.dp),
+            title = { Text(p.name, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text("${kindLabel(p.kind)} · ${p.author} · v${p.version}" + if (p.id in officialIds) " · 官方内置" else " · 自定义源", fontSize = 12.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(8.dp))
+                    Text(p.summary, fontSize = 13.sp, lineHeight = 19.sp, color = palette.onSurface)
+                    Spacer(Modifier.height(12.dp))
+
+                    if (p.kind == "calculator") {
+                        Text("包含计算功能：", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                        if (p.specialRenderer == "plates") Text("• 交互式可视化杠铃挂片演示与每边挂片方案", fontSize = 12.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                        p.results.take(8).forEach { Text("• ${it.label}" + if (it.unit.isNotBlank()) " (${it.unit})" else "", fontSize = 12.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp)) }
+                    }
+                    if (p.kind == "plan_pack") {
+                        Text("包含 ${p.plans.size} 个训练日课表（安装后放入「训练 → 我的计划 → 自定义/插件包」，可继续编辑）：", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                        p.plans.take(8).forEach { Text("• ${it.name}（${it.exercises.size} 个动作）", fontSize = 12.sp, color = palette.onSurface, modifier = Modifier.padding(top = 3.dp)) }
+                    }
+                    if (p.kind == "meal_preset_pack") {
+                        Text("包含 ${p.presets.size} 个搭配预设（安装后加入常吃搭配）：", fontSize = 12.sp, color = palette.onSurfaceVariant)
+                        p.presets.take(6).forEach { Text("• ${it.name}（约 ${it.kcal.toInt()} kcal）", fontSize = 12.sp, color = palette.onSurface, modifier = Modifier.padding(top = 3.dp)) }
+                    }
+                    if (p.kind == "poster_theme") {
+                        Text("配色与文字可读性预览：", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                        Spacer(Modifier.height(6.dp))
+                        fun pc(k: String, fb: Long) = runCatching { Color(android.graphics.Color.parseColor(p.posterColors[k])) }.getOrDefault(Color(fb))
+                        Surface(shape = RoundedCornerShape(10.dp), color = pc("bgStart", 0xFFF5F5F5)) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("本周训练汇报", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pc("primaryText", 0xFF111111))
+                                Spacer(Modifier.height(6.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Surface(color = pc("cardBg", 0xFFFFFFFF), shape = RoundedCornerShape(6.dp), modifier = Modifier.weight(1f)) {
+                                        Text("训练容量 8200kg", fontSize = 10.5.sp, color = pc("primaryText", 0xFF111111), modifier = Modifier.padding(6.dp))
+                                    }
+                                    Surface(color = pc("accentSoft", 0xFFE8F8F1), shape = RoundedCornerShape(6.dp)) {
+                                        Text("完成 85%", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = pc("accentSoftText", 0xFF059669), modifier = Modifier.padding(6.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (p.kind == "theme_pack") {
+                        Text("界面皮肤实时预览（安装后去「我的 → 主题皮肤」一键切换）：", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                        Spacer(Modifier.height(6.dp))
+                        fun tc(k: String, fb: Long) = runCatching { Color(android.graphics.Color.parseColor(p.themeColors[k])) }.getOrDefault(Color(fb))
+                        Surface(shape = RoundedCornerShape(12.dp), color = tc("background", 0xFFF5F6F8), border = BorderStroke(1.dp, tc("outline", 0xFFE5E7EB))) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(tc("heroBg", 0xFF17191F)).padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("训练大卡预览", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("主练 · 核心", fontSize = 10.sp, color = tc("accent", 0xFF10B981))
+                                }
+                                Surface(color = tc("surface", 0xFFFFFFFF), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("列表卡片文字", fontSize = 11.sp, color = tc("onSurface", 0xFF111111), modifier = Modifier.weight(1f))
+                                        Surface(color = tc("buttonBg", 0xFF181B22), shape = RoundedCornerShape(6.dp)) {
+                                            Text("开始训练", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = tc("buttonText", 0xFFFFFFFF), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (p.kind == "ai_prompt_pack") {
+                        Text("分析风格侧重点：", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                        Text(p.promptAddition, fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
+                        Text("（已追加宿主营养安全提醒；第三方风格仍可能影响 AI 措辞，请核对建议）", fontSize = 10.5.sp, color = palette.accentSoftText, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    if (inst != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Text("本机当前安装版本：v${inst.version}（${if (inst.enabled) "启用中" else "已停用"}）", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                    }
+                }
+            },
+            confirmButton = {
+                when {
+                    inst == null -> PrimaryButton(
+                        onClick = {
+                            repo.installPluginPackage(p).fold({ toast(it) }, { e -> toast("安装失败：${e.message}") })
+                            detailPkgId = null
+                        },
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text("免费安装", fontWeight = FontWeight.SemiBold) }
+                    inst.version != p.version -> PrimaryButton(
+                        onClick = {
+                            repo.installPluginPackage(p).fold({ toast("已更新到 v${p.version}") }, { e -> toast("更新失败：${e.message}") })
+                            detailPkgId = null
+                        },
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text("更新到 v${p.version}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
+                    else -> PrimaryButton(
+                        onClick = { tab = "installed"; detailPkgId = null },
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text("去已安装管理", fontSize = 12.5.sp) }
+                }
+            },
+            dismissButton = { TextButton(onClick = { detailPkgId = null }) { Text("关闭") } }
+        )
+    }
+
+    // Uninstall dialog derived from latest installed state (never stale)
+    val uninstallPkg = uninstallTargetId?.let { id -> state.installedPlugins.firstOrNull { it.id == id } }
+    LaunchedEffect(uninstallTargetId, uninstallPkg) {
+        if (uninstallTargetId != null && uninstallPkg == null) {
+            uninstallTargetId = null
+            removeImported = false
+        }
+    }
+    uninstallPkg?.let { p ->
+        val ownedCount = when (p.kind) {
+            "plan_pack" -> state.plans.count { it.originPluginId == p.id }
+            "meal_preset_pack" -> state.mealPresets.count { it.originPluginId == p.id }
+            else -> 0
+        }
+        val modifiedOwnedCount = if (p.kind == "plan_pack") state.plans.count { it.originPluginId == p.id && it.userModified } else 0
+        AlertDialog(
+            onDismissRequest = { uninstallTargetId = null },
+            title = { Text("卸载插件「${p.name}」？", fontSize = 16.sp) },
+            text = {
+                Column {
+                    Text(
+                        if (ownedCount > 0) "这个插件曾导入 $ownedCount 项内容到你的计划或饮食预设。"
+                        else "卸载后该插件提供的专属功能会从对应入口移除，可随时从插件市场重新安装。",
+                        fontSize = 12.5.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp
+                    )
+                    if (ownedCount > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { removeImported = !removeImported }) {
+                            Checkbox(checked = removeImported, onCheckedChange = { removeImported = it })
+                            Text("同时删除它导入的课表和饮食预设（不勾选则保留）", fontSize = 11.5.sp, color = palette.onSurface)
+                        }
+                        if (modifiedOwnedCount > 0) {
+                            Text("其中 $modifiedOwnedCount 套课表你手动修改过，即使勾选删除也会为你保留，绝不误删你的改动。", fontSize = 11.sp, color = palette.accentSoftText, lineHeight = 16.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (repo.isWriteBlocked) {
+                            toast("当前处于数据保护模式，请先恢复备份")
+                        } else {
+                            repo.uninstallPluginPackage(p.id, removeImported)
+                            toast("已卸载「${p.name}」")
+                        }
+                        uninstallTargetId = null
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = FitRed)
+                ) { Text("确认卸载", color = Color.White) }
+            },
+            dismissButton = { TextButton(onClick = { uninstallTargetId = null }) { Text("取消") } }
+        )
+    }
+
+    if (showRepoDialog) {
+        var repoInputErr by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { if (!remoteLoading) showRepoDialog = false },
+            modifier = Modifier.imePadding(),
+            title = { Text("插件源管理", fontWeight = FontWeight.Bold, fontSize = 17.sp) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text("内置官方离线源始终可用，且不会被自定义源覆盖。你可以添加自己或社区托管的 HTTPS 插件仓库 JSON 地址（内容为插件数组或 {\"plugins\":[...]}）。请只添加你信任来源的地址。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                    Spacer(Modifier.height(10.dp))
+                    SoftTextField(
+                        value = repoUrlInput, onValueChange = { repoUrlInput = it },
+                        label = { Text("远程插件仓库 URL（留空则恢复纯官方源）") },
+                        placeholder = { Text("https://.../fitlog-plugins.json", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth()
+                    )
+                    if (repoInputErr.isNotBlank()) Text(repoInputErr, color = FitRed, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
+                }
+            },
+            confirmButton = {
+                PrimaryButton(
+                    enabled = !remoteLoading,
+                    onClick = {
+                        val url = repoUrlInput.trim()
+                        val httpUrl = if (url.isNotEmpty()) url.toHttpUrlOrNull() else null
+                        if (url.isNotEmpty() && (httpUrl == null || httpUrl.scheme != "https" || httpUrl.host.isBlank())) {
+                            repoInputErr = "为保护来源安全，插件源 URL 须为有效的 https:// 地址"
+                            return@PrimaryButton
+                        }
+                        if (url.isBlank()) {
+                            remotePlugins = emptyList()
+                            scope.launch(Dispatchers.IO) { runCatching { remoteCacheFile.delete() } }
+                            repo.updateSettings { it.copy(marketRepoUrl = "") }
+                            showRepoDialog = false
+                            toast("已恢复纯内置官方源")
+                        } else {
+                            remoteLoading = true
+                            scope.launch {
+                                val res = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        val client = OkHttpClient.Builder()
+                                            .connectTimeout(10, TimeUnit.SECONDS)
+                                            .readTimeout(15, TimeUnit.SECONDS)
+                                            .callTimeout(20, TimeUnit.SECONDS)
+                                            .followSslRedirects(false) // disallow cross-protocol https->http redirect
+                                            .build()
+                                        val req = Request.Builder().url(httpUrl!!).get().build()
+                                        val valid = client.newCall(req).execute().use { resp ->
+                                            if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
+                                            if (resp.request.url.scheme != "https") throw IllegalStateException("插件源发生了非 HTTPS 跳转，已拒绝")
+                                            val bytes = BackupManager.readStreamBounded(resp.body?.byteStream(), 2 * 1024 * 1024)
+                                            val text = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF").trim()
+                                            val list = parsePluginListFromText(text)
+                                            list.filter { runCatching { PluginValidator.validate(PluginValidator.normalizeForKind(it)); true }.getOrDefault(false) }
+                                                .map { PluginValidator.normalizeForKind(it) }
+                                                .filterNot { it.id in officialIds }
+                                                .take(200)
+                                        }
+                                        // Persist cache atomically to private file (compact encodeDefaults=false)
+                                        val tmp = File(context.filesDir, "fitlog_remote_plugins_cache.json.tmp")
+                                        tmp.writeText(marketJson.encodeToString(ListSerializer(PluginPackage.serializer()), valid), Charsets.UTF_8)
+                                        if (!tmp.renameTo(remoteCacheFile)) {
+                                            tmp.copyTo(remoteCacheFile, overwrite = true)
+                                            tmp.delete()
+                                        }
+                                        valid
+                                    }
+                                }
+                                remoteLoading = false
+                                res.onSuccess { valid ->
+                                    remotePlugins = valid
+                                    repo.updateSettings { it.copy(marketRepoUrl = url) } // save URL only after successful fetch
+                                    showRepoDialog = false
+                                    toast("插件源拉取成功，新增可用插件 ${valid.size} 个")
+                                }.onFailure { e ->
+                                    toast("拉取失败：${e.message}（原有插件与内置源不受影响）")
+                                }
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text(if (remoteLoading) "拉取中..." else "保存并拉取") }
+            },
+            dismissButton = { TextButton(onClick = { showRepoDialog = false }, enabled = !remoteLoading) { Text("取消") } }
+        )
+    }
+}

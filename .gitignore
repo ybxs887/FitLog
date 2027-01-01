@@ -1,0 +1,65 @@
+# ============================================================
+# FitLog workspace .gitignore（GitHub 公开前务必保留本文件）
+# 注意：签名 keystore / 密码 / 本地 SDK 路径绝不能提交！
+# ============================================================
+
+# ---- Android / Gradle / Kotlin 构建产物 ----
+.gradle/
+**/build/
+**/.cxx/
+**/captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+!**/gradle-wrapper.jar
+
+# ---- 本地环境与签名密钥（最高优先级，禁止提交）----
+local.properties
+**/local.properties
+keystore.properties
+**/keystore.properties
+*.jks
+*.keystore
+!**/debug.keystore
+
+# ---- IDE / 编辑器 / 系统 ----
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ---- 日志 / 临时 / Python ----
+*.log
+*.tmp
+*.bak
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# ============================================================
+# 本工作区的大体积 / 内部 / 第三方内容（默认不进公开仓库）
+# ============================================================
+
+# 历次真机验收截图、UI XML、日志、升级脚本产物（170MB+，含个人测试数据）
+/verification/
+
+# 早期截图与个人种子数据
+/screenshots/
+/personal-seed/
+
+# 第三方克隆的动作库仓库（含其自身 .git 与图片版权问题，勿作为本仓库内容提交）
+/refs/
+
+# 竞品调研原图（第三方 App 受版权保护截图，仅内部分析用）
+/docs/competitor_research_screens/
+
+# 根目录历史 APK 已由 *.apk 覆盖；如确需分发请走 GitHub Releases，不要提交进 Git
+
+# 版权状态不明的第三方真人动作参考图（378 张 webp）。
+# 公开源码暂存脚本 tools/prepare_github_staging.py 默认已排除；
+# 若你改为在本工作区直接 git init 并希望同样排除，取消下一行注释：
+# FitLogAndroid/app/src/main/assets/exercises/*.webp

@@ -1,0 +1,492 @@
+package com.personal.fitlog.core.coach
+
+import com.personal.fitlog.core.Engine
+import com.personal.fitlog.core.LogicV2
+import com.personal.fitlog.core.PlanStandards
+import com.personal.fitlog.core.muscle.MuscleCatalogData
+import com.personal.fitlog.core.muscle.MuscleSessionBuilder
+import com.personal.fitlog.model.*
+import kotlinx.serialization.Serializable
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
+
+/**
+ * Pure-JVM AI Personal Coach engine (OpenAI/DeepSeek compatible chat output -> strict local validator).
+ * Design principles (original Kotlin implementation):
+ *  - Field allowlist context: NEVER sends nickname, API keys, reminder settings, photo paths or other users' data.
+ *  - Closed set of change types ("add_plans", "replace_plans"), resolved 100% against the real exercise library.
+ *  - Every change must carry a non-blank `why` rationale; strict numeric bounds.
+ *  - At most ONE repair round (caller passes validation errors back once; never an infinite retry loop).
+ *  - All application happens locally, all-or-nothing, with an undo snapshot and explicit user confirmation.
+ */
+object AiCoachEngine {
+
+    val ALLOWED_CHANGE_TYPES = setOf("add_plans", "replace_plans", "update_plans")
+
+    @Serializable
+    data class CoachChange(
+        val type: String, // add_plans | replace_plans
+        val title: String,
+        val why: String,
+        val plans: List<WorkoutPlan>,
+        val targetPlanId: String = "" // update_plans: resolved existing plan id to replace (other templates untouched)
+    )
+
+    @Serializable
+    data class CoachProposal(
+        val summary: String,
+        val analysis: String,
+        val changes: List<CoachChange>,
+        val nutritionTips: List<String>,
+        val rawText: String
+    ) {
+        val hasPlanChanges: Boolean get() = changes.isNotEmpty()
+    }
+
+    data class ParseOutcome(
+        val proposal: CoachProposal?,
+        val errors: List<String>,
+        val plainTextFallback: String = ""
+    ) {
+        val ok: Boolean get() = proposal != null
+    }
+
+    /** Extracts the first balanced JSON object substring (quote- and escape-aware). */
+    fun extractJsonObject(raw: String): String? {
+        val s = raw.trim()
+        var start = -1
+        var depth = 0
+        var inStr = false
+        var esc = false
+        for (i in s.indices) {
+            val c = s[i]
+            if (inStr) {
+                if (esc) esc = false else if (c == '\\') esc = true else if (c == '"') inStr = false
+                continue
+            }
+            when (c) {
+                '"' -> inStr = true
+                '{' -> {
+                    if (depth == 0) start = i
+                    depth++
+                }
+                '}' -> {
+                    if (depth > 0) {
+                        depth--
+                        if (depth == 0 && start >= 0) return s.substring(start, i + 1)
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    /** Parses and strictly validates a coach reply. Never throws on bad model output — returns errors for repair round. */
+    fun parseAndValidate(raw: String, library: List<LibraryExercise>, nowMs: Long = System.currentTimeMillis(), existingPlans: List<WorkoutPlan> = emptyList()): ParseOutcome {
+        val jsonStr = extractJsonObject(raw)
+        if (jsonStr != null) {
+            val obj = runCatching { JSONObject(jsonStr) }.getOrNull()
+            if (obj != null) return validateCoachRoot(obj, library, nowMs, existingPlans, raw)
+        }
+        // Truncated / unclosed JSON shell: local bracket completion first, STILL validated by the exact same strict business validator!
+        val completions = CoachOfflinePlanner.coachJsonCompletionCandidates(raw)
+        val intendedChangesNonEmpty = Regex("\"changes\"\\s*:\\s*\\[\\s*\\{").containsMatchIn(raw)
+        var firstBizFailure: ParseOutcome? = null
+        for (cand in completions) {
+            val obj = runCatching { JSONObject(cand) }.getOrNull() ?: continue
+            val out = runCatching { validateCoachRoot(obj, library, nowMs, existingPlans, raw) }.getOrNull() ?: continue
+            if (out.ok && (!intendedChangesNonEmpty || (out.proposal?.changes?.isNotEmpty() == true))) return out
+            if (firstBizFailure == null && out.errors.isNotEmpty()) firstBizFailure = out
+        }
+        if (firstBizFailure != null) return firstBizFailure
+        return ParseOutcome(null, listOf("回复的 JSON 对象未闭合或结构不完整（可能被截断）"), plainTextFallback = raw.trim().take(1800))
+    }
+
+    private fun validateCoachRoot(root: JSONObject, library: List<LibraryExercise>, nowMs: Long, existingPlans: List<WorkoutPlan>, raw: String): ParseOutcome {
+        val errors = mutableListOf<String>()
+
+        val summary = root.optString("summary", "").trim().take(160)
+        val analysis = root.optString("analysis", "").trim().take(900)
+        if (summary.isBlank() && analysis.isBlank()) errors.add("summary 与 analysis 不能同时为空，必须给用户提供具体分析与说明")
+
+        val libById = library.associateBy { it.id }
+        val libByName = library.associateBy { it.name }
+        val changes = mutableListOf<CoachChange>()
+
+        val arr = root.optJSONArray("changes")
+        if (arr != null) {
+            if (arr.length() > 2) errors.add("changes 最多允许 2 项变更")
+            for (i in 0 until minOf(arr.length(), 2)) {
+                val co = arr.optJSONObject(i)
+                if (co == null) { errors.add("changes[$i] 不是 JSON 对象"); continue }
+                val type = co.optString("type", "").trim()
+                if (type !in ALLOWED_CHANGE_TYPES) {
+                    errors.add("变更类型「$type」不在允许范围内（只允许 add_plans、update_plans 或 replace_plans）")
+                    continue
+                }
+                val why = co.optString("why", "").trim()
+                if (why.isBlank()) errors.add("第 ${i + 1} 项变更缺少 why（必须说明调整理由）")
+                val pArr = co.optJSONArray("plans")
+                val targetPlanIdRaw = co.optString("targetPlanId", "").trim()
+                val pFirstNameRaw = if (pArr != null && pArr.length() > 0) pArr.optJSONObject(0)?.optString("name", "")?.trim().orEmpty() else ""
+                var resolvedTarget: WorkoutPlan? = null
+                if (type == "update_plans") {
+                    if (pArr == null || pArr.length() != 1) {
+                        errors.add("update_plans 每次只精准修改一套现有课表（当前 plans 有 ${pArr?.length() ?: 0} 套）")
+                        continue
+                    }
+                    // Strict fail-closed: explicit non-blank targetPlanId must exist (never fall back to editing a different plan by name)
+                    val byId = if (targetPlanIdRaw.isNotBlank()) existingPlans.firstOrNull { it.id == targetPlanIdRaw } else null
+                    val byName = if (targetPlanIdRaw.isBlank() && pFirstNameRaw.isNotBlank()) existingPlans.firstOrNull { it.name.trim() == pFirstNameRaw } else null
+                    resolvedTarget = if (targetPlanIdRaw.isNotBlank()) byId else byName
+                    if (resolvedTarget == null) {
+                        errors.add("update_plans 的目标课表（targetPlanId='$targetPlanIdRaw', name='$pFirstNameRaw'）在现有课表中找不到；请用 currentPlans 里的真实 id 或完全一致课表名")
+                        continue
+                    }
+                }
+                val title = co.optString("title", "").trim().take(40).ifBlank {
+                    when (type) {
+                        "replace_plans" -> "AI 调整课表"
+                        "update_plans" -> "修改「${resolvedTarget?.name ?: pFirstNameRaw}」"
+                        else -> "AI 推荐课表"
+                    }
+                }
+                if (pArr == null || pArr.length() == 0) { errors.add("变更「$title」的 plans 为空"); continue }
+                if (pArr.length() > 4) errors.add("单次变更最多 4 套课表（「$title」有 ${pArr.length()} 套）")
+                val plans = mutableListOf<WorkoutPlan>()
+                val planIds = mutableSetOf<String>()
+                for (pIdx in 0 until minOf(pArr.length(), 4)) {
+                    val po = pArr.optJSONObject(pIdx)
+                    if (po == null) { errors.add("plans[$pIdx] 不是对象"); continue }
+                    val pname = po.optString("name", "").trim().take(30)
+                    if (pname.isBlank()) { errors.add("第 ${pIdx + 1} 套课表缺少 name"); continue }
+                    val code = po.optString("code", "").trim().take(6).ifBlank { ('A' + pIdx).toString() }
+                    val exArr = po.optJSONArray("exercises")
+                    if (exArr == null || exArr.length() < 2 || exArr.length() > 16) {
+                        errors.add("课表「$pname」动作数须在 2~16 个之间（当前 ${exArr?.length() ?: 0} 个）")
+                        continue
+                    }
+                    val peList = mutableListOf<PlanExercise>()
+                    for (eIdx in 0 until minOf(exArr.length(), 16)) {
+                        val eo = exArr.optJSONObject(eIdx)
+                        if (eo == null) { errors.add("「$pname」exercises[$eIdx] 格式错误"); continue }
+                        val libIdRaw = eo.optString("libId", "").trim()
+                        val nameRaw = eo.optString("name", "").trim()
+                        val lib = (if (libIdRaw.isNotBlank()) libById[libIdRaw] else null) ?: (if (nameRaw.isNotBlank()) libByName[nameRaw] else null)
+                        if (lib == null) {
+                            errors.add("动作「${libIdRaw.ifBlank { nameRaw }}」不在 FitLog 动作库清单内，必须改用清单中的真实 libId")
+                            continue
+                        }
+                        val mt = when {
+                            lib.trainingType == "cardio" || lib.category.contains("有氧") || lib.name.contains("跑步") || lib.name.contains("椭圆") || lib.name.contains("单车") -> "cardio_dist_time"
+                            lib.isDuration || lib.trainingType == "stretch" -> "duration_sec"
+                            else -> Engine.inferMetricType(lib.name, lib.pattern, lib.isDuration, lib.defaultWeightKg <= 0.0)
+                        }
+                        val isDur = mt == "duration_sec"
+                        val sets = eo.optInt("sets", 3).coerceIn(1, 6)
+                        val (mnDef, mxDef) = when (mt) {
+                            "cardio_dist_time" -> Pair(eo.optInt("targetMinutes", 20).coerceIn(5, 90), eo.optInt("targetMinutes", 20).coerceIn(5, 90))
+                            "duration_sec" -> Pair(eo.optInt("minReps", 30).coerceIn(10, 300), eo.optInt("maxReps", 30).coerceIn(10, 300))
+                            else -> Pair(eo.optInt("minReps", 10).coerceIn(1, 40), eo.optInt("maxReps", 12).coerceIn(1, 50))
+                        }
+                        val mn = minOf(mnDef, mxDef)
+                        val mx = maxOf(mnDef, mxDef)
+                        val kg = if (mt in setOf("cardio_dist_time", "duration_sec") && lib.trainingType != "strength") 0.0
+                        else eo.optDouble("weightKg", lib.defaultWeightKg).let { if (it.isFinite()) it.coerceIn(0.0, 300.0) else 0.0 }
+                        val rest = eo.optInt("restSec", lib.restSec).coerceIn(15, 300)
+                        peList.add(
+                            PlanExercise(
+                                id = "${type}_${nowMs}_${i}_${pIdx}_e$eIdx",
+                                name = lib.name, libId = lib.id,
+                                sets = if (mt == "cardio_dist_time") 1 else sets,
+                                minReps = if (mt == "cardio_dist_time") mn else mn,
+                                maxReps = if (mt == "cardio_dist_time") mx else mx,
+                                weightKg = kg, stepKg = if (kg <= 3.5) 1.0 else 2.5, restSec = rest,
+                                isDuration = isDur, isBodyweight = kg <= 0.0, pattern = if (lib.pattern in setOf("push", "pull", "legs", "core", "cardio", "mobility")) lib.pattern else Engine.guessPattern(lib.name),
+                                metricType = mt, targetMinutes = if (mt == "cardio_dist_time") mn else 0,
+                                targetDistanceKm = if (mt == "cardio_dist_time") eo.optDouble("targetDistanceKm", 3.0).coerceIn(0.3, 30.0) else 0.0,
+                                notes = "AI私教配课"
+                            )
+                        )
+                    }
+                    if (peList.size >= 2) {
+                        val pid = "ai_coach_${nowMs}_${i}_${pIdx}"
+                        if (planIds.add(pid)) {
+                            val tgt = resolvedTarget
+                            if (type == "update_plans" && tgt != null) {
+                                // Preserve exact original id, phase & rotation code so only this single template is replaced!
+                                val updatedName = if (pname.isBlank()) tgt.name else PlanStandards.composeName(pname, tgt.batchTitle)
+                                plans.add(
+                                    tgt.copy(
+                                        name = updatedName,
+                                        note = why.take(180),
+                                        exercises = peList,
+                                        isCustom = true,
+                                        userModified = true
+                                    )
+                                )
+                            } else {
+                                // add_plans / replace_plans: V2.3.3 standard "<title> · <name>" + source/batch metadata
+                                plans.add(
+                                    WorkoutPlan(
+                                        id = pid, name = PlanStandards.composeName(pname, title), phase = "CUSTOM", code = code,
+                                        note = why.take(180), exercises = peList, isCustom = true,
+                                        source = PlanStandards.SRC_AI,
+                                        batchTitle = PlanStandards.cleanName(title),
+                                        createdAtMs = nowMs
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+                if (plans.isEmpty()) errors.add("变更「$title」没有一套有效课表（所有动作都无法映射到动作库）")
+                else changes.add(CoachChange(type = type, title = title, why = why.take(240), plans = plans, targetPlanId = resolvedTarget?.id.orEmpty()))
+            }
+        }
+
+        val tips = mutableListOf<String>()
+        root.optJSONArray("nutritionTips")?.let { ta ->
+            for (k in 0 until minOf(ta.length(), 4)) {
+                val s = ta.optString(k, "").trim().take(120)
+                if (s.isNotEmpty()) tips.add(s)
+            }
+        }
+
+        if (errors.isNotEmpty()) {
+            // If only `why` was missing we could be lenient, but openGym rule (why required) is kept strict for plan changes.
+            return ParseOutcome(null, errors.distinct().take(8), plainTextFallback = analysis.ifBlank { raw.trim().take(1500) })
+        }
+        return ParseOutcome(CoachProposal(summary.ifBlank { "已为你整理如下建议" }, analysis.ifBlank { summary }, changes, tips, raw), emptyList())
+    }
+
+
+    /**
+     * Formats AI analysis into clean separate lines so inline ①... ②... or "1. ... 2. ..." never render as a wall of text.
+     * Never splits decimals like 2.5kg. Pure JVM and unit-testable.
+     */
+    fun structureAnalysisLines(raw: String): List<String> {
+        if (raw.isBlank()) return emptyList()
+        var s = raw.replace("\r\n", "\n").replace("**", "").replace("`", "").trim()
+        // Break before circled digits when not already at line start
+        s = s.replace(Regex("(?<=[^\\n])\\s*([①②③④⑤⑥⑦⑧⑨⑩⑪⑫])"), "\n$1")
+        // Break before numbered items like "。 1. " or "\n2、" — lookahead forbids digit so decimals (1.5kg) never split
+        s = s.replace(Regex("(?<=[\\n。；;])\\s*(\\d{1,2}[、．.)])\\s*(?=[^\\d\\s])"), "\n$1 ")
+        // Ensure "2、标题" attached right after Chinese colon/semicolon also breaks
+        s = s.replace(Regex("([：；])\\s*(?=\\d{1,2}、)"), "$1\n")
+        return s.split("\n")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .take(8)
+            .map { it.take(320) }
+    }
+
+    private fun doseShort(pe: PlanExercise): String {
+        val mt = Engine.metricTypeOf(pe)
+        return when (mt) {
+            "cardio_dist_time" -> "${if (pe.targetMinutes > 0) pe.targetMinutes else pe.minReps}分钟"
+            "duration_sec" -> "${pe.sets}组×${pe.minReps}秒"
+            else -> "${pe.sets}组×${if (pe.minReps == pe.maxReps) "${pe.minReps}" else "${pe.minReps}~${pe.maxReps}"}次" + (if (pe.weightKg > 0) " @${Engine.formatKg(pe.weightKg)}kg" else "")
+        }
+    }
+
+    /** Concise before/after diff summary for update_plans preview so user knows exactly what changes before approving. */
+    fun diffPlanLines(old: WorkoutPlan, new: WorkoutPlan): List<String> {
+        fun keyOf(p: PlanExercise) = if (p.libId.isNotBlank()) "L:${p.libId}" else "N:${p.name}"
+        val oldKeys = old.exercises.map { keyOf(it) }.toSet()
+        val newKeys = new.exercises.map { keyOf(it) }.toSet()
+        val out = mutableListOf<String>()
+        old.exercises.filter { keyOf(it) !in newKeys }.forEach { out.add("− 移除：${it.name}") }
+        new.exercises.filter { keyOf(it) !in oldKeys }.forEach { out.add("+ 新增：${it.name}（${doseShort(it)}）") }
+        new.exercises.filter { keyOf(it) in oldKeys }.forEach { npe ->
+            val ope = old.exercises.first { keyOf(it) == keyOf(npe) }
+            if (ope.sets != npe.sets || ope.minReps != npe.minReps || ope.maxReps != npe.maxReps || Math.abs(ope.weightKg - npe.weightKg) > 0.01 || ope.restSec != npe.restSec) {
+                out.add("~ 调整：${npe.name} ${doseShort(ope)} → ${doseShort(npe)}")
+            }
+        }
+        return if (out.isEmpty()) listOf("动作与组次保持不变（仅课表名称/说明微调）") else out.take(8) + if (out.size > 8) listOf("…另有 ${out.size - 8} 处微调") else emptyList()
+    }
+
+    fun buildRepairPrompt(errors: List<String>): String {
+        return "你上一条回复的 JSON 变更校验没有通过，错误如下：\n" + errors.joinToString("\n") { "- $it" } +
+            "\n请只修正这些结构或动作 libId 错误，严格按之前约定的 JSON 代码块格式重新输出完整 JSON（动作 libId 只能从动作库清单选，每个变更必须写 why）。" +
+            "\n附动作库清单（仅列 ID 与名称供修正）："
+    }
+
+    /** Compact field-allowlist context (max ~12k chars) + 192-exercise library catalog for AI grounding. */
+    fun buildExerciseCatalogPrompt(exercises: List<LibraryExercise>): String {
+        val sb = StringBuilder("【FitLog 动作库清单】（格式：libId 名称 | 类型/器械；你只能从这里选 libId）\n")
+        for (e in exercises.take(220)) {
+            val tag = when {
+                e.trainingType == "cardio" -> "有氧(用targetMinutes/targetDistanceKm)"
+                e.trainingType == "stretch" || e.isDuration -> "静态/时长(秒)"
+                e.trainingType == "hiit" -> "HIIT"
+                else -> "力量"
+            }
+            sb.append(e.id).append(' ').append(e.name).append(" | ").append(tag).append('/').append(e.equipment).append('\n')
+        }
+        return sb.toString()
+    }
+
+    fun buildContextSummary(state: AppState, catalog: MuscleCatalogData?, nowMs: Long = System.currentTimeMillis()): String {
+        val root = JSONObject()
+        // 1) Profile allowlist (NO nickname, NO keys)
+        val p = state.userProfile
+        root.put("profile", JSONObject()
+            .put("gender", p.gender)
+            .put("age", p.age)
+            .put("heightCm", p.heightCm)
+            .put("goal", p.bioGoal))
+
+        // 2) Bodyweight / body composition trend
+        val scans = state.bodyScans.sortedBy { it.date }.takeLast(8)
+        val bodyArr = JSONArray()
+        scans.forEach { s ->
+            bodyArr.put(JSONObject()
+                .put("date", s.date)
+                .put("weightKg", s.weightKg ?: JSONObject.NULL)
+                .put("bodyFatPct", s.bodyFatPct ?: JSONObject.NULL)
+                .put("waistCm", s.waistCm ?: JSONObject.NULL)
+                .put("skeletalMuscleKg", s.skeletalMuscleKg ?: JSONObject.NULL))
+        }
+        root.put("recentBodyScans", bodyArr)
+        val latestW = scans.lastOrNull { it.weightKg != null }?.weightKg
+        val prevW = scans.dropLast(1).lastOrNull { it.weightKg != null }?.weightKg
+        if (latestW != null && prevW != null) root.put("weightChangeVsPrevKg", Engine.formatNum(latestW - prevW, 2))
+
+        // 3) Training window (cap 28 days / 24 sessions)
+        val today = LocalDate.now()
+        val since = today.minusDays(28)
+        val recent = state.history.filter {
+            runCatching { !LocalDate.parse(it.date).isBefore(since) }.getOrDefault(false)
+        }.sortedByDescending { it.endEpochMs }.take(24)
+        val hArr = JSONArray()
+        recent.forEach { s ->
+            val topLifts = s.records.filter { !it.isDuration && it.sets.any { st -> st.kg > 0 } }.take(5).map { r ->
+                val best = r.sets.filter { !it.warmup }.maxByOrNull { it.kg * it.reps } ?: r.sets.first()
+                "${r.name}:${Engine.formatNum(best.kg, 1)}kg×${best.reps}次"
+            }
+            hArr.put(JSONObject()
+                .put("date", s.date)
+                .put("name", s.planName)
+                .put("durationMin", (s.durationSec / 60))
+                .put("volumeKg", s.volumeKg.toInt())
+                .put("sets", s.totalSets)
+                .put("topLifts", topLifts.joinToString("、")))
+        }
+        root.put("recentWorkouts28d", hArr)
+        val weeks = (0 until 4).map { w ->
+            val ws = today.minusDays(((w + 1) * 7 - 1).toLong())
+            val we = today.minusDays((w * 7).toLong())
+            val cnt = state.history.count { runCatching { val d = LocalDate.parse(it.date); !d.isBefore(ws) && !d.isAfter(we) }.getOrDefault(false) }
+            "前${w + 1}周:$cnt" + "次"
+        }
+        root.put("weeklyFrequencyLast4Weeks", weeks.joinToString(", "))
+        val pushSets = recent.sumOf { s -> s.records.filter { it.pattern == "push" }.sumOf { r -> r.sets.count { st -> !st.warmup } } }
+        val pullSets = recent.sumOf { s -> s.records.filter { it.pattern == "pull" }.sumOf { r -> r.sets.count { st -> !st.warmup } } }
+        root.put("pushVsPullSets28d", "推 $pushSets 组 / 拉 $pullSets 组")
+
+        root.put("noteOnFatigue", "近36~48小时大容量部位需要恢复")
+
+        // 5) Nutrition 7d averages
+        val last7 = (0 until 7).map { today.minusDays(it.toLong()).toString() }.mapNotNull { state.nutritionDays[it] }
+        if (last7.isNotEmpty()) {
+            val avgKcal = last7.sumOf { d -> d.meals.sumOf { it.kcal } } / last7.size
+            val avgP = last7.sumOf { d -> d.meals.sumOf { it.proteinG } } / last7.size
+            root.put("nutrition7d", JSONObject().put("loggedDays", last7.size).put("avgKcal", avgKcal.toInt()).put("avgProteinG", avgP.toInt()))
+        }
+        root.put("targetKcal", state.settings.trainDayTargetKcal)
+        root.put("targetProteinG", state.settings.trainDayProteinG)
+
+        // 6) Existing plans summary
+        val plansArr = JSONArray()
+        state.plans.take(12).forEach { pl ->
+            val exDetail = pl.exercises.take(16).joinToString(";") { pe ->
+                val mt = Engine.metricTypeOf(pe)
+                when (mt) {
+                    "cardio_dist_time" -> "${pe.libId} ${pe.name}[有氧${if (pe.targetMinutes > 0) pe.targetMinutes else pe.minReps}分]"
+                    "duration_sec" -> "${pe.libId} ${pe.name}[${pe.sets}组x${pe.minReps}秒]"
+                    else -> "${pe.libId} ${pe.name}[${pe.sets}组x${pe.minReps}-${pe.maxReps}次@${Engine.formatKg(pe.weightKg)}kg]"
+                }
+            }
+            plansArr.put(JSONObject().put("id", pl.id).put("name", pl.name).put("code", pl.code).put("phase", pl.phase)
+                .put("exercisesDetail", exDetail.take(500))
+                .put("exercises", pl.exercises.joinToString("、") { "${it.name}(${it.sets}组)" }.take(120)))
+        }
+        root.put("currentPlans", plansArr)
+        return root.toString()
+    }
+
+    /** Builds a prompt suffix combining skill prompt, crowd knowledge and library catalog. */
+    fun buildSystemPrompt(skillAssetText: String): String {
+        return skillAssetText.trim() + "\n\n## 四、内置人群与动作替换参考知识库（运动科学共识，无需联网抓取）\n" + CROWD_KNOWLEDGE
+    }
+
+    val CROWD_KNOWLEDGE = """
+【人群参考库 · 通用运动科学共识】
+- 久坐办公/圆肩含胸：胸椎灵活性受限、胸小肌紧、下斜方与前锯肌弱。优先动作：坐姿划船、面拉、反向飞鸟、开书式胸椎旋转；少做过高次数颈后下拉与超重平板卧推。参考「推:拉 组数约 1:1~1:1.3」。
+- 新手动作学习顺序：先固定器械/史密斯轨迹建立稳定性（坐姿推胸、固定高位下拉、腿举），2~4 周后再引入自由杠铃/哑铃自由重量。每周每部位 8~12 组即可见效。
+- 膝痛/大体重友好下肢替代：腿举（脚位略高、膝不超过脚尖过多）、坐姿腿弯举、臀桥/臀推替代高冲击深蹲跳与波比；有氧用快走、单车、椭圆机 20~30 分钟（记录分钟与公里）。
+- 上肢推肩不适：避免颈后推举与过宽握距卧推；改用哑铃上斜推举（对握中立位）、地雷管推举；肩后束用面拉补充。
+- 下背敏感人群核心训练：避免大负重早安式与力竭仰卧起坐，优先死虫式、鸟狗式、侧平板、麦吉尔卷腹类抗伸展动作（按秒或次数）。
+- 睡眠与恢复：连续两天睡眠不足 6 小时或静息心率明显升高时，建议主动降重 10~15% 或做减量课（deload），宁可少练一次不要硬顶。
+""".trimIndent()
+
+    /** Deterministic offline coach advice (no API key needed) so AI 私教页永远可用、永不为空白。 */
+    fun offlineProposal(state: AppState, library: List<LibraryExercise>, question: String = "", nowMs: Long = System.currentTimeMillis()): CoachProposal {
+        val ctx = buildContextSummary(state, null, nowMs)
+        val root = JSONObject(ctx)
+        val recentCount = root.getJSONArray("recentWorkouts28d").length()
+        val bodyArr = root.getJSONArray("recentBodyScans")
+        val lastW = if (bodyArr.length() > 0) bodyArr.getJSONObject(bodyArr.length() - 1).optDouble("weightKg", 0.0) else 0.0
+        val wText = if (lastW > 0) "最新体重约 ${Engine.formatNum(lastW, 1)}kg" else "尚未记录体测体重"
+
+        val freqAdvice = when {
+            recentCount == 0 -> "近 28 天还没有训练记录，最适合从每周 3 练的「新手推拉腿 A/B/C」开始，先建立动作习惯。"
+            recentCount < 6 -> "近 28 天训练 $recentCount 次（偏少），建议固定每周 3 次规律训练，比单次练狠更重要。"
+            recentCount <= 14 -> "近 28 天训练 $recentCount 次（节奏不错，约每周 ${(recentCount / 4.0).let { Engine.formatNum(it, 1) }} 次），注意给同一部位留 48 小时恢复。"
+            else -> "近 28 天训练 $recentCount 次（频率较高！），留意睡眠与关节感受，每 6~8 周安排一周减量 deload（重量降 15%）。"
+        }
+        val nutObj = root.optJSONObject("nutrition7d")
+        val nutAdvice = if (nutObj != null) {
+            val p = nutObj.getInt("avgProteinG")
+            val target = state.settings.trainDayProteinG
+            if (p < target * 0.85) "近 7 天平均蛋白 ${p}g，低于目标 ${target}g，建议每天加 1~2 份鸡蛋/牛奶/鸡胸或乳清（约补 20~40g 蛋白）。"
+            else "近 7 天平均蛋白 ${p}g，基本达到目标 ${target}g，继续保持分餐摄入。"
+        } else "还没有饮食记账数据，记录 3 天以上饮食后就能帮你评估热量缺口与蛋白是否吃够。"
+
+        // When user asks to build a training plan and no API key is available, generate real library-backed plans locally (auto-added by UI)!
+        if (CoachOfflinePlanner.isTrainingPlanRequest(question)) {
+            val built = CoachOfflinePlanner.buildPlansFromQuestion(question, library, nowMs)
+            if (!built.isNullOrEmpty()) {
+                val batch = built.firstOrNull()?.batchTitle?.ifBlank { null } ?: "AI 定制"
+                val names = built.joinToString("、") { it.name }
+                return CoachProposal(
+                    summary = "已为你生成 ${built.size} 套训练计划（方案：$batch）",
+                    analysis = "① 计划安排：根据你的要求（${question.take(24)}），为你排好了 ${built.size} 套课表（方案「$batch」）：$names。\n② 强度原则：每套 4~7 个动作、新手友好的组次区间，参考重量先轻重量试做并留 2~3 次余力，别第一组就力竭。\n③ 加入与查重：这些课表会自动放进「训练 → 我的计划」（分组：自定义/AI/插件包），只追加不覆盖旧课表；同名且动作组次重量完全相同才会跳过，同名但内容不同会另存为「（2）」新版本；不想要可点「撤销新增」。",
+                    changes = listOf(
+                        CoachChange(
+                            type = "add_plans",
+                            title = batch,
+                            why = "按你发来的需求（${question.take(40)}）由本机规则引擎生成，使用动作库真实动作",
+                            plans = built
+                        )
+                    ),
+                    nutritionTips = listOf("练前 5~8 分钟动态热身，练后补 20~35g 蛋白质", "同一肌群两次训练间隔至少 48 小时"),
+                    rawText = ""
+                )
+            }
+        }
+
+        return CoachProposal(
+            summary = "离线速评：${wText}，近 28 天训练 $recentCount 次",
+            analysis = "（当前未连接主模型 API 或你选择了本地速评，以下由内置规则引擎生成）\n• $freqAdvice\n• $nutAdvice\n• 推拉与恢复：久坐人群建议拉力动作（划船/下拉/面拉）组数不少于推类动作；练后做 8 分钟静态拉伸。\n• 想让我直接给你排一套能练的训练计划？直接对我说「帮我制定一个新手一周三练计划」或「给我排个徒手减脂计划」，就算不联网配 Key 我也能直接生成并加进你的「我的计划」！",
+            changes = emptyList(),
+            nutritionTips = listOf("每餐保证 1~2 掌心优质蛋白（约 25~35g 蛋白质）", "训练前 1~1.5 小时补充适量碳水，训练后正常吃晚餐帮助恢复"),
+            rawText = ""
+        )
+    }
+}

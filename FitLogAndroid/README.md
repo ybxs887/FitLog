@@ -1,0 +1,69 @@
+# FitLog Android 工程说明（V2.3.4 · versionCode 9）
+
+Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
+
+## 文档导航
+- **交接总入口（在上一级目录）**：`../FitLog-开发交接总索引.md`
+- **整体架构设计**：`./ARCHITECTURE.md`
+- **数据模型、计量类型与迁移备份**：`./docs/DATA_SCHEMA.md`
+- **AI 识菜与 AI 私教契约**：`./docs/AI_AND_NUTRITION.md`
+- **多品牌手机与手表支持**：`./docs/HEALTH_AND_DEVICES.md`
+- **构建签名发版、测试与踩坑手册**：`./docs/BUILD_RELEASE_AND_TEST.md`
+- **插件开发与沙箱规范**：`./PLUGIN_ARCHITECTURE_V3.md`
+- **竞品 UI 与功能深度调研（含反臃肿宪法与路线图）**：`./docs/COMPETITOR_UI_BENCHMARK.md`
+- **许可与图片来源声明**：`./NOTICE.md`（另见 `app/src/main/assets/THIRD_PARTY_NOTICES.txt`）
+
+## 产品定位与反臃肿宪法（开发前必读）
+- FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
+- **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
+- 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.3.4 最新增量模块速查（应用内更新器；版本号从 2.3.3 升至 2.3.4，`versionCode = 9`）
+- **应用内更新**：新增 `core/update/`（`UpdateManifest`/`LatestRelease`/`EditionInfo` 序列化模型、`UpdateChecker` 清单解析+渠道选择+版本比较+SHA-256，纯 JVM 可测）、`data/update/UpdateManager`（OkHttp 拉取 `https://ybxs887.cn/fitlog/update.json`、流式下载带进度、SHA-256 + 发布证书指纹双校验、FileProvider 调起系统安装器，文件存 `filesDir/update/`）、`ui/update/UpdateHost`（六种状态弹窗，启动静默检查 + 我的→关于→检查更新手动入口）。
+- **权限/路径**：新增 `REQUEST_INSTALL_PACKAGES`；`res/xml/file_paths.xml` 增加 `files-path update/`。
+- **测试基线**：双 Flavor JVM 单测各 **107 项全过**（新增 `UpdateCheckerTest` 8 项）；`assembleOwnerRelease/FriendRelease` 成功；模拟器实测 V2.3.3→V2.3.4 同签名覆盖安装、启动无崩溃，Nginx 访问日志确认更新器请求清单 200。
+- 服务器静态分发与发版步骤见工作区 `server/DEPLOYED.md`；后续动态化/插件市场/iOS 规划见 `docs/DYNAMIC_FEATURES_AND_MARKETPLACE.md`、`docs/IOS_KMP_STRATEGY.md`。
+
+## V2.3.3 增量模块速查（添加计划规范化；版本号已从 2.3.2 升至 2.3.3，`versionCode = 8`）
+- **统一命名/来源/批次/日期真源 `core/PlanStandards.kt`**：`composeName(day, batch)` 生成 `<方案短名> · <训练日名>`（≤30 字、幂等不重复拼前缀、超长先截批次再压训练日）；来源码 `ai/ai_offline/plugin/starter/muscle/draft/manual/legacy` 与 `inferSource(plan)`（新字段优先，空值按 id 前缀与 `originPluginId` 推断，无法判断不显示标签）；`contentSignature` 顺序敏感比较 libId/动作名、组数、次数、重量、时长距离、计量类型（NaN 安全）；`resolveUniqueName` 仅在同名+同内容时判重跳过，同名不同内容给确定性 `（2）（3）…` 后缀（后缀占宽后截短 base 保证 ≤30）；另有 `uniqueName` 与 `duplicateNameIn`。
+- **数据模型末尾追加字段（旧 JSON 全兼容）**：`WorkoutPlan.source/batchTitle/createdAtMs`；`SavedCoachMsg.autoAddedPlanRefs`（`"changeIdx|planIdx|planId"`，跳过项无 ref）与 `autoAddSkipped`。
+- **AI 私教自动加入链路**：`CoachOfflinePlanner.prepareAutoAddPlansDetailed` 返回 `AutoAddOutcome(added, skippedDuplicates, entries)`，只处理 `add_plans`、同批重复也查重、新 id 避开已有 id 并统一盖 `CUSTOM/isCustom/userModified/source/batchTitle/createdAtMs`；`offlineBatchTitle` 按目标+器械+分化生成 ≤12 字方案短名；`AiCoachEngine.parseAndValidate` 对 add/replace 统一命名盖戳、update 保留原 id/来源/批次/时间戳；`offlineProposal` 文案如实描述「会自动加入、同名同内容才跳过、同名不同内容另存（2）」。
+- **UI**：`AiCoachScreen` 用 refs 精确映射每套「▶ 练这套」（旧消息退回名字精确匹配，**无位置兜底**，修复 V2.3.2 跳过首套后按钮错位），新增/跳过/全跳过三态文案与撤销清 refs；`PlansLibraryView` 卡片新增来源 `TagPill`、「方案：xxx · yyyy-MM-dd 加入」元信息行与「改名」按钮（`SafeFormDialog` 内联校验空名/≤30/重名）；`PlanEditorScreen` 保存校验重名并保留来源元数据；自由训练、历史回放、肌肉地图、示例模板包、插件市场等入口全部盖戳并走统一重名避让。
+- **测试与验收**：新增 `PlanStandardsTest` 13 项、重写 `CoachOfflinePlannerTest` 自动加入用例；双 Flavor 单测各 **99 项**、仪器测试 4/4；真机 E2E 31/31 + 朋友版升级 15/15 + 自用版升级 14/14，产物在 `../verification/ui_audit_v233/`。
+
+## V2.3.2 增量模块速查（补剂行排版 / 识图存档 / 全屏看图；仍全部包含于 V2.3.3）
+- **饮食页「补剂（一水肌酸）」行排版修复与作用说明**：`DietScreen.kt` 补剂行改为左侧 `Column(Modifier.weight(1f).padding(end = 12.dp))`（标题 + 状态副标题）、右侧标准 `Switch`，整行 `heightIn(min = 44.dp)`，长文案不再与开关重叠。开关调用 `repo.toggleCreatine(todayStr)` 翻转 `DayNutrition.creatine`；补剂模块开启且当天 `creatine == true` 时，`Engine.computeNutrition` 用 `waterCreatineTargetMl`（默认 2800 ml）替代 `waterTargetMl`（默认 2500 ml）作为今日饮水目标（只影响饮水，不改热量与三大营养素目标）；`LogicV2.weeklySummary` 的 `waterHitDays` 同步按当天实际目标统计。文案明确写出「关闭时开启后今日饮水目标由 X 上调至 Y ml / 已记录服用（补剂）· 今日饮水目标已上调至 Y ml」。
+- **餐食/打卡存档保留完整识图信息**：`Models.kt` 新增 `@Serializable MealAiItem(food, portion, kcal)` 与 `MealAiDetail(score, engineLabel, items, tags, warnings, advice)`，`MealItem` 与 `CheckInItem` 末尾新增 `aiDetail: MealAiDetail? = null`（旧 JSON 缺省为 null，按原样展示）。`FoodAiAnalyzerPanel.kt` 提供 `MealAnalysis.toMealAiDetail(engineLabel)`（字段长度/数量上限）与 `MealAiDetail.toMealAnalysis(...)`；识菜结果保存链路 `onResult → SmartAiMealDialog.onSaved → FitRepository.addMealWithPhotos/addCheckIn` 全量透传快照。`MealDetailDialog` 复用 `MealAnalysisCard(showMacros=false, showTitle=false)` 在「识图营养分析（已随记录存档）」下展示评分/分项/标签/警告/建议，总量取当前账本值；编辑保存保留 `aiDetail`；`CheckInScreen` 饮食打卡同步展示。
+- **全屏看图 `PhotoViewerDialog`（缩放/拖动/翻页）**：`ui/common/UiV2.kt` 新增 `PhotoViewerDialog(photoNames, initialIndex, onDismiss)` 与 `ZoomableStoredPhoto`：黑底全屏 `HorizontalPager`（1× 时可左右滑动翻页，放大后禁止误翻页）、双指捏合 1×~5×、双击 1×↔2.5×（以点按处为中心）、放大后单指拖动平移并按 `PhotoStorage.photoAspectRatio` 真实显示边界夹紧（不露黑边）、顶部页码 + 44dp 关闭按钮、底部手势提示。`PhotoCollageGrid`（识菜/打卡）与 `MealDetailDialog` 缩略图统一复用。
+
+## V2.3.1 增量模块速查（版本号从 2.3.0 升至 2.3.1，`versionCode = 6`；仍全部包含于 V2.3.3）
+- **识菜截断 JSON 四层容错 `ai/MealJsonRepair.kt`**：Level A 标准 `{...}` 直解析 → Level B 括号/引号状态机补全候选并**按保留信息量（菜品数+标签+警告+建议）选最优**（不再拿残缺片段丢掉标签与安全提醒）→ Level C 外层损坏时抢救完整菜品项且**总热量锚定真实存活菜品**（绝不把部分菜品放大成整餐热量）→ Level D `friendlyError()` 统一清洗为简短中文原因。`AiClient.completeVision/completeText` 默认识菜输出 `maxTokens = 4096`（网关 400 报 `max_tokens` 自动降 3000 重发一次），`SmartFoodAnalyzer` 对网络/超时/限流/截断自动压缩重试 1 次并通过 `onStatus` 显示进度；失败时保留照片与补充说明。
+- **AI 私教本地排课 `core/coach/CoachOfflinePlanner.kt`**：无 Key / 离线时识别训练计划类需求（排除纯饮食计划），用内置动作库真实动作生成 1~4 套完整 `WorkoutPlan`（推拉腿/二分化/四分化/全身/单肌群/徒手/减脂加有氧）并以 `add_plans` 返回；`prepareAutoAddPlans` 按名称去重并生成唯一 `ai_coach_*` id。
+- **一句话生成正式课表 → 直接开练 → 可撤销**：`AiCoachScreen` 收到 `add_plans` 自动调用 `autoInsertAddPlans` 追加到「训练 → 我的计划」（`CUSTOM/isCustom/userModified`，**不覆盖现有课表与历史**）；方案卡顶部（理由下方、动作清单之前）提供主按钮「直接开练第 1 课「…」→」/ 每套「▶ 练这套」/「查看计划列表」/「撤销新增」。`MainActivity` 为全屏与悬浮私教透传 `onStartPlanNow = startSessionForPlan(pid)` 与 `onGoPlans`（回训练 `trainSubTab = 1`）；`undoAutoAdded` 只删除本次新增 id 并清空该消息的 `autoAddedPlanIds`。`SavedCoachMsg` 新增 `autoAddedPlanIds/retryQuestion`（末尾默认值，兼容旧 JSON），`CoachHistoryManager` 新增 `updateCurrentMessage(index, expectedTimeMs, transform)` 与 `statusNote`。
+- **私教在线稳定性**：输出 `maxTokens = 6000`（400 报 `max_tokens` 自动降 3000），`chatWithNetRetry` 对网络/超时/限流自动重试一次（401/403/402 不重试）；回复 JSON 未闭合时先用 `coachJsonCompletionCandidates` 本地补全，**仍必须通过原严格 `validateCoachRoot`**（动作白名单 fail-closed、组次重量范围、必须有理由；原回复含非空 `changes` 时补成空 `changes=[]` 不算成功）。失败气泡提供「↻ 重试刚才的问题」；`ai_coach_skill.md` 升至 v2.1（新建计划优先 `add_plans`、最多 1 个 change / 4 套课表、防截断闭合约束）。
+- **文案真实与模型动态化**：私教欢迎语与安全边界如实说明「新增课表自动写入并可一键撤销，修改现有课表仍预览确认」；UI 品牌文案统一用「主模型 / 主模型 API Key / 主模型接口」，不写死具体服务商。
+
+## V2.3.0 增量模块速查（3 套课表直改、RIR、安全弹窗与悬浮私教；仍全部包含于 V2.3.1）
+- **每组 RIR 余力**：`SetEntry.rir` / `SetRecord.rir`（末尾可空字段，兼容全部旧 JSON），`FitRepository.setSetRir` 单组修改，`Engine.formatRecordSet` 自动追加显示；UI 在 `TrainScreen.kt`（仅力量类动作显示 RIR 列，不增行高）。
+- **AI 私教悬浮窗与本机会话持久化**：`FitApplication.coachHistory`（`core/coach/CoachHistoryStore.kt` 的 `CoachHistoryManager`，本地 `ai_coach_history.json`，20 段×60 条上限、原子写盘）；`MainActivity` 左边缘可拖动 ✦ 小把手（`coachBubbleEnabled`）唤出浮窗，最小化保活后台任务；`AiCoachScreen` 顶部有「历史对话 / 新对话」。
+- **统一安全弹窗体系（3 键导航与键盘永不遮底栏）**：`ui/common/CommonUi.kt` 的 `SafeDialogFrame`（基于 `WindowManager.currentWindowMetrics.windowInsets` 读取未消费系统栏/键盘高度居中卡片）与 `SafeFormDialog`（固定 Header、`errorMessage` 固定在底栏上方、中间唯一滚动区 `weight(1f, fill=false)` 紧凑包裹）；所有 `decorFitsSystemWindows=false` 自绘弹窗（识菜、动作详情、打卡、日期明细、海报预览、肌肉组课）已全部迁入；`MainActivity` 的 `Scaffold.bottomBar` 采用单一根 `Column` 叠放计时条与 5 Tab。
+- **AI 私教直改单套课表与结构化分析**：`AiCoachEngine` Skill v2 支持 `update_plans`（`targetPlanId` fail-closed 精准改单套、保留 id 与已勾草稿）与 `diffPlanLines` 预览、`structureAnalysisLines`（①②③ 分行加粗、去 Markdown、不拆小数）；历史会话删除二次确认；`fitlog_ui_prefs` 持久化 `ai_config_handled_nonce` 根治切「我的」重复弹 AI 配置。
+- **训练守卫与计划编辑器防假保存**：W 热身组不启动正式计时也不能单独归档；套上次不覆盖已勾组；`PlanEditorScreen` 超范围输入红字拒存、删动作 Snackbar 撤销；饮水卡带水杯波浪/水滴动画并上移至热量卡下方。
+- **识菜结果页容器契约**：`SmartAiMealDialog` 结果态严格使用单列 `Column`，输入面板折叠保活并支持 `refineRequest` 克重重算，底部按钮固定不越界。
+- **进步曲线与统计洞察**：纯 JVM 引擎 `core/TrainingInsights.kt`（`exerciseProgressSeries`、`sameWeightRirInsight`、`sessionToPlanTemplate`、`buildCoachEvidence`）+ 纯 Compose Canvas 图表 `ui/train/ExerciseProgressCard.kt`（内嵌于 `ExerciseDetailDialog` 并传入 `history`）。
+
+## 快速构建（Windows PowerShell，离线构建）
+```powershell
+$env:JAVA_HOME = "D:\dev-tools\jdk-21"
+$env:GRADLE_USER_HOME = "D:\gradle-cache"
+.\gradlew.bat :app:testOwnerDebugUnitTest :app:testFriendDebugUnitTest :app:assembleOwnerRelease :app:assembleFriendRelease --offline --no-daemon
+# 正式包测试通过后，在工作区根目录运行通用发版脚本（自动读取版本号、校验 badging/证书/无调试泄漏并回填使用说明 SHA-256）：
+python -X utf8 FitLogAndroid\scripts\package_release.py
+# 当前测试基线（V2.3.4 / versionCode 9）：双 Flavor JVM 单测各 107 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
+```
+
+## 双版本
+- `owner`：`applicationId = com.personal.fitlog`，与 V1 同证书覆盖升级保留全部数据。
+- `friend`：`applicationId = com.personal.fitlog.friend`，可与自用版共存；`namespace` 恒为 `com.personal.fitlog`（启动 Activity 请写全类名 `com.personal.fitlog.friend/com.personal.fitlog.MainActivity`）。
+
+> 注意：`keystore.properties` 与正式 keystore 是覆盖升级的命脉，请离线加密备份且不要公开提交。

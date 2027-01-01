@@ -1,0 +1,437 @@
+package com.personal.fitlog.model
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class LibraryExercise(
+    val id: String,
+    val name: String,
+    val ogName: String = "",
+    val enName: String = "",
+    val equipment: String = "",
+    val ogEquipment: String = "",
+    val category: String = "",
+    val pattern: String = "push",
+    val muscles: List<String> = emptyList(),
+    val target: String = "",
+    val restSec: Int = 90,
+    val isDuration: Boolean = false,
+    val description: String = "",
+    val steps: List<String> = emptyList(),
+    val tip: String = "",
+    val aliases: List<String> = emptyList(),
+    val img0: String = "",
+    val img1: String = "",
+    val trainingType: String = "strength", // strength | cardio | hiit | stretch
+    val defaultWeightKg: Double = 5.0,
+    val imageKind: String = "exact" // exact | ref (similar reference) | schematic (original diagram)
+)
+
+@Serializable
+data class PlanExercise(
+    val id: String,
+    val name: String,
+    val libId: String = "",
+    val sets: Int = 3,
+    val minReps: Int = 12,
+    val maxReps: Int = 15,
+    val weightKg: Double = 0.0,
+    val stepKg: Double = 2.5,
+    val restSec: Int = 90,
+    val isDuration: Boolean = false,
+    val isBodyweight: Boolean = false,
+    val pattern: String = "push",
+    val notes: String = "",
+    val optional: Boolean = false,
+    val perSide: Boolean = false,
+    val metricType: String = "", // weight_reps | bodyweight_reps | assist_reps | duration_sec | cardio_dist_time (empty = auto)
+    val targetMinutes: Int = 0,
+    val targetDistanceKm: Double = 0.0
+)
+
+@Serializable
+data class WorkoutPlan(
+    val id: String,
+    val name: String,
+    val phase: String = "P1",
+    val code: String = "A",
+    val note: String = "",
+    val exercises: List<PlanExercise> = emptyList(),
+    val isCustom: Boolean = false,
+    val originPluginId: String = "",
+    val userModified: Boolean = false,
+    // V2.3.3 plan standardization metadata — appended at the end with defaults for old JSON compatibility.
+    val source: String = "",       // "" legacy | manual | draft | muscle | ai | ai_offline | plugin | starter
+    val batchTitle: String = "",   // scheme / batch name (AI plan title, starter pack title, plugin name, body part…)
+    val createdAtMs: Long = 0L     // when the plan was added/generated (0 = unknown legacy data)
+)
+
+@Serializable
+data class SetEntry(
+    val kg: Double = 0.0,
+    val reps: Int = 12,
+    val warmup: Boolean = false,
+    val done: Boolean = false,
+    val distanceKm: Double = 0.0,
+    val minutes: Double = 0.0,
+    val rir: Int? = null // 0..5 (5 = 5+ 次余力), null = 未记录（兼容旧数据）
+)
+
+@Serializable
+data class DraftExercise(
+    val planExId: String,
+    val name: String,
+    val libId: String = "",
+    val pattern: String = "push",
+    val targetSets: Int,
+    val minReps: Int,
+    val maxReps: Int,
+    val stepKg: Double,
+    val restSec: Int,
+    val isDuration: Boolean = false,
+    val isBodyweight: Boolean = false,
+    val notes: String = "",
+    val sets: List<SetEntry>,
+    val perSide: Boolean = false,
+    val metricType: String = "",
+    val targetMinutes: Int = 0,
+    val targetDistanceKm: Double = 0.0
+)
+
+@Serializable
+data class WorkoutDraft(
+    val planId: String,
+    val planName: String,
+    val phase: String,
+    val code: String = "",
+    val date: String,
+    val startEpochMs: Long,
+    val exercises: List<DraftExercise>,
+    val cardioNote: String = "",
+    val startedAtMs: Long? = null,
+    val notes: String = ""
+)
+
+@Serializable
+data class SetRecord(
+    val kg: Double = 0.0,
+    val reps: Int = 0,
+    val warmup: Boolean = false,
+    val distanceKm: Double = 0.0,
+    val minutes: Double = 0.0,
+    val rir: Int? = null
+)
+
+@Serializable
+data class ExerciseRecord(
+    val name: String,
+    val libId: String = "",
+    val pattern: String = "push",
+    val isDuration: Boolean = false,
+    val sets: List<SetRecord> = emptyList(),
+    val metricType: String = ""
+)
+
+@Serializable
+data class WorkoutSession(
+    val id: String,
+    val date: String,
+    val startEpochMs: Long,
+    val endEpochMs: Long,
+    val durationSec: Int,
+    val planId: String = "",
+    val planName: String,
+    val phase: String = "",
+    val code: String = "",
+    val volumeKg: Double = 0.0,
+    val totalSets: Int = 0,
+    val records: List<ExerciseRecord> = emptyList(),
+    val cardioNote: String = "",
+    val notes: String = "",
+    val fromSeed: Boolean = false,
+    val hcRecordId: String = "",
+    val avgHeartRate: Int? = null
+)
+
+@Serializable
+data class MealSlot(
+    val id: String,
+    val label: String,
+    val guide: String = ""
+)
+
+@Serializable
+data class MealAiItem(
+    val food: String,
+    val portion: String = "",
+    val kcal: Int = 0
+)
+
+/** 识图营养分析快照：随餐食记录一起存档，确保事后查看与保存前的分析信息一致。 */
+@Serializable
+data class MealAiDetail(
+    val score: Int = 0,
+    val engineLabel: String = "",
+    val items: List<MealAiItem> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val warnings: List<String> = emptyList(),
+    val advice: String = ""
+)
+
+@Serializable
+data class MealItem(
+    val id: String,
+    val slotId: String,
+    val name: String,
+    val kcal: Double = 0.0,
+    val proteinG: Double = 0.0,
+    val carbG: Double = 0.0,
+    val fatG: Double = 0.0,
+    val timeMs: Long = 0L,
+    val photoNames: List<String> = emptyList(),
+    val note: String = "",
+    val aiDetail: MealAiDetail? = null
+)
+
+@Serializable
+data class MealPreset(
+    val id: String,
+    val slotId: String,
+    val name: String,
+    val kcal: Double,
+    val proteinG: Double,
+    val carbG: Double = 0.0,
+    val fatG: Double = 0.0,
+    val originPluginId: String = ""
+)
+
+@Serializable
+data class DayNutrition(
+    val date: String,
+    val mode: String = "auto",
+    val waterMl: Int = 0,
+    val creatine: Boolean = false,
+    val manualActiveKcal: Double? = null,
+    val manualSteps: Int? = null,
+    val manualSleepHours: Double? = null,
+    val meals: List<MealItem> = emptyList(),
+    val sensorSteps: Int? = null
+)
+
+@Serializable
+data class BodyScan(
+    val id: String,
+    val date: String,
+    val source: String = "T6100",
+    val updatedAt: Long = 0L,
+    val weightKg: Double? = null,
+    val waistCm: Double? = null,
+    val bmi: Double? = null,
+    val bodyFatPct: Double? = null,
+    val bodyFatKg: Double? = null,
+    val skeletalMuscleKg: Double? = null,
+    val muscleMassKg: Double? = null,
+    val fatFreeMassKg: Double? = null,
+    val visceralFat: Double? = null,
+    val bodyWaterKg: Double? = null,
+    val inorganicSaltKg: Double? = null,
+    val proteinKg: Double? = null,
+    val bmrKcal: Double? = null,
+    val whr: Double? = null,
+    val healthScore: Int? = null,
+    val physicalAge: Int? = null,
+    val notes: String = "",
+    val chestCm: Double? = null,
+    val armCm: Double? = null,
+    val hipCm: Double? = null
+)
+
+@Serializable
+data class HealthDailyCache(
+    val date: String,
+    val activeKcal: Double? = null,
+    val steps: Int? = null,
+    val sleepHours: Double? = null,
+    val weightKg: Double? = null,
+    val syncedAtMs: Long = 0L
+)
+
+@Serializable
+data class AppSettings(
+    val moduleNutrition: Boolean = true,
+    val moduleBody: Boolean = true,
+    val moduleSupplements: Boolean = true,
+    val darkTheme: String = "light",
+    val autoWriteHealthConnect: Boolean = true,
+    val autoReadHealthConnect: Boolean = true,
+    val dailyDeficitKcal: Int = 250,
+    val trainDayTargetKcal: Int = 2100,
+    val restDayTargetKcal: Int = 1850,
+    val trainDayProteinG: Int = 110,
+    val restDayProteinG: Int = 100,
+    val waterTargetMl: Int = 2500,
+    val waterCreatineTargetMl: Int = 2800,
+    val sleepTargetH: Double = 7.5,
+    val mealSlots: List<MealSlot> = emptyList(),
+    val aiUrl: String = "https://api.deepseek.com/v1/chat/completions",
+    val aiModel: String = "deepseek-chat",
+    val aiKey: String = "",
+    val aiVisionModel: String = "glm-4v-flash",
+    val themeSkin: String = "cream",
+    val reminders: ReminderConfig = ReminderConfig(),
+    val aiVisionUrl: String = "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+    val aiVisionKey: String = "",
+    val foodRecogMode: String = "vision_llm", // vision_llm (AI直接看图,默认) | baidu_plus_llm (百度标签参考+看图) | text_llm (纯文字)
+    val baiduApiKey: String = "",
+    val baiduSecretKey: String = "",
+    val enabledPlugins: Map<String, Boolean> = emptyMap(),
+    val hapticFeedback: Boolean = true,
+    val soundFeedback: Boolean = true,
+    val marketRepoUrl: String = "",
+    val healthProviderPref: String = "auto", // auto | samsung | xiaomi | huawei | garmin | manual
+    val breakfastPresetsSeeded: Boolean = false,
+    val aiCoachConsentHost: String = "",
+    val visionChannel: String = "main", // main (主模型看图，默认——适配支持看图的主模型) | auto (主模型优先，Key不全回退专用) | dedicated (专用视觉模型)
+    val coachBubbleEnabled: Boolean = true // App 内左边缘 AI 私教悬浮小把手（仅应用内显示，不需跨应用悬浮窗权限）
+)
+
+@Serializable
+data class ReminderConfig(
+    val enabled: Boolean = false,
+    val wakeWater: Boolean = true,
+    val wakeWaterTime: String = "11:15",
+    val preWorkoutMeal: Boolean = true,
+    val preWorkoutMealTime: String = "15:40",
+    val eveningProtein: Boolean = false,
+    val eveningProteinTime: String = "20:30"
+)
+
+@Serializable
+data class CoachFeedback(
+    val id: String,
+    val text: String,
+    val timeMs: Long = 0L,
+    val resolved: Boolean = false,
+    val author: String = "教练"
+)
+
+@Serializable
+data class CheckInItem(
+    val id: String,
+    val type: String = "meal", // meal | workout | body | daily
+    val date: String,
+    val timeMs: Long = 0L,
+    val title: String,
+    val note: String = "",
+    val photoNames: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val kcal: Int? = null,
+    val proteinG: Int? = null,
+    val slotId: String? = null,
+    val volumeKg: Int? = null,
+    val durationSec: Int? = null,
+    val setsDone: Int? = null,
+    val weightKg: Double? = null,
+    val waistCm: Double? = null,
+    val linkedMealId: String? = null,
+    val linkedSessionId: String? = null,
+    val coachFeedback: List<CoachFeedback> = emptyList(),
+    val starred: Boolean = false,
+    val aiDetail: MealAiDetail? = null
+)
+
+@Serializable
+data class TutorialLink(
+    val title: String,
+    val url: String
+)
+
+@Serializable
+data class UserProfile(
+    val nickname: String = "朋友",
+    val gender: String = "male",
+    val heightCm: Double = 170.0,
+    val age: Int = 25,
+    val avatarPhotoName: String = "",
+    val bioGoal: String = "科学增肌 · 健康减脂",
+    val wakeTime: String = "11:00",
+    val workoutTime: String = "17:30"
+)
+
+@Serializable
+data class AppState(
+    val schemaVersion: Int = 2,
+    val activePhase: String = "P1",
+    val selectedPlanId: String = "p1a",
+    val plans: List<WorkoutPlan> = emptyList(),
+    val draft: WorkoutDraft? = null,
+    val history: List<WorkoutSession> = emptyList(),
+    val nutritionDays: Map<String, DayNutrition> = emptyMap(),
+    val mealPresets: List<MealPreset> = emptyList(),
+    val bodyScans: List<BodyScan> = emptyList(),
+    val healthDaily: Map<String, HealthDailyCache> = emptyMap(),
+    val settings: AppSettings = AppSettings(),
+    val fixesDone: List<String> = emptyList(),
+    val customExercises: List<LibraryExercise> = emptyList(),
+    val customMedia: Map<String, String> = emptyMap(),
+    val seededBaseline: Boolean = false,
+    val checkIns: List<CheckInItem> = emptyList(),
+    val userProfile: UserProfile = UserProfile(),
+    val onboardingDone: Boolean = true,
+    val lastAppVersionCode: Int = 1,
+    val customTutorials: Map<String, List<TutorialLink>> = emptyMap(),
+    val learnedLessons: List<String> = emptyList(),
+    val bodyPhotoRecords: List<BodyPhotoRecord> = emptyList(),
+    val installedPlugins: List<PluginPackage> = emptyList(),
+    val defaultPluginsSeeded: Boolean = false
+)
+
+@Serializable
+data class BodyPhotoRecord(
+    val id: String,
+    val date: String,
+    val photoName: String,
+    val label: String = "正面",
+    val note: String = ""
+)
+
+@Serializable
+data class ToolFieldSpec(
+    val key: String,
+    val label: String,
+    val defaultValue: String = "65",
+    val minValue: Double = 0.0,
+    val maxValue: Double = 10000.0
+)
+
+@Serializable
+data class ToolResultSpec(
+    val label: String,
+    val formula: String,
+    val unit: String = "",
+    val decimals: Int = 0,
+    val note: String = ""
+)
+
+@Serializable
+data class PluginPackage(
+    val id: String,
+    val name: String,
+    val version: String = "1.0.0",
+    val author: String = "FitLog 官方",
+    val summary: String = "",
+    val kind: String, // calculator | plan_pack | meal_preset_pack | poster_theme | ai_prompt_pack
+    val enabled: Boolean = true,
+    val installedAt: Long = 0L,
+    val tags: List<String> = emptyList(),
+    val inputs: List<ToolFieldSpec> = emptyList(),
+    val results: List<ToolResultSpec> = emptyList(),
+    val specialRenderer: String = "", // e.g. "plates" for interactive barbell plate visualizer
+    val notes: List<String> = emptyList(),
+    val plans: List<WorkoutPlan> = emptyList(),
+    val presets: List<MealPreset> = emptyList(),
+    val posterColors: Map<String, String> = emptyMap(),
+    val promptAddition: String = "",
+    val importedRefIds: List<String> = emptyList(),
+    val themeColors: Map<String, String> = emptyMap() // used by kind == "theme_pack"
+)

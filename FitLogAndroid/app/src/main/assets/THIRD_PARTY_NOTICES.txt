@@ -1,0 +1,92 @@
+Third-Party Notices / 第三方与版权说明
+
+1. 动作中文文本目录（官方中文名称、描述与分步教学说明）
+   - 来源：openGym exercise catalogue (https://github.com/DuarteSantos8/openGym/tree/main/catalogue)
+   - 版权：© openGym contributors (Duarte Santos et al.), licensed under GNU AGPL v3.0 (text catalogue).
+   - 本项目为非商业个人定制 App，文字目录原样按 AGPL-3.0 条件使用并在此声明。
+
+2. 动作双帧示范图（stills / reference photos）
+   - 来源：yuhonas/free-exercise-db (https://github.com/yuhonas/free-exercise-db)，图片可追溯至其上游 wrkout/exercises.json 及更早的网络来源。
+   - 版权状态：动作「数据 JSON」为 Unlicense（公有领域）；但该仓库明确声明「动作图片不假定为公有领域，用于商业或公开项目前需自行核查版权」（free-exercise-db issues #2/#13，wrkout/exercises.json issue #305）。
+   - 本项目在作者指导下，以教育/参考与个人自用为目的保留这些图片，并在此署名来源；图片版权归原作者/权利人所有。若你是权利人并认为本仓库分发侵犯了你的权益，请通过 GitHub Issues 联系，我们会在核实后第一时间移除相关图片（移除后 App 自动回退到原创矢量示意图，功能不受影响）。
+
+3. 关于 Gym Visual 动画的说明
+   - openGym 仓库内的动画与静态图 © Aliaksandr Makatserchyk, Gym visual (gymvisual.com)。
+   - 根据 catalogue/media/NOTICE.md 专项许可，Gym Visual 动画仅限 openGym 应用内使用，第三方独立应用不得提取或打包分发。
+   - 因此本 App 未内嵌任何 Gym Visual 媒体。用户可通过「动作详情 → 绑定本地示范视频/动图」在自己手机本地为个人使用自行关联媒体文件。
+
+
+=====================================================================
+Human body muscle outline geometry (app/src/main/assets/body_map.json)
+Derived from MuscleMap by Melih Colpan (via openGym body-paths.js).
+License: MIT License (geometry only — NO Gym Visual exercise images included)
+=====================================================================
+MIT License
+
+Copyright (c) 2026 Melih Colpan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=====================================================================
+Muscle target / secondary muscle tags & muscle session builder concepts
+Origin: openGym (AGPL-3.0, Duarte Santos) and ExerciseDB v1 dataset
+(exercisedb.dev / hasaneyldrm/exercises-dataset, MIT License).
+=====================================================================
+ExerciseDB v1 MIT License — Copyright (c) 2026 Hasan Emir Yildirim
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+=====================================================================
+Exercise DATA (JSON) from free-exercise-db / wrkout is under the Unlicense.
+The exercise PHOTOS are NOT declared public domain by their upstream; see the
+copyright notice in section 2 above. Chinese equipment guides, muscle function
+notes, the vector equipment icons and the Canvas movement schematics are original
+works written/drawn for FitLog. No Gym Visual animated media is bundled.
+=====================================================================
+
+
+=====================================================================
+IMPORTANT (Exercise reference images copyright honesty)
+=====================================================================
+1) Exercise text/metadata JSON schema derives in part from free-exercise-db (JSON DATA is Unlicense)
+   and openGym (AGPL-3.0, see above). All Chinese coaching steps were rewritten for FitLog.
+2) The exercise photos were scraped from the internet by upstream projects; their copyright is NOT
+   cleared for commercial use (free-exercise-db issues #2 & #13, wrkout/exercises.json issue #305).
+3) At the maintainer's explicit decision, these reference photos are included in the open-source
+   repository and personal builds for EDUCATIONAL / REFERENCE purposes with attribution to
+   free-exercise-db and the original sources. Rights remain with the respective owners. This is a
+   good-faith attribution use, NOT a grant of rights. Commercial redistributors should replace the
+   photos with licensed assets or the built-in original Canvas two-pose schematics before commercial
+   release. Rights holders: open a GitHub Issue and the images will be removed promptly.
+4) FitLog's own movement schematics (MovementSchematicView), equipment line icons and Chinese
+   coaching text are original works. Users may also bind their own local videos/images (stored
+   locally only, never uploaded or bundled).
+=====================================================================
