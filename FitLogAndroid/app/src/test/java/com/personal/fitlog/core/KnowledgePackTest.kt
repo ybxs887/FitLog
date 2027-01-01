@@ -14,8 +14,8 @@ class KnowledgePackTest {
         val shaFile = File("src/main/assets/knowledge_pack.sha256").readText(Charsets.UTF_8).trim().lowercase()
         val actual = KnowledgeSearch.sha256Hex(packRaw.toByteArray(Charsets.UTF_8))
         assertEquals(shaFile, actual)
-        assertTrue(pack.entries.size >= 370)
-        assertEquals(4, pack.version)
+        assertTrue(pack.entries.size >= 1200)
+        assertEquals(6, pack.version)
         val expectedTopics = listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则", "动作库", "肌肉百科", "学院课程", "食物热量")
         assertEquals(expectedTopics, KnowledgeSearch.topics(pack))
         assertTrue(pack.entries.all { it.id.isNotBlank() && it.title.isNotBlank() && it.content.isNotBlank() && it.keywords.isNotEmpty() })
@@ -27,6 +27,8 @@ class KnowledgePackTest {
         assertEquals(204, pack.entries.count { it.id.startsWith("lib_") })
         assertEquals(21, pack.entries.count { it.id.startsWith("muscle_") })
         assertEquals(30, pack.entries.count { it.id.startsWith("academy_") })
+        assertTrue(pack.entries.count { it.id.startsWith("fedb_") } >= 800)
+        assertTrue(pack.entries.count { it.id.startsWith("kb2_") && it.reviewStatus == "reviewed" && it.sources.isNotEmpty() } >= 15)
     }
 
     @Test fun offlineRag_synonymsFuzzyAndStructuredQueries() {

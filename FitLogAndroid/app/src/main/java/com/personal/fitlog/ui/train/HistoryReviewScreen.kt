@@ -66,6 +66,7 @@ fun HistoryReviewView(
     var posterBmp by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var posterLoading by remember { mutableStateOf(false) }
     var redoConfirm by remember { mutableStateOf<com.personal.fitlog.model.WorkoutSession?>(null) }
+    var showAllInsights by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -286,7 +287,7 @@ fun HistoryReviewView(
             }
         }
 
-        // V2.4 数据驱动复盘洞察（离线规则引擎，带依据 + 建议 + 深链），取代写死的个人纠偏清单
+        // V2.4 / V2.13.0: 数据洞察提权 + Top 2 摘要 + 查看全部；近14天部位分布合并进同一卡片，移除重复肌群平衡卡
         item(key = "data_insights") {
             SectionCard {
                 SectionTitle(
@@ -308,12 +309,17 @@ fun HistoryReviewView(
                         }
                     }
                 } else {
+                    val shownInsights = if (showAllInsights) insightReport.insights else insightReport.insights.take(2)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        insightReport.insights.forEach { ins ->
-                            Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        shownInsights.forEachIndexed { idx, ins ->
+                            Surface(
+                                color = if (idx == 0) palette.accentSoft.copy(alpha = 0.55f) else palette.surfaceAlt,
+                                shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()
+                            ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         TagPill(ins.label, bg = palette.surface, fg = palette.accentSoftText)
+                                        if (idx == 0) TagPill("优先", bg = palette.accentSoftText, fg = palette.surface)
                                         Text(ins.title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, lineHeight = 17.sp)
                                     }
                                     Text("依据：${ins.evidence}", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
@@ -337,30 +343,43 @@ fun HistoryReviewView(
                                 }
                             }
                         }
+                        if (insightReport.insights.size > 2) {
+                            TextButton(
+                                onClick = { showAllInsights = !showAllInsights },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    if (showAllInsights) "收起，只看优先的 2 条 ▴" else "查看全部 ${insightReport.insights.size} 条洞察 ▾",
+                                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText
+                                )
+                            }
+                        }
                     }
                 }
-            }
-        }
 
-        // Secondary analytics below history
-        item {
-            SectionCard {
-                SectionTitle("近 14 天肌群平衡（正式组数）", subtitle = "检验「拉 ≥ 推」，防圆肩含胸") {
-                    TagPill(if (pushSets + pullSets == 0) "暂无数据" else if (pullSets >= pushSets * 0.8) "比例趋稳" else "推多拉少", bg = if (pushSets + pullSets == 0) LocalFitPalette.current.surfaceAlt else if (pullSets >= pushSets * 0.8) LocalFitPalette.current.accentSoft else (if (LocalFitPalette.current.isDark) Color(0xFF451A03) else Color(0xFFFEF3C7)), fg = if (pushSets + pullSets == 0) LocalFitPalette.current.onSurfaceVariant else if (pullSets >= pushSets * 0.8) LocalFitPalette.current.accentSoftText else (if (LocalFitPalette.current.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)))
-                }
-                val maxV = balance.values.maxOrNull()?.coerceAtLeast(10) ?: 10
-                balance.forEach { (k, v) ->
-                    val col = when {
-                        k.startsWith("推") && pushSets > pullSets * 1.5 -> FitRed
-                        k.startsWith("拉") -> FitGreen
-                        else -> FitBlue
+                // V2.13.0: 近 14 天训练部位分布（原独立「肌群平衡」卡合并至此，避免与上方推拉洞察重复）
+                if (balance.values.any { it > 0 }) {
+                    Spacer(Modifier.height(10.dp))
+                    HorizontalDivider(color = palette.outline.copy(alpha = 0.5f), thickness = 0.6.dp)
+                    Spacer(Modifier.height(8.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("近 14 天训练部位分布（正式组数）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                        if (pushSets + pullSets > 0) {
+                            val ratioTxt = if (pullSets > 0) "${Engine.formatNum(pushSets.toDouble() / pullSets, 1)} : 1" else "仅推类"
+                            Text("推:拉 = $ratioTxt", fontSize = 10.5.sp, color = if (pullSets >= pushSets * 0.8) palette.accentSoftText else (if (palette.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)))
+                        }
                     }
-                    FitProgressBar(k, "${v} 组", v.toFloat() / maxV, col)
-                }
-                if (pushSets > pullSets * 1.5 && pushSets > 8) {
-                    val pullPlan = state.plans.maxByOrNull { p -> p.exercises.count { it.pattern == "pull" } }
-                    val pullHint = if (pullPlan != null && pullPlan.exercises.count { it.pattern == "pull" } >= 2) "（如「${pullPlan.name}」）" else ""
-                    Text("⚠️ 推类（胸/肩）明显多于拉类（背/后束），久坐族容易加重圆肩。下一练优先安排「背部 + 后束」为主的训练$pullHint！", fontSize = 11.5.sp, color = if (LocalFitPalette.current.isDark) Color(0xFFFCA5A5) else FitRed, lineHeight = 17.sp)
+                    Spacer(Modifier.height(4.dp))
+                    val maxV = balance.values.maxOrNull()?.coerceAtLeast(10) ?: 10
+                    balance.forEach { (k, v) ->
+                        val col = when {
+                            k.startsWith("推") && pushSets > pullSets * 1.5 -> FitRed
+                            k.startsWith("拉") -> FitGreen
+                            else -> FitBlue
+                        }
+                        FitProgressBar(k, "${v} 组", v.toFloat() / maxV, col)
+                    }
                 }
             }
         }

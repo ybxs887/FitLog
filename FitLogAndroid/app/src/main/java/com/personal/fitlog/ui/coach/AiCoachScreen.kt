@@ -252,7 +252,9 @@ fun AiCoachScreen(
                     val kpBlock = if (kpHits.isEmpty()) "" else "\n\n【FitLog 离线知识库 RAG 检索结果（公共科普，仅供参考，不替代医生诊断；如与用户数据冲突以用户数据为准）】\n" +
                         kpHits.mapIndexed { i, h ->
                             val e = h.entry
-                            "${i + 1}. [${e.topic}] ${e.title}：${e.summary} ${e.content.replace(Regex("\\s+"), " ").take(180)}"
+                            val cite = if (e.sources.isNotEmpty()) e.sources.joinToString("；") { s -> listOf(s.org, s.title, s.year?.toString().orEmpty()).filter { it.isNotBlank() }.joinToString("，") } else e.source
+                            val ev = if (e.evidenceLevel.isNotBlank()) "【${e.evidenceLevel}】" else ""
+                            "${i + 1}. [${e.id}] [${e.topic}]${ev} ${e.title}：${e.summary} ${e.content.replace(Regex("\\s+"), " ").take(260)}（来源：$cite）"
                         }.joinToString("\n")
                     val libPrompt = libBase + kpBlock
                     val sys = AiCoachEngine.buildSystemPrompt(skillText)
@@ -990,6 +992,9 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
                 SectionCard(contentPadding = PaddingValues(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TagPill(e.topic, bg = palette.accentSoft, fg = palette.accentSoftText)
+                        if (e.evidenceLevel.isNotBlank()) {
+                            TagPill(e.evidenceLevel.take(8), bg = palette.surfaceAlt, fg = palette.onSurfaceVariant)
+                        }
                         Text(e.title, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
                     }
                     if (e.summary.isNotBlank()) {
@@ -1018,7 +1023,13 @@ private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoa
                         Text("命中：${hit.matched.joinToString(" · ")}", fontSize = 10.sp, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.height(3.dp))
-                    Text(e.source, fontSize = 9.5.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f), lineHeight = 13.sp)
+                    val sourceLine = if (e.sources.isNotEmpty()) {
+                        e.sources.joinToString("；") { s -> listOf(s.org, s.title, s.year?.toString().orEmpty()).filter { it.isNotBlank() }.joinToString(" · ") }
+                    } else e.source
+                    Text(sourceLine, fontSize = 9.5.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f), lineHeight = 13.sp)
+                    if (e.contraindications.isNotBlank()) {
+                        Text("注意：${e.contraindications.take(80)}", fontSize = 9.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                    }
                     Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         val isUseful = e.id in usefulIds
                         Box(

@@ -18,6 +18,12 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.13.0 最新增量模块速查（知识库 2.0 第一阶段 + RAG 引用 + 数据洞察去重；`versionCode = 30`）
+- 知识包 v6：1,298 条（旧 383 + 18 条带来源/证据等级/风险禁忌的中文专业条目 + 897 条 free-exercise-db Unlicense 文本动作），约 2.19MB；`KnowledgeEntry` 增加 module/subtopic/keyPoints/evidenceLevel/sources/appliesTo/riskLevel/contraindications/reviewStatus/updatedAt 向后兼容字段。
+- RAG：知识库片段带 `[chunkId]`、证据等级、来源；`AiCoachEngine.buildSystemPrompt` 增加引用与“证据不足不硬编”规则；知识卡片显示证据等级、结构化来源与注意事项；服务器签名包升级 v7（1,299 条）。
+- G1.2：`HistoryReviewScreen` 洞察 Top 2 高亮 + 查看全部/收起；原独立肌群平衡卡合并进洞察卡并移除重复卡。
+- 新增 `PLUGIN_FEATURE_CATALOG.md`：万物插件化功能目录（经期跟踪 cycle_tracker、习惯打卡、HIIT 计时、饮食/恢复包等）与经期插件隐私/AI 上下文设计。
+
 ## V2.12.1 最新增量模块速查（多目标 + 减脂增肌身体重组；`versionCode = 29`）
 - `UserProfile.goalTypes` 多选目标 + 旧 `goalType` 自动迁移；`AiAssessmentScreen` 目标 chips 多选，同时选中减脂+增肌时提示身体重组；`AiTargetAdvisor` 对减脂+增肌按 95%TDEE + 蛋白 2.0g/kg + 力量训练处理（不极端缺口/盈余），并给出身体重组安全与进度说明；`AiCoachEngine` 上下文新增 `goalTypes` 与 prompt 规则；`V2121FeatureTest` 单测。
 

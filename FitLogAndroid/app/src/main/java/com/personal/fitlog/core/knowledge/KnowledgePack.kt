@@ -13,6 +13,19 @@ import kotlin.math.min
  * 纯 JVM 可测；不联网、不读取用户私有数据。资源：assets/knowledge_pack.json + knowledge_pack.sha256。
  */
 @Serializable
+data class KnowledgeSource(
+    val org: String = "",
+    val title: String = "",
+    val url: String = "",
+    val year: Int? = null,
+    val license: String = ""
+)
+
+/**
+ * V2.13.0 knowledge schema v2 (backwards compatible: old packs omit new fields -> defaults).
+ * module/subtopic/evidence/sources/risk/reviewStatus make every entry traceable and auditable for RAG citations.
+ */
+@Serializable
 data class KnowledgeEntry(
     val id: String,
     val topic: String,
@@ -20,7 +33,17 @@ data class KnowledgeEntry(
     val keywords: List<String> = emptyList(),
     val summary: String = "",
     val content: String,
-    val source: String = "FitLog 原创整理 · 参考公开运动营养与训练共识"
+    val source: String = "FitLog 原创整理 · 参考公开运动营养与训练共识",
+    val module: String = "",
+    val subtopic: String = "",
+    val keyPoints: List<String> = emptyList(),
+    val evidenceLevel: String = "",
+    val sources: List<KnowledgeSource> = emptyList(),
+    val appliesTo: List<String> = emptyList(),
+    val riskLevel: String = "",
+    val contraindications: String = "",
+    val reviewStatus: String = "",
+    val updatedAt: String = ""
 )
 
 @Serializable
