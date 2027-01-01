@@ -65,7 +65,9 @@ fun AiCoachScreen(
     isFloating: Boolean = false,
     isActive: Boolean = true,
     onGoPlans: () -> Unit = {},
-    onStartPlanNow: (String) -> Unit = {}
+    onStartPlanNow: (String) -> Unit = {},
+    initialPrompt: String = "",
+    onInitialPromptConsumed: () -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val context = LocalContext.current
@@ -92,6 +94,13 @@ fun AiCoachScreen(
     val repairingShared by history.repairing.collectAsState()
     val statusNoteShared by history.statusNote.collectAsState()
     var input by rememberSaveable { mutableStateOf("") }
+    // V2.4: 从数据洞察深链进入时预填提问（只填入输入框，仍由用户确认后发送）
+    LaunchedEffect(initialPrompt) {
+        if (initialPrompt.isNotBlank()) {
+            input = initialPrompt
+            onInitialPromptConsumed()
+        }
+    }
     val busy = busyShared
     val coachBusyStage = stageShared
     val coachBusyRepairing = repairingShared
@@ -205,7 +214,7 @@ fun AiCoachScreen(
                     val libPrompt = AiCoachEngine.buildExerciseCatalogPrompt(lib)
                     val sys = AiCoachEngine.buildSystemPrompt(skillText)
                     val historyBlock = if (recentCtx.isNotBlank()) "\n\n【我们最近几轮对话摘要（仅供衔接上下文，课表调整以本次新请求为准）】\n$recentCtx" else ""
-                                        val userMsg = "以下是我的最新训练、体测与饮食摘要（JSON）：\n$ctx\n\n$libPrompt\n\n$historyBlock\n\n【我的本次请求】\n$question\n\n【课表输出规则】若我要求制定/新建训练计划或课表，请用 add_plans（放符合周频率的 1~4 套完整课表，App 会自动直接加进我的本地「训练日」，不要用 replace_plans 覆盖我现有的课表）；若要求修改现有某一套课表请用 update_plans（填 targetPlanId，plans 只放那 1 套）。请按 Skill 约定先写结构化分行分析（要点间换行，不把 ①②③ 挤在一段），why 控制在 60 字内，再输出完整闭合的 ```json 代码块。"
+                                        val userMsg = "以下是我的最新训练、体测与饮食摘要（JSON）：\n$ctx\n\n$libPrompt\n\n$historyBlock\n\n【我的本次请求】\n$question\n\n【课表输出规则】若我要求制定/新建训练计划或课表，请用 add_plans（放符合周频率的 1~4 套完整课表，App 会自动直接加进我的本地「训练日」，不要用 replace_plans 覆盖我现有的课表）；若要求修改现有某一套课表请用 update_plans（填 targetPlanId，plans 只放那 1 套）；每项 change 可带 level 字段标注粒度（单日课表/多日方案/阶段计划，不填由系统推断）。请按 Skill 约定先写结构化分行分析（要点间换行，不把 ①②③ 挤在一段），why 控制在 60 字内，再输出完整闭合的 ```json 代码块。"
                     listOf(ctx, libPrompt, sys, userMsg)
                 }
                 history.stage.value = 1
@@ -622,14 +631,17 @@ fun AiCoachScreen(
                                                     .filter { id -> state.plans.any { it.id == id } }
                                             } else m.autoAddedPlanIds.filter { id -> state.plans.any { it.id == id } }
                                             val chFirstPid = chAddedIds.firstOrNull()
-                                            Text(
-                                                when (ch.type) {
-                                                    "update_plans" -> "修改现有课表：${ch.plans.firstOrNull()?.name ?: ch.title}（只改这一套）"
-                                                    "replace_plans" -> "整体替换全部课表：${ch.title}（${ch.plans.size} 套）"
-                                                    else -> "方案：${ch.title}（追加 ${ch.plans.size} 套课表）"
-                                                },
-                                                fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface
-                                            )
+                                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                TagPill(ch.levelLabel, bg = palette.surface, fg = palette.accentSoftText)
+                                                Text(
+                                                    when (ch.type) {
+                                                        "update_plans" -> "修改现有课表：${ch.plans.firstOrNull()?.name ?: ch.title}（只改这一套）"
+                                                        "replace_plans" -> "整体替换全部课表：${ch.title}（${ch.plans.size} 套）"
+                                                        else -> "方案：${ch.title}（追加 ${ch.plans.size} 套课表）"
+                                                    },
+                                                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f)
+                                                )
+                                            }
                                             Text("理由：${ch.why}", fontSize = 11.5.sp, color = palette.accentSoftText, lineHeight = 17.sp)
                                             if (ch.type == "update_plans") {
                                                 val np = ch.plans.firstOrNull()

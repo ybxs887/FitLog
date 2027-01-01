@@ -109,22 +109,22 @@ fun PlanEditorScreen(
         }
         val cleanName = name.trim().replace(Regex("\\s+"), " ")
         if (cleanName.isBlank()) {
-            errorMsg = "请先在上方填写计划名称"
-            toast("保存失败：请填写计划名称")
+            errorMsg = "请先在上方填写训练日名称"
+            toast("保存失败：请填写训练日名称")
             return
         }
         if (cleanName.length > PlanStandards.MAX_NAME_LEN) {
-            errorMsg = "计划名称最多 ${PlanStandards.MAX_NAME_LEN} 个字（当前 ${cleanName.length} 字），请缩短后再保存"
-            toast("保存失败：计划名称最多 ${PlanStandards.MAX_NAME_LEN} 个字")
+            errorMsg = "训练日名称最多 ${PlanStandards.MAX_NAME_LEN} 个字（当前 ${cleanName.length} 字），请缩短后再保存"
+            toast("保存失败：训练日名称最多 ${PlanStandards.MAX_NAME_LEN} 个字")
             return
         }
         if (PlanStandards.duplicateNameIn(state.plans, cleanName, exceptId = initialPlan?.id) != null) {
-            errorMsg = "「训练日」里已有同名课表「$cleanName」，请换一个名称再保存"
-            toast("保存失败：已有同名课表「$cleanName」")
+            errorMsg = "「训练日」里已有同名训练日「$cleanName」，请换一个名称再保存"
+            toast("保存失败：已有同名训练日「$cleanName」")
             return
         }
         if (exs.isEmpty()) {
-            errorMsg = "请至少添加 1 个动作到计划中"
+            errorMsg = "请至少添加 1 个动作到训练日中"
             toast("保存失败：请至少添加 1 个动作")
             return
         }
@@ -165,11 +165,11 @@ fun PlanEditorScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { showLibraryPicker = false }) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回计划编辑", tint = palette.onSurface)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回训练日编辑", tint = palette.onSurface)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("挑选动作加入计划", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                    Text("当前计划已有 ${exs.size} 个动作 · 点「+ 加入」连续添加，行内显示已加次数", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                    Text("挑选动作加入训练日", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                    Text("当前训练日已有 ${exs.size} 个动作 · 点「+ 加入」连续添加，行内显示已加次数", fontSize = 11.sp, color = palette.onSurfaceVariant)
                 }
             }
             Box(modifier = Modifier.weight(1f)) {
@@ -177,7 +177,7 @@ fun PlanEditorScreen(
                     state = state, app = app, toast = pickerToast,
                     addButtonLabel = "+ 加入",
                     pinSearchBar = true,
-                    detailAddLabel = "加入当前计划",
+                    detailAddLabel = "加入当前训练日",
                     onAddExercise = { pe ->
                         val newEx = pe.copy(id = "pe_" + UUID.randomUUID().toString().take(12))
                         exs.add(newEx)
@@ -194,7 +194,7 @@ fun PlanEditorScreen(
                     onClick = { showLibraryPicker = false },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).height(48.dp),
                     shape = RoundedCornerShape(12.dp)
-                ) { Text("完成挑选，返回计划编辑器（共 ${exs.size} 个动作）", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                ) { Text("完成挑选，返回训练日编辑器（共 ${exs.size} 个动作）", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
             }
         }
         return
@@ -209,7 +209,7 @@ fun PlanEditorScreen(
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "取消编辑", tint = palette.onSurface)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (initialPlan == null) "新建训练计划" else "编辑计划", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                Text(if (initialPlan == null) "新建训练日" else "编辑训练日", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                 Text(if (isDirty) "有未保存的改动（点「保存」生效）" else "改动只在点「保存」后生效", fontSize = 11.sp, color = if (isDirty) palette.accentSoftText else palette.onSurfaceVariant)
             }
             PrimaryButton(
@@ -236,10 +236,10 @@ fun PlanEditorScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         SoftTextField(
                             value = name, onValueChange = { name = it },
-                            label = { Text("计划名称（如：背 + 后束日）") }, singleLine = true,
+                            label = { Text("训练日名称（如：背 + 后束日）") }, singleLine = true,
                             shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()
                         )
-                        Text("计划分组", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant)
+                        Text("分组", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant)
                         HorizontalChipRow {
                             ChoiceChipSimple("阶段一 P1", phase == "P1", { phase = "P1" })
                             ChoiceChipSimple("阶段二 P2", phase == "P2", { phase = "P2" })
@@ -286,7 +286,7 @@ fun PlanEditorScreen(
 
             if (exs.isEmpty()) {
                 item(key = "empty_ex") {
-                    SectionCard { EmptyBoxHint("还没有动作\n点下方「添加动作到计划」从动作库挑选") }
+                    SectionCard { EmptyBoxHint("还没有动作\n点下方「添加动作到训练日」从动作库挑选") }
                 }
             }
 
@@ -430,7 +430,7 @@ fun PlanEditorScreen(
                     onClick = { showLibraryPicker = true },
                     containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
                     modifier = Modifier.fillMaxWidth().height(48.dp)
-                ) { Text("+ 添加动作到计划", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                ) { Text("+ 添加动作到训练日", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                 Spacer(Modifier.height(10.dp))
                 if (errorMsg.isNotBlank()) {
                     Text(errorMsg, color = FitRed, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 6.dp))
@@ -439,7 +439,7 @@ fun PlanEditorScreen(
                     onClick = { doSave() },
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     shape = RoundedCornerShape(12.dp)
-                ) { Text("保存计划模板", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                ) { Text("保存训练日模板", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                 Spacer(Modifier.height(28.dp))
             }
         }
@@ -449,7 +449,7 @@ fun PlanEditorScreen(
         AlertDialog(
             onDismissRequest = { showDiscardConfirm = false },
             title = { Text("放弃未保存的修改？") },
-            text = { Text("你在计划编辑器里改过课表内容，尚未点「保存」。直接离开将丢失这些修改。") },
+            text = { Text("你在训练日编辑器里改过内容，尚未点「保存」。直接离开将丢失这些修改。") },
             confirmButton = {
                 Button(onClick = { showDiscardConfirm = false; onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = FitRed)) { Text("放弃修改并离开", color = Color.White) }
             },

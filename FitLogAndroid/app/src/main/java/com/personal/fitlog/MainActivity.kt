@@ -140,6 +140,8 @@ class MainActivity : ComponentActivity() {
                 val navPrefs = remember { context.getSharedPreferences("fitlog_ui_prefs", android.content.Context.MODE_PRIVATE) }
                 var coachFloatOpen by rememberSaveable { mutableStateOf(false) }
                 var coachPanelLoaded by remember { mutableStateOf(false) }
+                // V2.4: 数据洞察深链「问私教」预填的提问（由 AiCoachScreen 首次消费后清空）
+                var coachDraftPrompt by remember { mutableStateOf("") }
                 LaunchedEffect(coachFloatOpen) { if (coachFloatOpen) coachPanelLoaded = true }
                 var coachBubbleYFrac by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_y", 0.60f).coerceIn(0.06f, 0.88f)) }
 
@@ -411,7 +413,7 @@ class MainActivity : ComponentActivity() {
                                             onSaved = { saved ->
                                                 repo.savePlanTemplate(saved)
                                                 overlayStack = overlayStack.dropLast(1)
-                                                toast("计划「${saved.name}」已保存")
+                                                toast("训练日「${saved.name}」已保存")
                                             },
                                             toast = toast
                                         )
@@ -437,7 +439,9 @@ class MainActivity : ComponentActivity() {
                                             onOpenAiConfig = { overlayStack = emptyList(); tab = 4; aiConfigRequestNonce += 1 },
                                             toast = toast,
                                             onGoPlans = { overlayStack = emptyList(); sessionMode = false; tab = 1; trainSubTab = 1 },
-                                            onStartPlanNow = { pid -> overlayStack = emptyList(); startSessionForPlan(pid) }
+                                            onStartPlanNow = { pid -> overlayStack = emptyList(); startSessionForPlan(pid) },
+                                            initialPrompt = coachDraftPrompt,
+                                            onInitialPromptConsumed = { coachDraftPrompt = "" }
                                         )
                                     }
                                 }
@@ -484,7 +488,9 @@ class MainActivity : ComponentActivity() {
                                             onEnterFocusMode = { sessionMode = true },
                                             onOpenTemplateLibrary = { overlayStack = overlayStack + "starterTemplates" },
                                             onOpenMarket = { overlayStack = overlayStack + "market" },
-                                            onOpenAcademy = { overlayStack = overlayStack + "academy" }
+                                            onOpenAcademy = { overlayStack = overlayStack + "academy" },
+                                            onOpenDiet = { tab = 2 },
+                                            onOpenAiCoachPrompt = { prompt -> coachDraftPrompt = prompt; overlayStack = overlayStack + "aiCoach" }
                                         )
                                         2 -> DietScreen(
                                             state = state, app = app, healthSyncing = healthSyncing,
@@ -596,7 +602,9 @@ class MainActivity : ComponentActivity() {
                                         isFloating = true,
                                         onGoPlans = { coachFloatOpen = false; sessionMode = false; tab = 1; trainSubTab = 1 },
                                         onStartPlanNow = { pid -> coachFloatOpen = false; overlayStack = emptyList(); startSessionForPlan(pid) },
-                                        isActive = panelOpen
+                                        isActive = panelOpen,
+                                        initialPrompt = coachDraftPrompt,
+                                        onInitialPromptConsumed = { coachDraftPrompt = "" }
                                     )
                                 }
                             }

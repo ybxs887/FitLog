@@ -64,7 +64,9 @@ fun TrainScreen(
     onEnterFocusMode: () -> Unit = {},
     onOpenTemplateLibrary: () -> Unit = {},
     onOpenMarket: () -> Unit = {},
-    onOpenAcademy: () -> Unit = {}
+    onOpenAcademy: () -> Unit = {},
+    onOpenDiet: () -> Unit = {},
+    onOpenAiCoachPrompt: (String) -> Unit = {}
 ) {
     val repo = app.repo
 
@@ -192,24 +194,27 @@ fun TrainScreen(
                                     ) {
                                         Text("本次已有 $addedCount 个动作 · 点此回今日训练 ›", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(1f), maxLines = 2)
                                     }
-                                    Spacer(Modifier.height(6.dp))
-                                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("加入方式", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(0.65f))
-                                        SegmentedControl(
-                                            options = listOf("once" to "仅本次", "sync" to "同步模板"),
-                                            selectedKey = if (syncLibraryAddsToPlan) "sync" else "once",
-                                            onSelect = { syncLibraryAddsToPlan = (it == "sync") },
-                                            modifier = Modifier.weight(1.35f)
+                                    // 加入方式只作用于「动作列表」的添加按钮；肌肉地图是整组配课入口，不展示以免误导
+                                    if (!exploreMode) {
+                                        Spacer(Modifier.height(6.dp))
+                                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                            Text("加入方式", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(0.65f))
+                                            SegmentedControl(
+                                                options = listOf("once" to "仅本次", "sync" to "同步模板"),
+                                                selectedKey = if (syncLibraryAddsToPlan) "sync" else "once",
+                                                onSelect = { syncLibraryAddsToPlan = (it == "sync") },
+                                                modifier = Modifier.weight(1.35f)
+                                            )
+                                        }
+                                        Text(
+                                            when {
+                                                !hasTemplateForAdds -> "当前没有对应的训练日模板（自由训练），新增动作只会加入本次训练"
+                                                syncLibraryAddsToPlan -> "新增动作会去重合并回写当前训练日模板，不覆盖原有组次"
+                                                else -> "只加入今天，不改动已保存的训练日模板"
+                                            },
+                                            fontSize = 10.5.sp, color = LocalFitPalette.current.accentSoftText, maxLines = 2
                                         )
                                     }
-                                    Text(
-                                        when {
-                                            !hasTemplateForAdds -> "当前没有对应的训练日模板（自由训练），新增动作只会加入本次训练"
-                                            syncLibraryAddsToPlan -> "新增动作会去重合并回写当前训练日模板，不覆盖原有组次"
-                                            else -> "只加入今天，不改动已保存的训练日模板"
-                                        },
-                                        fontSize = 10.5.sp, color = LocalFitPalette.current.accentSoftText, maxLines = 2
-                                    )
                                 }
                             }
                         }
@@ -254,7 +259,12 @@ fun TrainScreen(
                     }
                 }
             }
-            else -> HistoryReviewView(state, app, toast)
+            else -> HistoryReviewView(
+                state, app, toast,
+                onOpenDiet = onOpenDiet,
+                onOpenPlans = { onSubTabChange(1) },
+                onAskCoach = onOpenAiCoachPrompt
+            )
         }
         }
     }

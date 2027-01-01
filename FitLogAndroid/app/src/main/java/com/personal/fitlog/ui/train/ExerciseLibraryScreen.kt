@@ -288,6 +288,19 @@ fun ExerciseLibraryView(
                             Text("清空搜索", fontSize = 11.sp, color = palette.accentSoftText, modifier = Modifier.clickable { query = "" }.padding(4.dp))
                         }
                     }
+                    if (query.isNotBlank()) {
+                        val qClean = query.trim()
+                        val alreadyReported = state.exerciseSearchFeedback.any { it.equals(qClean, ignoreCase = true) }
+                        Text(
+                            if (alreadyReported) "已记录缺失词「$qClean」，会在后续动作库更新中优先补充" else "搜不到想要的？点此反馈缺失动作「$qClean」",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (alreadyReported) palette.onSurfaceVariant else palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !alreadyReported) {
+                                if (repo.reportMissingExerciseSearch(qClean)) toast("已记录缺失词「$qClean」，后续版本会优先补充")
+                            }.padding(vertical = 4.dp)
+                        )
+                    }
                 }
             }
 
@@ -371,7 +384,12 @@ fun ExerciseLibraryView(
                 if (!(pickModeLabel != null && onPickDirect != null)) {
                     onAddExercise(planExerciseFromLibrary(lib))
                     addedCounts[lib.id] = (addedCounts[lib.id] ?: 0) + 1
-                    toast("已自建并把「${lib.name}」加入${if (addButtonLabel.contains("计划")) "当前计划" else "本次训练"}")
+                    val dest = when {
+                        addButtonLabel.contains("同步") -> "本次训练并同步到模板"
+                        pickModeLabel != null -> "当前训练日"
+                        else -> "本次训练"
+                    }
+                    toast("已自建并把「${lib.name}」加入$dest")
                 } else {
                     toast("已保存自定义动作「${lib.name}」")
                 }

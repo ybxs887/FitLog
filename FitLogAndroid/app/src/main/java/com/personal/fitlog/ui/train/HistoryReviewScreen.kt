@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.FitApplication
 import com.personal.fitlog.core.Engine
+import com.personal.fitlog.core.InsightEngine
 import com.personal.fitlog.core.TrainingInsights
 import com.personal.fitlog.core.SeedData
 import com.personal.fitlog.model.AppState
@@ -33,7 +34,15 @@ import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
 @Composable
-fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> Unit) {
+fun HistoryReviewView(
+    state: AppState,
+    app: FitApplication,
+    toast: (String) -> Unit,
+    onOpenDiet: () -> Unit = {},
+    onOpenPlans: () -> Unit = {},
+    onAskCoach: (String) -> Unit = {}
+) {
+    val palette = LocalFitPalette.current
     val repo = app.repo
     var filterOnlyNew by remember { mutableStateOf(false) }
     var expandedIds by remember { mutableStateOf(setOf<String>()) }
@@ -80,6 +89,9 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
     val balance = Engine.muscleBalance(state.history, 14, LocalDate.now())
     val pushSets = balance["推(胸/肩/三头)"] ?: 0
     val pullSets = balance["拉(背/后束/二头)"] ?: 0
+    val insightReport = remember(state.history, state.nutritionDays, state.plans, state.bodyScans, state.settings) {
+        InsightEngine.build(state)
+    }
 
     val visibleHistory = state.history
         .filter { !filterOnlyNew || !it.fromSeed }
@@ -186,6 +198,62 @@ fun HistoryReviewView(state: AppState, app: FitApplication, toast: (String) -> U
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { deleteTarget = s.id }) { Text("删除此条记录", color = FitRed, fontSize = 11.5.sp) }
+                        }
+                    }
+                }
+            }
+        }
+
+        // V2.4 数据驱动复盘洞察（离线规则引擎，带依据 + 建议 + 深链），取代写死的个人纠偏清单
+        item(key = "data_insights") {
+            SectionCard {
+                SectionTitle(
+                    "你的数据洞察",
+                    subtitle = if (insightReport.hasEnoughData) insightReport.guidance else "离线规则引擎 · 只基于你的本机真实记录"
+                ) {
+                    if (insightReport.hasEnoughData) {
+                        TagPill("${insightReport.insights.size} 条", bg = palette.accentSoft, fg = palette.accentSoftText)
+                    } else {
+                        TagPill("待积累", bg = palette.surfaceAlt, fg = palette.onSurfaceVariant)
+                    }
+                }
+                if (!insightReport.hasEnoughData) {
+                    Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("你的专属复盘正在积累数据", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                            Spacer(Modifier.height(4.dp))
+                            Text(insightReport.guidance, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        insightReport.insights.forEach { ins ->
+                            Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        TagPill(ins.label, bg = palette.surface, fg = palette.accentSoftText)
+                                        Text(ins.title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, lineHeight = 17.sp)
+                                    }
+                                    Text("依据：${ins.evidence}", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
+                                    Text("建议：${ins.suggestion}", fontSize = 11.5.sp, color = palette.onSurface, lineHeight = 17.sp, modifier = Modifier.padding(top = 3.dp))
+                                    if (ins.actionType.isNotBlank()) {
+                                        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
+                                            TonalButton(
+                                                onClick = {
+                                                    when (ins.actionType) {
+                                                        InsightEngine.ACTION_DIET -> onOpenDiet()
+                                                        InsightEngine.ACTION_PLANS -> onOpenPlans()
+                                                        InsightEngine.ACTION_COACH -> onAskCoach(
+                                                            ins.actionTarget.ifBlank { "请结合我的最近训练、饮食与体测数据，帮我做一次复盘并给出下周调整建议。" }
+                                                        )
+                                                    }
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
+                                            ) { Text(ins.actionLabel.ifBlank { "查看" } + " ›", fontSize = 11.5.sp, color = palette.accentSoftText) }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -351,7 +419,7 @@ private fun BackfillWorkoutDialog(state: AppState, onDismiss: () -> Unit, onConf
         title = { Text("补记历史训练", fontWeight = FontWeight.ExtraBold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text("按所选课表的参考组数与重量生成一条已完成记录（不超过今天）。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("按所选训练日的参考组数与重量生成一条已完成记录（不超过今天）。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 HorizontalChipRow {
                     listOf(1L to "昨天", 2L to "前天", 3L to "大前天", 7L to "一周前").forEach { (d, lbl) ->
@@ -362,7 +430,7 @@ private fun BackfillWorkoutDialog(state: AppState, onDismiss: () -> Unit, onConf
                 Spacer(Modifier.height(4.dp))
                 SoftTextField(value = dateStr, onValueChange = { dateStr = it; dateError = "" }, label = { Text("训练日期 YYYY-MM-DD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                                 Spacer(Modifier.height(8.dp))
-                Text("选择课表", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("选择训练日", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 if (plans.isEmpty()) {
                     Text("当前没有训练日模板，请先在「训练日」添加模板后再补记。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 } else {

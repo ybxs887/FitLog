@@ -26,14 +26,43 @@ object AiCoachEngine {
 
     val ALLOWED_CHANGE_TYPES = setOf("add_plans", "replace_plans", "update_plans")
 
+    // V2.4: AI 输出粒度标签（单日课表 / 多日方案 / 阶段计划）
+    const val LEVEL_DAY = "day"
+    const val LEVEL_PROGRAM = "program"
+    const val LEVEL_PHASE = "phase"
+
     @Serializable
     data class CoachChange(
         val type: String, // add_plans | replace_plans
         val title: String,
         val why: String,
         val plans: List<WorkoutPlan>,
-        val targetPlanId: String = "" // update_plans: resolved existing plan id to replace (other templates untouched)
-    )
+        val targetPlanId: String = "", // update_plans: resolved existing plan id to replace (other templates untouched)
+        val level: String = "" // V2.4 appended (optional): "" auto | day | program | phase
+    ) {
+        val resolvedLevel: String get() = inferLevel(level, type, plans)
+        val levelLabel: String get() = levelLabelFor(level, type, plans)
+    }
+
+    /** Normalizes AI-provided level aliases; blank/unknown values fall back to plans count + phases. */
+    fun inferLevel(raw: String, type: String = "add_plans", plans: List<WorkoutPlan> = emptyList()): String {
+        if (type == "update_plans") return LEVEL_DAY
+        when (raw.trim().lowercase()) {
+            LEVEL_DAY, "single_day", "single-day", "单日课表", "单日" -> return LEVEL_DAY
+            LEVEL_PROGRAM, "multi_day", "multi-day", "多日方案", "多日" -> return LEVEL_PROGRAM
+            LEVEL_PHASE, "phase_plan", "阶段计划", "阶段方案" -> return LEVEL_PHASE
+        }
+        if (plans.size <= 1) return LEVEL_DAY
+        val phases = plans.map { it.phase.trim().uppercase() }.filter { it.isNotBlank() }.distinct()
+        return if (phases.size > 1) LEVEL_PHASE else LEVEL_PROGRAM
+    }
+
+    fun levelLabelFor(raw: String, type: String = "add_plans", plans: List<WorkoutPlan> = emptyList()): String =
+        when (inferLevel(raw, type, plans)) {
+            LEVEL_DAY -> "单日课表"
+            LEVEL_PHASE -> "阶段计划"
+            else -> "多日方案"
+        }
 
     @Serializable
     data class CoachProposal(
@@ -244,7 +273,13 @@ object AiCoachEngine {
                     }
                 }
                 if (plans.isEmpty()) errors.add("变更「$title」没有一套有效课表（所有动作都无法映射到动作库）")
-                else changes.add(CoachChange(type = type, title = title, why = why.take(240), plans = plans, targetPlanId = resolvedTarget?.id.orEmpty()))
+                else changes.add(
+                    CoachChange(
+                        type = type, title = title, why = why.take(240), plans = plans,
+                        targetPlanId = resolvedTarget?.id.orEmpty(),
+                        level = inferLevel(co.optString("level", ""), type, plans)
+                    )
+                )
             }
         }
 
@@ -472,7 +507,8 @@ object AiCoachEngine {
                             type = "add_plans",
                             title = batch,
                             why = "按你发来的需求（${question.take(40)}）由本机规则引擎生成，使用动作库真实动作",
-                            plans = built
+                            plans = built,
+                            level = inferLevel("", "add_plans", built)
                         )
                     ),
                     nutritionTips = listOf("练前 5~8 分钟动态热身，练后补 20~35g 蛋白质", "同一肌群两次训练间隔至少 48 小时"),

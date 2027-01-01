@@ -748,6 +748,22 @@ class FitRepository(private val context: Context) {
         s.copy(fixesDone = if (id in s.fixesDone) s.fixesDone - id else s.fixesDone + id)
     }
 
+    /** V2.4: records a missing exercise search term locally (deduped, capped at 100). Returns true when newly stored. */
+    fun reportMissingExerciseSearch(query: String): Boolean {
+        val clean = query.trim().replace(Regex("\\s+"), " ").take(40)
+        if (clean.isBlank()) return false
+        var added = false
+        update { s ->
+            val key = clean.lowercase()
+            if (s.exerciseSearchFeedback.size >= 100 || s.exerciseSearchFeedback.any { it.lowercase() == key }) s
+            else {
+                added = true
+                s.copy(exerciseSearchFeedback = s.exerciseSearchFeedback + clean)
+            }
+        }
+        return added
+    }
+
     // ==================== Nutrition ====================
 
     private fun ensureDay(s: AppState, date: String): Pair<AppState, DayNutrition> {

@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.3.5 · versionCode 10）
+# FitLog Android 工程说明（V2.4.0 · versionCode 11）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,7 +18,14 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
-## V2.3.5 最新增量模块速查（P0 体验专项；版本号从 2.3.4 升至 2.3.5，`versionCode = 10`）
+## V2.4.0 最新增量模块速查（多组型卡片排版修复 + 数据洞察第一批；版本号从 2.3.5 升至 2.4.0，`versionCode = 11`）
+- **卡片排版修复**：`RecordExerciseCard.kt` 组次 chips 区域改为 `weight(1f) + horizontalScroll`，右侧「每组明细」固定 `maxLines=1, softWrap=false`，修复多个组型 + 「+N 组型」把按钮挤成竖排的问题；单组型 chip 精简为 `25kg×20`。
+- **你的数据洞察**：新增纯 JVM `core/InsightEngine.kt`（推拉平衡/蛋白摄入/训练频率/容量趋势/肌群缺口/力量趋势/体重趋势/训练节奏，3~5 条带依据+建议+深链；<2 次训练返回引导卡）；`HistoryReviewScreen` 渲染洞察卡片并接入去饮食 / 去训练日 / 问私教深链；`MainActivity`+`AiCoachScreen` 支持预填提问（用户确认后才发送）。新增 `InsightEngineTest` 12 项。
+- **AI 粒度标签**：`AiCoachEngine.CoachChange` 末尾追加可选 `level`（`day/program/phase`），`inferLevel`/`levelLabel` 自动推断并在 AI 方案卡显示「单日课表/多日方案/阶段计划」；`ai_coach_skill.md` 同步契约并修复残余「我的计划」。新增 `AiCoachLevelTest` 5 项。
+- **术语与 UI 细节**：`PlansLibraryView`/`PlanEditorScreen` 全面改为「训练日 / 训练日模板」；`TrainScreen` 肌肉地图页隐藏无效「加入方式」开关；动作库搜索无结果/任意搜索词可点「反馈缺失动作」写入 `AppState.exerciseSearchFeedback`（末尾追加字段，本地去重最多 100 条）。
+- **测试基线**：双 Flavor JVM 单测各 **136 项全过**；`assembleOwnerRelease/FriendRelease`（11 / 2.4.0）成功；模拟器走查产物见 `../verification/ui_audit_v240/`。
+
+## V2.3.5 增量模块速查（P0 体验专项；版本号从 2.3.4 升至 2.3.5，`versionCode = 10`）
 - **饮食渐进披露**：`DietScreen.kt` 空餐次折叠为一行、常吃搭配默认 4 个（纯逻辑 `core/MealPresetFilter.kt` + `MealPresetFilterTest` 7 项）+ `PresetLibraryDialog`（搜索/餐次筛选/管理/删除确认）；新用户空状态首屏唯一主 CTA「记第一餐」（AI 识菜/手动/搭配库三选一），补剂行下移至搭配之后；老用户布局不回退。`MealEditDialog` 顶部显示该餐次快捷搭配与可折叠指引。
 - **临时动作回写训练日模板**：`core/PlanTemplateMerger.kt`（去重合并，5 项单测）；`FitRepository` 新增 `appendPe`/`syncDraftExercisesToPlan`/`missingTemplateExerciseCount`/`addPlanExerciseToDraft`/`addCustomExerciseToPlan(alsoSaveToTemplate)`；`TrainScreen` 动作库头部「仅本次 / 同步模板」分段控件（按钮文案联动），归档兜底「保存并归档（推荐）/ 仅归档」；无模板自由训练自动降级仅本次。
 - **动作库 204 条**：`exercises.json` 192→204（新增 ID `13001`–`13012`、15 个别名），`muscle_catalog.json` 同步扩展，`V22FeatureTest` 校验通过。
@@ -67,7 +74,7 @@ $env:GRADLE_USER_HOME = "D:\gradle-cache"
 .\gradlew.bat :app:testOwnerDebugUnitTest :app:testFriendDebugUnitTest :app:assembleOwnerRelease :app:assembleFriendRelease --offline --no-daemon
 # 正式包测试通过后，在工作区根目录运行通用发版脚本（自动读取版本号、校验 badging/证书/无调试泄漏并回填使用说明 SHA-256）：
 python -X utf8 FitLogAndroid\scripts\package_release.py
-# 当前测试基线（V2.3.5 / versionCode 10）：双 Flavor JVM 单测各 119 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
+# 当前测试基线（V2.4.0 / versionCode 11）：双 Flavor JVM 单测各 136 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
 ```
 
 ## 双版本

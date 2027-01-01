@@ -2,7 +2,9 @@ package com.personal.fitlog.ui.train
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,7 +60,7 @@ fun RecordExerciseCard(
         val key = setSummaryText(s)
         grouped[key] = (grouped[key] ?: 0) + 1
     }
-    val summaryChips = grouped.map { (k, c) -> "$k × ${c}组" }
+    val summaryChips = grouped.map { (k, c) -> if (c <= 1) k else "$k × ${c}组" }
 
     Surface(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
@@ -103,25 +105,33 @@ fun RecordExerciseCard(
 
             Spacer(Modifier.height(7.dp))
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (summaryChips.isEmpty()) {
-                    Text("暂无已完成组", fontSize = 11.sp, color = palette.onSurfaceVariant)
-                } else {
-                    summaryChips.take(2).forEach { chip ->
-                        Surface(color = palette.surface, shape = RoundedCornerShape(8.dp)) {
-                            Text(
-                                chip, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), maxLines = 1
-                            )
+                // 左侧组次 chips 可横向滚动并占用剩余宽度，右侧「每组明细」固定不换行，
+                // 避免多个组型 + 「+N 组型」把右侧文字挤成竖排（V2.3.5 真机反馈）。
+                Row(
+                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (summaryChips.isEmpty()) {
+                        Text("暂无已完成组", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
+                    } else {
+                        summaryChips.take(2).forEach { chip ->
+                            Surface(color = palette.surface, shape = RoundedCornerShape(8.dp)) {
+                                Text(
+                                    chip, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), maxLines = 1, softWrap = false
+                                )
+                            }
+                        }
+                        if (summaryChips.size > 2) {
+                            Text("+${summaryChips.size - 2} 组型", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
                         }
                     }
-                    if (summaryChips.size > 2) {
-                        Text("+${summaryChips.size - 2} 组型", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
-                    }
                 }
-                Spacer(Modifier.weight(1f))
                 Text(
                     if (expanded) "收起组次 ▴" else "每组明细 ▾",
                     fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
+                    maxLines = 1, softWrap = false,
                     modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { expanded = !expanded }.padding(horizontal = 4.dp, vertical = 3.dp)
                 )
             }

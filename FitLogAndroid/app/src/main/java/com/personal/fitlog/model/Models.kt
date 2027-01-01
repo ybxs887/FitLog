@@ -383,7 +383,9 @@ data class AppState(
     val learnedLessons: List<String> = emptyList(),
     val bodyPhotoRecords: List<BodyPhotoRecord> = emptyList(),
     val installedPlugins: List<PluginPackage> = emptyList(),
-    val defaultPluginsSeeded: Boolean = false
+    val defaultPluginsSeeded: Boolean = false,
+    // V2.4 appended: 用户搜索动作库无结果时本地记录的缺失词（去重，最多 100 条，未来随手/知识包上报）
+    val exerciseSearchFeedback: List<String> = emptyList()
 )
 
 @Serializable

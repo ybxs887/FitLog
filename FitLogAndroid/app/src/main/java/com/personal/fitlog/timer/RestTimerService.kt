@@ -353,7 +353,7 @@ class RestTimerService : Service() {
         return NotificationCompat.Builder(this, "fitlog_rest_timer")
             .setSmallIcon(com.personal.fitlog.R.drawable.ic_dumbbell)
             .setContentTitle("⏱ $label：$timeStr")
-            .setContentText("组间休息 · 加减时仅本次有效，不改课表计划")
+            .setContentText("组间休息 · 加减时仅本次有效，不改训练日模板")
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)

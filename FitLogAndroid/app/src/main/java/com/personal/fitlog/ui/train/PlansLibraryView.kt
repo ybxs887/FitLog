@@ -73,7 +73,7 @@ fun PlansLibraryView(
                         onClick = { onEditPlan(null) },
                         modifier = Modifier.weight(1.05f).height(44.dp),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                    ) { Text("+ 新建计划", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                    ) { Text("+ 新建训练日", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
                     TonalButton(
                         onClick = onOpenTemplateLibrary,
                         modifier = Modifier.weight(1f).height(44.dp),
@@ -102,7 +102,7 @@ fun PlansLibraryView(
                 SectionCard(contentPadding = PaddingValues(18.dp)) {
                     Column {
                         Text(
-                            if (state.plans.isEmpty()) "当前没有任何训练日模板" else "「${when (filterPhase) { "P1" -> "阶段一"; "P2" -> "阶段二"; "CUSTOM" -> "自定义/插件包"; else -> "当前" }}」分组下暂无课表",
+                            if (state.plans.isEmpty()) "当前没有任何训练日模板" else "「${when (filterPhase) { "P1" -> "阶段一"; "P2" -> "阶段二"; "CUSTOM" -> "自定义/插件包"; else -> "当前" }}」分组下暂无训练日",
                             fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface
                         )
                         Spacer(Modifier.height(6.dp))
@@ -123,7 +123,7 @@ fun PlansLibraryView(
                         if (state.plans.isNotEmpty() && filterPhase != "ALL") {
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "切回查看全部已有课表（${state.plans.size} 个训练日）›",
+                                "切回查看全部已有训练日（${state.plans.size} 个）›",
                                 fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { filterPhase = "ALL" }.padding(vertical = 8.dp)
                             )
@@ -225,14 +225,14 @@ fun PlansLibraryView(
                             onClick = { onEditPlan(p.id) },
                             modifier = Modifier.weight(0.88f).height(42.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
-                        ) { Text("编辑计划", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+                        ) { Text("编辑训练日", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
                         TonalButton(
                             onClick = { renameTarget = p },
                             modifier = Modifier.weight(0.62f).height(42.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                         ) { Text("改名", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
                         IconButton(onClick = { deleteTarget = p }, modifier = Modifier.size(42.dp)) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "删除计划", tint = palette.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "删除训练日", tint = palette.onSurfaceVariant, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -254,7 +254,7 @@ fun PlansLibraryView(
         AlertDialog(
             onDismissRequest = { noteDialogPlan = null },
             title = { Text(p.name, fontSize = 16.sp) },
-            text = { Text(p.note.ifBlank { "这套课表暂无额外热身/有氧说明。" }, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.verticalScroll(rememberScrollState())) },
+            text = { Text(p.note.ifBlank { "这个训练日暂无额外热身/有氧说明。" }, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = { TonalButton(onClick = { noteDialogPlan = null }) { Text("知道了") } }
         )
     }
@@ -263,16 +263,16 @@ fun PlansLibraryView(
         val hasChecked = state.draft?.planId == p.id && (state.draft?.exercises?.any { ex -> ex.sets.any { it.done } } == true)
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("删除计划「${p.name}」？") },
+            title = { Text("删除训练日「${p.name}」？") },
             text = {
                 Text(
-                    if (hasChecked) "当前这套课表有尚未归档的勾组：删除模板后未归档的本次训练草稿会保留，你可以继续练完并归档。已归档历史记录完全不受影响。"
-                    else "只会删除这套训练日模板，不会删除已归档的历史训练记录。" + if (state.plans.size <= 1) "删除后课表列表会暂时为空，之后可在空白处一键套用示例模板恢复。" else "",
+                    if (hasChecked) "当前这个训练日有尚未归档的勾组：删除模板后未归档的本次训练草稿会保留，你可以继续练完并归档。已归档历史记录完全不受影响。"
+                    else "只会删除这套训练日模板，不会删除已归档的历史训练记录。" + if (state.plans.size <= 1) "删除后训练日列表会暂时为空，之后可在空白处一键套用示例模板恢复。" else "",
                     fontSize = 12.5.sp, lineHeight = 19.sp
                 )
             },
             confirmButton = {
-                Button(onClick = { repo.deletePlan(p.id); deleteTarget = null; toast("已删除计划模板「${p.name}」") }, colors = ButtonDefaults.buttonColors(containerColor = FitRed)) { Text("删除", color = Color.White) }
+                Button(onClick = { repo.deletePlan(p.id); deleteTarget = null; toast("已删除训练日模板「${p.name}」") }, colors = ButtonDefaults.buttonColors(containerColor = FitRed)) { Text("删除", color = Color.White) }
             },
             dismissButton = { TonalButton(onClick = { deleteTarget = null }) { Text("取消") } }
         )
@@ -285,9 +285,9 @@ fun PlansLibraryView(
         val attemptRename = {
             val clean = newName.trim().replace(Regex("\\s+"), " ")
             when {
-                clean.isBlank() -> renameErr = "计划名称不能为空"
-                clean.length > PlanStandards.MAX_NAME_LEN -> renameErr = "计划名称最多 ${PlanStandards.MAX_NAME_LEN} 个字（当前 ${clean.length} 字）"
-                PlanStandards.duplicateNameIn(state.plans, clean, exceptId = target.id) != null -> renameErr = "已有同名课表「$clean」，请换一个名称"
+                clean.isBlank() -> renameErr = "训练日名称不能为空"
+                clean.length > PlanStandards.MAX_NAME_LEN -> renameErr = "训练日名称最多 ${PlanStandards.MAX_NAME_LEN} 个字（当前 ${clean.length} 字）"
+                PlanStandards.duplicateNameIn(state.plans, clean, exceptId = target.id) != null -> renameErr = "已有同名训练日「$clean」，请换一个名称"
                 else -> {
                     repo.savePlanTemplate(target.copy(name = clean))
                     renameTarget = null
@@ -296,18 +296,18 @@ fun PlansLibraryView(
             }
         }
         SafeFormDialog(
-            title = "重命名课表",
+            title = "重命名训练日",
             onDismiss = { renameTarget = null },
             confirmText = "保存名称",
             onConfirm = { attemptRename() },
             errorMessage = renameErr.ifBlank { null }
         ) {
-            Text("给这套课表起一个一眼能认出的短名字（最多 ${PlanStandards.MAX_NAME_LEN} 字）。动作、组次重量、来源标签与训练进度都不受影响。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+            Text("给这个训练日起一个一眼能认出的短名字（最多 ${PlanStandards.MAX_NAME_LEN} 字）。动作、组次重量、来源标签与训练进度都不受影响。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
             Spacer(Modifier.height(10.dp))
             SoftTextField(
                 value = newName,
                 onValueChange = { newName = it; renameErr = "" },
-                label = { Text("课表名称") },
+                label = { Text("训练日名称") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
