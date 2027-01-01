@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
@@ -87,7 +88,11 @@ fun SettingsScreen(
     var showCleanSwitchConfirm by remember { mutableStateOf(false) }
     var showNotices by remember { mutableStateOf(false) }
     // V2.8.0: two-level Settings Center (category dashboard -> focused section page)
-    var settingsSection by remember { mutableStateOf("") }
+    // V2.10.2: saveable so returning from child pages keeps the current section; system back first returns to the settings dashboard.
+    var settingsSection by rememberSaveable { mutableStateOf("") }
+    androidx.activity.compose.BackHandler(enabled = viewMode == "detail" && settingsSection.isNotEmpty()) {
+        settingsSection = ""
+    }
 
     // Backup/Restore V2 states
     var pendingRestoreFile by remember { mutableStateOf<java.io.File?>(null) }
