@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.4.1 · versionCode 12）
+# FitLog Android 工程说明（V2.4.2 · versionCode 13）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,7 +18,12 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
-## V2.4.1 最新增量模块速查（富卡片二期 + 离线知识包 v1；版本号从 2.4.0 升至 2.4.1，`versionCode = 12`）
+## V2.4.2 最新增量模块速查（组次全量展示 + 知识库 v2；版本号从 2.4.1 升至 2.4.2，`versionCode = 13`）
+- **组次展示修复**：`RecordExerciseCard` 组次 chips 改为 `FlowRow` 自动换行展示全部组型（不再 `take(2)` + 「+N 组型」），「每组明细」保持单行并在需要时换行，不裁切不竖排。
+- **知识库 v2**：`assets/knowledge_pack.json` 扩至 84 条 / v2（6 主题）；新增 `KnowledgeManifest` / `KnowledgeTrust`（ECDSA P-256 签名校验，公钥内置 APK）与 `KnowledgePackRepo.checkForUpdate()`（拉取 `https://ybxs887.cn/fitlog/knowledge/manifest.json`，校验签名/SHA-256/大小/版本，写入私有目录并优先加载，离线回退内置包）；`KnowledgePackTab` 新增「检查更新」、卡片「👍 有用 / ✎ 纠错（本机 SharedPreferences）/ 问私教 ›」；`AiCoachScreen.startRemoteJob` 端上检索 Top-3 注入上下文。服务器知识包 v3（85 条）已托管在服务器 `/var/www/html/fitlog/knowledge/`。
+- **测试基线**：双 Flavor JVM 单测各 **150 项全过**；`assembleOwnerRelease/FriendRelease`（13 / 2.4.2）成功；模拟器走查产物见 `../verification/ui_audit_v242/`。
+
+## V2.4.1 增量模块速查（富卡片二期 + 离线知识包 v1；版本号从 2.4.0 升至 2.4.1，`versionCode = 12`）
 - **富卡片二期**：新增纯 JVM `core/WorkoutPrDetector.kt`（PR 检测：重量/1RM/容量/次数/时长/距离；首次动作不标 PR；肌群 pattern 分布汇总）；`RecordExerciseCard` 新增 `prLabel` 角标；`HistoryReviewScreen` 历史卡片显示「PR ×N」与肌群分布 mini 条、展开显示同训练日最近 6 次容量趋势 Canvas 小图；新增 `core/HistoryDraftBuilder.kt` + `FitRepository.loadDraftFromHistory` + 展开卡片「🔁 再练一次（载入为新草稿）」及覆盖确认弹窗；`DayDetailDialog` 同步 PR 角标且汇总标签横向可滚。新增 `WorkoutPrDetectorTest` 5 项、`HistoryDraftBuilderTest` 3 项。
 - **离线知识包 v1**：新增 `assets/knowledge_pack.json`（41 条、6 主题：拉伸放松/动作要领/营养/补剂/伤病预防/训练原则）+ `knowledge_pack.sha256`；`core/knowledge/KnowledgePack.kt`（模型 + `KnowledgeSearch` 中文 2 字滑窗加权检索）+ `KnowledgePackRepo`（SHA-256 完整性校验后加载）；`AiCoachScreen` 改为「私教对话 / 知识包 / 教程笔记」三栏并新增 `KnowledgePackTab`（搜索 + 主题筛选；输入搜索词自动回到全部主题并隐藏主题条）。新增 `KnowledgePackTest` 5 项。
 - **测试基线**：双 Flavor JVM 单测各 **149 项全过**；`assembleOwnerRelease/FriendRelease`（12 / 2.4.1）成功；模拟器走查产物见 `../verification/ui_audit_v241/`。
@@ -79,7 +84,7 @@ $env:GRADLE_USER_HOME = "D:\gradle-cache"
 .\gradlew.bat :app:testOwnerDebugUnitTest :app:testFriendDebugUnitTest :app:assembleOwnerRelease :app:assembleFriendRelease --offline --no-daemon
 # 正式包测试通过后，在工作区根目录运行通用发版脚本（自动读取版本号、校验 badging/证书/无调试泄漏并回填使用说明 SHA-256）：
 python -X utf8 FitLogAndroid\scripts\package_release.py
-# 当前测试基线（V2.4.1 / versionCode 12）：双 Flavor JVM 单测各 149 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
+# 当前测试基线（V2.4.2 / versionCode 13）：双 Flavor JVM 单测各 150 项全过 + 模拟器仪器测试 4 项全过（connectedOwnerDebugAndroidTest）
 ```
 
 ## 双版本

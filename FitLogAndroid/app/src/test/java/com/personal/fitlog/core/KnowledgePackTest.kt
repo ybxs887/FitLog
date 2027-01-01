@@ -14,10 +14,38 @@ class KnowledgePackTest {
         val shaFile = File("src/main/assets/knowledge_pack.sha256").readText(Charsets.UTF_8).trim().lowercase()
         val actual = KnowledgeSearch.sha256Hex(packRaw.toByteArray(Charsets.UTF_8))
         assertEquals(shaFile, actual)
-        assertTrue(pack.entries.size >= 35)
+        assertTrue(pack.entries.size >= 75)
+        assertEquals(2, pack.version)
         assertEquals(listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则"), KnowledgeSearch.topics(pack))
         assertTrue(pack.entries.all { it.id.isNotBlank() && it.title.isNotBlank() && it.content.isNotBlank() && it.keywords.isNotEmpty() })
         assertEquals(pack.entries.size, pack.entries.map { it.id }.distinct().size)
+        // every topic has several entries
+        listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则").forEach { t ->
+            assertTrue("topic $t too few", pack.entries.count { it.topic == t } >= 8)
+        }
+    }
+
+    @Test fun manifestSignatureVerification_roundTripAndTamperRejected() {
+        val kpg = java.security.KeyPairGenerator.getInstance("EC")
+        kpg.initialize(java.security.spec.ECGenParameterSpec("secp256r1"))
+        val kp = kpg.generateKeyPair()
+        val pubB64 = java.util.Base64.getEncoder().encodeToString(kp.public.encoded)
+        val sha = "a".repeat(64)
+        val payload = KnowledgeTrust.signingPayload(3, sha, 12345L, "knowledge_pack.json")
+        val signer = java.security.Signature.getInstance("SHA256withECDSA")
+        signer.initSign(kp.private)
+        signer.update(payload.toByteArray(Charsets.UTF_8))
+        val sigB64 = java.util.Base64.getEncoder().encodeToString(signer.sign())
+        assertTrue(KnowledgeTrust.verifyEcdsaSha256(payload, sigB64, pubB64))
+        assertFalse(KnowledgeTrust.verifyEcdsaSha256(payload + "x", sigB64, pubB64))
+
+        val m = KnowledgeManifest(version = 3, sha256 = sha, sizeBytes = 12345L, url = "knowledge_pack.json", signature = sigB64)
+        assertTrue(KnowledgeTrust.verifyManifest(m, pubB64))
+        assertFalse(KnowledgeTrust.verifyManifest(m.copy(version = 4), pubB64))
+        assertFalse(KnowledgeTrust.verifyManifest(m.copy(schema = "other")))
+        // Production embedded public key must reject an unrelated signature (and never throw)
+        assertFalse(KnowledgeTrust.verifyManifest(m))
+        assertFalse(KnowledgeTrust.verifyEcdsaSha256(payload, "not-base64!!"))
     }
 
     @Test fun searchForearmStretchHitsFlexorAndExtensor() {

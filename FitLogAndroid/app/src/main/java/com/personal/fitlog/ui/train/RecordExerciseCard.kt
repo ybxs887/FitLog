@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -27,6 +29,7 @@ import com.personal.fitlog.ui.theme.LocalFitPalette
  * 左侧动作缩略图（真实图片或 Canvas 示意图），中间动作名 + 组次摘要 chips（可展开每组/RIR），右侧该动作容量小计。
  * 点击卡片可打开动作详情（有动作库映射时），点「每组明细」在卡片内展开。
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecordExerciseCard(
     record: ExerciseRecord,
@@ -116,27 +119,21 @@ fun RecordExerciseCard(
             }
 
             Spacer(Modifier.height(7.dp))
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                // 左侧组次 chips 可横向滚动并占用剩余宽度，右侧「每组明细」固定不换行，
-                // 避免多个组型 + 「+N 组型」把右侧文字挤成竖排（V2.3.5 真机反馈）。
-                Row(
-                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    if (summaryChips.isEmpty()) {
-                        Text("暂无已完成组", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
-                    } else {
-                        summaryChips.take(2).forEach { chip ->
-                            Surface(color = palette.surface, shape = RoundedCornerShape(8.dp)) {
-                                Text(
-                                    chip, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), maxLines = 1, softWrap = false
-                                )
-                            }
-                        }
-                        if (summaryChips.size > 2) {
-                            Text("+${summaryChips.size - 2} 组型", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
+            // V2.4.2: 组次 chips 自动换行展示全部组型（不再隐藏为「+N 组型」，也不再被裁切），右侧「每组明细」不换行
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (summaryChips.isEmpty()) {
+                    Text("暂无已完成组", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.CenterVertically))
+                } else {
+                    summaryChips.forEach { chip ->
+                        Surface(color = palette.surface, shape = RoundedCornerShape(8.dp)) {
+                            Text(
+                                chip, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), maxLines = 1, softWrap = false
+                            )
                         }
                     }
                 }
@@ -144,7 +141,7 @@ fun RecordExerciseCard(
                     if (expanded) "收起组次 ▴" else "每组明细 ▾",
                     fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
                     maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { expanded = !expanded }.padding(horizontal = 4.dp, vertical = 3.dp)
+                    modifier = Modifier.align(Alignment.CenterVertically).clip(RoundedCornerShape(6.dp)).clickable { expanded = !expanded }.padding(horizontal = 4.dp, vertical = 3.dp)
                 )
             }
 

@@ -27,11 +27,54 @@ data class KnowledgePack(
     val entries: List<KnowledgeEntry> = emptyList()
 )
 
+@Serializable
 data class KnowledgeHit(
     val entry: KnowledgeEntry,
     val score: Double,
     val matched: List<String> = emptyList()
 )
+
+/** V2.4.2 server-hosted knowledge pack manifest (signed with ECDSA P-256). */
+@Serializable
+data class KnowledgeManifest(
+    val schema: String = "fitlog.knowledge/v1",
+    val version: Int = 0,
+    val updatedAt: String = "",
+    val sha256: String = "",
+    val sizeBytes: Long = 0L,
+    val url: String = "knowledge_pack.json",
+    val signature: String = "",
+    val notes: String = ""
+)
+
+/** Signature verification for remotely updated knowledge packs (public key embedded in APK; private key server-side only). */
+object KnowledgeTrust {
+    const val SCHEMA = "fitlog.knowledge/v1"
+    const val PUBLIC_KEY_SPKI_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUe9U8Dz0tIpcoVmmF4pF7vkugcHKCJbXnI6QZW0rTwiO7GBosATIJjXkX2ZyZrRl27sf9NcGa0+NrmMSVr2tQA=="
+
+    fun signingPayload(version: Int, sha256: String, sizeBytes: Long, url: String): String =
+        "fitlog.knowledge/v1\nversion=$version\nsha256=${sha256.trim().lowercase()}\nsize=$sizeBytes\nurl=${url.trim()}"
+
+    fun verifyEcdsaSha256(payload: String, signatureB64: String, publicKeySpkiB64: String = PUBLIC_KEY_SPKI_B64): Boolean {
+        return try {
+            val pubBytes = java.util.Base64.getDecoder().decode(publicKeySpkiB64)
+            val sigBytes = java.util.Base64.getDecoder().decode(signatureB64)
+            val kf = java.security.KeyFactory.getInstance("EC")
+            val pub = kf.generatePublic(java.security.spec.X509EncodedKeySpec(pubBytes))
+            val sig = java.security.Signature.getInstance("SHA256withECDSA")
+            sig.initVerify(pub)
+            sig.update(payload.toByteArray(Charsets.UTF_8))
+            sig.verify(sigBytes)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun verifyManifest(m: KnowledgeManifest, publicKeySpkiB64: String = PUBLIC_KEY_SPKI_B64): Boolean {
+        if (m.schema != SCHEMA || m.version <= 0 || m.sha256.length != 64 || m.sizeBytes <= 0L || m.url.isBlank() || m.signature.isBlank()) return false
+        return verifyEcdsaSha256(signingPayload(m.version, m.sha256, m.sizeBytes, m.url), m.signature, publicKeySpkiB64)
+    }
+}
 
 object KnowledgeSearch {
     private val SPLIT = Regex("[\\s,，。.;；:：/、()（）\\-+]+")

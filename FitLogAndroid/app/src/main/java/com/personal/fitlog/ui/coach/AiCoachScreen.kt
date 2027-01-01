@@ -32,6 +32,7 @@ import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.PlanStandards
 import com.personal.fitlog.core.TrainingInsights
 import com.personal.fitlog.core.coach.AiCoachEngine
+import com.personal.fitlog.core.knowledge.KnowledgeEntry
 import com.personal.fitlog.core.knowledge.KnowledgePackRepo
 import com.personal.fitlog.core.knowledge.KnowledgeSearch
 import com.personal.fitlog.core.coach.CoachOfflinePlanner
@@ -204,6 +205,7 @@ fun AiCoachScreen(
 
     fun startRemoteJob(question: String) {
         val recentCtx = history.recentContextBlock()
+        runCatching { KnowledgePackRepo.ensureLoaded(context) }
         addMsg(CoachUiMsg(role = "user", text = question))
         history.busy.value = true
         history.stage.value = 0
@@ -213,7 +215,12 @@ fun AiCoachScreen(
                 // Stage 0 -> 1: build local summary off main thread
                 val prep = withContext(Dispatchers.Default) {
                     val ctx = AiCoachEngine.buildContextSummary(repo.state.value, MuscleCatalogRepo.catalog)
-                    val libPrompt = AiCoachEngine.buildExerciseCatalogPrompt(lib)
+                    val libBase = AiCoachEngine.buildExerciseCatalogPrompt(lib)
+                    // V2.4.2: 端上知识包检索 Top-3 注入上下文（仅公共科普，不上传用户数据）
+                    val kpHits = KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.search(pk, question, limit = 3) } ?: emptyList()
+                    val kpBlock = if (kpHits.isEmpty()) "" else "\n\n【FitLog 离线知识包检索结果（公共科普，仅供参考，不替代医生诊断；如与用户数据冲突以用户数据为准）】\n" +
+                        kpHits.mapIndexed { i, h -> "${i + 1}. [${h.entry.topic}] ${h.entry.title}：${h.entry.summary} ${h.entry.content.take(160)}" }.joinToString("\n")
+                    val libPrompt = libBase + kpBlock
                     val sys = AiCoachEngine.buildSystemPrompt(skillText)
                     val historyBlock = if (recentCtx.isNotBlank()) "\n\n【我们最近几轮对话摘要（仅供衔接上下文，课表调整以本次新请求为准）】\n$recentCtx" else ""
                                         val userMsg = "以下是我的最新训练、体测与饮食摘要（JSON）：\n$ctx\n\n$libPrompt\n\n$historyBlock\n\n【我的本次请求】\n$question\n\n【课表输出规则】若我要求制定/新建训练计划或课表，请用 add_plans（放符合周频率的 1~4 套完整课表，App 会自动直接加进我的本地「训练日」，不要用 replace_plans 覆盖我现有的课表）；若要求修改现有某一套课表请用 update_plans（填 targetPlanId，plans 只放那 1 套）；每项 change 可带 level 字段标注粒度（单日课表/多日方案/阶段计划，不填由系统推断）。请按 Skill 约定先写结构化分行分析（要点间换行，不把 ①②③ 挤在一段），why 控制在 60 字内，再输出完整闭合的 ```json 代码块。"
@@ -804,7 +811,11 @@ fun AiCoachScreen(
                 }
             }
         } else if (mode == "knowledge") {
-            KnowledgePackTab(context = context)
+            KnowledgePackTab(
+                context = context,
+                toast = toast,
+                onAskCoach = { q -> mode = "coach"; input = q }
+            )
         } else {
             TutorialKnowledgeTab(state = state, context = context, aiClient = aiClient, toast = toast)
         }
@@ -813,15 +824,22 @@ fun AiCoachScreen(
 
 /** V2.4.1 随包离线知识包检索：只读 assets 资源（已做 SHA-256 完整性校验），不联网、不读用户私有数据。 */
 @Composable
-private fun KnowledgePackTab(context: Context) {
+private fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoach: (String) -> Unit) {
     val palette = LocalFitPalette.current
-    val pack = remember {
+    val scope = rememberCoroutineScope()
+    var reloadKey by remember { mutableStateOf(0) }
+    val pack = remember(reloadKey) {
         KnowledgePackRepo.ensureLoaded(context)
         KnowledgePackRepo.pack
     }
-    val packStatus = remember { KnowledgePackRepo.status }
+    val packStatus = remember(reloadKey) { KnowledgePackRepo.status }
+    var checking by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var topic by rememberSaveable { mutableStateOf("ALL") }
+    val prefs = remember { context.getSharedPreferences("fitlog_kp_feedback", Context.MODE_PRIVATE) }
+    var fbRev by remember { mutableStateOf(0) }
+    val usefulIds = remember(fbRev) { prefs.getStringSet("useful", emptySet())?.toSet() ?: emptySet() }
+    var noteFor by remember { mutableStateOf<KnowledgeEntry?>(null) }
     val topics = remember(pack) { pack?.let { KnowledgeSearch.topics(it) } ?: emptyList() }
     val results = remember(pack, query, topic) {
         val p = pack ?: return@remember emptyList()
@@ -839,7 +857,21 @@ private fun KnowledgePackTab(context: Context) {
                     TagPill(if (pack != null) packStatus else "加载失败", bg = if (pack != null) palette.accentSoft else palette.surfaceAlt, fg = if (pack != null) palette.accentSoftText else palette.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(4.dp))
-                Text("拉伸放松 · 动作要领 · 营养 · 补剂 · 伤病预防 · 训练原则，随包离线可搜，不联网也不读取你的私有数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("拉伸放松 · 动作要领 · 营养 · 补剂 · 伤病预防 · 训练原则，随包离线可搜，不联网也不读取你的私有数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = {
+                            checking = true
+                            scope.launch {
+                                val res = KnowledgePackRepo.checkForUpdate(context)
+                                checking = false
+                                reloadKey++
+                                toast(res.message)
+                            }
+                        },
+                        enabled = !checking
+                    ) { Text(if (checking) "检查中…" else "检查更新", fontSize = 11.5.sp, color = palette.accentSoftText, maxLines = 1, softWrap = false) }
+                }
                 Spacer(Modifier.height(8.dp))
                 SoftTextField(
                     value = query, onValueChange = {
@@ -900,12 +932,61 @@ private fun KnowledgePackTab(context: Context) {
                     }
                     Spacer(Modifier.height(3.dp))
                     Text(e.source, fontSize = 9.5.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f), lineHeight = 13.sp)
+                    Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val isUseful = e.id in usefulIds
+                        Text(
+                            if (isUseful) "👍 有用 ✓" else "👍 有用",
+                            fontSize = 10.5.sp, fontWeight = FontWeight.Medium,
+                            color = if (isUseful) palette.accentSoftText else palette.onSurfaceVariant,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable {
+                                val next = if (isUseful) usefulIds - e.id else usefulIds + e.id
+                                prefs.edit().putStringSet("useful", next).apply()
+                                fbRev++
+                            }.padding(horizontal = 6.dp, vertical = 5.dp)
+                        )
+                        val hasNote = !prefs.getString("note_${e.id}", "").isNullOrBlank()
+                        Text(
+                            if (hasNote) "✎ 已纠错" else "✎ 纠错",
+                            fontSize = 10.5.sp, fontWeight = FontWeight.Medium,
+                            color = if (hasNote) palette.accentSoftText else palette.onSurfaceVariant,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { noteFor = e }.padding(horizontal = 6.dp, vertical = 5.dp)
+                        )
+                        Spacer(Modifier.weight(1f))
+                        TonalButton(
+                            onClick = { onAskCoach("关于「${e.title}」：请结合我的训练与饮食数据，告诉我怎么用、注意什么，并给一条今天就能执行的建议。") },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), modifier = Modifier.height(32.dp)
+                        ) { Text("问私教 ›", fontSize = 10.5.sp, color = palette.accentSoftText, maxLines = 1, softWrap = false) }
+                    }
                 }
             }
             item(key = "kp_disclaimer") {
                 Text("以上为通用健康科普，不替代医生/康复师/营养师诊断；疼痛、麻木、胸闷或伤病请及时就医。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
             }
         }
+    }
+
+    noteFor?.let { e ->
+        var noteText by remember(e.id) { mutableStateOf(prefs.getString("note_${e.id}", "") ?: "") }
+        AlertDialog(
+            onDismissRequest = { noteFor = null },
+            title = { Text("反馈纠错 · ${e.title.take(16)}", fontSize = 15.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text("纠错内容只保存在本机（用于后续知识包更新参考），不会上传。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Spacer(Modifier.height(8.dp))
+                    SoftTextField(value = noteText, onValueChange = { noteText = it.take(300) }, placeholder = { Text("哪里不准确 / 想补充什么…") }, singleLine = false, minLines = 2, maxLines = 4, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = {
+                PrimaryButton(onClick = {
+                    prefs.edit().putString("note_${e.id}", noteText.trim()).apply()
+                    fbRev++
+                    noteFor = null
+                    toast(if (noteText.isBlank()) "已清除纠错笔记" else "已记录纠错笔记（仅保存在本机）")
+                }, shape = RoundedCornerShape(10.dp)) { Text("保存") }
+            },
+            dismissButton = { TextButton(onClick = { noteFor = null }) { Text("取消") } }
+        )
     }
 }
 
