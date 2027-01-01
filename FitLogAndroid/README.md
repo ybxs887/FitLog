@@ -18,6 +18,9 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
+## V2.12.1 最新增量模块速查（多目标 + 减脂增肌身体重组；`versionCode = 29`）
+- `UserProfile.goalTypes` 多选目标 + 旧 `goalType` 自动迁移；`AiAssessmentScreen` 目标 chips 多选，同时选中减脂+增肌时提示身体重组；`AiTargetAdvisor` 对减脂+增肌按 95%TDEE + 蛋白 2.0g/kg + 力量训练处理（不极端缺口/盈余），并给出身体重组安全与进度说明；`AiCoachEngine` 上下文新增 `goalTypes` 与 prompt 规则；`V2121FeatureTest` 单测。
+
 ## V2.12.0 最新增量模块速查（AI 建议目标 + 评估细化 + 资料/评估去重；`versionCode = 28`）
 - `core/coach/AiTargetAdvisor.kt`（纯 JVM）：根据画像 + 完整体测（BMR/体重）+ 日常活动/每周天数计算 BMR/TDEE、训练日/休息日热量与蛋白建议、餐次分配与依据（BMR × 活动系数 × 目标调整；减脂保底不低于 BMR×1.05）；`V2120FeatureTest` 3 项单测。
 - AI 个人评估更详细：新增日常活动量/睡眠质量/饮食场景/目标体重/训练偏好字段；页底显示 AI 建议目标卡与「预览差异并应用」确认弹窗；「每日营养目标」弹窗显示建议并可一键填入（保存确认）。

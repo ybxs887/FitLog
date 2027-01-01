@@ -399,7 +399,9 @@ data class UserProfile(
     val sleepQuality: String = "",
     val dietContext: String = "",
     val targetWeightKg: Double? = null,
-    val trainingNote: String = ""
+    val trainingNote: String = "",
+    // V2.12.1: multi-select goals (e.g. ["减脂","增肌"] = body recomposition); goalType keeps joined legacy display string
+    val goalTypes: List<String> = emptyList()
 )
 
 @Serializable

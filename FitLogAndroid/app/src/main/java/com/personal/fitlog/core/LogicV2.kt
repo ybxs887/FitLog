@@ -287,6 +287,9 @@ object LogicV2 {
         }
         val hmRegex = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
         fun hmOr(raw: String, fb: String): String { val v = raw.trim(); return if (hmRegex.matches(v)) v else fb }
+        val rawGoals = (if (sFinite.userProfile.goalTypes.isNotEmpty()) sFinite.userProfile.goalTypes
+            else sFinite.userProfile.goalType.split("、", "+", ",", "，").map { it.trim() })
+            .map { it.trim() }.filter { it.isNotBlank() }.distinct().take(4)
         val profile = sFinite.userProfile.copy(
             nickname = sFinite.userProfile.nickname.trim().ifBlank { if (seeded) "迷亭" else "朋友" },
             wakeTime = hmOr(sFinite.userProfile.wakeTime, "11:00"),
@@ -295,7 +298,8 @@ object LogicV2 {
             mealCount = sFinite.userProfile.mealCount.coerceIn(1, 6),
             mealRhythmNote = sFinite.userProfile.mealRhythmNote.trim().take(160),
             eveningSnack = sFinite.userProfile.eveningSnack.trim().take(30),
-            goalType = sFinite.userProfile.goalType.trim().take(20),
+            goalType = rawGoals.joinToString("、").take(40),
+            goalTypes = rawGoals,
             trainingLevel = sFinite.userProfile.trainingLevel.trim().take(20),
             weeklyDays = sFinite.userProfile.weeklyDays.coerceIn(1, 7),
             trainingPlace = sFinite.userProfile.trainingPlace.trim().ifBlank { "健身房" }.take(20),

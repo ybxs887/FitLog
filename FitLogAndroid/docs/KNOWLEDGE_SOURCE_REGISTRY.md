@@ -1,0 +1,61 @@
+# FitLog 知识库 2.0 · 来源与许可注册表（2027-01-02 调研）
+
+> 原则：只用公开、可许可的来源；每条知识写原创中文摘要并保留机构/标题/URL/年份/许可；不搬运付费书/课程/大段受版权保护原文；医疗相关内容只做安全科普与就医提示。许可证以来源页面最新说明为准，入库前复核。
+
+## 已验证的开源数据/代码
+
+| 来源 | 内容 | 许可（已核查） | 可用方式 | 注意 |
+|---|---|---|---|---|
+| [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) | **897** 个动作 JSON：名称/force/level/mechanic/equipment/primaryMuscles/secondaryMuscles/instructions/category/id | **Unlicense（公有领域）**（JSON 数据；由 wrkout/exercises.json 整理） | 可作为动作库扩展与动作知识条目的文本来源；重新中文化、按 FitLog 肌肉/器械/分类映射与审核 | **图片不一定是公有领域**（README 明确提示上游图片版权需自行核查）→ 只取 JSON 文本，不直接搬图片 |
+| [wger-project/wger](https://github.com/wger-project/wger) | 开源自托管健身/饮食/体重管理项目 | 代码 AGPL-3.0；数据/API 需单独核对（可能有 CC-BY-SA 等） | 仅作训练分类/动作结构参考；不复制代码，不未经核对直接抓数据 | AGPL 代码不要混入闭源/不一致许可部分；优先不用其代码 |
+| [Open Food Facts](https://world.openfoodfacts.org/data) | 开放食品产品数据库/API（包装食品营养、配料、条码） | 数据库 **ODbL**（署名 + 相同方式共享）；图片/内容另有许可 | 可做包装食品/条码营养参考与食物知识扩展；App 源码已公开，需在 NOTICE/条目中署名并注明 ODbL | 中国本地菜品/散装食物覆盖有限，数值需校验；不替代医学建议 |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/) | 美国农业部食品营养数据库（Foundation/Survey/FNDDS 等） | 美国政府作品通常公有领域（需核对具体数据集条款） | 可作为基础食物营养/热量参考（英文为主，需中文映射） | 站点脚本访问可能 403，需通过官方数据下载/API key 或人工核对 |
+| [Wikipedia](https://www.wikipedia.org/) / [Wikibooks](https://www.wikibooks.org/) | 解剖、运动生理、营养基础等条目 | **CC BY-SA**（需署名 + 相同方式共享，不能直接搬大段） | 仅用于事实核对与背景理解，优先使用其引用的原始指南/论文，条目由 FitLog 原创改写 | 不直接批量抓取正文入库；引用原始来源更可靠 |
+
+## 权威公开指南/机构（建议原创摘要 + 明确引用）
+
+| 机构 | 可覆盖模块 | 备注 |
+|---|---|---|
+| WHO（身体活动、健康饮食、睡眠相关指南） | 训练/营养/恢复 | 政府间组织公开指南，注明标题/年份/链接；不复制长段 |
+| ACSM（运动处方/抗阻训练/减重立场声明与大众建议） | 训练/特殊人群 | 仅作原创摘要 + 引用；论文/声明受版权保护，不批量复制 |
+| 中国居民膳食指南（2022）核心推荐 | 营养/食物/餐次/慢病预防 | 引用核心推荐与官方解读，原创表述 |
+| NIH ODS（膳食补充剂事实表） | 补剂/维生素/矿物质 | 美国政府作品通常公有领域；脚本可能 403，需人工/浏览器核对 |
+| ISSN Position Stands（蛋白质、肌酸、减脂、女性等） | 补剂/营养/训练 | 多数为开放获取期刊文章；逐篇核对许可，引用结论不抄全文 |
+| CDC / NHS / Mayo Clinic（运动损伤、红旗症状、健康体重） | 伤病预防/安全 | 只做安全科普与就医提示，不诊断 |
+| AASM / Sleep Foundation 等（睡眠卫生） | 恢复/睡眠 | 优先指南/共识；商业网站内容只作背景核对，不作为唯一来源 |
+| PubMed/PMC 开放获取系统综述 | 训练/营养/补剂 | 优先看高等级证据与指南；保留 PMID/DOI/年份，证据等级标注 |
+
+## 知识库 2.0 结构（计划）
+
+保留旧字段（`id/topic/title/keywords/summary/content/source`）保证兼容，追加：
+
+```json
+{
+  "id": "kb_nutrition_protein_per_meal",
+  "module": "营养",
+  "topic": "蛋白质分配",
+  "title": "每餐蛋白质如何分配（含两餐制与晚间加餐）",
+  "keywords": ["蛋白质", "每餐", "两餐", "晚间加餐"],
+  "summary": "……",
+  "content": "……原创中文要点……",
+  "keyPoints": ["……", "……"],
+  "evidenceLevel": "指南/系统综述/专家共识/App原创整理",
+  "sources": [
+    {"org": "中国营养学会", "title": "中国居民膳食指南（2022）", "url": "https://...", "year": 2022, "license": "引用说明"}
+  ],
+  "appliesTo": ["成年人", "两餐制"],
+  "riskLevel": "low",
+  "contraindications": "肾病等需遵医嘱",
+  "reviewStatus": "reviewed|pending",
+  "updatedAt": "2027-01-02"
+}
+```
+
+## 动作库扩展（free-exercise-db 文本数据）
+
+- 897 个动作分布（2027-01-02 拉取 `dist/exercises.json`，1,026,280 字节）：
+  - category：strength 584 / stretching 121 / plyometrics 63 / powerlifting 38 / cardio 35 / olympic weightlifting 35 / strongman 21
+  - level：beginner 536 / intermediate 303 / expert 58
+  - equipment：body only 191 / barbell 170 / other 137 / dumbbell 123 / cable 81 / machine 69 / kettlebells 56 / bands 20 / …
+- 使用方式：仅取 JSON 文本字段，映射到 FitLog 现有 21 肌群/器械/训练类型与中文标准名，补中文步骤/要点并人工抽检；不直接使用其图片（版权未明）；新增动作 ID 使用 `fedb_<hash>` 或 `13xxx` 新号段，保留现有 204 条兼容。
+- 计划在 G3 动作库阶段执行；知识库中的动作条目与动作库共用同一数据源，避免两套内容漂移。

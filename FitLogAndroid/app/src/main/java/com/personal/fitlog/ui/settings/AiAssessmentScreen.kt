@@ -42,7 +42,12 @@ fun AiAssessmentScreen(
 ) {
     val p = state.userProfile
     val palette = LocalFitPalette.current
-    var goalType by remember { mutableStateOf(p.goalType) }
+    var selectedGoals by remember {
+        mutableStateOf(
+            (if (p.goalTypes.isNotEmpty()) p.goalTypes else p.goalType.split("、", "+", ",", "，").map { it.trim() })
+                .map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        )
+    }
     var trainingLevel by remember { mutableStateOf(p.trainingLevel) }
     var weeklyDays by remember { mutableIntStateOf(p.weeklyDays.coerceIn(1, 7)) }
     var trainingPlace by remember { mutableStateOf(p.trainingPlace.ifBlank { "健身房" }) }
@@ -71,7 +76,7 @@ fun AiAssessmentScreen(
     }
 
     fun previewProfile(): UserProfile = p.copy(
-        goalType = goalType.trim(), trainingLevel = trainingLevel.trim(),
+        goalType = selectedGoals.joinToString("、"), goalTypes = selectedGoals, trainingLevel = trainingLevel.trim(),
         weeklyDays = weeklyDays.coerceIn(1, 7), trainingPlace = trainingPlace.trim(),
         injuryNote = injuryNote.trim().take(120), dietPreference = dietPreference.trim().take(120),
         bioGoal = bioGoal.trim().ifBlank { "科学增肌 · 健康减脂" },
@@ -84,7 +89,7 @@ fun AiAssessmentScreen(
     )
 
     val suggestion = remember(
-        goalType, trainingLevel, weeklyDays, trainingPlace, injuryNote, dietPreference,
+        selectedGoals, trainingLevel, weeklyDays, trainingPlace, injuryNote, dietPreference,
         bedTime, wakeTime, workoutTime, mealCount, mealRhythm, snack,
         dailyActivity, sleepQuality, dietContext, targetWeight, trainingNote, state.bodyScans
     ) { AiTargetAdvisor.suggest(state.copy(userProfile = previewProfile())) }
@@ -150,10 +155,18 @@ fun AiAssessmentScreen(
 
             SectionCard(contentPadding = PaddingValues(14.dp)) {
                 SectionTitle("1. 你的目标与训练基础")
-                Text("主要目标", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("主要目标（可多选，如 减脂+增肌 = 身体重组）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("减脂", "增肌", "塑形", "力量", "体态", "健康").forEach { g ->
-                        ChoiceChipSimple(g, goalType == g, { goalType = if (goalType == g) "" else g })
+                        val selected = selectedGoals.contains(g)
+                        ChoiceChipSimple(g, selected, {
+                            selectedGoals = if (selected) selectedGoals - g else (selectedGoals + g).distinct()
+                        })
+                    }
+                }
+                if (selectedGoals.contains("减脂") && selectedGoals.contains("增肌")) {
+                    Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                        Text("已识别为「减脂+增肌（身体重组）」：AI 建议会按接近维持热量 + 高蛋白 + 力量训练处理，不套用大幅减脂缺口或大幅增肌盈余；进度较慢，重点看腰围、体脂与力量趋势。", fontSize = 10.5.sp, color = palette.accentSoftText, lineHeight = 15.sp, modifier = Modifier.padding(9.dp))
                     }
                 }
                 Spacer(Modifier.height(4.dp))

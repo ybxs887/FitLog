@@ -1161,6 +1161,9 @@ class FitRepository(private val context: Context) {
 
     fun completeOnboarding(mode: String, rawProfile: UserProfile, weightKg: Double? = null) {
         fun hm(raw: String, fb: String): String = raw.trim().takeIf { Regex("^([01]\\d|2[0-3]):[0-5]\\d$").matches(it) } ?: fb
+        val rawGoalList = (if (rawProfile.goalTypes.isNotEmpty()) rawProfile.goalTypes
+            else rawProfile.goalType.split("、", "+", ",", "，").map { it.trim() })
+            .map { it.trim() }.filter { it.isNotBlank() }.distinct().take(4)
         val profile = rawProfile.copy(
             nickname = rawProfile.nickname.trim().ifBlank { "朋友" },
             heightCm = (if (rawProfile.heightCm.isFinite()) rawProfile.heightCm else 170.0).coerceIn(120.0, 230.0),
@@ -1172,7 +1175,8 @@ class FitRepository(private val context: Context) {
             mealCount = rawProfile.mealCount.coerceIn(1, 6),
             mealRhythmNote = rawProfile.mealRhythmNote.trim().take(160),
             eveningSnack = rawProfile.eveningSnack.trim().take(30),
-            goalType = rawProfile.goalType.trim().take(20),
+            goalType = rawGoalList.joinToString("、").take(40),
+            goalTypes = rawGoalList,
             trainingLevel = rawProfile.trainingLevel.trim().take(20),
             weeklyDays = rawProfile.weeklyDays.coerceIn(1, 7),
             trainingPlace = rawProfile.trainingPlace.trim().ifBlank { "健身房" }.take(20),

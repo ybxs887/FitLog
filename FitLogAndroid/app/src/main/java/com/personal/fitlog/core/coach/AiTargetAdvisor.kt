@@ -72,19 +72,24 @@ object AiTargetAdvisor {
         factor = factor.coerceIn(1.15, 1.70)
         val tdee = bmr * factor
 
-        val goal = p.goalType.trim()
+        val goalList = (if (p.goalTypes.isNotEmpty()) p.goalTypes else p.goalType.split("、", "+", ",", "，").map { it.trim() })
+            .map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        val goal = goalList.joinToString("、")
+        val isRecomp = goalList.contains("减脂") && goalList.contains("增肌")
         val (goalLabel, rawTrain, adjustDesc) = when {
-            goal.contains("减脂") -> Triple("减脂", tdee * 0.82, "热量缺口约 18%TDEE（不低于 BMR 保底）")
-            goal.contains("增肌") -> Triple("增肌", tdee * 1.10, "热量盈余约 10%TDEE，支持训练恢复与肌肉合成")
-            goal.contains("塑形") -> Triple("塑形", tdee * 0.93, "轻微热量缺口约 7%TDEE，兼顾减脂与训练表现")
-            goal.contains("力量") -> Triple("力量", tdee * 1.05, "小幅盈余约 5%TDEE，优先保证训练强度")
-            goal.contains("体态") -> Triple("体态", tdee * 0.98, "接近维持热量，配合力量训练改善体态")
-            goal.contains("健康") -> Triple("健康", tdee * 1.0, "维持热量，均衡饮食与规律活动")
+            isRecomp -> Triple("减脂+增肌（身体重组）", tdee * 0.95, "身体重组：接近维持热量（约95%TDEE）+ 高蛋白 + 力量训练，不做大幅缺口或大幅盈余")
+            goal.contains("减脂") -> Triple(goal, tdee * 0.82, "热量缺口约 18%TDEE（不低于 BMR 保底）")
+            goal.contains("增肌") -> Triple(goal, tdee * 1.10, "热量盈余约 10%TDEE，支持训练恢复与肌肉合成")
+            goal.contains("塑形") -> Triple(goal, tdee * 0.93, "轻微热量缺口约 7%TDEE，兼顾减脂与训练表现")
+            goal.contains("力量") -> Triple(goal, tdee * 1.05, "小幅盈余约 5%TDEE，优先保证训练强度")
+            goal.contains("体态") -> Triple(goal, tdee * 0.98, "接近维持热量，配合力量训练改善体态")
+            goal.contains("健康") -> Triple(goal, tdee * 1.0, "维持热量，均衡饮食与规律活动")
             else -> Triple("未选择目标（按健康维持）", tdee * 1.0, "未选择目标类型，暂按维持热量估算")
         }
         val floorKcal = maxOf(bmr * 1.05, if (p.gender == "female") 1200.0 else 1400.0)
         val trainKcal = round50(maxOf(rawTrain, floorKcal))
         val restCut = when {
+            isRecomp -> 100
             goal.contains("减脂") -> 250
             goal.contains("增肌") -> 150
             goal.contains("塑形") -> 150
@@ -94,6 +99,7 @@ object AiTargetAdvisor {
         val restKcal = round50(maxOf(trainKcal - restCut.toDouble(), floorKcal))
 
         val proteinFactor = when {
+            isRecomp -> 2.0
             goal.contains("减脂") -> 2.0
             goal.contains("增肌") -> 1.8
             goal.contains("塑形") -> 1.9
@@ -121,10 +127,12 @@ object AiTargetAdvisor {
             add("活动系数 ${String.format(java.util.Locale.US, "%.2f", factor)}（${if (dailyAct.isNotBlank()) "日常活动：$dailyAct" else "按每周 ${p.weeklyDays} 练估算"}）→ TDEE 约 ${tdee.roundToInt()} kcal")
             add("目标：$goalLabel → $adjustDesc")
             add("蛋白质系数 ${String.format(java.util.Locale.US, "%.1f", proteinFactor)} g/kg × ${String.format(java.util.Locale.US, "%.1f", weight)}kg")
+            if (goalList.size > 1) add("多目标组合：$goal（按优先级/身体重组规则处理）")
             if (p.sleepQuality.isNotBlank()) add("睡眠质量：${p.sleepQuality}${if (p.bedTime.isNotBlank()) "（${p.bedTime} 入睡 / ${p.wakeTime} 起床）" else ""}")
             add("数值按 50 kcal 取整，并保底不低于 BMR × 1.05；训练日与休息日蛋白质相差约 8g")
         }
         val safety = when {
+            isRecomp -> "身体重组（同时减脂增肌）进度比单纯减脂/增肌慢：重点看腰围、体脂率与力量趋势，建议每 2~4 周复盘一次；不要同时追求大幅热量缺口和大重量增长。"
             goal.contains("减脂") -> "减脂目标已做保底，不建议低于 BMR 极端节食；每 2~4 周按体重与腰围趋势微调。"
             else -> "以上为基于画像与体测的参考估算，不是医疗处方；如有肾病、糖尿病、孕期等请先咨询医生/营养师。"
         }
