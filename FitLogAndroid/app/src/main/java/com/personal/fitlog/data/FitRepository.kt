@@ -3,6 +3,7 @@ package com.personal.fitlog.data
 import android.content.Context
 import com.personal.fitlog.BuildConfig
 import com.personal.fitlog.core.Engine
+import com.personal.fitlog.core.HistoryDraftBuilder
 import com.personal.fitlog.core.LogicV2
 import com.personal.fitlog.core.PlanTemplateMerger
 import com.personal.fitlog.core.SeedData
@@ -592,6 +593,19 @@ class FitRepository(private val context: Context) {
     }
 
     /** Add exercise ONLY to today's active draft (does not modify saved template or navigate away). */
+    /** V2.4.1: 把一次历史训练的实际完成组载入为今日草稿（不修改训练日模板；是否覆盖已勾草稿由 UI 确认）。 */
+    fun loadDraftFromHistory(sessionId: String): Boolean {
+        var ok = false
+        update { s ->
+            val sess = s.history.firstOrNull { it.id == sessionId } ?: return@update s
+            val draft = HistoryDraftBuilder.build(sess, s.plans)
+            if (draft.exercises.isEmpty()) return@update s
+            ok = true
+            s.copy(draft = draft, selectedPlanId = draft.planId.ifBlank { s.selectedPlanId })
+        }
+        return ok
+    }
+
     fun addToDraftOnly(pe: PlanExercise) = update { s ->
         val peWithUniqueId = if (s.draft?.exercises?.any { it.planExId == pe.id } == true) pe.copy(id = pe.id + "_c" + System.currentTimeMillis()) else pe
         appendPe(s, peWithUniqueId, alsoSaveToTemplate = false)

@@ -32,7 +32,8 @@ fun RecordExerciseCard(
     record: ExerciseRecord,
     lib: LibraryExercise?,
     modifier: Modifier = Modifier,
-    onOpenDetail: (() -> Unit)? = null
+    onOpenDetail: (() -> Unit)? = null,
+    prLabel: String? = null
 ) {
     val palette = LocalFitPalette.current
     var expanded by remember(record.name) { mutableStateOf(false) }
@@ -85,12 +86,23 @@ fun RecordExerciseCard(
                         color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(3.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
                         val cat = lib?.category?.takeIf { it.isNotBlank() }
                         if (cat != null) TagPill(cat, bg = palette.surface, fg = palette.onSurfaceVariant)
+                        if (prLabel != null) {
+                            TagPill(
+                                prLabel,
+                                bg = if (palette.isDark) androidx.compose.ui.graphics.Color(0xFF451A03) else androidx.compose.ui.graphics.Color(0xFFFEF3C7),
+                                fg = if (palette.isDark) androidx.compose.ui.graphics.Color(0xFFFCD34D) else androidx.compose.ui.graphics.Color(0xFFB45309)
+                            )
+                        }
                         if (warmupCount > 0) TagPill("热身 $warmupCount 组", bg = palette.surface, fg = palette.onSurfaceVariant)
                         if (lib != null && onOpenDetail != null) {
-                            Text("动作详情 ›", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                            Text("动作详情 ›", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, maxLines = 1, softWrap = false)
                         }
                     }
                 }

@@ -32,6 +32,8 @@ import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.PlanStandards
 import com.personal.fitlog.core.TrainingInsights
 import com.personal.fitlog.core.coach.AiCoachEngine
+import com.personal.fitlog.core.knowledge.KnowledgePackRepo
+import com.personal.fitlog.core.knowledge.KnowledgeSearch
 import com.personal.fitlog.core.coach.CoachOfflinePlanner
 import com.personal.fitlog.core.coach.SavedCoachMsg
 import com.personal.fitlog.core.muscle.MuscleCatalogRepo
@@ -489,7 +491,7 @@ fun AiCoachScreen(
 
         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
             SegmentedControl(
-                options = listOf("coach" to "私教对话与定计划", "notes" to "教程提炼知识库"),
+                options = listOf("coach" to "私教对话", "knowledge" to "知识包", "notes" to "教程笔记"),
                 selectedKey = mode, onSelect = { mode = it }
             )
         }
@@ -801,8 +803,108 @@ fun AiCoachScreen(
                     ) { Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "发送", modifier = Modifier.size(20.dp)) }
                 }
             }
+        } else if (mode == "knowledge") {
+            KnowledgePackTab(context = context)
         } else {
             TutorialKnowledgeTab(state = state, context = context, aiClient = aiClient, toast = toast)
+        }
+    }
+}
+
+/** V2.4.1 随包离线知识包检索：只读 assets 资源（已做 SHA-256 完整性校验），不联网、不读用户私有数据。 */
+@Composable
+private fun KnowledgePackTab(context: Context) {
+    val palette = LocalFitPalette.current
+    val pack = remember {
+        KnowledgePackRepo.ensureLoaded(context)
+        KnowledgePackRepo.pack
+    }
+    val packStatus = remember { KnowledgePackRepo.status }
+    var query by rememberSaveable { mutableStateOf("") }
+    var topic by rememberSaveable { mutableStateOf("ALL") }
+    val topics = remember(pack) { pack?.let { KnowledgeSearch.topics(it) } ?: emptyList() }
+    val results = remember(pack, query, topic) {
+        val p = pack ?: return@remember emptyList()
+        if (query.isBlank()) KnowledgeSearch.browse(p, topic, 12) else KnowledgeSearch.search(p, query, topic, 12)
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item(key = "kp_header") {
+            SectionCard(contentPadding = PaddingValues(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("离线知识包", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                    TagPill(if (pack != null) packStatus else "加载失败", bg = if (pack != null) palette.accentSoft else palette.surfaceAlt, fg = if (pack != null) palette.accentSoftText else palette.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text("拉伸放松 · 动作要领 · 营养 · 补剂 · 伤病预防 · 训练原则，随包离线可搜，不联网也不读取你的私有数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                Spacer(Modifier.height(8.dp))
+                SoftTextField(
+                    value = query, onValueChange = {
+                        query = it.take(40)
+                        // 输入搜索词时自动回到「全部」主题，避免带着旧主题筛出 0 条造成困惑
+                        if (it.isNotBlank()) topic = "ALL"
+                    },
+                    placeholder = { Text("搜：小臂拉伸 / 肌酸 / 卧推 / 圆肩…", fontSize = 12.5.sp) },
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = palette.onSurfaceVariant, modifier = Modifier.size(18.dp)) },
+                    shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()
+                )
+                if (topics.isNotEmpty() && query.isBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalChipRow {
+                        ChoiceChipSimple("全部", topic == "ALL", { topic = "ALL" })
+                        topics.forEach { t -> ChoiceChipSimple(t, topic == t, { topic = t }) }
+                    }
+                }
+            }
+        }
+        if (pack == null) {
+            item(key = "kp_error") {
+                SectionCard { EmptyBoxHint(packStatus.ifBlank { "知识包加载失败，请检查安装包完整性" }) }
+            }
+        } else if (results.isEmpty()) {
+            item(key = "kp_empty") {
+                SectionCard { EmptyBoxHint("知识包里没找到「${query.trim()}」，换个关键词试试，例如：小臂拉伸 / 肌酸 / 卧推 / 圆肩 / 睡眠") }
+            }
+        } else {
+            item(key = "kp_count") {
+                Text(
+                    when {
+                        query.isNotBlank() -> "找到 ${results.size} 条相关结果"
+                        topic != "ALL" -> "「$topic」共 ${results.size} 条"
+                        else -> "共 ${pack.entries.size} 条 · 当前显示 ${results.size} 条（可按主题筛选或直接搜索）"
+                    },
+                    fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 2.dp)
+                )
+            }
+            items(results.size, key = { i -> "kp_${results[i].entry.id}" }) { i ->
+                val hit = results[i]
+                val e = hit.entry
+                SectionCard(contentPadding = PaddingValues(13.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TagPill(e.topic, bg = palette.accentSoft, fg = palette.accentSoftText)
+                        Text(e.title, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                    }
+                    if (e.summary.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(e.summary, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, lineHeight = 17.sp)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(e.content, fontSize = 12.sp, color = palette.onSurface, lineHeight = 18.sp)
+                    if (hit.matched.isNotEmpty()) {
+                        Spacer(Modifier.height(5.dp))
+                        Text("命中：${hit.matched.joinToString(" · ")}", fontSize = 10.sp, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    Text(e.source, fontSize = 9.5.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f), lineHeight = 13.sp)
+                }
+            }
+            item(key = "kp_disclaimer") {
+                Text("以上为通用健康科普，不替代医生/康复师/营养师诊断；疼痛、麻木、胸闷或伤病请及时就医。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+            }
         }
     }
 }

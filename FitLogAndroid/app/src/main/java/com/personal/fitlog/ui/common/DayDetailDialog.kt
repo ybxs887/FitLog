@@ -88,7 +88,7 @@ Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                                             TextButton(onClick = { deleteSessionTarget = s }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text("删除", fontSize = 11.sp, color = FitRed) }
                                         }
                                         val cardioMin = s.records.sumOf { r -> r.sets.sumOf { it.minutes } }
-                                        Row(modifier = Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Row(modifier = Modifier.fillMaxWidth().padding(top = 3.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                             TagPill("${s.totalSets} 组", bg = palette.accentSoft, fg = palette.accentSoftText)
                                             TagPill("${s.durationSec / 60} 分钟", bg = palette.surface, fg = palette.onSurfaceVariant)
                                             if (s.volumeKg > 0) TagPill("容量 ${s.volumeKg.toInt()} kg", bg = palette.surface, fg = palette.onSurfaceVariant)
@@ -98,13 +98,15 @@ Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                                             Text("平均心率 ${s.avgHeartRate}", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                                         }
                                         Spacer(Modifier.height(6.dp))
+                                        val prInfos = remember(s.id, state.history) { com.personal.fitlog.core.WorkoutPrDetector.detectRecordPrs(s, state.history) }
                                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            s.records.forEach { r ->
+                                            s.records.forEachIndexed { idx, r ->
                                                 val lib = libForRecord(r.libId, r.name)
                                                 RecordExerciseCard(
                                                     record = r,
                                                     lib = lib,
-                                                    onOpenDetail = if (lib != null) ({ detailRecordLib = lib }) else null
+                                                    onOpenDetail = if (lib != null) ({ detailRecordLib = lib }) else null,
+                                                    prLabel = prInfos.getOrNull(idx)?.badge
                                                 )
                                             }
                                         }

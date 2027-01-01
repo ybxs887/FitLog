@@ -15,7 +15,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -24,6 +29,7 @@ import com.personal.fitlog.FitApplication
 import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.InsightEngine
 import com.personal.fitlog.core.TrainingInsights
+import com.personal.fitlog.core.WorkoutPrDetector
 import com.personal.fitlog.core.SeedData
 import com.personal.fitlog.model.AppState
 import com.personal.fitlog.model.LibraryExercise
@@ -40,7 +46,8 @@ fun HistoryReviewView(
     toast: (String) -> Unit,
     onOpenDiet: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
-    onAskCoach: (String) -> Unit = {}
+    onAskCoach: (String) -> Unit = {},
+    onOpenToday: () -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val repo = app.repo
@@ -58,8 +65,22 @@ fun HistoryReviewView(
     var posterForHistory by remember { mutableStateOf<com.personal.fitlog.model.CheckInItem?>(null) }
     var posterBmp by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var posterLoading by remember { mutableStateOf(false) }
+    var redoConfirm by remember { mutableStateOf<com.personal.fitlog.model.WorkoutSession?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
+
+    fun doRedo(sess: com.personal.fitlog.model.WorkoutSession) {
+        val ok = repo.loadDraftFromHistory(sess.id)
+        if (ok) {
+            toast("已载入「${sess.planName.take(16)}」为今日草稿，可调整后开始勾组")
+            onOpenToday()
+        } else toast("这条记录没有可载入的动作")
+    }
+
+    fun requestRedo(sess: com.personal.fitlog.model.WorkoutSession) {
+        val hasChecked = state.draft?.exercises?.any { e -> e.sets.any { it.done } } == true
+        if (hasChecked) redoConfirm = sess else doRedo(sess)
+    }
 
     LaunchedEffect(posterForHistory) {
         val item = posterForHistory
@@ -126,6 +147,9 @@ fun HistoryReviewView(
         // 训练历史列表优先展示，统计与科普下移
         items(visibleHistory, key = { it.id }) { s ->
             val expanded = s.id in expandedIds
+            val prInfos = remember(s.id, state.history) { WorkoutPrDetector.detectRecordPrs(s, state.history) }
+            val prCount = prInfos.count { it.badge != null }
+            val slices = remember(s.id, s.records) { WorkoutPrDetector.patternBreakdown(s.records) }
             SectionCard {
                 Column(modifier = Modifier.animateContentSize()) {
                     Row(
@@ -133,13 +157,21 @@ fun HistoryReviewView(
                         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(s.date, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                                Text(s.date, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
                                 Spacer(Modifier.width(6.dp))
                                 if (s.fromSeed) TagPill("基线导入", bg = MaterialTheme.colorScheme.surfaceVariant) else if (s.date == LocalDate.now().toString()) TagPill("今天", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
                                 if (s.hcRecordId.isNotEmpty()) {
                                     Spacer(Modifier.width(4.dp))
                                     TagPill("已同步健康服务", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
+                                }
+                                if (prCount > 0) {
+                                    Spacer(Modifier.width(4.dp))
+                                    TagPill(
+                                        "PR ×$prCount",
+                                        bg = if (palette.isDark) Color(0xFF451A03) else Color(0xFFFEF3C7),
+                                        fg = if (palette.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)
+                                    )
                                 }
                             }
                             Text(s.planName, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -149,6 +181,23 @@ fun HistoryReviewView(
                                     if (s.records.size > 3) "$previewNames 等 ${s.records.size} 个动作" else previewNames,
                                     fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)
+                                )
+                            }
+                            if (slices.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 5.dp).height(5.dp).clip(RoundedCornerShape(3.dp))
+                                ) {
+                                    slices.forEach { sl ->
+                                        Box(
+                                            modifier = Modifier.weight(sl.sets.toFloat().coerceAtLeast(0.1f)).fillMaxHeight()
+                                                .background(patternColor(sl.pattern))
+                                        )
+                                    }
+                                }
+                                Text(
+                                    slices.joinToString(" · ") { "${it.label} ${it.sets}" },
+                                    fontSize = 9.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp)
                                 )
                             }
                         }
@@ -166,17 +215,48 @@ fun HistoryReviewView(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Spacer(Modifier.height(8.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            s.records.forEach { r ->
+                            s.records.forEachIndexed { idx, r ->
                                 val lib = libForRecord(r.libId, r.name)
                                 RecordExerciseCard(
                                     record = r,
                                     lib = lib,
-                                    onOpenDetail = if (lib != null) ({ detailRecordLib = lib }) else null
+                                    onOpenDetail = if (lib != null) ({ detailRecordLib = lib }) else null,
+                                    prLabel = prInfos.getOrNull(idx)?.badge
                                 )
                             }
                         }
                         if (s.cardioNote.isNotBlank()) Text("有氧：${s.cardioNote}", fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(top = 6.dp))
                         if (s.notes.isNotBlank()) Text("备注：${s.notes}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                        // V2.4.1 富卡片二期：同训练日最近 6 次容量趋势小图
+                        val samePlanSessions = remember(s.id, state.history) {
+                            state.history.filter { !it.fromSeed && (if (s.planId.isNotBlank()) it.planId == s.planId else it.planName == s.planName) }
+                                .sortedWith(compareBy({ it.date }, { it.endEpochMs })).takeLast(6)
+                        }
+                        if (samePlanSessions.size >= 2) {
+                            val vals = samePlanSessions.map { it.volumeKg.toFloat() }
+                            val firstV = samePlanSessions.first().volumeKg
+                            val lastV = samePlanSessions.last().volumeKg
+                            val deltaPct = if (firstV > 0) ((lastV - firstV) / firstV * 100.0) else null
+                            Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                                Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("同训练日最近 ${samePlanSessions.size} 次容量趋势", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                                        Text(
+                                            "${firstV.toInt()} → ${lastV.toInt()} kg" + (deltaPct?.let { " · ${if (it >= 0) "↑" else "↓"} ${kotlin.math.abs(it).toInt()}%" } ?: ""),
+                                            fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Spacer(Modifier.width(10.dp))
+                                    VolumeSparkline(values = vals, modifier = Modifier.width(108.dp).height(34.dp))
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        PrimaryButton(
+                            onClick = { requestRedo(s) },
+                            modifier = Modifier.fillMaxWidth().height(44.dp),
+                            shape = RoundedCornerShape(10.dp)
+                        ) { Text("🔁 再练一次（载入为新草稿）", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                         Spacer(Modifier.height(6.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             TonalButton(
@@ -400,6 +480,57 @@ fun HistoryReviewView(
             },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("取消") } }
         )
+    }
+
+    redoConfirm?.let { sess ->
+        AlertDialog(
+            onDismissRequest = { redoConfirm = null },
+            title = { Text("覆盖当前未归档训练？", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            text = { Text("当前草稿还有已勾选但未归档的组。载入「${sess.planName.take(18)}」（${sess.date}）作为新草稿会覆盖这些勾选；已归档历史不受影响。", fontSize = 13.sp, lineHeight = 19.sp) },
+            confirmButton = { PrimaryButton(onClick = { redoConfirm = null; doRedo(sess) }, shape = RoundedCornerShape(12.dp)) { Text("覆盖并载入") } },
+            dismissButton = { TextButton(onClick = { redoConfirm = null }) { Text("取消") } }
+        )
+    }
+}
+
+private fun patternColor(pattern: String): Color = when (pattern) {
+    "push" -> Color(0xFFEF4444)
+    "pull" -> FitGreen
+    "legs" -> FitBlue
+    "core" -> Color(0xFFF59E0B)
+    "cardio" -> Color(0xFF8B5CF6)
+    else -> Color(0xFF94A3B8)
+}
+
+@Composable
+private fun VolumeSparkline(values: List<Float>, modifier: Modifier = Modifier) {
+    val palette = LocalFitPalette.current
+    val lineColor = palette.accentSoftText
+    val fillColor = palette.accent.copy(alpha = 0.18f)
+    Canvas(modifier = modifier) {
+        if (values.size < 2) return@Canvas
+        val minV = values.minOrNull() ?: 0f
+        val maxV = values.maxOrNull() ?: 1f
+        val span = (maxV - minV).coerceAtLeast(1f)
+        val w = size.width
+        val h = size.height
+        val padY = 4f
+        val pts = values.mapIndexed { i, v ->
+            Offset(x = w * i / (values.size - 1), y = h - padY - ((v - minV) / span) * (h - padY * 2))
+        }
+        val path = Path().apply {
+            moveTo(pts.first().x, pts.first().y)
+            for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+        }
+        val fill = Path().apply {
+            addPath(path)
+            lineTo(pts.last().x, h)
+            lineTo(pts.first().x, h)
+            close()
+        }
+        drawPath(fill, color = fillColor)
+        drawPath(path, color = lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(color = lineColor, radius = 3.dp.toPx(), center = pts.last())
     }
 }
 

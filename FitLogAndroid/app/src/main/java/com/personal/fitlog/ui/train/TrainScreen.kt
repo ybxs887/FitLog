@@ -263,7 +263,8 @@ fun TrainScreen(
                 state, app, toast,
                 onOpenDiet = onOpenDiet,
                 onOpenPlans = { onSubTabChange(1) },
-                onAskCoach = onOpenAiCoachPrompt
+                onAskCoach = onOpenAiCoachPrompt,
+                onOpenToday = { onSubTabChange(0) }
             )
         }
         }
