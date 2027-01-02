@@ -50,6 +50,7 @@ fun ToolboxScreen(
     // (cycle tracker, habit tracker, interval timer, recovery flow, recipes, SDUI screens).
     val runnablePlugins = remember(state.installedPlugins) { PluginEntries.installedRunnable(state.installedPlugins) }
     var openPluginId by rememberSaveable { mutableStateOf<String?>(null) }
+    var uninstallTarget by remember { mutableStateOf<com.personal.fitlog.model.PluginPackage?>(null) }
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
     val effectiveExpanded = expandedId?.takeIf { id -> tools.any { it.id == id } }
 
@@ -111,7 +112,12 @@ fun ToolboxScreen(
                             Text(plugin.name, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(plugin.summary, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
                         }
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            "卸载", fontSize = 11.5.sp, color = FitRed, maxLines = 1,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { uninstallTarget = plugin }.padding(horizontal = 8.dp, vertical = 10.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
                         TonalButton(
                             onClick = { openPluginId = plugin.id },
                             containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
@@ -178,6 +184,22 @@ fun ToolboxScreen(
                 }
             }
         }
+    }
+
+    uninstallTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { uninstallTarget = null },
+            title = { Text("卸载「${target.name}」？", fontWeight = FontWeight.Bold) },
+            text = { Text("卸载后该插件会从「工具与插件」和「我的 → 已装功能插件」移除；训练、饮食、经期等已保存的本机数据不会删除，之后可在插件市场重新安装。", fontSize = 12.5.sp, lineHeight = 18.sp) },
+            confirmButton = {
+                Button(onClick = {
+                    val ok = app.repo.uninstallPluginPackage(target.id)
+                    toast(if (ok) "已卸载「${target.name}」" else "卸载失败，请稍后重试")
+                    uninstallTarget = null
+                }, colors = ButtonDefaults.buttonColors(containerColor = FitRed)) { Text("确认卸载") }
+            },
+            dismissButton = { TextButton(onClick = { uninstallTarget = null }) { Text("取消") } }
+        )
     }
 
     openPluginId?.let { pid ->

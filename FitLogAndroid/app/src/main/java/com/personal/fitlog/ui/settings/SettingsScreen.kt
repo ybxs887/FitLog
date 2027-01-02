@@ -76,7 +76,7 @@ fun SettingsScreen(
     val settings = state.settings
     val assessmentMissing = remember(state.userProfile, state.bodyScans) { AiTargetAdvisor.missingInputs(state) }
     val settingsAssessmentDone = assessmentMissing.isEmpty()
-    val aiCenterSummary = (if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}" else "主模型 ${settings.aiModel.ifBlank { "未命名" }}") +
+    val aiCenterSummary = (if (settings.aiTrialMode) "AI 体验额度" else "已连接 AI 模型") +
        " · 评估" + (if (settingsAssessmentDone) "已完善" else "还差 ${assessmentMissing.size} 项") +
        " · 记忆 ${state.aiMemories.size} 条"
     val context = LocalContext.current
@@ -89,6 +89,7 @@ fun SettingsScreen(
     var showProfileEdit by remember { mutableStateOf(false) }
     var showAiConfig by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
+    var pendingUninstallPlugin by remember { mutableStateOf<com.personal.fitlog.model.PluginPackage?>(null) }
     val aiNoncePrefs = remember { context.getSharedPreferences("fitlog_ui_prefs", android.content.Context.MODE_PRIVATE) }
     LaunchedEffect(aiConfigRequestNonce) {
         val lastDone = aiNoncePrefs.getInt("ai_config_handled_nonce", 0)
@@ -847,7 +848,8 @@ fun SettingsScreen(
             onOpenAiHub = onOpenAiHub,
             onOpenOnboarding = onOpenOnboarding,
             onOpenFeedback = { showFeedback = true },
-            onOpenPlugin = onOpenPlugin
+            onOpenPlugin = onOpenPlugin,
+            onUninstallRequest = { pendingUninstallPlugin = it }
         )
     }
 
@@ -870,6 +872,22 @@ fun SettingsScreen(
             showAiConfig = false
             toast("AI 与识菜配置已保存，立即生效！")
         })
+    }
+
+    pendingUninstallPlugin?.let { p ->
+        AlertDialog(
+            onDismissRequest = { pendingUninstallPlugin = null },
+            title = { Text("卸载「${p.name}」？", fontWeight = FontWeight.Bold) },
+            text = { Text("卸载后该插件的独立界面与入口会移除；训练、饮食、经期等已保存的本机数据不会被删除，之后可在插件市场重新安装。", fontSize = 12.5.sp, lineHeight = 18.sp) },
+            confirmButton = {
+                Button(onClick = {
+                    val ok = repo.uninstallPluginPackage(p.id)
+                    toast(if (ok) "已卸载「${p.name}」" else "卸载失败，请稍后重试")
+                    pendingUninstallPlugin = null
+                }, colors = ButtonDefaults.buttonColors(containerColor = FitRed)) { Text("确认卸载") }
+            },
+            dismissButton = { TextButton(onClick = { pendingUninstallPlugin = null }) { Text("取消") } }
+        )
     }
 
     if (showFeedback) {
@@ -1628,7 +1646,8 @@ private fun SettingsHubView(
     onOpenAiHub: () -> Unit = {},
     onOpenOnboarding: () -> Unit = {},
     onOpenFeedback: () -> Unit = {},
-    onOpenPlugin: (String) -> Unit = {}
+    onOpenPlugin: (String) -> Unit = {},
+    onUninstallRequest: (com.personal.fitlog.model.PluginPackage) -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
@@ -1678,8 +1697,6 @@ private fun SettingsHubView(
                     }
                     Text("›", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = palette.accent)
                 }
-                Spacer(Modifier.height(10.dp))
-                Text("点一次设置中心，常用偏好都在里面", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
             }
         }
 
@@ -1690,7 +1707,7 @@ private fun SettingsHubView(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("已装功能插件", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
-                        Text("点一下直接打开", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                        Text("打开 · 管理 · 卸载", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                     }
                     hubRunnable.forEach { rp ->
                         Row(
@@ -1707,7 +1724,12 @@ private fun SettingsHubView(
                                 Text(rp.name, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(rp.summary, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                "卸载", fontSize = 11.5.sp, color = FitRed, maxLines = 1,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onUninstallRequest(rp) }.padding(horizontal = 8.dp, vertical = 10.dp)
+                            )
+                            Spacer(Modifier.width(2.dp))
                             Text("打开 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
                         }
                     }

@@ -1,6 +1,12 @@
 package com.personal.fitlog.ui.plugins
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
@@ -86,13 +92,16 @@ fun PluginScreenHost(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
+            // V2.25: full-screen plugin UIs run in an edge-to-edge Dialog; pad the bottom navigation-bar inset here so
+            // the last card / save button is never clipped (especially 3-button navigation and gesture bars).
+            Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))) {
             when (plugin.kind) {
                "cycle_tracker" -> CycleTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
                "habit_tracker" -> HabitTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
                "interval_timer" -> IntervalTimerScreen(onBack = onBack)
                "recovery_pack" -> RecoveryPackScreen(plugin = plugin, onBack = onBack)
                "recipe_pack" -> RecipePackScreen(state = state, app = app, onBack = onBack, toast = toast)
-               "sdui_screen" -> SduiScreenView(
+               "sdui_screen" -> if (plugin.id == "sdui_precheck") PreWorkoutCheckScreen(state = state, app = app, onBack = onBack, toast = toast) else SduiScreenView(
                     state = state, app = app, plugin = plugin, onBack = onBack, toast = toast,
                     onNavigate = { act ->
                         onBack()
@@ -100,6 +109,7 @@ fun PluginScreenHost(
                     }
                 )
                 else -> Unit
+            }
             }
         }
     }

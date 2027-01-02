@@ -14,7 +14,7 @@ object BuiltinMarket {
         // ================= 0. 官方 Tier-1 功能插件 =================
         PluginPackage(
             id = "sdui_precheck", name = "练前状态自检", version = "1.0.0", author = "FitLog 官方",
-            summary = "3 个问题快速判断今天适合正常练/降量/恢复；可预览加入一套新手全身基础两练（确认后才写入，可撤销）",
+            summary = "20 秒完成睡眠 / 酸痛 / 精力 / 不适与经期状态自检，给出 0~10 分与 4 档可执行训练建议；仅本机保存每日记录，不自动改课表",
             kind = "sdui_screen", tags = listOf("自检", "恢复", "SDUI"),
             sduiScreen = SduiScreen(
                 id = "precheck", title = "练前状态自检",
@@ -30,8 +30,8 @@ object BuiltinMarket {
                 )
             ),
             notes = listOf(
-                "SDUI 屏幕只使用宿主白名单组件（文本/指标/选项/按钮），不运行外部代码。",
-                "「预览加入」只生成预览，必须再点确认才会通过 FitCommandBus 写入，并保留持久撤销。"
+                "宿主渲染并校验自检数据，不运行外部代码、不联网。",
+                "每日自检结果只保存在本机（最多 30 条），不会自动修改课表；建议仅作一般训练参考，不替代医疗诊断。"
             )
         ),
         PluginPackage(

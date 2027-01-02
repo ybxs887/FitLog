@@ -22,6 +22,14 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.25.0（versionCode 44，2027-01-02 已发布）：「暖墨手帐」设计语言 + 经期 2.1 + 练前状态自检重做 + 插件卸载入口 + AI 去技术化
+
+- 第三方全 App UI/UX 复评（V2.24.0 实机 30 张截图）交付：`docs/UI_UX_DESIGN_REVIEW_AND_STYLE_GUIDE_2027-01.md`（综合 5.4/10；风格定为「暖墨手帐 Warm Ink Journal」；P0：全局底部安全区、经期 2.1、AI 去技术化、AI 把手不遮挡、插件就近管理、导航收敛）。实机确认经期保存按钮被系统导航栏拦截；卸载只在市场最深层。
+- 本版已落地：默认浅色/暗色按指南 token 重定（暖纸 #F7F5F0 / 墨黑 #1B1D21 / 翡翠绿 #0B7A5C；夜墨 #111312）；卡片统一描边、标签胶囊；`PluginScreenHost` 全屏页补导航栏底部安全区；经期页固定底部保存栏、统计卡、易孕期时间轴+排卵日/易孕期日期、经量 5 档、症状扩展两行、体温说明、按次历史摘要+编辑、修复 dirty 误报、日期确认；「练前状态自检」专用界面（0~10 分 + 4 档建议 + 红旗停训就医 + 本地日志/历史，`PrecheckEngine`+`V2250PrecheckTest`）；我的/工具与插件行内「卸载」+确认弹窗；AI 顶栏/欢迎语去 ¥/模型名/Key，RAG 引用规则不再输出方括号 ID；悬浮把手改为右下角 48dp 圆形入口。
+- 评测补充：`COMPETITOR_ONLINE_FEATURES_2027-01.md`（联网竞对：openGym 支持简体中文 UI；练练 KeepStrong 登录墙；Strong/MFP/NRC 无游客；训记需登录；Keep 仅 v7a）；训记经期跟踪由官方 App Store 更新日志确认（「经期趋势分析…经期记录（免费）…结合身体节律安排训练」），此前实机被微信登录墙所阻未看到，已写入风格指南 E 节。
+- 测试：双 Flavor 单测各 260 项 0 失败；owner 22,158,611 字节 sha256 `b78b3ca9a366ee753235d22fc30f73a9eab65ca184174b4cfb5da225fe6566e4`，friend 22,158,635 字节 sha256 `b30bdb45…`；公网 update.json 44/2.25.0、APK HEAD 200；备份 `/root/fitlog-backup-20270102-154532/`；GitHub tag `v2.25.0` + Release。
+- 仍未完成（风格指南 P0/P1）：训练 7 个二级 Tab 与插件五入口收敛、动作库/肌肉地图合并、首页/饮食洞察卡折叠与三入口平级、AI 回答结构化（结论+要点+折叠依据）、打卡空态与配色命名、反馈弹窗精简、Onboarding 3 步向导、全 App emoji→Material Symbols 替换、插件系皮肤白名单/对比度回退、横屏适配；动作库插图仍等用户确认画风。
+
 ## V2.24.0（versionCode 43，2027-01-02 已发布）：知识库自审校订 v9（随包）/ v10（服务端签名）+ V2.23.0 全部内容
 
 - 知识库 v9：1398 条（+3），2,717,041 字节 sha256 `c57502c7…`；全部 reviewed；383 条原有知识补齐证据等级/来源/风险/禁忌/适用人群，897 条开源动作库完成字段与内容校对；修正感冒训练/DOMS 就医红线；新增 kb2_breathing_rhythm、kb2_gym_reentry_after_break、in_menstrual_red_flags；KnowledgePackTest 断言全部 reviewed 与元数据完整；RAG 92 题与负例通过。

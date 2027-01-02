@@ -37,8 +37,8 @@ data class CycleSummary(
 object CycleTrackerEngine {
     fun parseDate(raw: String): LocalDate? = runCatching { LocalDate.parse(raw.trim()) }.getOrNull()
 
-    private val FLOW_OPTIONS = setOf("轻", "中", "重", "很多")
-    private val SYMPTOM_OPTIONS = listOf("痛经", "腰酸", "头痛", "乏力", "胸胀", "情绪波动")
+    private val FLOW_OPTIONS = setOf("点滴", "少", "中", "多", "量大", "轻", "重", "很多") // new 5-level + legacy values for backward compatibility
+    private val SYMPTOM_OPTIONS = listOf("痛经", "腰酸", "头痛", "乏力", "胸胀", "情绪波动", "乳房胀痛", "腹胀", "食欲变化", "失眠", "情绪低落", "便秘", "腹泻")
 
     fun sanitize(input: CycleTrackerData): CycleTrackerData {
         val cycleLen = input.cycleLengthDays.coerceIn(21, 45)
@@ -141,7 +141,7 @@ object CycleTrackerEngine {
         val ovDay = (cycleLen - 14).coerceIn(8, cycleLen - 6)
         val phase = when {
             ongoing || day <= periodLen -> "月经期"
-            day in (ovDay - 1)..(ovDay + 1) -> "排卵期（估算）"
+            day in (ovDay - 1)..(ovDay + 1) -> "排卵期（估算）" // 3-day estimated ovulation window; timeline separately shows 排卵日 + 易孕期
             day < ovDay - 1 -> "卵泡期"
             else -> "黄体期"
         }
@@ -174,7 +174,7 @@ object CycleTrackerEngine {
 
     /** Advice for the current phase, adjusted by recorded flow/symptoms (gentler when cramping/heavy flow). */
     fun phaseAdvice(summary: CycleSummary, data: CycleTrackerData): String {
-        val heavy = data.flow == "重" || data.flow == "很多"
+        val heavy = data.flow in setOf("重", "很多", "多", "量大")
         val cramping = data.symptoms.any { it == "痛经" || it == "乏力" || it == "头痛" || it == "腰酸" }
         return when {
             summary.phase.contains("月经") && (heavy || cramping) ->

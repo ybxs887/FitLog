@@ -577,7 +577,22 @@ data class AppState(
     val pluginRevocations: List<PluginRevocationEntry> = emptyList(),
     val pluginRollbacks: Map<String, PluginPackage> = emptyMap(),
     // V2.16.0 (G4.3): local-only plugin reports (complaints); never auto-uploaded, copyable for manual submission
-    val pluginReports: List<PluginReportEntry> = emptyList()
+    val pluginReports: List<PluginReportEntry> = emptyList(),
+    // V2.25.0: local daily pre-workout readiness self-check logs (sdui_precheck plugin; newest first, max 30, never uploaded)
+    val precheckLogs: List<PrecheckLog> = emptyList()
+)
+
+@Serializable
+data class PrecheckLog(
+    val date: String = "",
+    val sleep: Int = 1,      // 0 <5h | 1 5~7h | 2 >=7h
+    val soreness: Int = 1,   // 0 明显 | 1 轻微 | 2 无
+    val energy: Int = 1,     // 0 很差 | 1 一般 | 2 充足
+    val discomfort: Int = 0, // 0 无 | 1 轻微鼻塞/疲劳 | 2 发热/胸闷/头晕/锐痛
+    val menstrual: Int = 0,  // 0 非经期/无影响 | 1 经期轻微不适 | 2 经期痛经明显或量多
+    val score: Int = 0,      // 0..10
+    val level: String = "good", // good | moderate | low | stop
+    val savedAtMs: Long = 0L
 )
 
 /** V2.14.0: persistent undo record for AI-authored plan changes (plans/draft/phase pointers). */

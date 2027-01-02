@@ -73,7 +73,8 @@ fun SectionCard(
         shape = RoundedCornerShape(20.dp),
         color = containerColor,
         shadowElevation = 0.dp,
-        border = if (palette.isDark) BorderStroke(1.dp, palette.outline.copy(alpha = 0.55f)) else null
+        // V2.25: light cards get a hairline warm border so cards read cleanly on the warm paper background.
+        border = BorderStroke(1.dp, palette.outline.copy(alpha = if (palette.isDark) 0.55f else 0.85f))
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
     }
@@ -102,13 +103,13 @@ fun SectionTitle(title: String, subtitle: String? = null, trailing: (@Composable
 
 @Composable
 fun TagPill(text: String, bg: Color = MaterialTheme.colorScheme.surfaceVariant, fg: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
-    Surface(color = bg, shape = RoundedCornerShape(6.dp)) {
+    Surface(color = bg, shape = RoundedCornerShape(99.dp)) {
         Text(
             text = text,
             fontSize = 11.5.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             color = fg,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
             maxLines = 1
         )
     }

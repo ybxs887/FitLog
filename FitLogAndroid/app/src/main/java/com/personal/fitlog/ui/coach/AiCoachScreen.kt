@@ -71,15 +71,12 @@ private fun aiApplyKey(msgTimeMs: Long, chIdx: Int, ch: AiCoachEngine.CoachChang
    "${msgTimeMs}:$chIdx:${ch.type}:${ch.title.hashCode()}"
 
 private fun aiQuotaButtonLabel(s: com.personal.fitlog.model.AppSettings): String = when {
-    s.aiTrialMode -> "公共额度 · ¥${Engine.formatNum(s.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}"
+    // V2.25: user-facing labels only — no ¥ balance / token counts / model names in the top bar.
+    s.aiTrialMode -> if (s.aiTrialRemainingFen > 0.005) "AI 体验" else "体验已用完"
     s.aiKey.isBlank() -> "连接 AI"
-    s.aiUsageCalls > 0 -> if (AiUsageMath.hasPricing(s.aiPriceInputYuanPerM, s.aiPriceOutputYuanPerM)) {
-       "自填 · 已用 ¥${AiUsageMath.formatYuan(AiUsageMath.costYuan(s.aiUsagePromptTokens, s.aiUsageCompletionTokens, s.aiPriceInputYuanPerM, s.aiPriceOutputYuanPerM))}"
-    } else {
-       "自填 · ${AiUsageMath.formatTokens(s.aiUsagePromptTokens + s.aiUsageCompletionTokens)} tok"
-    }
-    else -> "API 设置"
+    else -> "AI 已连接"
 }
+
 
 @Composable
 fun AiCoachScreen(
@@ -679,9 +676,9 @@ fun AiCoachScreen(
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 when {
-                                    state.settings.aiTrialMode -> "正在使用免费公共额度：提问会经作者服务器转发给 AI 模型（剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}；AI 私教与拍照识菜共用每设备 ¥0.50，不保存对话正文）。想用自己的模型可到「我的 → AI 中心 → AI 接口设置」切换。"
+                                    state.settings.aiTrialMode -> "AI 私教与识菜正在使用免费体验额度（提问会经作者服务器转发给 AI 模型，不保存对话正文）。想用自己的模型可到「我的 → AI 中心 → AI 接口设置」切换。"
                                     state.settings.aiKey.isBlank() -> "当前未连接 AI 模型，可以先点下面任意卡片体验离线规则私教（也能在本机生成课表，仍需你预览确认后才会加入训练日）；也可以到「我的 → AI 中心 → AI 接口设置」开启免费公共额度或填写自己的 Key。"
-                                    else -> "已连接你的 AI 模型。第一次发送前会向你确认要发送的数据摘要；AI 新增、修改或替换课表都会先展示预览，等你点确认后才写入（应用后顶部可一键撤销，修改课表或开始训练后该撤销记录自动失效以防覆盖新改动）。本机用量：${AiUsageMath.shortSummary(state.settings)}。"
+                                    else -> "已连接你的 AI 模型。第一次发送前会向你确认要发送的数据摘要；课表新增或修改都会先预览、经你确认后才写入，应用后可一键撤销。"
                                 },
                                 fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp
                             )

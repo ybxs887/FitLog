@@ -683,37 +683,14 @@ class MainActivity : ComponentActivity() {
 
                         val onFullCoachPage = overlayStack.lastOrNull() == "aiCoach"
                         if (state.settings.coachBubbleEnabled && !coachFloatOpen && !onFullCoachPage && state.onboardingDone && overlayStack.isEmpty()) {
-                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                                val maxH = maxHeight
-                                val yOff = (maxH * coachBubbleYFrac - 26.dp).coerceIn(8.dp, (maxH - 62.dp).coerceAtLeast(8.dp))
-                                // V2.9.0: right edge + 48dp touch zone + long-press drag only (no accidental drags, no overlap with back gesture/text)
-                                Box(
-                                    modifier = Modifier.align(Alignment.TopEnd)
-                                        .offset(y = yOff)
-                                        .width(48.dp).height(56.dp)
-                                        .clip(RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp))
-                                        .clickable { coachFloatOpen = true }
-                                        .pointerInput(maxH) {
-                                            // V2.10.1: keep immediate vertical drag (touch-slop gated); long-press-only conflicted with clickable on some phones.
-                                            detectVerticalDragGestures(
-                                                onDragEnd = { navPrefs.edit().putFloat("coach_bubble_y", coachBubbleYFrac).apply() }
-                                            ) { change, dragAmount ->
-                                                change.consume()
-                                                val totalPx = maxH.toPx().coerceAtLeast(1f)
-                                                val curTopPx = coachBubbleYFrac * totalPx - 28.dp.toPx()
-                                                val nextTopPx = (curTopPx + dragAmount).coerceIn(8.dp.toPx(), (totalPx - 64.dp.toPx()).coerceAtLeast(8.dp.toPx()))
-                                                coachBubbleYFrac = ((nextTopPx + 28.dp.toPx()) / totalPx).coerceIn(0.06f, 0.90f)
-                                            }
-                                        },
-                                    contentAlignment = Alignment.CenterEnd
+                            // V2.25: compact bottom-right AI entry (48dp) instead of a mid-screen draggable handle that covered card buttons.
+                            Box(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 14.dp)) {
+                                Surface(
+                                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(50)).clickable { coachFloatOpen = true },
+                                    shape = RoundedCornerShape(50), color = palette.buttonBg, shadowElevation = 6.dp
                                 ) {
-                                    Box(
-                                        modifier = Modifier.width(32.dp).height(48.dp)
-                                            .clip(RoundedCornerShape(topStart = 15.dp, bottomStart = 15.dp))
-                                            .background(palette.buttonBg.copy(alpha = 0.80f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Default.AutoAwesome, contentDescription = "悬浮 AI 私教小把手：点按唤出，上下拖动", tint = palette.buttonText, modifier = Modifier.size(18.dp))
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Default.AutoAwesome, contentDescription = "打开 AI 私教", tint = palette.buttonText, modifier = Modifier.size(20.dp))
                                     }
                                 }
                             }
