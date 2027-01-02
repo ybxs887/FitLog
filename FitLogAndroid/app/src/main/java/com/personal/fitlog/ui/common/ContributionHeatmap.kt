@@ -80,10 +80,6 @@ fun GitHubContributionCard(
             val cell = 17.dp
             val gap = 3.dp
             val weekCount = 13
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("近 13 周", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
-                Text("本周 $weekActive / 7 天", fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant)
-            }
             Spacer(Modifier.height(4.dp))
             Row(modifier = Modifier.padding(bottom = 2.dp)) {
                 Spacer(Modifier.width(20.dp))
@@ -135,9 +131,63 @@ fun GitHubContributionCard(
                     if (w < weekCount - 1) Spacer(Modifier.width(gap))
                 }
             }
-            Spacer(Modifier.height(2.dp))
+            // V2.26: the old default 7-day strip is fused into the heatmap as a zoomed-in "本周" row — no click/switch needed.
+            Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("点格子看当日明细 / 补记；连续 $streakDays 天", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text("本周", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                Text("本周 $weekActive / 7 天 · 点格子看当日明细 / 补记", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(5.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (i in 0 until 7) {
+                    val d = weekMonday.plusDays(i.toLong())
+                    val ds = d.toString()
+                    val future = d.isAfter(today)
+                    val sc = compactScores[ds] ?: 0
+                    val level = when { future || sc == 0 -> 0; sc < 10 -> 1; sc < 25 -> 2; sc < 45 -> 3; else -> 4 }
+                    val isToday = ds == today.toString()
+                    val isSel = selectedDate == ds && !future
+                    val setsToday = remember(ds, state.history) { state.history.filter { it.date == ds }.sumOf { it.totalSets } }
+                    val mealsToday = state.nutritionDays[ds]?.meals?.size ?: 0
+                    Column(
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                            .clickable(enabled = !future) { selectedDate = ds; dayDialogDate = ds }.padding(vertical = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(26.dp).clip(RoundedCornerShape(8.dp))
+                                .background(if (future) palette.surfaceAlt.copy(alpha = 0.45f) else colors[level])
+                                .then(
+                                    when {
+                                        isSel -> Modifier.border(1.5.dp, palette.onSurface, RoundedCornerShape(8.dp))
+                                        isToday -> Modifier.border(1.5.dp, palette.accent, RoundedCornerShape(8.dp))
+                                        else -> Modifier
+                                    }
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (!future && sc > 0) {
+                                Text(
+                                    when { setsToday > 0 -> "练"; mealsToday > 0 -> "餐"; else -> "卡" },
+                                    fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+                                    color = if (level >= 3) Color.White else palette.onSurface
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            if (isToday) "今天" else listOf("一", "二", "三", "四", "五", "六", "日")[i],
+                            fontSize = 10.5.sp,
+                            fontWeight = if (isToday || isSel) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isToday) palette.accentSoftText else palette.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("近 13 周 · 连续 $streakDays 天", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("少", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
                     Spacer(Modifier.width(3.dp))
