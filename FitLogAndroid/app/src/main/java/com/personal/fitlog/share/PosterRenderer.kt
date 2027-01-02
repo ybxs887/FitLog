@@ -37,13 +37,7 @@ object PosterRenderer {
     )
 
     val THEMES = listOf(
-        PosterTheme(
-            "mint_dark", "暗夜荧光",
-            Color.parseColor("#11151A"), Color.parseColor("#172922"),
-            Color.parseColor("#1B2129"), Color.parseColor("#FFFFFF"), Color.parseColor("#9CA3AF"),
-            Color.parseColor("#10B981"), Color.parseColor("#123B2E"), Color.parseColor("#6EE7B7"),
-            Color.parseColor("#252D38"), Color.parseColor("#E5E7EB")
-        ),
+        // 默认首项必须是亮色：posterThemeId 为空或按默认索引 0 渲染时使用「奶油暖白」，不再默认深色海报
         PosterTheme(
             "cream_light", "奶油暖白",
             Color.parseColor("#FAF7F2"), Color.parseColor("#F2EBE0"),
@@ -57,6 +51,13 @@ object PosterRenderer {
             Color.parseColor("#FFFFFF"), Color.parseColor("#15221C"), Color.parseColor("#5B6B62"),
             Color.parseColor("#10B981"), Color.parseColor("#D1FAE5"), Color.parseColor("#047857"),
             Color.parseColor("#EEF4F0"), Color.parseColor("#2F3E36")
+        ),
+        PosterTheme(
+            "mint_dark", "暗夜荧光",
+            Color.parseColor("#11151A"), Color.parseColor("#172922"),
+            Color.parseColor("#1B2129"), Color.parseColor("#FFFFFF"), Color.parseColor("#9CA3AF"),
+            Color.parseColor("#10B981"), Color.parseColor("#123B2E"), Color.parseColor("#6EE7B7"),
+            Color.parseColor("#252D38"), Color.parseColor("#E5E7EB")
         ),
         PosterTheme(
             "ocean", "深海蓝调",

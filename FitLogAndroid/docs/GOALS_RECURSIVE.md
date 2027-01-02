@@ -4,6 +4,20 @@
 > 2027-01 用户确认顺序调整：**G1 UI/UX 收尾 → G2 AI 原生 → G4 万物插件化 → G3 动作库与肌肉图谱（最后阶段）→ G5 Wear OS / iOS**。
 > 用户要求：AI 改数据一律「预览确认 + 持久化撤销」；FitLog 内 AI 主动给可点选项；AI 不够智能要优先修确定性上下文 / 覆盖率规则 / Harness，而不是只改提示词；用户给的是方向建议，专业细节由实现方按可核验依据决定。
 
+## 已发布里程碑：V2.16.1（versionCode 34，2027-01-02 已部署服务器并同步 GitHub）
+
+- **owner APK**：`FitLog-v2.16.1-owner.apk`，20.96 MB（21,976,799 字节），SHA-256 `e73c16d4b9c977eb253164f51e45663cbc9bc06f922d83b73818589bbcecee73`；朋友版 `FitLog-v2.16.1-friend.apk` 21,976,819 字节，SHA-256 `c683f55d9a8c08d89f51a2690ca029e5bd1359d3b71cff08452b1589ee21f339`（仅测试/内部，不公开分发）。
+- **签名证书**：`bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`（不变，可覆盖安装）；`aapt` 校验 versionCode 34 / versionName 2.16.1，dex 无调试类泄漏。
+- **本版内容**：
+  - **海报默认亮色**：`PosterRenderer.THEMES` 首项改为亮色「奶油暖白」（`cream_light`），修复默认/未选择海报配色时落到深色「暗夜荧光」的问题；仍保留清新薄荷、暗夜荧光、深海蓝调与插件皮肤，已显式选择过的用户保持原选择。
+  - **动作详情 UI/UX**：`ExerciseDetailDialog.kt` 将「真人视频教学参考（小红书 / B站 / 复制搜索词 / 官方示范 + 私藏教程链接）」整块从进步曲线之后前移到演示图与标签下方、目标肌群与器械说明之前。
+  - **全新 App 图标**：用 Nano Banana（Google Flow）生成专属图标——珊瑚红渐变底 + 奶白「F」缎带 + 打卡对勾（Fit + Log），替换与 OpenGym 相似的哑铃图标；新增 `mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher{,_foreground,_round}.png` 全密度资源与 `drawable/ic_launcher_background.xml` 渐变背景，自适应图标前景安全区通过圆形/圆角遮罩校验；下载页品牌 logo、页尾图标与 favicon 同步换新。
+  - **产品介绍与下载合一页**（Web，不在 Git 发布范围）：`server/web/index.html` 新增「6 个核心特点」（AI 原生 / 定制化 / 插件化 / 易用 / 学习教程 / 饮食）、外观·工具箱·知识中心、健康手表提醒备份、AI 课表查重截图示例与 FAQ；移除全部开发实现细节（chunkId/RAG/SDUI/JSON 沙箱/AST/ECDSA/单事务/哈希/快照等），保留面向用户的价值说明；明确未通过审核或无示意图的动作不进入介绍页。
+- **验证**：双 Flavor 单测各 **234 项 0 失败**；离线 Harness **78/78（11 套件）** 报告 `docs/eval/V2.16.1_offline_eval.md`；`package_release.py` badging / 证书 / 无调试泄漏校验通过。
+- **服务器**：`/var/www/html/fitlog/` 更新 `update.json`（versionCode 34 / 2.16.1，仅 owner）、下载页 `index.html`（下载文件名/大小/SHA-256 全部更新为 2.16.1）与 `product-images/app-icon*.png`，上传 `apk/FitLog-v2.16.1-owner.apk`；部署前备份 `/root/fitlog-backup-20270102-121125/`；公网 update.json / APK HEAD 200 / 下载页 / 图标均验证通过。
+- **GitHub**：`ybxs887/FitLog` 同步源码/文档/指南与 `安装与使用说明-V2.16.1.md`，tag + Release `v2.16.1` 附 owner APK。
+- **未包含**：G3 Google Flow 动作/肌肉批量出图与动作库扩充（风格锚点已生成男/女正面、男背面候选，继续女背面与动作抽检）；G4.3 剩余生态项；Wear OS/iOS 仅文档。
+
 ## 本地下一批（V2.16.0 开发中，未发版）：AI 入口统一为「AI 中心」+ 新手引导可重看 + G4.3 举报/市场管理工具（2027-01-03 续12）
 
 - **「我的」/设置中心 AI 入口统一**：新增 `ui/settings/AiHubScreen.kt`（AI 中心），将原分散的「AI 个人评估」「AI 记忆管理」「AI 接口与拍照识菜设置」「AI 私教助手」合并为唯一入口「AI 中心」；顶部展示当前 AI 状态（公共额度剩余/自填模型/未配置 Key）与评估/记忆摘要，内含 4 个子入口 + 数据与安全说明；同步精简 `SettingsScreen` 仪表盘与 `SettingsHubView`（移除分散 AI 行），并更新 AI 私教/首页/教程笔记/记忆页内的入口引导文案为「我的 → AI 中心 → AI 接口与识菜设置」。

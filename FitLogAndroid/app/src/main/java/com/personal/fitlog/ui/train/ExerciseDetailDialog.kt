@@ -165,6 +165,47 @@ Column(modifier = Modifier.fillMaxSize()) {
                         if (lib.equipment.isNotBlank()) TagPill(lib.equipment)
                     }
 
+                    // 真人视频教学跳转放在最前面：打开动作详情先看示范，再决定搜索/跟练
+                    Spacer(Modifier.height(10.dp))
+                    val brandPink = if (isLinkDark) Color(0xFFFF8A99) else Color(0xFFD91C38)
+                    Surface(
+                        color = Color(0xFFFF2442).copy(alpha = if (isLinkDark) 0.12f else 0.05f),
+                        border = BorderStroke(1.dp, Color(0xFFFF2442).copy(alpha = if (isLinkDark) 0.35f else 0.22f)),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(11.dp)) {
+                            Text("真人视频教学参考", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = brandPink)
+                            Text("跳转搜索关键词：$smartQuery", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 4.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                PrimaryButton(
+                                    onClick = { openXiaohongshu() },
+                                    modifier = Modifier.height(44.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
+                                ) { Text("小红书搜索", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
+                                PrimaryButton(
+                                    onClick = { openBilibili() },
+                                    modifier = Modifier.height(44.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
+                                ) { Text("B站视频", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
+                                TonalButton(
+                                    onClick = { copyKeyword() },
+                                    modifier = Modifier.height(44.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
+                                ) { Text("复制词", fontSize = 11.5.sp) }
+                            }
+                            val officialUrl: Pair<String, String>? = when (lib.id) {
+                                in listOf("3593", "0770", "1760", "2267") -> Pair("央视深蹲标准教学", "https://tv.cctv.com/2018/05/15/VIDEGrqZqbDGa0KHnL5viNRH180515.shtml")
+                                in listOf("0662", "0493", "0463") -> Pair("央视俯卧撑与平板支撑教学", "https://tv.cctv.com/2018/08/14/VIDE0hIeSrilnwPliJFYh8fr180814.shtml")
+                                else -> null
+                            }
+                            officialUrl?.let { (label, url) ->
+                                TextButton(onClick = { openUrl(url) }, contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)) {
+                                    Text("$label（官方示范）›", fontSize = 11.5.sp, color = if (isLinkDark) Color(0xFF7CC4FA) else FitBlue, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+
                     // 1. Muscle target card with mini body map highlight
                     if (mInfo != null && (mInfo.pText.isNotBlank() || mInfo.weights.isNotEmpty())) {
                         Spacer(Modifier.height(12.dp))
@@ -245,47 +286,6 @@ Column(modifier = Modifier.fillMaxSize()) {
                     // Personal strength / volume / 1RM curve from real archived sets
                     Spacer(Modifier.height(14.dp))
                     ExerciseProgressCard(history = history, lib = lib, modifier = Modifier.fillMaxWidth())
-
-                    // Teaching search (honest wording, no "zero ban risk" overclaims)
-                    Spacer(Modifier.height(14.dp))
-                    val brandPink = if (isLinkDark) Color(0xFFFF8A99) else Color(0xFFD91C38)
-                    Surface(
-                        color = Color(0xFFFF2442).copy(alpha = if (isLinkDark) 0.12f else 0.05f),
-                        border = BorderStroke(1.dp, Color(0xFFFF2442).copy(alpha = if (isLinkDark) 0.35f else 0.22f)),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Column(modifier = Modifier.padding(11.dp)) {
-                            Text("真人视频教学参考", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = brandPink)
-                            Text("跳转搜索关键词：$smartQuery", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 4.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                PrimaryButton(
-                                    onClick = { openXiaohongshu() },
-                                    modifier = Modifier.height(44.dp),
-                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
-                                ) { Text("小红书搜索", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
-                                PrimaryButton(
-                                    onClick = { openBilibili() },
-                                    modifier = Modifier.height(44.dp),
-                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
-                                ) { Text("B站视频", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
-                                TonalButton(
-                                    onClick = { copyKeyword() },
-                                    modifier = Modifier.height(44.dp),
-                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
-                                ) { Text("复制词", fontSize = 11.5.sp) }
-                            }
-                            val officialUrl: Pair<String, String>? = when (lib.id) {
-                                in listOf("3593", "0770", "1760", "2267") -> Pair("央视深蹲标准教学", "https://tv.cctv.com/2018/05/15/VIDEGrqZqbDGa0KHnL5viNRH180515.shtml")
-                                in listOf("0662", "0493", "0463") -> Pair("央视俯卧撑与平板支撑教学", "https://tv.cctv.com/2018/08/14/VIDE0hIeSrilnwPliJFYh8fr180814.shtml")
-                                else -> null
-                            }
-                            officialUrl?.let { (label, url) ->
-                                TextButton(onClick = { openUrl(url) }, contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)) {
-                                    Text("$label（官方示范）→", fontSize = 11.5.sp, color = if (isLinkDark) Color(0xFF7CC4FA) else FitBlue, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
 
                     // Collapsible custom links & local media management
                     Spacer(Modifier.height(10.dp))

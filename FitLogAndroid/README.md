@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.16.0 · versionCode 33）
+# FitLog Android 工程说明（V2.16.1 · versionCode 34）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,7 +18,14 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
-## V2.16.0 最新增量模块速查（AI 中心 + 新手引导重看 + G4.2 官方插件 + G4.3 举报/吊销/回滚；`versionCode = 33`）
+## V2.16.1 最新增量模块速查（海报默认亮色 + 动作详情视频教学前移 + 专属 App 图标；`versionCode = 34`）
+- 海报默认亮色：`share/PosterRenderer.kt` 的 `THEMES` 首项改为 `cream_light`（奶油暖白），默认海报不再落到深色「暗夜荧光」；仍可切换清新薄荷/暗夜荧光/深海蓝调与插件海报皮肤。
+- 动作详情：`ui/train/ExerciseDetailDialog.kt` 将真人视频教学跳转（小红书/B站/复制搜索词/官方示范 + 私藏教程链接）从进步曲线之后前移至演示图与标签下方。
+- 新 App 图标：Nano Banana（Flow）生成的珊瑚红渐变 + 奶白 F 缎带 + 打卡对勾；自适应图标（渐变背景 + 全密度 foreground PNG）与 legacy 圆角/圆形 mipmap 全密度就位，详见 `docs/APP_ICON.md`。
+- 下载页与产品介绍合并为同一页 `server/web/index.html`（Web 资产不入 Git）：新增 6 个核心特点、外观/工具箱/知识中心、健康与手表提醒备份、AI 课表查重截图、FAQ，并清除开发实现细节用语。
+- 验证：双 Flavor 单测各 234 项全过；离线 Harness 11 套件 78 项（报告 `docs/eval/V2.16.1_offline_eval.md`）。
+
+## V2.16.0 增量模块速查（AI 中心 + 新手引导重看 + G4.2 官方插件 + G4.3 举报/吊销/回滚；`versionCode = 33`）
 - AI 中心：`ui/settings/AiHubScreen.kt` 统一私教/接口与识菜/个人评估/记忆入口；`SettingsScreen` 我的页与设置中心合并为单一「AI 中心」入口；相关文案改为「我的 → AI 中心 → AI 接口与识菜设置」。
 - 新手引导：`SettingsHubView` 新增「新手引导」入口；`OnboardingDialog` 支持 `replay` 预填模式（可关闭，保存仅更新基础资料/可选今日体重，不清空训练/饮食/课表/AI 设置）。
 - G4.2 官方插件：`recipe_pack`（`RecipePackEngine` + `RecipePackScreen`，7 道食谱）、`recovery_pack`（`RecoveryPackEngine` + `RecoveryPackScreen`，5 套引导计时+红旗提示）、`home_card`（`PluginCardsEngine` + `PluginCardsHost`，首页速览卡）、`report_block`（汇报页近 7 天聚合块）。
