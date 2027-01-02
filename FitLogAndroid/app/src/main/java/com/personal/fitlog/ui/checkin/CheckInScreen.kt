@@ -527,7 +527,7 @@ private fun CheckInCard(
                     ) { Text("记下", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                 }
                 Spacer(Modifier.height(4.dp))
-                Text("常用语点一下填进上方输入框，核对修改后再点「记下」", fontSize = 10.sp, color = palette.onSurfaceVariant)
+                Text("常用语点一下填进上方输入框，核对修改后再点「记下」", fontSize = 11.sp, color = palette.onSurfaceVariant)
                 HorizontalChipRow(modifier = Modifier.padding(top = 4.dp)) {
                     listOf("不错", "100分", "鸡腿皮不要吃", "蔬菜再加量", "油有点大", "主食一拳", "蛋白好评").forEach { q ->
                         ChoiceChipSimple(q, false, {

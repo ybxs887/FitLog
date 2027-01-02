@@ -110,7 +110,7 @@ fun StarterTemplatesScreen(
                                 Text(opt.title, fontSize = 15.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                                 Spacer(Modifier.height(6.dp))
                                 Surface(shape = RoundedCornerShape(6.dp), color = palette.accentSoft) {
-                                    Text(opt.badge, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+                                    Text(opt.badge, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
                                 }
                             }
                             if (weights.isNotEmpty()) {

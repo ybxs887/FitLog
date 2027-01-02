@@ -162,9 +162,9 @@ fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoach: (Str
                                 Text("• $line", fontSize = 11.5.sp, color = palette.onSurface, lineHeight = 17.sp)
                             }
                             if (ragNow.matchedTerms.isNotEmpty()) {
-                                Text("匹配词：${ragNow.matchedTerms.joinToString(" · ")}", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("匹配词：${ragNow.matchedTerms.joinToString(" · ")}", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Text("离线本地检索综合，仅供科普参考；可继续看下方来源条目或点「问私教」", fontSize = 10.sp, color = palette.onSurfaceVariant)
+                            Text("离线本地检索综合，仅供科普参考；可继续看下方来源条目或点「问私教」", fontSize = 11.sp, color = palette.onSurfaceVariant)
                         }
                     }
                 }
@@ -204,15 +204,15 @@ fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoach: (Str
                     }
                     if (hit.matched.isNotEmpty()) {
                         Spacer(Modifier.height(3.dp))
-                        Text("命中：${hit.matched.joinToString(" · ")}", fontSize = 10.sp, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("命中：${hit.matched.joinToString(" · ")}", fontSize = 11.sp, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.height(3.dp))
                     val sourceLine = if (e.sources.isNotEmpty()) {
                         e.sources.joinToString("；") { s -> listOf(s.org, s.title, s.year?.toString().orEmpty()).filter { it.isNotBlank() }.joinToString(" · ") }
                     } else e.source
-                    Text(sourceLine, fontSize = 9.5.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f), lineHeight = 13.sp)
+                    Text(sourceLine, fontSize = 11.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f), lineHeight = 13.sp)
                     if (e.contraindications.isNotBlank()) {
-                        Text("注意：${e.contraindications.take(80)}", fontSize = 9.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                        Text("注意：${e.contraindications.take(80)}", fontSize = 11.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 13.sp, modifier = Modifier.padding(top = 2.dp))
                     }
                     Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         val isUseful = e.id in usefulIds
@@ -261,7 +261,7 @@ fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoach: (Str
                 }
             }
             item(key = "kp_disclaimer") {
-                Text("以上为通用健康科普，不替代医生/康复师/营养师诊断；疼痛、麻木、胸闷或伤病请及时就医。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                Text("以上为通用健康科普，不替代医生/康复师/营养师诊断；疼痛、麻木、胸闷或伤病请及时就医。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
             }
         }
     }

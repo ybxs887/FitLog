@@ -143,7 +143,7 @@ fun RecoveryPackScreen(
                                 Text(currentStep.cue, fontSize = 12.sp, color = heroText.copy(alpha = 0.9f), textAlign = TextAlign.Center, lineHeight = 17.sp)
                             }
                             RoundedProgressBar(pct = snap.progress, color = if (done) Color.White else Color(0xFFA3E635), height = 8.dp)
-                            Text("总进度 ${snap.elapsedSec / 60}:${"%02d".format(snap.elapsedSec % 60)} / ${snap.totalSec / 60}:${"%02d".format(snap.totalSec % 60)}" + (if (done) " · 已完成「${activeFlow.title}」" else ""), fontSize = 10.5.sp, color = heroText.copy(alpha = 0.78f))
+                            Text("总进度 ${snap.elapsedSec / 60}:${"%02d".format(snap.elapsedSec % 60)} / ${snap.totalSec / 60}:${"%02d".format(snap.totalSec % 60)}" + (if (done) " · 已完成「${activeFlow.title}」" else ""), fontSize = 11.5.sp, color = heroText.copy(alpha = 0.78f))
                         }
                     }
                 }
@@ -192,8 +192,8 @@ fun RecoveryPackScreen(
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text("安全提示（出现以下情况请停止并就医）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = FitRed)
                                 activeFlow.redFlags.forEach { f -> Text("• $f", fontSize = 11.sp, color = palette.onSurface, lineHeight = 16.sp) }
-                                if (activeFlow.note.isNotBlank()) Text("备注：${activeFlow.note}", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
-                                Text("本流程仅作健身放松引导，不替代医疗诊断或康复治疗。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                if (activeFlow.note.isNotBlank()) Text("备注：${activeFlow.note}", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("本流程仅作健身放松引导，不替代医疗诊断或康复治疗。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                             }
                         }
                     }
@@ -240,9 +240,9 @@ fun RecoveryPackScreen(
                                         TagPill(f.target, bg = palette.accentSoft, fg = palette.accentSoftText)
                                     }
                                     Text(RecoveryPackEngine.summaryLine(f), fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
-                                    Text(f.steps.joinToString(" → ") { it.exercise }.take(160), fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
+                                    Text(f.steps.joinToString(" → ") { it.exercise }.take(160), fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
                                     if (f.redFlags.isNotEmpty()) {
-                                        Text("安全提示：${f.redFlags.first()}", fontSize = 10.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text("安全提示：${f.redFlags.first()}", fontSize = 11.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                     Spacer(Modifier.height(2.dp))
                                     PrimaryButton(
@@ -255,7 +255,7 @@ fun RecoveryPackScreen(
                     }
                 }
                 item(key = "recovery_footer") {
-                    Text("流程仅在本页面运行（离开页面会停止）；不读写训练/健康数据、不联网、不进入 AI 上下文。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp))
+                    Text("流程仅在本页面运行（离开页面会停止）；不读写训练/健康数据、不联网、不进入 AI 上下文。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp))
                 }
             }
         }

@@ -36,7 +36,7 @@ fun PluginHomeCardsSection(cards: List<PluginCardsEngine.RenderedCard>) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(card.spec.title, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (card.spec.subtitle.isNotBlank()) {
-                                Text(card.spec.subtitle, fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(card.spec.subtitle, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         Text(card.value.valueText, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.accentSoftText, maxLines = 1)
@@ -44,10 +44,10 @@ fun PluginHomeCardsSection(cards: List<PluginCardsEngine.RenderedCard>) {
                     card.value.progress?.let { p ->
                         RoundedProgressBar(pct = p.coerceIn(0f, 1f), color = palette.accent, height = 6.dp)
                     }
-                    Text(card.value.detail, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                    Text(card.value.detail, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                 }
             }
-            Text("由已安装插件「${cards.map { it.pluginName }.distinct().joinToString("、")}」提供 · 只读聚合本机数据，不联网、不进入 AI 上下文", fontSize = 9.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+            Text("由已安装插件「${cards.map { it.pluginName }.distinct().joinToString("、")}」提供 · 只读聚合本机数据，不联网、不进入 AI 上下文", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
         }
     }
 }
@@ -73,11 +73,11 @@ fun PluginReportBlocksSection(blocks: List<PluginCardsEngine.RenderedCard>) {
                     if (b.value.progress != null) {
                         RoundedProgressBar(pct = b.value.progress.coerceIn(0f, 1f), color = palette.accent, height = 6.dp)
                     }
-                    Text(b.value.detail, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                    Text(b.value.detail, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                 }
             }
             Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("由已安装插件「${blocks.map { it.pluginName }.distinct().joinToString("、")}」提供 · 仅读取本机近 7 天聚合，不上传、不进入 AI 上下文；无数据块自动隐藏", fontSize = 9.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
+                Text("由已安装插件「${blocks.map { it.pluginName }.distinct().joinToString("、")}」提供 · 仅读取本机近 7 天聚合，不上传、不进入 AI 上下文；无数据块自动隐藏", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
             }
         }
     }

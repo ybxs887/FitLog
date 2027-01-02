@@ -212,7 +212,7 @@ fun TrainScreen(
                                                 syncLibraryAddsToPlan -> "新增动作会去重合并回写当前训练日模板，不覆盖原有组次"
                                                 else -> "只加入今天，不改动已保存的训练日模板"
                                             },
-                                            fontSize = 10.5.sp, color = LocalFitPalette.current.accentSoftText, maxLines = 2
+                                            fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText, maxLines = 2
                                         )
                                     }
                                 }
@@ -380,7 +380,7 @@ private fun WorkoutLoggerView(
     Column(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.weight(1f).fillMaxWidth(),
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 20.dp),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 96.dp), // keep last card clear of bottom nav/FAB
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // V2.7.0 Training Center 2.0: focused daily session hero; phase/plan management moves into the plan picker sheet.
@@ -491,8 +491,8 @@ private fun WorkoutLoggerView(
                             if (!currentPlan?.note.isNullOrBlank()) {
                                 var expandNote by remember { mutableStateOf(false) }
                                 Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                                    Text(currentPlan?.note ?: "", color = Color(0xFFD1D5DB), fontSize = 10.5.sp, lineHeight = 15.sp, maxLines = if (expandNote) 10 else 1, overflow = TextOverflow.Ellipsis)
-                                    Text(if (expandNote) "收起说明" else "展开训练日说明 ›", color = Color(0xFFA3E635), fontSize = 10.sp, modifier = Modifier.clickable { expandNote = !expandNote })
+                                    Text(currentPlan?.note ?: "", color = Color(0xFFD1D5DB), fontSize = 11.5.sp, lineHeight = 15.sp, maxLines = if (expandNote) 10 else 1, overflow = TextOverflow.Ellipsis)
+                                    Text(if (expandNote) "收起说明" else "展开训练日说明 ›", color = Color(0xFFA3E635), fontSize = 11.sp, modifier = Modifier.clickable { expandNote = !expandNote })
                                 }
                             }
                         }
@@ -501,21 +501,24 @@ private fun WorkoutLoggerView(
             }
         }
 
-        // V2.15.0 (G2.2 AI-2): proactive training insight card — max 1 per page, local rules/offline, collapsible
-        item(key = "ai_proactive_train") {
-            val insight = remember(state) {
-                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
-                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_TRAIN
-                )
-            }
-            if (insight != null) {
-                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
-                    when (act.actionType) {
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PICK_PLAN -> { showPlanPicker = true }
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
-                        else -> Unit
-                    }
-                })
+        // V2.15.0 (G2.2 AI-2): proactive insight card only when there is no active draft — once a training day is
+        // loaded the hero already says what to do today, so a second insight card is just duplicated noise.
+        if (draft == null || draft.exercises.isEmpty()) {
+            item(key = "ai_proactive_train") {
+                val insight = remember(state) {
+                    com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
+                        state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_TRAIN
+                    )
+                }
+                if (insight != null) {
+                    com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
+                        when (act.actionType) {
+                            com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PICK_PLAN -> { showPlanPicker = true }
+                            com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
+                            else -> Unit
+                        }
+                    })
+                }
             }
         }
 
@@ -561,7 +564,7 @@ private fun WorkoutLoggerView(
                                 add("${ex.sets.count { !it.warmup }} 组")
                                 add("休 ${ex.restSec}s")
                             }
-                            Text(subParts.joinToString(" · "), fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(subParts.joinToString(" · "), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (ex.notes.isNotBlank()) Text(ex.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                         IconButton(onClick = { confirmPrompt = Triple("从本次移除「${ex.name}」？", "只移除本次训练草稿中的这个动作，不会删除训练日模板里的原动作。", { repo.removeDraftExercise(exIdx); toast("已从本次移除「${ex.name}」") }) }, modifier = Modifier.size(34.dp)) {
@@ -586,7 +589,7 @@ private fun WorkoutLoggerView(
                                     color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                        Text("⇣ 套上次", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
+                                        Text("⇣ 套上次", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
                                     }
                                 }
                             }
@@ -596,7 +599,7 @@ private fun WorkoutLoggerView(
                                     color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                        Text("⏱ 休${ex.restSec}s ✎", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface)
+                                        Text("⏱ 休${ex.restSec}s ✎", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurface)
                                     }
                                 }
                             } else {
@@ -605,7 +608,7 @@ private fun WorkoutLoggerView(
                                     color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                        Text("不设组间休息 ✎", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
+                                        Text("不设组间休息 ✎", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -659,7 +662,7 @@ private fun WorkoutLoggerView(
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                     Text("${sIdx + 1}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (st.warmup) (if (LocalFitPalette.current.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)) else MaterialTheme.colorScheme.onSurface)
-                                    if (st.warmup) Text("W", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color(0xFFD97706))
+                                    if (st.warmup) Text("W", fontSize = 11.sp, fontWeight = FontWeight.Black, color = Color(0xFFD97706))
                                 }
                             }
                             Spacer(Modifier.width(4.dp))
@@ -801,7 +804,7 @@ private fun WorkoutLoggerView(
                             if (barDone > 0) "已完成 $barDone / $barTot 组" else "共 $barTot 组 · 勾选第 1 组开始计时",
                             fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
-                        Text("容量 $barVol kg" + if (barDone > 0) " · 可归档" else " · 至少完成 1 个正式组", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1)
+                        Text("容量 $barVol kg" + if (barDone > 0) " · 可归档" else " · 至少完成 1 个正式组", fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1)
                     }
                     PrimaryButton(
                         onClick = { showQuickFinish = true },
@@ -833,7 +836,7 @@ private fun WorkoutLoggerView(
                     Row(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("切换训练计划", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-                            Text("历史记录不受影响；若有未归档勾组会先二次确认", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                            Text("历史记录不受影响；若有未归档勾组会先二次确认", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                         }
                         IconButton(onClick = { showPlanPicker = false }) { Text("✕", fontSize = 17.sp, color = palette.onSurfaceVariant) }
                     }
@@ -887,7 +890,7 @@ private fun WorkoutLoggerView(
                                         }
                                         Text(
                                             "${p.exercises.size} 个动作 · $pSets 组" + if (p.note.isNotBlank()) " · ${p.note.take(24)}" else "",
-                                            fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                            fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                     Spacer(Modifier.width(6.dp))
@@ -1474,7 +1477,7 @@ private fun ActiveWorkoutSessionView(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("$doneSets/$totSets", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                        Text("已完成组", fontSize = 10.sp, color = palette.onSurfaceVariant)
+                        Text("已完成组", fontSize = 11.sp, color = palette.onSurfaceVariant)
                     }
                 }
                 RoundedProgressBar(pct = if (totSets > 0) doneSets.toFloat() / totSets else 0f, color = palette.accent, height = 3.dp)

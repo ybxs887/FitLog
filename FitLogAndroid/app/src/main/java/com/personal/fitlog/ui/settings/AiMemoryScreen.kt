@@ -81,7 +81,7 @@ fun AiMemoryScreen(
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("这里保存 AI 需要长期记住的个人偏好和备注（最多 30 条，每条 ≤100 字）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
                         Text("例如：乳糖不耐，牛奶换无乳糖/酸奶；居家只有一对可调哑铃；通常 02:00 睡、11:00 起；不喜欢波比跳。已结构化的目标/伤病/作息仍以「AI 个人评估」为准，避免重复维护。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                        Text("⚠ 不要写入 API Key、密码、身份证号或他人隐私；记忆只存本机，不会自动上传。", fontSize = 10.5.sp, color = FitRed.copy(alpha = 0.9f), lineHeight = 15.sp)
+                        Text("⚠ 不要写入 API Key、密码、身份证号或他人隐私；记忆只存本机，不会自动上传。", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.9f), lineHeight = 15.sp)
                     }
                 }
             }
@@ -98,7 +98,7 @@ fun AiMemoryScreen(
                             singleLine = false, maxLines = 3, modifier = Modifier.fillMaxWidth()
                         )
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("${draft.length}/100", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
+                            Text("${draft.length}/100", fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
                             PrimaryButton(
                                 onClick = {
                                     val clean = draft.trim().replace(Regex("\\s+"), " ")
@@ -123,7 +123,7 @@ fun AiMemoryScreen(
             item(key = "memory_list_title") {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("已保存记忆（${memories.size}/30）", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
-                    Text("只存本机", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                    Text("只存本机", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                 }
             }
             if (memories.isEmpty()) {
@@ -135,7 +135,7 @@ fun AiMemoryScreen(
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     TagPill(m.tag.ifBlank { "其他" }, bg = palette.accentSoft, fg = palette.accentSoftText)
-                                    Text(fmt.format(Date(m.createdAtMs)), fontSize = 10.sp, color = palette.onSurfaceVariant)
+                                    Text(fmt.format(Date(m.createdAtMs)), fontSize = 11.sp, color = palette.onSurfaceVariant)
                                 }
                                 Text(m.text, fontSize = 12.5.sp, color = palette.onSurface, lineHeight = 18.sp)
                             }
@@ -147,7 +147,7 @@ fun AiMemoryScreen(
                 }
             }
             item(key = "memory_footer") {
-                Text("AI 回答中若出现与记忆相关的建议会参考这些内容；记忆不会出现在海报、导出成绩或公开分享中。彻底清空/交接重置会一并清除。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
+                Text("AI 回答中若出现与记忆相关的建议会参考这些内容；记忆不会出现在海报、导出成绩或公开分享中。彻底清空/交接重置会一并清除。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
             }
         }
     }

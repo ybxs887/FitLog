@@ -253,7 +253,7 @@ fun SettingsScreen(
                                 Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(Color(curPoster.accent)))
                             }
                             Spacer(Modifier.weight(1f))
-                            Text("界面 + 海报", fontSize = 10.5.sp, color = currentPalette.onSurfaceVariant)
+                            Text("界面 + 海报", fontSize = 11.5.sp, color = currentPalette.onSurfaceVariant)
                         }
                     }
                 }
@@ -336,7 +336,7 @@ fun SettingsScreen(
                                         }
                                         Spacer(Modifier.height(7.dp))
                                         Text(p.label + if (sel) " ✓" else "", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
-                                        Text(p.desc, fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                        Text(p.desc, fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -369,7 +369,7 @@ fun SettingsScreen(
                                             }
                                             Spacer(Modifier.height(7.dp))
                                             Text(p.label + if (sel) " ✓" else "", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                            Text("插件主题", fontSize = 10.sp, color = LocalFitPalette.current.onSurfaceVariant)
+                                            Text("插件主题", fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant)
                                         }
                                     }
                                 }
@@ -384,7 +384,7 @@ fun SettingsScreen(
                     val builtinPosterIds = remember { com.personal.fitlog.share.PosterRenderer.THEMES.map { it.id }.toSet() }
                     val selectedPosterId = settings.posterThemeId.ifBlank { posterThemes.firstOrNull()?.id ?: "" }
                     Text("海报配色（打卡 / 训练 / 周报海报）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
-                    Text("只改变生成海报的配色，不影响 App 界面；已安装的海报皮肤会出现在这里，点一下立即生效并保存。", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
+                    Text("只改变生成海报的配色，不影响 App 界面；已安装的海报皮肤会出现在这里，点一下立即生效并保存。", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
                     posterThemes.chunked(2).forEach { rowItems ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             rowItems.forEach { th ->
@@ -414,7 +414,7 @@ fun SettingsScreen(
                                                 psel -> "内置海报配色 · 当前使用"
                                                 else -> "内置海报配色 · 点击选用"
                                             },
-                                            fontSize = 10.sp, color = if (psel) LocalFitPalette.current.accentSoftText else LocalFitPalette.current.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            fontSize = 11.sp, color = if (psel) LocalFitPalette.current.accentSoftText else LocalFitPalette.current.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                         )
                                     }
                                 }
@@ -921,11 +921,11 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText)
                     ) { Text("📂 从文件管理器选择 ZIP（重装/换机必用）", fontSize = 12.sp) }
-                    Text("小提示：在系统文件选择器里点左上角「☰ 菜单 → 下载/Download → FitLog」即可看到所有 zip 备份包（不受卸载重装归属影响）。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text("小提示：在系统文件选择器里点左上角「☰ 菜单 → 下载/Download → FitLog」即可看到所有 zip 备份包（不受卸载重装归属影响）。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                     Text("下载/FitLog 中属于本 App 的备份包（${publicItems.size}）", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     if (publicItems.isEmpty()) {
-                        Text("列表为空不影响恢复——直接用上方按钮进 Download/FitLog 手动选 zip 即可。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("列表为空不影响恢复——直接用上方按钮进 Download/FitLog 手动选 zip 即可。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         publicItems.forEach { (name, uri) ->
                             Surface(
@@ -948,7 +948,7 @@ fun SettingsScreen(
                     Spacer(Modifier.height(12.dp))
                     Text("🛟 覆盖/合并前的自动安全快照（${safetyFiles.size}）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
                     if (safetyFiles.isEmpty()) {
-                        Text("每次恢复前都会自动保存一份旧数据快照到这里，万一恢复错包可在这里一键救回。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("每次恢复前都会自动保存一份旧数据快照到这里，万一恢复错包可在这里一键救回。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         safetyFiles.forEach { f ->
                             val sdf = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.getDefault())
@@ -966,7 +966,7 @@ fun SettingsScreen(
                             ) {
                                 Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text("恢复 ${sdf.format(java.util.Date(f.lastModified()))} 的快照", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
-                                    Text("${f.length() / 1024}KB", fontSize = 10.5.sp, color = LocalFitPalette.current.accentSoftText)
+                                    Text("${f.length() / 1024}KB", fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText)
                                 }
                             }
                         }
@@ -1190,13 +1190,13 @@ fun ProfileEditDialog(state: AppState, onDismiss: () -> Unit, onOpenAssessment: 
                                     p.sleepQuality.takeIf { it.isNotBlank() }?.let { "睡眠：$it" },
                                     p.dietContext.takeIf { it.isNotBlank() }?.let { "饮食场景：$it" }
                                 ).joinToString(" · "),
-                                fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp
+                                fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp
                             )
                         }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("为避免重复填写：作息/餐次、训练目标与经验、场地、伤病、饮食偏好、日常活动量等统一在「AI 个人评估」维护，这里仅展示摘要。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                Text("为避免重复填写：作息/餐次、训练目标与经验、场地、伤病、饮食偏好、日常活动量等统一在「AI 个人评估」维护，这里仅展示摘要。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
                 Spacer(Modifier.height(6.dp))
                 TonalButton(onClick = onOpenAssessment, modifier = Modifier.fillMaxWidth().height(42.dp), containerColor = LocalFitPalette.current.accentSoft, contentColor = LocalFitPalette.current.accentSoftText) {
                     Text(if (p.assessmentDone) "去 AI 个人评估修改画像与节律 ›" else "去完成 AI 个人评估 ›", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -1280,7 +1280,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { trialMode = !trialMode }, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("0. 公共试用额度（默认开启 · ¥0.50 / 设备）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
-                                Text("开启后 AI 私教、拍照识菜、文字营养分析都经作者服务器（ybxs887.cn）转发到 deepseek-flash（支持看图），不保存对话正文；每台设备 ¥0.50 由全部功能共用，用完可填写下方自己的 Key 并关闭本开关。默认开启，无需自己申请 Key；公共百度识菜如服务器开通则每设备最多 30 次，未开通/用完会自动用 AI 直接看图。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("开启后 AI 私教、拍照识菜、文字营养分析都经作者服务器（ybxs887.cn）转发到 deepseek-flash（支持看图），不保存对话正文；每台设备 ¥0.50 由全部功能共用，用完可填写下方自己的 Key 并关闭本开关。默认开启，无需自己申请 Key；公共百度识菜如服务器开通则每设备最多 30 次，未开通/用完会自动用 AI 直接看图。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
                             }
                             Switch(checked = trialMode, onCheckedChange = { trialMode = it })
                         }
@@ -1295,7 +1295,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         if (initial.aiTrialBaiduRemaining >= 0) {
                             Text(
                                 "公共百度识菜：剩 ${initial.aiTrialBaiduRemaining} / ${initial.aiTrialBaiduLimit} 次（每设备上限；用完自动用公共 AI 看图）",
-                                fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                                fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -1306,7 +1306,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("显示本地主动洞察卡（离线规则）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                            Text("首页 / 训练 / 饮食 / 汇报每页最多 1 张，带依据与「本地规则」标签，可收起或关闭；关闭后所有页面不再显示。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                            Text("首页 / 训练 / 饮食 / 汇报每页最多 1 张，带依据与「本地规则」标签，可收起或关闭；关闭后所有页面不再显示。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
                         }
                         Switch(checked = proactiveCards, onCheckedChange = { proactiveCards = it })
                     }
@@ -1317,15 +1317,15 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "baidu_plus_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "baidu_plus_llm", onClick = { mode = "baidu_plus_llm" })
-                        Column { Text("百度标签参考 + AI 看图分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("百度给候选菜名，再把照片+标签一起发给模型看图复核；公共试用下无需填百度 Key（服务器公共识菜每设备 30 次，未开通自动直接看图）", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Column { Text("百度标签参考 + AI 看图分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("百度给候选菜名，再把照片+标签一起发给模型看图复核；公共试用下无需填百度 Key（服务器公共识菜每设备 30 次，未开通自动直接看图）", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "vision_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "vision_llm", onClick = { mode = "vision_llm" })
-                        Column { Text("AI 直接看图分析（默认推荐）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("把照片直接发给看图模型；公共试用下用 deepseek-flash 看图，无需填 Key，自己填 Key 后也可切专用视觉模型", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Column { Text("AI 直接看图分析（默认推荐）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("把照片直接发给看图模型；公共试用下用 deepseek-flash 看图，无需填 Key，自己填 Key 后也可切专用视觉模型", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "text_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "text_llm", onClick = { mode = "text_llm" })
-                        Column { Text("纯文字描述分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("不发送照片，打字描述吃了什么交给模型估算分量（公共试用下也可用）", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Column { Text("纯文字描述分析", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("不发送照片，打字描述吃了什么交给模型估算分量（公共试用下也可用）", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
 
@@ -1382,7 +1382,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     SoftTextField(value = vModel, onValueChange = { vModel = it }, label = { Text("视觉模型名") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(6.dp))
                     SoftTextField(value = vKey, onValueChange = { vKey = it }, label = { Text("视觉专用 API Key") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                    Text("密钥安全规则：只有视觉接口与文字接口是「同一个域名」时，才允许留空复用文字 Key；不同平台（如智谱 vs DeepSeek）必须分别填各自的 Key，防止你的 Key 被发到第三方服务器。", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(top = 3.dp))
+                    Text("密钥安全规则：只有视觉接口与文字接口是「同一个域名」时，才允许留空复用文字 Key；不同平台（如智谱 vs DeepSeek）必须分别填各自的 Key，防止你的 Key 被发到第三方服务器。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(top = 3.dp))
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -1406,7 +1406,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { showKeys = !showKeys }) {
                     Checkbox(checked = showKeys, onCheckedChange = { showKeys = it }); Text("显示全部 Key 明文方便核对", fontSize = 12.sp)
                 }
-                Text("✓ 所有 Key 只存本机私有目录，且默认不会被写进导出的 ZIP 备份包；也不会跨域名复用发送。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("✓ 所有 Key 只存本机私有目录，且默认不会被写进导出的 ZIP 备份包；也不会跨域名复用发送。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -1428,10 +1428,10 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                                 val est = AiUsageMath.costYuan(saved.aiUsagePromptTokens, saved.aiUsageCompletionTokens, inP, outP)
                                 Text("按当前单价估算已消耗约 ¥${AiUsageMath.formatYuan(est)}（实际扣费以平台账单为准）", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp)
                             } else {
-                                Text("填写下方「输入/输出单价」后可估算已消耗金额；不填单价时只显示 tokens。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("填写下方「输入/输出单价」后可估算已消耗金额；不填单价时只显示 tokens。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
                             }
                             if (!saved.aiUsageLastHadUsage) {
-                                Text("最近一次自填接口未返回 usage 字段，因此只累计了调用次数；换用返回 usage 的 OpenAI 兼容接口即可统计 tokens。", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp)
+                                Text("最近一次自填接口未返回 usage 字段，因此只累计了调用次数；换用返回 usage 的 OpenAI 兼容接口即可统计 tokens。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp)
                             }
                         }
                         balanceYuan?.let { by ->
@@ -1457,7 +1457,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                                 modifier = Modifier.height(44.dp)
                             ) { Text(if (balanceQuerying) "查询中…" else "查询 DeepSeek 余额", fontSize = 11.5.sp) }
                         }
-                        if (balanceErr.isNotBlank()) Text(balanceErr, fontSize = 10.5.sp, color = FitRed, lineHeight = 15.sp)
+                        if (balanceErr.isNotBlank()) Text(balanceErr, fontSize = 11.5.sp, color = FitRed, lineHeight = 15.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             SoftTextField(
                                 value = inPrice, onValueChange = { v -> inPrice = v.filter { it.isDigit() || it == '.' }.take(8) },
@@ -1472,7 +1472,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        Text("说明：公共试用显示剩余 ¥；自填 Key 读取接口返回的 usage 统计 tokens，并按你填写的单价估算费用（单价请查对应平台价格页，如 DeepSeek 官方定价）。用量只存本机，不上传；实际扣费以平台账单为准。", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp)
+                        Text("说明：公共试用显示剩余 ¥；自填 Key 读取接口返回的 usage 统计 tokens，并按你填写的单价估算费用（单价请查对应平台价格页，如 DeepSeek 官方定价）。用量只存本机，不上传；实际扣费以平台账单为准。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp)
                     }
                 }
     }
@@ -1561,7 +1561,7 @@ private fun GoalsDialog(state: AppState, s: com.personal.fitlog.model.AppSetting
             if (sg == null) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("AI 建议目标（暂不可用）", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = LocalFitPalette.current.accentSoftText)
-                    Text("请先完成「AI 个人评估」必填项：" + targetMissing.joinToString("、"), fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp)
+                    Text("请先完成「AI 个人评估」必填项：" + targetMissing.joinToString("、"), fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp)
                 }
             } else {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1587,11 +1587,11 @@ private fun GoalsDialog(state: AppState, s: com.personal.fitlog.model.AppSetting
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp), modifier = Modifier.height(36.dp)
                         ) { Text("填入建议值", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
                     }
-                    Text(sg.mealDistribution, fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface, lineHeight = 15.sp)
+                    Text(sg.mealDistribution, fontSize = 11.5.sp, color = LocalFitPalette.current.onSurface, lineHeight = 15.sp)
                     sg.basis.take(4).forEach { b ->
-                        Text("• $b", fontSize = 10.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 14.sp)
+                        Text("• $b", fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 14.sp)
                     }
-                    Text("填入后仍需点「保存」确认；也可继续手动修改。${sg.safetyNote}", fontSize = 9.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 13.sp)
+                    Text("填入后仍需点「保存」确认；也可继续手动修改。${sg.safetyNote}", fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 13.sp)
                 }
             }
         }
@@ -1690,7 +1690,7 @@ private fun SettingsHubView(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("已装功能插件", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
-                        Text("点一下直接打开", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                        Text("点一下直接打开", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                     }
                     hubRunnable.forEach { rp ->
                         Row(
@@ -1705,7 +1705,7 @@ private fun SettingsHubView(
                             Spacer(Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(rp.name, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(rp.summary, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(rp.summary, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Spacer(Modifier.width(6.dp))
                             Text("打开 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)

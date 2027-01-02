@@ -105,7 +105,7 @@ fun RecordExerciseCard(
                         }
                         if (warmupCount > 0) TagPill("热身 $warmupCount 组", bg = palette.surface, fg = palette.onSurfaceVariant)
                         if (lib != null && onOpenDetail != null) {
-                            Text("动作详情 ›", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, maxLines = 1, softWrap = false)
+                            Text("动作详情 ›", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -113,7 +113,7 @@ fun RecordExerciseCard(
                     Spacer(Modifier.width(6.dp))
                     Column(horizontalAlignment = Alignment.End) {
                         Text("${Engine.formatNum(volumeKg, 0)} kg", fontSize = 13.sp, fontWeight = FontWeight.Black, color = palette.accentSoftText)
-                        Text("容量", fontSize = 9.5.sp, color = palette.onSurfaceVariant)
+                        Text("容量", fontSize = 11.sp, color = palette.onSurfaceVariant)
                     }
                 }
             }
@@ -139,7 +139,7 @@ fun RecordExerciseCard(
                 }
                 Text(
                     if (expanded) "收起组次 ▴" else "每组明细 ▾",
-                    fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
+                    fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
                     maxLines = 1, softWrap = false,
                     modifier = Modifier.align(Alignment.CenterVertically).clip(RoundedCornerShape(6.dp)).clickable { expanded = !expanded }.padding(horizontal = 4.dp, vertical = 3.dp)
                 )
@@ -158,7 +158,7 @@ fun RecordExerciseCard(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(label, fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.width(46.dp))
+                            Text(label, fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.width(46.dp))
                             Text(
                                 Engine.formatRecordSet(mt, record.isDuration, s) + if (s.warmup) "（热身）" else "",
                                 fontSize = 11.5.sp, fontWeight = FontWeight.Medium,

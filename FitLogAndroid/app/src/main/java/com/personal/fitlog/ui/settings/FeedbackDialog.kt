@@ -89,7 +89,7 @@ fun FeedbackDialog(
             Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("💬 问题反馈与建议", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                        Text("问题反馈与建议", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                         Text("直接发给作者，不需要加微信；可匿名，只用于改进 FitLog", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                     }
                     TextButton(onClick = { if (!busy) onDismiss() }) { Text("关闭", fontSize = 12.5.sp, color = palette.onSurfaceVariant) }
@@ -116,7 +116,7 @@ fun FeedbackDialog(
                     label = { Text("请描述遇到的问题或想要的功能（2~2000 字）") },
                     modifier = Modifier.fillMaxWidth(), minLines = 4, maxLines = 8
                 )
-                Text("${content.trim().length}/2000", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.align(Alignment.End))
+                Text("${content.trim().length}/2000", fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.align(Alignment.End))
                 SoftTextField(
                     value = contact,
                     onValueChange = { if (it.length <= 80) contact = it },
@@ -127,7 +127,7 @@ fun FeedbackDialog(
                 // Optional screenshot attachments (problem reports are much easier to act on with a screenshot).
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("截图（选填，最多 ${FeedbackImagePrep.MAX_IMAGES} 张）", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f))
-                    Text("${pickedImages.size}/${FeedbackImagePrep.MAX_IMAGES}", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                    Text("${pickedImages.size}/${FeedbackImagePrep.MAX_IMAGES}", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     pickedImages.forEachIndexed { idx, img ->
@@ -161,23 +161,23 @@ fun FeedbackDialog(
                                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = palette.accent)
                                 } else {
                                     Icon(Icons.Default.Add, contentDescription = "添加截图", tint = palette.accentSoftText, modifier = Modifier.size(22.dp))
-                                    Text("添加截图", fontSize = 10.sp, color = palette.onSurfaceVariant)
+                                    Text("添加截图", fontSize = 11.sp, color = palette.onSurfaceVariant)
                                 }
                             }
                         }
                     }
                 }
-                Text("截图只在你点「提交反馈」时发送，用于帮助定位问题；发送前会压缩到约 1280px 并移除位置等元数据。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.5.sp)
+                Text("截图只在你点「提交反馈」时发送，用于帮助定位问题；发送前会压缩到约 1280px 并移除位置等元数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.5.sp)
 
                 Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Text(
                         "隐私说明：只发送你填写的文字、可选联系方式、版本号、设备型号、随机安装标识（防刷）以及你主动附加的截图；不会上传未附加的相册内容、API Key、训练、饮食、健康或经期数据。请不要在反馈里填写密码或 API Key。",
-                        fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp, modifier = Modifier.padding(10.dp)
+                        fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp, modifier = Modifier.padding(10.dp)
                     )
                 }
                 if (error.isNotBlank()) Text(error, fontSize = 11.5.sp, color = FitRed, lineHeight = 16.sp)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("v$appVersion · 仅本机数据，不上传历史", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text("v$appVersion · 仅本机数据，不上传历史", fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
                     TonalButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.height(44.dp)) { Text("取消", fontSize = 12.5.sp) }
                     PrimaryButton(
                         onClick = {
@@ -210,7 +210,7 @@ fun FeedbackDialog(
                         shape = RoundedCornerShape(12.dp)
                     ) { Text(if (busy) "提交中…" else if (preparing) "图片处理中…" else "提交反馈", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                 }
-                Text("提交即表示同意作者仅将反馈用于排查问题和改进产品；如需删除反馈可再提交一条说明。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.5.sp)
+                Text("提交即表示同意作者仅将反馈用于排查问题和改进产品；如需删除反馈可再提交一条说明。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.5.sp)
             }
         }
     }

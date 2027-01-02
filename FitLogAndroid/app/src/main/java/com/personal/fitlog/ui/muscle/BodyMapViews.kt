@@ -96,8 +96,8 @@ private fun levelColors(): LevelColors {
         )
     } else {
         LevelColors(
-            base = Color(0xFFE8ECF2), secondary = Color(0xFF6EE7B7), primary = Color(0xFF10B981),
-            inert = Color(0xFFCFD6E2), stroke = Color(0xFFFFFFFF), selRing = Color(0xFFEA580C)
+            base = Color(0xFFC5CFDD), secondary = Color(0xFF6EE7B7), primary = Color(0xFF0EA371),
+            inert = Color(0xFFE5E9F0), stroke = Color(0xFFFFFFFF), selRing = Color(0xFFEA580C)
         )
     }
 }
@@ -183,12 +183,22 @@ fun InteractiveBodyMap(
                                 val dy = (size.height - vh * sc) / 2f
                                 val bx = ((pos.x - dx) / sc + vx).toInt()
                                 val by = ((pos.y - dy) / sc + vy).toInt()
+                                // V2.22: widen the effective tap target — exact polygon test first, then try a small ring of
+                                // offsets (≈3mm in viewBox units) so small muscles/edges are much easier to hit.
+                                var hit: String? = null
                                 for ((slug, region) in vp.muscleRegions) {
-                                    if (region.contains(bx, by)) {
-                                        currentOnClick.value?.invoke(slug)
-                                        break
+                                    if (region.contains(bx, by)) { hit = slug; break }
+                                }
+                                if (hit == null) {
+                                    val r = 18
+                                    val offsets = listOf(r to 0, -r to 0, 0 to r, 0 to -r, r to r, -r to r, r to -r, -r to -r)
+                                    outer@ for ((dx, dy) in offsets) {
+                                        for ((slug, region) in vp.muscleRegions) {
+                                            if (region.contains(bx + dx, by + dy)) { hit = slug; break@outer }
+                                        }
                                     }
                                 }
+                                hit?.let { currentOnClick.value?.invoke(it) }
                             }
                         } else Modifier
                     )

@@ -279,7 +279,7 @@ private fun FormulaCalculatorWidget(tool: PluginPackage) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(res.label, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = if (idx == 0) palette.accentSoftText else palette.onSurface)
-                        if (res.note.isNotBlank()) Text(res.note, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                        if (res.note.isNotBlank()) Text(res.note, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(valueStr, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (idx == 0) palette.accentSoftText else palette.onSurface, maxLines = 1)
@@ -386,7 +386,7 @@ private fun PlateVisualizerWidget() {
             Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(Engine.computePlateLoading(plan.targetKg, barKg), fontSize = 12.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.padding(10.dp), lineHeight = 18.sp)
             }
-            Text("色标：红25 · 蓝20 · 黄15 · 绿10 · 白5 · 小红2.5 · 浅蓝1.25kg", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+            Text("色标：红25 · 蓝20 · 黄15 · 绿10 · 白5 · 小红2.5 · 浅蓝1.25kg", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
         }
     }
 }

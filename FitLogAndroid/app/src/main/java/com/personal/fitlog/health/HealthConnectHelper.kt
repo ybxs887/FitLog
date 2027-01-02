@@ -180,34 +180,58 @@ class HealthConnectHelper(private val context: Context) {
                 if (sEnd.isAfter(sStart)) {
                     val sRange = TimeRangeFilter.between(sStart, sEnd)
                     var pageToken: String? = null
-                    var totalSec = 0L
+                    // V2.22: Samsung Health / watch+phone often write overlapping or duplicate sleep sessions (stages + source copies).
+                    // Merge clipped intervals first so duplicated records are never double-counted.
+                    val intervals = ArrayList<Pair<Instant, Instant>>()
                     do {
                         val resp = c.readRecords(ReadRecordsRequest(recordType = SleepSessionRecord::class, timeRangeFilter = sRange, pageSize = 500, pageToken = pageToken))
                         for (r in resp.records) {
                             val s = if (r.startTime.isAfter(sStart)) r.startTime else sStart
                             val e = if (r.endTime.isBefore(sEnd)) r.endTime else sEnd
-                            if (e.isAfter(s)) totalSec += Duration.between(s, e).seconds
+                            if (e.isAfter(s)) intervals.add(s to e)
                         }
                         pageToken = resp.pageToken
                     } while (!pageToken.isNullOrBlank())
+                    intervals.sortBy { it.first }
+                    var totalSec = 0L
+                    var curS: Instant? = null
+                    var curE: Instant? = null
+                    for ((s, e) in intervals) {
+                        val cs = curS; val ce = curE
+                        if (cs == null || ce == null) { curS = s; curE = e }
+                        else if (!s.isAfter(ce)) { if (e.isAfter(ce)) curE = e }
+                        else { totalSec += Duration.between(cs, ce).seconds; curS = s; curE = e }
+                    }
+                    if (curS != null && curE != null) totalSec += Duration.between(curS, curE).seconds
                     if (totalSec > 0) sleepHours = round(totalSec / 360.0) / 10.0
                 }
             }
 
-            // 心率：当天所有样本的平均 / 最低 / 最高
+            // 心率：当天所有样本的时间加权平均（每个样本按持续时间加权）/ 最低 / 最高
             var hrAvg: Int? = null; var hrMin: Int? = null; var hrMax: Int? = null
             if (granted.contains(heartRatePermission)) runCatching {
                 var pageToken: String? = null
-                var sum = 0.0; var cnt = 0; var mn = 999; var mx = 0; var pages = 0
+                var weightedSum = 0.0; var totalWeight = 0.0; var mn = 999; var mx = 0; var pages = 0
                 do {
                     val resp = c.readRecords(ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = range, pageSize = 500, pageToken = pageToken))
-                    for (rec in resp.records) for (s in rec.samples) {
-                        val bpm = s.beatsPerMinute
-                        if (bpm in 25..240) { sum += bpm; cnt++; if (bpm < mn) mn = bpm.toInt(); if (bpm > mx) mx = bpm.toInt() }
+                    for (rec in resp.records) {
+                        val samples = rec.samples.sortedBy { it.time }
+                        for ((idx, s) in samples.withIndex()) {
+                            val bpm = s.beatsPerMinute
+                            if (bpm !in 25..240) continue
+                            // Last sample of a record is held for 1 "unit" (or until record end, whichever is larger), earlier ones until the next sample.
+                            val weight = if (idx + 1 < samples.size) {
+                                Duration.between(s.time, samples[idx + 1].time).seconds.coerceIn(1L, 3600L).toDouble()
+                            } else {
+                                Duration.between(s.time, rec.endTime).seconds.coerceIn(1L, 3600L).toDouble()
+                            }
+                            weightedSum += bpm * weight; totalWeight += weight
+                            if (bpm < mn) mn = bpm.toInt(); if (bpm > mx) mx = bpm.toInt()
+                        }
                     }
                     pageToken = resp.pageToken; pages++
                 } while (!pageToken.isNullOrBlank() && pages < 12)
-                if (cnt > 0) { hrAvg = (sum / cnt).toInt(); hrMin = mn; hrMax = mx }
+                if (totalWeight > 0.0) { hrAvg = (weightedSum / totalWeight).toInt(); hrMin = mn; hrMax = mx }
             }
 
             var restingHr: Int? = null

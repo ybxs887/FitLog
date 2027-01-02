@@ -11,6 +11,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,13 +72,29 @@ fun CycleTrackerScreen(
     var periodLen by rememberSaveable { mutableIntStateOf(saved.periodLengthDays.coerceIn(2, 10)) }
     var share by rememberSaveable { mutableStateOf(saved.sharePhaseWithAi) }
     var history by remember { mutableStateOf(saved.history) }
+    var periodEnd by rememberSaveable { mutableStateOf(saved.periodEndDate) }
+    var ongoing by rememberSaveable { mutableStateOf(saved.isOngoing) }
+    var flow by rememberSaveable { mutableStateOf(saved.flow) }
+    var symptoms by remember { mutableStateOf(saved.symptoms) }
+    var tempText by rememberSaveable { mutableStateOf(saved.temperatureC?.let { com.personal.fitlog.core.Engine.formatNum(it, 1) } ?: "") }
+    var medication by rememberSaveable { mutableStateOf(saved.medication) }
+    var notes by rememberSaveable { mutableStateOf(saved.notes) }
+    var moreOpen by rememberSaveable { mutableStateOf(saved.symptoms.isNotEmpty() || saved.temperatureC != null || saved.medication.isNotBlank() || saved.notes.isNotBlank()) }
+    var showCalcInfo by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf("") }
     var showDatePicker by remember { mutableStateOf(false) }
     var showLeaveConfirm by remember { mutableStateOf(false) }
     val today = LocalDate.now()
     val savedClean = remember(saved) { CycleTrackerEngine.sanitize(saved) }
-    val localData = remember(lastStart, cycleLen, periodLen, share, history) {
-        CycleTrackerEngine.sanitize(CycleTrackerData(lastStart, periodLen, cycleLen, share, history))
+    val localData = remember(lastStart, cycleLen, periodLen, share, history, periodEnd, ongoing, flow, symptoms, tempText, medication, notes) {
+        CycleTrackerEngine.sanitize(
+            CycleTrackerData(
+                lastPeriodStart = lastStart, periodLengthDays = periodLen, cycleLengthDays = cycleLen,
+                sharePhaseWithAi = share, history = history, periodEndDate = periodEnd, isOngoing = ongoing,
+                flow = flow, symptoms = symptoms, temperatureC = tempText.trim().toDoubleOrNull(),
+                medication = medication, notes = notes
+            )
+        )
     }
     val summary = remember(localData, today.toString()) { CycleTrackerEngine.summarize(localData, today) }
     val dirty = localData != savedClean
@@ -104,7 +123,7 @@ fun CycleTrackerScreen(
                 Text("官方插件 · 本机私密 · 阶段估算仅供参考", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Surface(color = palette.accentSoft, shape = RoundedCornerShape(99.dp), modifier = Modifier.padding(end = 10.dp)) {
-                Text("仅本机", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+                Text("仅本机", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
             }
         }
         LazyColumn(
@@ -119,6 +138,8 @@ fun CycleTrackerScreen(
                     phaseColor = phaseColor,
                     pulse = pulse,
                     palette = palette,
+                    adviceText = summary?.let { CycleTrackerEngine.phaseAdvice(it, localData) } ?: "",
+                    onShowCalc = { showCalcInfo = true },
                     onSetToday = {
                         val s = today.toString()
                         lastStart = s
@@ -163,6 +184,21 @@ fun CycleTrackerScreen(
                             }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("今天", fontSize = 12.sp) }
                             TonalButton(onClick = { showDatePicker = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("选日期", fontSize = 12.sp) }
                         }
+                        Text("经期结束日（选填）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SoftTextField(value = periodEnd, onValueChange = { periodEnd = it.take(10); if (it.isNotBlank()) ongoing = false; err = "" }, label = { Text("YYYY-MM-DD（选填）") }, singleLine = true, modifier = Modifier.weight(1f))
+                            TonalButton(
+                                onClick = { ongoing = !ongoing; if (ongoing) periodEnd = ""; err = "" },
+                                containerColor = if (ongoing) palette.buttonBg else palette.surfaceAlt,
+                                contentColor = if (ongoing) palette.buttonText else palette.onSurfaceVariant,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp), modifier = Modifier.heightIn(min = 48.dp)
+                            ) { Text(if (ongoing) "经期中 ✓" else "仍在经期中", fontSize = 12.sp) }
+                        }
+                        Text("不填结束日也可以；选「仍在经期中」会按已持续天数计算。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        Text("经量", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
+                        HorizontalChipRow {
+                            listOf("轻", "中", "重", "很多").forEach { f -> ChoiceChipSimple(f, flow == f, { flow = if (flow == f) "" else f }) }
+                        }
                         Text("平均周期长度", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
                         HorizontalChipRow {
                             listOf(21, 24, 26, 28, 30, 32, 35).forEach { n -> ChoiceChipSimple("${n}天", cycleLen == n, { cycleLen = n }) }
@@ -170,6 +206,26 @@ fun CycleTrackerScreen(
                         Text("经期持续天数", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
                         HorizontalChipRow {
                             listOf(3, 4, 5, 6, 7, 8).forEach { n -> ChoiceChipSimple("${n}天", periodLen == n, { periodLen = n }) }
+                        }
+                        Text(
+                            if (moreOpen) "收起更多记录（症状 / 体温 / 用药 / 备注）▴" else "更多记录（选填：症状 / 体温 / 用药 / 备注）▾",
+                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { moreOpen = !moreOpen }.padding(vertical = 6.dp)
+                        )
+                        if (moreOpen) {
+                            Text("症状（可多选，仅本机）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
+                            HorizontalChipRow {
+                                listOf("痛经", "腰酸", "头痛", "乏力", "胸胀", "情绪波动").forEach { s ->
+                                    val on = s in symptoms
+                                    ChoiceChipSimple(s, on, { symptoms = if (on) symptoms - s else symptoms + s })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                SoftTextField(value = tempText, onValueChange = { v -> tempText = v.filter { it.isDigit() || it == '.' }.take(4) }, label = { Text("基础体温 °C（选填）") }, singleLine = true, modifier = Modifier.weight(1f))
+                                SoftTextField(value = medication, onValueChange = { medication = it.take(80) }, label = { Text("用药 / 止痛药（选填）") }, singleLine = true, modifier = Modifier.weight(1f))
+                            }
+                            SoftTextField(value = notes, onValueChange = { notes = it.take(160) }, label = { Text("备注（选填，如 痛经明显 / 量多）") }, modifier = Modifier.fillMaxWidth(), minLines = 1, maxLines = 3)
+                            Text("以上记录只保存在本机，不会发送给 AI 或第三方插件。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                         }
                         if (err.isNotBlank()) Text(err, fontSize = 11.5.sp, color = FitRed)
                     }
@@ -189,7 +245,7 @@ fun CycleTrackerScreen(
                             Text(
                                 if (share) "已开启：仅发送周期第几天 / 阶段 / 平均周期长度，不含原始日期、历史与备注。"
                                 else "默认关闭。开启后 AI 才能参考阶段，仅用聚合信息，不发送原始日期、历史与备注。",
-                                fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
+                                fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
                             )
                         }
                         Switch(checked = share, onCheckedChange = { share = it })
@@ -201,7 +257,7 @@ fun CycleTrackerScreen(
                     Text("历史经期开始日", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                     Text("  ${localData.history.size}/24", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                     Spacer(Modifier.weight(1f))
-                    Text("只保存在本机", fontSize = 10.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold)
+                    Text("只保存在本机", fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold)
                 }
             }
             if (localData.history.isEmpty()) {
@@ -226,7 +282,7 @@ fun CycleTrackerScreen(
             item(key = "cycle_privacy") {
                 Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("🔒 隐私与安全", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                        Text("隐私与安全", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                         Text("• 数据只保存在本机，由 FitLog 统一管控，第三方插件无法读取；AI 共享默认关闭，开启后也只发送周期天数/阶段/平均周期长度。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                         Text("• 周期与排卵期均为估算，不用于诊断、避孕或医疗决策；异常出血、停经、经期过长或持续疼痛请及时就医。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                         Text("• 避孕请使用可靠的医学避孕方式（如避孕套、短效避孕药、宫内节育器等），不要依赖日历推算；本插件不提供紧急避孕或用药建议。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
@@ -244,6 +300,9 @@ fun CycleTrackerScreen(
                         repo.update { it.copy(cycleTracker = clean) }
                         lastStart = clean.lastPeriodStart
                         history = clean.history
+                        periodEnd = clean.periodEndDate; ongoing = clean.isOngoing; flow = clean.flow
+                        symptoms = clean.symptoms; tempText = clean.temperatureC?.let { com.personal.fitlog.core.Engine.formatNum(it, 1) } ?: ""
+                        medication = clean.medication; notes = clean.notes
                         toast("已保存周期记录到本机（仅本地保存）")
                     },
                     enabled = canSave,
@@ -252,6 +311,24 @@ fun CycleTrackerScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+
+    if (showCalcInfo) {
+        AlertDialog(
+            onDismissRequest = { showCalcInfo = false },
+            title = { Text("预测是怎么算的？", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("1. 周期长度：相邻两次经期开始日之间的天数；平均周期 = 最近有效间隔的平均值，预测范围 = 历史最短~最长间隔。", fontSize = 12.sp, lineHeight = 18.sp)
+                    Text("2. 下次来潮：本次开始日 + 平均周期，并给出范围（例如 1/15 ~ 1/19）。", fontSize = 12.sp, lineHeight = 18.sp)
+                    Text("3. 数据不足：少于 2 个间隔只给粗略范围（±3~4 天）；记录满 3 个周期后置信度才会提高。", fontSize = 12.sp, lineHeight = 18.sp)
+                    Text("4. 周期不规律：相邻周期差 ≥ 9 天，或间隔 < 21 天 / > 45 天时，会提示偏不规律并建议咨询妇科医生。", fontSize = 12.sp, lineHeight = 18.sp)
+                    Text("5. 排卵日与易孕期：按「下次经期 − 14 天」估算，个体差异大；日历法不能用于避孕或诊断。", fontSize = 12.sp, lineHeight = 18.sp)
+                    Text("6. 隐私：所有经期记录（含经量、症状、体温、用药、备注）只保存在本机；AI 共享默认关闭，开启后只发送周期天数/阶段/平均周期长度。", fontSize = 12.sp, lineHeight = 18.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showCalcInfo = false }) { Text("知道了", fontSize = 13.sp, fontWeight = FontWeight.SemiBold) } }
+        )
     }
 
     if (showDatePicker) {
@@ -299,6 +376,9 @@ fun CycleTrackerScreen(
                     repo.update { it.copy(cycleTracker = clean) }
                     lastStart = clean.lastPeriodStart
                     history = clean.history
+                    periodEnd = clean.periodEndDate; ongoing = clean.isOngoing; flow = clean.flow
+                    symptoms = clean.symptoms; tempText = clean.temperatureC?.let { com.personal.fitlog.core.Engine.formatNum(it, 1) } ?: ""
+                    medication = clean.medication; notes = clean.notes
                     showLeaveConfirm = false
                     toast("已保存周期记录到本机（仅本地保存）")
                     onBack()
@@ -321,6 +401,8 @@ private fun CycleHeroCard(
     phaseColor: Color,
     pulse: Float,
     palette: FitPalette,
+    adviceText: String,
+    onShowCalc: () -> Unit,
     onSetToday: () -> Unit
 ) {
     val light = !palette.isDark
@@ -400,18 +482,25 @@ private fun CycleHeroCard(
                     Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(cyclePhaseEmoji(summary.phase), fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("阶段小建议", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = phaseColor)
-                            Text(cyclePhaseTip(summary.phase), fontSize = 11.5.sp, color = onCard, lineHeight = 16.5.sp)
+                            Text("阶段小建议", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = phaseColor)
+                            Text(adviceText.ifBlank { cyclePhaseTip(summary.phase) }, fontSize = 11.5.sp, color = onCard, lineHeight = 16.5.sp)
                         }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                val basis = when {
-                    summary.isIrregular -> "按历史平均 ${summary.cycleLengthDays} 天估算，波动约 ${summary.cycleVariabilityDays} 天 · 仅供参考"
-                    summary.predictedFromHistory -> "按近 ${summary.cyclesUsed} 个周期平均 ${summary.cycleLengthDays} 天估算"
-                    else -> "按设置 ${summary.cycleLengthDays} 天估算 · 记录更多周期后更准"
+                val predText = if (summary.nextPeriodEarliest == summary.nextPeriodLatest) summary.nextPeriodDate else "${summary.nextPeriodEarliest} ~ ${summary.nextPeriodLatest}"
+                val confText = when {
+                    summary.isIrregular -> "周期偏不规律，仅供参考"
+                    summary.confidence == "high" -> "基于 ${summary.cyclesUsed} 个周期"
+                    summary.confidence == "medium" -> "基于 ${summary.cyclesUsed} 个周期，继续记录更准"
+                    summary.cyclesUsed == 0 -> "记录不足 3 个周期，仅粗略参考"
+                    else -> "记录不足 3 个周期，预测较粗略"
                 }
-                Text("预计下次经期：${summary.nextPeriodDate}（$basis）", fontSize = 11.sp, color = sub, textAlign = TextAlign.Center, lineHeight = 15.sp)
+                Text("预计下次经期：$predText（$confText）", fontSize = 11.5.sp, color = sub, textAlign = TextAlign.Center, lineHeight = 16.sp)
+                Text(
+                    "预测怎么算 ›", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = phaseColor,
+                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onShowCalc() }.padding(horizontal = 8.dp, vertical = 6.dp)
+                )
             }
         }
     }
@@ -464,7 +553,7 @@ private fun CycleTimelineCard(summary: CycleSummary, progress: Float, phaseColor
                 ).forEach { (label, color, active) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Box(modifier = Modifier.size(7.dp).clip(RoundedCornerShape(99.dp)).background(color))
-                        Text(label, fontSize = 10.5.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active) palette.onSurface else palette.onSurfaceVariant)
+                        Text(label, fontSize = 11.5.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active) palette.onSurface else palette.onSurfaceVariant)
                     }
                 }
             }

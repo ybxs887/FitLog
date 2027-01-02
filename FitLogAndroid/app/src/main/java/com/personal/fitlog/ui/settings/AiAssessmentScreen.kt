@@ -167,7 +167,7 @@ fun AiAssessmentScreen(
                 }
                 if (selectedGoals.contains("减脂") && selectedGoals.contains("增肌")) {
                     Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                        Text("已识别为「减脂+增肌（身体重组）」：AI 建议会按接近维持热量 + 高蛋白 + 力量训练处理，不套用大幅减脂缺口或大幅增肌盈余；进度较慢，重点看腰围、体脂与力量趋势。", fontSize = 10.5.sp, color = palette.accentSoftText, lineHeight = 15.sp, modifier = Modifier.padding(9.dp))
+                        Text("已识别为「减脂+增肌（身体重组）」：AI 建议会按接近维持热量 + 高蛋白 + 力量训练处理，不套用大幅减脂缺口或大幅增肌盈余；进度较慢，重点看腰围、体脂与力量趋势。", fontSize = 11.5.sp, color = palette.accentSoftText, lineHeight = 15.sp, modifier = Modifier.padding(9.dp))
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -318,7 +318,7 @@ fun AiAssessmentScreen(
                             Text("还没填完，暂不显示建议数字", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                             Text("还需要补充：", fontSize = 11.sp, color = palette.onSurfaceVariant)
                             missingInputs.forEach { m -> Text("• $m", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp) }
-                            Text("补齐后这里会自动出现训练日/休息日热量与蛋白质建议，仍需要你确认才会写入。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                            Text("补齐后这里会自动出现训练日/休息日热量与蛋白质建议，仍需要你确认才会写入。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                         }
                     }
                 } else {
@@ -342,10 +342,10 @@ fun AiAssessmentScreen(
                     Text(sg.mealDistribution, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 17.sp)
                     Spacer(Modifier.height(5.dp))
                     sg.basis.forEach { b ->
-                        Text("• $b", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        Text("• $b", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text(sg.safetyNote, fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                    Text(sg.safetyNote, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "当前设置：训练日 ${state.settings.trainDayTargetKcal} kcal / 蛋白 ${state.settings.trainDayProteinG}g；休息日 ${state.settings.restDayTargetKcal} kcal / 蛋白 ${state.settings.restDayProteinG}g",

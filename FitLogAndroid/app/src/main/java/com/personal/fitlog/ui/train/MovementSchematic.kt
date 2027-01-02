@@ -573,28 +573,28 @@ fun MovementSchematicView(lib: LibraryExercise, modifier: Modifier = Modifier) {
         Row(modifier = Modifier.fillMaxWidth().aspectRatio(1.95f), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.weight(1f).fillMaxHeight().background(palette.surfaceAlt, RoundedCornerShape(12.dp))) {
                 SinglePosePanel(spec.s, spec.equip, weights, null, palette.isDark, Modifier.fillMaxSize().padding(bottom = 18.dp))
-                Text(spec.phaseWord.first, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp))
+                Text(spec.phaseWord.first, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp))
             }
             Box(modifier = Modifier.size(26.dp).background(palette.accentSoft, CircleShape), contentAlignment = Alignment.Center) {
                 Text("→", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
             }
             Box(modifier = Modifier.weight(1f).fillMaxHeight().background(palette.surfaceAlt, RoundedCornerShape(12.dp))) {
                 SinglePosePanel(spec.e, spec.equip, weights, spec.arrow, palette.isDark, Modifier.fillMaxSize().padding(bottom = 18.dp))
-                Text(spec.phaseWord.second, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp))
+                Text(spec.phaseWord.second, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp))
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(Color(0xFFF43F5E), CircleShape)); Spacer(Modifier.width(3.dp))
-                    Text("主练", fontSize = 9.5.sp, color = palette.onSurfaceVariant)
+                    Text("主练", fontSize = 11.sp, color = palette.onSurfaceVariant)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(Color(0xFFF59E0B), CircleShape)); Spacer(Modifier.width(3.dp))
-                    Text("协同", fontSize = 9.5.sp, color = palette.onSurfaceVariant)
+                    Text("协同", fontSize = 11.sp, color = palette.onSurfaceVariant)
                 }
             }
-            Text("蓝箭头 = 发力移动方向", fontSize = 9.sp, color = palette.onSurfaceVariant)
+            Text("蓝箭头 = 发力移动方向", fontSize = 11.sp, color = palette.onSurfaceVariant)
         }
     }
 }

@@ -92,9 +92,9 @@ private fun AiInsightBlockCard(
                 }
                 if (block.evidence.isNotEmpty()) {
                     Spacer(Modifier.height(1.dp))
-                    Text("依据", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+                    Text("依据", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
                     block.evidence.take(4).forEach { line ->
-                        Text("• $line", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        Text("• $line", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                     }
                 }
                 if (block.actionLabel.isNotBlank()) {
@@ -117,7 +117,7 @@ private fun AiEvidenceBlock(block: AiBlock, modifier: Modifier = Modifier) {
     val palette = LocalFitPalette.current
     Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(block.title.ifBlank { "依据" } + " · " + block.modelLabel, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+            Text(block.title.ifBlank { "依据" } + " · " + block.modelLabel, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
             block.evidence.forEach { line -> Text("• $line", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp) }
         }
     }

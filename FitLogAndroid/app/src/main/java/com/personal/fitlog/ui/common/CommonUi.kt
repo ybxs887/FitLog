@@ -105,7 +105,7 @@ fun TagPill(text: String, bg: Color = MaterialTheme.colorScheme.surfaceVariant, 
     Surface(color = bg, shape = RoundedCornerShape(6.dp)) {
         Text(
             text = text,
-            fontSize = 10.5.sp,
+            fontSize = 11.5.sp,
             fontWeight = FontWeight.Medium,
             color = fg,
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -391,7 +391,7 @@ fun NumberKeypadDialog(
             val curW = text.toDoubleOrNull() ?: 0.0
             if (curW >= 12.0) {
                 Spacer(Modifier.height(4.dp))
-                Text("挂片参考：${com.personal.fitlog.core.Engine.computePlateLoading(curW, 20.0)}", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp, maxLines = 2)
+                Text("挂片参考：${com.personal.fitlog.core.Engine.computePlateLoading(curW, 20.0)}", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp, maxLines = 2)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -511,7 +511,7 @@ fun ExerciseDemoView(
                 ) {
                     Text(
                         if (showSchematic) "⇄ 看真人参考图" else "⇄ 看发力轨迹图",
-                        color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -523,7 +523,7 @@ fun ExerciseDemoView(
                 ) {
                     Text(
                         if (playing) "❚❚ 暂停示范" else "▶ 播放示范",
-                        color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -535,7 +535,7 @@ fun ExerciseDemoView(
                         lib.imageKind == "ref" -> "同类动作实拍参考 · 细节以文字要领为准"
                         else -> "参考示范图（个人自用素材）"
                     },
-                    fontSize = 9.sp, color = Color.White,
+                    fontSize = 11.sp, color = Color.White,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xB3141519), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }

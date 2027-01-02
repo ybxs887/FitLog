@@ -187,7 +187,7 @@ fun PlansLibraryView(
                     if (metaBatch.isNotBlank() && !p.name.contains(metaBatch)) metaParts.add("方案：$metaBatch")
                     if (metaDate.isNotBlank()) metaParts.add("$metaDate 加入")
                     if (metaParts.isNotEmpty()) {
-                        Text(metaParts.joinToString(" · "), fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                        Text(metaParts.joinToString(" · "), fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                     }
 
                     if (p.exercises.isNotEmpty()) {

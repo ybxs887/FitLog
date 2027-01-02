@@ -69,7 +69,7 @@ fun TutorialNotesTab(state: AppState, app: FitApplication, context: Context, aiC
                 Text(
                     if (state.settings.aiTrialMode) "当前使用公共额度：只把你粘贴的这段文本经作者服务器转发给模型（不读取训练/体测/饮食等其它数据），可用「本地整理保存」完全离线整理。教程笔记只存本机，不进入 ZIP 备份（换机/清空会丢失）。"
                     else "AI 提炼只发送你粘贴的这段文本到你配置的 AI 接口；不想联网可用「本地整理保存」。",
-                    fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
+                    fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
                 )
                 Spacer(Modifier.height(8.dp))
                 SoftTextField(value = noteTitle, onValueChange = { noteTitle = it.take(30) }, label = { Text("给这篇教程起个名字（如：深蹲膝内扣纠正）") }, singleLine = true, modifier = Modifier.fillMaxWidth())

@@ -220,7 +220,7 @@ fun PluginMarketScreen(
 
     fun kindLabel(k: String) = when (k) {
         "calculator" -> "工具插件"; "plan_pack" -> "课表包"; "meal_preset_pack" -> "饮食包"
-        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; "cycle_tracker" -> "经期周期"; "sdui_screen" -> "SDUI 功能页"; "habit_tracker" -> "习惯打卡"; "interval_timer" -> "间歇计时"; "recipe_pack" -> "食谱包"; "recovery_pack" -> "恢复流程"; "home_card" -> "首页卡片"; "report_block" -> "汇报块"; else -> "插件"
+        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; "cycle_tracker" -> "经期周期"; "sdui_screen" -> "功能页"; "habit_tracker" -> "习惯打卡"; "interval_timer" -> "间歇计时"; "recipe_pack" -> "食谱包"; "recovery_pack" -> "恢复流程"; "home_card" -> "首页卡片"; "report_block" -> "汇报块"; else -> "插件"
     }
 
     fun kindColor(k: String): Color = when (k) {
@@ -372,7 +372,7 @@ fun PluginMarketScreen(
                                 Spacer(Modifier.height(3.dp))
                                 Text(
                                     "${p.author} · ${kindLabel(p.kind)}" + (if (inst != null) (if (inst.enabled) " · 已启用" else " · 已停用") else ""),
-                                    fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1
+                                    fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
@@ -448,9 +448,9 @@ fun PluginMarketScreen(
                             Surface(color = FitRed.copy(alpha = 0.09f), shape = RoundedCornerShape(9.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text((if (rev.severity == "block") "已被市场吊销并停用：" else "市场安全警告：") + rev.reason, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = FitRed)
-                                    if (rev.message.isNotBlank()) Text(rev.message, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
-                                    if (rev.rollbackToVersion.isNotBlank()) Text("官方建议回滚到 v${rev.rollbackToVersion}" + (if (rollbackPkg != null) "；本机有 v${rollbackPkg.version} 可一键回滚" else "（本机暂无历史快照，回滚需重新安装旧版或卸载）"), fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
-                                    if (rev.severity == "block") Text("请卸载该插件，或回滚到历史版本后重新启用。", fontSize = 10.5.sp, color = FitRed.copy(alpha = 0.85f))
+                                    if (rev.message.isNotBlank()) Text(rev.message, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                    if (rev.rollbackToVersion.isNotBlank()) Text("官方建议回滚到 v${rev.rollbackToVersion}" + (if (rollbackPkg != null) "；本机有 v${rollbackPkg.version} 可一键回滚" else "（本机暂无历史快照，回滚需重新安装旧版或卸载）"), fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                    if (rev.severity == "block") Text("请卸载该插件，或回滚到历史版本后重新启用。", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.85f))
                                 }
                             }
                         }
@@ -531,19 +531,19 @@ fun PluginMarketScreen(
                                 Text(trustErr, fontSize = 11.5.sp, color = FitRed, lineHeight = 17.sp)
                             } else if (trust != null) {
                                 val trustLabel = when (trust.level) {
-                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.OFFICIAL_SIGNED -> "官方签名已验证（ECDSA P-256）"
-                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.OFFICIAL_BUILTIN -> "FitLog 内置官方插件"
-                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.COMMUNITY_SIGNED_UNVERIFIED -> "社区签名（官方信任链无法验证）"
+                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.OFFICIAL_SIGNED -> "官方签名已验证"
+                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.OFFICIAL_BUILTIN -> "FitLog 官方内置插件"
+                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.COMMUNITY_SIGNED_UNVERIFIED -> "社区插件（签名未验证）"
                                     com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.LOCAL_UNSIGNED -> "本地插件（未签名）"
-                                    else -> "未签名社区插件（请自行确认来源）"
+                                    else -> "未签名插件（请自行确认来源）"
                                 }
-                                Text("信任来源：$trustLabel", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = if (trust.verified) palette.accentSoftText else FitRed, lineHeight = 17.sp)
-                                Text("来源标识：${p.envelope?.source ?: "legacy/community"} · 声明权限：${p.envelope?.permissions?.takeIf { it.isNotEmpty() }?.joinToString("、") ?: "无额外权限"}", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                                p.envelope?.permissions?.forEach { perm -> Text("• ${permLabel(perm)}", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
+                                Text("来源可信度：$trustLabel", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = if (trust.verified) palette.accentSoftText else FitRed, lineHeight = 17.sp)
+                                Text("来源：${if (p.id in officialIds) "FitLog 官方内置" else "自定义导入 / 外部插件"} · 需要权限：${p.envelope?.permissions?.takeIf { it.isNotEmpty() }?.joinToString("、") ?: "无额外权限"}", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                                p.envelope?.permissions?.forEach { perm -> Text("• ${permLabel(perm)}", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
                                 if ((p.envelope?.minAppVersionCode ?: 0) > 0) Text("最低宿主版本：versionCode ${p.envelope?.minAppVersionCode}", fontSize = 11.sp, color = palette.onSurfaceVariant)
-                                trust.warnings.forEach { w -> Text("• $w", fontSize = 10.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
+                                trust.warnings.forEach { w -> Text("• $w", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
                             }
-                            Text("插件仅以声明式数据/计算/受限 SDUI 运行：不执行外部代码、读不到 API Key、不能直接修改历史/训练数据；任何写入都必须走宿主预览确认+撤销。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                            Text("插件只提供界面与数据，不执行外部代码，也读不到你的 API Key；任何写入都会先预览、经你确认后才生效，并可撤销。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                         }
                     }
                     if (revocation != null) {
@@ -553,7 +553,7 @@ fun PluginMarketScreen(
                                 Text(if (revocation.severity == "block") "市场吊销（禁止安装/更新）" else "市场安全警告", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = FitRed)
                                 Text(revocation.reason, fontSize = 11.5.sp, color = palette.onSurface, lineHeight = 17.sp)
                                 if (revocation.message.isNotBlank()) Text(revocation.message, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                                if (revocation.rollbackToVersion.isNotBlank()) Text("官方建议回滚到 v${revocation.rollbackToVersion}" + (if (revocation.revokedAt.isNotBlank()) " · ${revocation.revokedAt}" else ""), fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                if (revocation.rollbackToVersion.isNotBlank()) Text("官方建议回滚到 v${revocation.rollbackToVersion}" + (if (revocation.revokedAt.isNotBlank()) " · ${revocation.revokedAt}" else ""), fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                             }
                         }
                     }
@@ -562,45 +562,45 @@ fun PluginMarketScreen(
                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("第三方插件审核摘要", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (review.level == "blocked") FitRed else palette.onSurface)
                             Text(review.headline, fontSize = 11.sp, color = if (review.level == "verified") palette.accentSoftText else palette.onSurfaceVariant, lineHeight = 16.sp)
-                            review.checks.take(5).forEach { c -> Text("✓ $c", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
-                            review.warnings.take(4).forEach { w -> Text("⚠ $w", fontSize = 10.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
+                            review.checks.take(5).forEach { c -> Text("✓ $c", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
+                            review.warnings.take(4).forEach { w -> Text("⚠ $w", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
                             if (review.requiresManualConfirm && review.level != "blocked") {
-                                Text("安装前请自行确认来源可信；所有写入类动作必须经过预览确认，并保留一键撤销。", fontSize = 10.5.sp, color = palette.accentSoftText, lineHeight = 15.sp)
+                                Text("安装前请自行确认来源可信；所有写入类动作必须经过预览确认，并保留一键撤销。", fontSize = 11.5.sp, color = palette.accentSoftText, lineHeight = 15.sp)
                             }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                     if (p.kind == "cycle_tracker") {
-                        Text("官方 Tier-1 功能插件：专属周期界面带动态周期环、四阶段时间轴、阶段小建议与下次经期预测；可记录历史开始日与平均周期/经期天数。数据只保存在本机，由 FitLog 宿主统一管控，第三方插件无法读取；AI 共享默认关闭，开启后仅发送周期第几天/阶段/周期长度聚合信息。安装后在「已安装」点「打开周期记录」进入。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("FitLog 官方功能插件：专属周期界面带动态周期环、四阶段时间轴、阶段小建议与下次经期预测；可记录历史开始日与平均周期/经期天数。数据只保存在本机，由 FitLog 宿主统一管控，第三方插件无法读取；AI 共享默认关闭，开启后仅发送周期第几天/阶段/周期长度聚合信息。安装后在「已安装」点「打开周期记录」进入。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                     }
 
                     if (p.kind == "habit_tracker") {
-                        Text("官方 Tier-1 功能插件：本地每日小习惯打卡（喝水/咖啡因上限/补剂/拉伸等，最多 20 个自定义习惯与每日目标），支持最近 7 天达标统计。数据只存本机 AppState，不联网、不进入 AI 上下文、不随分享/海报导出。安装后在「已安装」点「打开习惯打卡」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("FitLog 官方功能插件：本地每日小习惯打卡（喝水/咖啡因上限/补剂/拉伸等，最多 20 个自定义习惯与每日目标），支持最近 7 天达标统计。数据只存本机 AppState，不联网、不进入 AI 上下文、不随分享/海报导出。安装后在「已安装」点「打开习惯打卡」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "interval_timer") {
-                        Text("官方 Tier-1 功能插件：HIIT / 循环训练间歇计时器（准备、训练、休息、轮数可调），纯本机运行、不读写训练/饮食数据。安装后在「已安装」点「打开间歇计时」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("FitLog 官方功能插件：HIIT / 循环训练间歇计时器（准备、训练、休息、轮数可调），纯本机运行、不读写训练/饮食数据。安装后在「已安装」点「打开间歇计时」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "recipe_pack") {
-                        Text("官方 Tier-1 功能插件：内置 ${p.recipes.size} 道食谱（高蛋白/低卡/素食/快手），含食材用量、做法步骤、估算热量与过敏原提示。安装后在「已安装」点「打开食谱」：查看详情、选择份量与餐次，确认后才记入今日饮食（可选同时存为常吃搭配）；热量为估算值，不联网。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("FitLog 官方功能插件：内置 ${p.recipes.size} 道食谱（高蛋白/低卡/素食/快手），含食材用量、做法步骤、估算热量与过敏原提示。安装后在「已安装」点「打开食谱」：查看详情、选择份量与餐次，确认后才记入今日饮食（可选同时存为常吃搭配）；热量为估算值，不联网。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "recovery_pack") {
-                        Text("官方 Tier-1 功能插件：内置 ${p.recoveryFlows.size} 套引导式拉伸/放松流程（训练后全身、久坐肩颈、下背舒缓、睡前放松、跑后小腿），逐步计时并附红旗症状停止/就医提示；不自动写入训练或健康数据。安装后在「已安装」点「打开放松流程」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("FitLog 官方功能插件：内置 ${p.recoveryFlows.size} 套引导式拉伸/放松流程（训练后全身、久坐肩颈、下背舒缓、睡前放松、跑后小腿），逐步计时并附红旗症状停止/就医提示；不自动写入训练或健康数据。安装后在「已安装」点「打开放松流程」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "home_card") {
-                        Text("官方 Tier-1 功能插件：包含 ${p.homeCards.size} 张首页速览卡（今日步数、饮水、训练、习惯、周期阶段）。安装并启用后自动显示在首页顶部（最多展示 4 张，无数据自动隐藏；周期卡仅在经期插件启用且已记录时显示阶段，不显示原始日期）。只读本机聚合、不联网、不进入 AI 上下文；停用/卸载即移除。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("FitLog 官方功能插件：包含 ${p.homeCards.size} 张首页速览卡（今日步数、饮水、训练、习惯、周期阶段）。安装并启用后自动显示在首页顶部（最多展示 4 张，无数据自动隐藏；周期卡仅在经期插件启用且已记录时显示阶段，不显示原始日期）。只读本机聚合、不联网、不进入 AI 上下文；停用/卸载即移除。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "report_block") {
-                        Text("官方 Tier-1 功能插件：包含 ${p.reportBlocks.size} 个近 7 天聚合复盘块（训练组数、训练次数、蛋白达标天数、体重趋势、习惯达标率）。安装并启用后自动显示在汇报页；只读本机数据、不上传、不进入 AI 上下文，无数据的块自动隐藏，停用/卸载即移除。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("FitLog 官方功能插件：包含 ${p.reportBlocks.size} 个近 7 天聚合复盘块（训练组数、训练次数、蛋白达标天数、体重趋势、习惯达标率）。安装并启用后自动显示在汇报页；只读本机数据、不上传、不进入 AI 上下文，无数据的块自动隐藏，停用/卸载即移除。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "sdui_screen") {
                         val sc = p.sduiScreen
-                        Text("SDUI 功能页：${sc?.title ?: "未命名"} · ${sc?.components?.size ?: 0} 个白名单组件（只读文本/指标/选项/按钮）。写入类按钮只能是 preview_* 预览动作，必须再次确认并经 FitCommandBus 单事务写入，顶部可一键撤销。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Text("互动功能页：${sc?.title ?: "未命名"} · ${sc?.components?.size ?: 0} 个白名单组件（只读文本/指标/选项/按钮）。写入类按钮只能是 preview_* 预览动作，必须再次确认并经 FitCommandBus 单事务写入，顶部可一键撤销。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "calculator") {
@@ -626,10 +626,10 @@ fun PluginMarketScreen(
                                 Spacer(Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Surface(color = pc("cardBg", 0xFFFFFFFF), shape = RoundedCornerShape(6.dp), modifier = Modifier.weight(1f)) {
-                                        Text("训练容量 8200kg", fontSize = 10.5.sp, color = pc("primaryText", 0xFF111111), modifier = Modifier.padding(6.dp))
+                                        Text("训练容量 8200kg", fontSize = 11.5.sp, color = pc("primaryText", 0xFF111111), modifier = Modifier.padding(6.dp))
                                     }
                                     Surface(color = pc("accentSoft", 0xFFE8F8F1), shape = RoundedCornerShape(6.dp)) {
-                                        Text("完成 85%", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = pc("accentSoftText", 0xFF059669), modifier = Modifier.padding(6.dp))
+                                        Text("完成 85%", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = pc("accentSoftText", 0xFF059669), modifier = Modifier.padding(6.dp))
                                     }
                                 }
                             }
@@ -646,13 +646,13 @@ fun PluginMarketScreen(
                             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(tc("heroBg", 0xFF17191F)).padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text("训练大卡预览", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
-                                    Text("主练 · 核心", fontSize = 10.sp, color = tc("accent", 0xFF10B981))
+                                    Text("主练 · 核心", fontSize = 11.sp, color = tc("accent", 0xFF10B981))
                                 }
                                 Surface(color = tc("surface", 0xFFFFFFFF), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Text("列表卡片文字", fontSize = 11.sp, color = tc("onSurface", 0xFF111111), modifier = Modifier.weight(1f))
                                         Surface(color = tc("buttonBg", 0xFF181B22), shape = RoundedCornerShape(6.dp)) {
-                                            Text("开始训练", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = tc("buttonText", 0xFFFFFFFF), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                                            Text("开始训练", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = tc("buttonText", 0xFFFFFFFF), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                                         }
                                     }
                                 }
@@ -662,17 +662,19 @@ fun PluginMarketScreen(
                     if (p.kind == "ai_prompt_pack") {
                         Text("分析风格侧重点：", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                         Text(p.promptAddition, fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
-                        Text("（已追加宿主营养安全提醒；第三方风格仍可能影响 AI 措辞，请核对建议）", fontSize = 10.5.sp, color = palette.accentSoftText, modifier = Modifier.padding(top = 4.dp))
+                        Text("（已追加宿主营养安全提醒；第三方风格仍可能影响 AI 措辞，请核对建议）", fontSize = 11.5.sp, color = palette.accentSoftText, modifier = Modifier.padding(top = 4.dp))
                     }
                     if (inst != null) {
                         Spacer(Modifier.height(10.dp))
                         Text("本机当前安装版本：v${inst.version}（${if (inst.enabled) "启用中" else "已停用"}）", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                     }
-                    Spacer(Modifier.height(6.dp))
-                    TextButton(
-                        onClick = { reportReason = "其他"; reportDetail = ""; reportTargetId = p.id; detailPkgId = null },
-                        contentPadding = PaddingValues(0.dp)
-                    ) { Text("举报该插件（仅本机记录，不自动上传）", fontSize = 11.5.sp, color = FitRed) }
+                    if (p.id !in officialIds) {
+                        Spacer(Modifier.height(6.dp))
+                        TextButton(
+                            onClick = { reportReason = "其他"; reportDetail = ""; reportTargetId = p.id; detailPkgId = null },
+                            contentPadding = PaddingValues(0.dp)
+                        ) { Text("举报该插件（仅本机记录，不自动上传）", fontSize = 11.5.sp, color = FitRed) }
+                    }
                 }
             },
             confirmButton = {
@@ -745,14 +747,14 @@ fun PluginMarketScreen(
                     if (state.pluginReports.isEmpty()) {
                         Text("还没有举报记录。在插件详情底部点「举报该插件」可记录本地举报。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                     } else {
-                        Text("举报只保存在本机、不自动上传；可复制举报信息后通过官方仓库或维护者渠道提交。问题版本由市场 revocations.json 下架并触发客户端停用/回滚提示。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        Text("举报只保存在本机、不自动上传；可复制举报信息后通过官方仓库或维护者渠道提交。问题版本由市场 revocations.json 下架并触发客户端停用/回滚提示。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                         state.pluginReports.forEach { r ->
                             Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("${r.pluginName} v${r.version} · ${r.reason}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                                     if (r.detail.isNotBlank()) Text(r.detail, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                                    Text("记录时间：${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.createdAtMs))}" + if (r.packageSha256.isNotBlank()) " · SHA ${r.packageSha256.take(12)}…" else "", fontSize = 10.sp, color = palette.onSurfaceVariant)
-                                    Text("复制本条", fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, modifier = Modifier.clickable {
+                                    Text("记录时间：${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.createdAtMs))}" + if (r.packageSha256.isNotBlank()) " · SHA ${r.packageSha256.take(12)}…" else "", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                                    Text("复制本条", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, modifier = Modifier.clickable {
                                         clipboard.setText(AnnotatedString(com.personal.fitlog.core.plugin.PluginReportPolicy.reportToText(r)))
                                         toast("已复制该条举报信息")
                                     }.padding(top = 2.dp))

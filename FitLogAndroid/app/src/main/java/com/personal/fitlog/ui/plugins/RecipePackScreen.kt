@@ -102,19 +102,19 @@ fun RecipePackScreen(
                                 }
                                 Text("${RecipePackEngine.macroSummary(r)} · 约 ${r.minutes} 分钟", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
                                 if (r.tags.isNotEmpty()) {
-                                    Text(r.tags.joinToString(" · "), fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                    Text(r.tags.joinToString(" · "), fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                                 }
                                 if (r.allergens.isNotEmpty()) {
-                                    Text("过敏原：${r.allergens.joinToString("、")}", fontSize = 10.5.sp, color = if (palette.isDark) Color(0xFFFCD34D) else Color(0xFFB45309), lineHeight = 15.sp)
+                                    Text("过敏原：${r.allergens.joinToString("、")}", fontSize = 11.5.sp, color = if (palette.isDark) Color(0xFFFCD34D) else Color(0xFFB45309), lineHeight = 15.sp)
                                 }
-                                Text("食材 ${r.ingredients.size} 项 · 步骤 ${r.steps.size} 步 · 点击查看并记入饮食 ›", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                Text("食材 ${r.ingredients.size} 项 · 步骤 ${r.steps.size} 步 · 点击查看并记入饮食 ›", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                             }
                         }
                     }
                 }
             }
             item(key = "recipe_footer") {
-                Text("食谱数据来自已安装插件，只保存在本机；记入饮食前会展示份量、餐次与过敏原。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp))
+                Text("食谱数据来自已安装插件，只保存在本机；记入饮食前会展示份量、餐次与过敏原。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp))
             }
         }
     }

@@ -435,7 +435,7 @@ fun PlanEditorScreen(
                                         }
                                         Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1.05f)) {
                                             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                                                Text("自动估算距离", fontSize = 10.sp, color = palette.accentSoftText)
+                                                Text("自动估算距离", fontSize = 11.sp, color = palette.accentSoftText)
                                                 Text("≈ ${Engine.formatNum(CardioMetricCatalog.deriveKm(effMins, effSpeed), 2)} km", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                                             }
                                         }
@@ -489,9 +489,9 @@ fun PlanEditorScreen(
                                 Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text("${cardio.label} · ${CardioMetricCatalog.summaryLine(exs[idx], cardio)}", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 17.sp)
-                                        Text(cardio.hint, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                        Text(cardio.hint, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                                         if (cardio.distanceDerivedFromSpeed) {
-                                            Text("距离为自动估算（速度 × 时间），无需手填；跑步机实际距离以器械面板为准。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                                            Text("距离为自动估算（速度 × 时间），无需手填；跑步机实际距离以器械面板为准。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
                                         }
                                     }
                                 }
@@ -536,7 +536,7 @@ fun PlanEditorScreen(
                                     })
                                 }
                                 Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                    Text("HIIT 卡片：按轮数 × 每组时长或次数记录，不计重量与容量；组间休息可设为 0 秒。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(10.dp))
+                                    Text("HIIT 卡片：按轮数 × 每组时长或次数记录，不计重量与容量；组间休息可设为 0 秒。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(10.dp))
                                 }
                             } else if (isStretchLike) {
                                 // ===== Stretch / mobility card: reps or hold seconds, optional rest (0 allowed), no weight/volume =====
@@ -579,7 +579,7 @@ fun PlanEditorScreen(
                                     })
                                 }
                                 Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                    Text(if (e.perSide) "拉伸/热身卡片：按每侧次数或保持时长记录，不填重量、不计容量；休息可设为 0 秒。" else "拉伸/热身卡片：按次数或保持时长记录，不填重量、不计容量；休息可设为 0 秒。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(10.dp))
+                                    Text(if (e.perSide) "拉伸/热身卡片：按每侧次数或保持时长记录，不填重量、不计容量；休息可设为 0 秒。" else "拉伸/热身卡片：按次数或保持时长记录，不填重量、不计容量；休息可设为 0 秒。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(10.dp))
                                 }
                             } else {
                                 // ===== Strength fields =====
@@ -725,7 +725,7 @@ private fun IntField(label: String, external: Int, minVal: Int, maxVal: Int, mod
                 }
             }
         )
-        if (!isIntOk) Text("请输入 ${minVal}~${maxVal}", fontSize = 10.sp, color = FitRed, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
+        if (!isIntOk) Text("请输入 ${minVal}~${maxVal}", fontSize = 11.sp, color = FitRed, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
     }
 }
 
@@ -782,6 +782,6 @@ private fun DecimalField(label: String, external: Double, minVal: Double, maxVal
                 }
             }
         )
-        if (!isDoubleOk) Text("请输入 ${fmt(minVal)}~${fmt(maxVal)}", fontSize = 10.sp, color = FitRed, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
+        if (!isDoubleOk) Text("请输入 ${fmt(minVal)}~${fmt(maxVal)}", fontSize = 11.sp, color = FitRed, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
     }
 }

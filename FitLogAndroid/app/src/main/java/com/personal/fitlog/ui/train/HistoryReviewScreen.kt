@@ -205,7 +205,7 @@ fun HistoryReviewView(
                                 val previewNames = s.records.take(3).joinToString(" · ") { it.name }
                                 Text(
                                     if (s.records.size > 3) "$previewNames 等 ${s.records.size} 个动作" else previewNames,
-                                    fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                                    fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)
                                 )
                             }
@@ -222,7 +222,7 @@ fun HistoryReviewView(
                                 }
                                 Text(
                                     slices.joinToString(" · ") { "${it.label} ${it.sets}" },
-                                    fontSize = 9.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp)
                                 )
                             }
@@ -232,7 +232,7 @@ fun HistoryReviewView(
                                 Text("${s.volumeKg.toInt()} kg", fontSize = 13.5.sp, fontWeight = FontWeight.Black, color = LocalFitPalette.current.accentSoftText)
                                 Icon(if (expanded) androidx.compose.material.icons.Icons.Default.ExpandLess else androidx.compose.material.icons.Icons.Default.ExpandMore, contentDescription = if (expanded) "收起明细" else "展开明细", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
-                            Text("${s.totalSets}组 · ${s.durationSec / 60}分" + (if (s.avgHeartRate != null) " · ❤${s.avgHeartRate}" else ""), fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${s.totalSets}组 · ${s.durationSec / 60}分" + (if (s.avgHeartRate != null) " · ❤${s.avgHeartRate}" else ""), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
 
@@ -269,7 +269,7 @@ fun HistoryReviewView(
                                         Text("同训练日最近 ${samePlanSessions.size} 次容量趋势", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                                         Text(
                                             "${firstV.toInt()} → ${lastV.toInt()} kg" + (deltaPct?.let { " · ${if (it >= 0) "↑" else "↓"} ${kotlin.math.abs(it).toInt()}%" } ?: ""),
-                                            fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                            fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                     Spacer(Modifier.width(10.dp))
@@ -390,7 +390,7 @@ fun HistoryReviewView(
                         Text("近 14 天训练部位分布（正式组数）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                         if (pushSets + pullSets > 0) {
                             val ratioTxt = if (pullSets > 0) "${Engine.formatNum(pushSets.toDouble() / pullSets, 1)} : 1" else "仅推类"
-                            Text("推:拉 = $ratioTxt", fontSize = 10.5.sp, color = if (pullSets >= pushSets * 0.8) palette.accentSoftText else (if (palette.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)))
+                            Text("推:拉 = $ratioTxt", fontSize = 11.5.sp, color = if (pullSets >= pushSets * 0.8) palette.accentSoftText else (if (palette.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)))
                         }
                     }
                     Spacer(Modifier.height(4.dp))

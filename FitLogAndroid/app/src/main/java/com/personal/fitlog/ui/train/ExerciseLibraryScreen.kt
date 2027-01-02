@@ -276,10 +276,10 @@ fun ExerciseLibraryView(
                                 ChoiceChipSimple(p, stretchPart == p, { stretchPart = p })
                             }
                         }
-                        Text("练前选「动态热身」，练后选「静态拉伸」，放松肌肉选「泡沫轴」", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                        Text("练前选「动态热身」，练后选「静态拉伸」，放松肌肉选「泡沫轴」", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                     }
                     if (typeFilter == "hiit" || typeFilter == "cardio") {
-                        Text("有氧还是 HIIT 看强度与间歇：同一台爬楼机/划船机平稳踩 20 分钟是有氧，快慢交替就是间歇。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        Text("有氧还是 HIIT 看强度与间歇：同一台爬楼机/划船机平稳踩 20 分钟是有氧，快慢交替就是间歇。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                     }
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -335,7 +335,7 @@ fun ExerciseLibraryView(
                                     lib.defaultWeightKg <= 0.0 -> "徒手/自重"
                                     else -> "起步参考 ${if (lib.defaultWeightKg % 1.0 == 0.0) lib.defaultWeightKg.toInt().toString() else lib.defaultWeightKg.toString()}kg"
                                 }
-                                Text("$typeLabel · $weightHint · 休 ${lib.restSec}s" + if (addedN > 0) " · 本次已有 $addedN" else "", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                Text("$typeLabel · $weightHint · 休 ${lib.restSec}s" + if (addedN > 0) " · 本次已有 $addedN" else "", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                             }
                             Spacer(Modifier.width(8.dp))
                             TonalButton(

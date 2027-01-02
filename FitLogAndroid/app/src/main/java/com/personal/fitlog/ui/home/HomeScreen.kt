@@ -168,33 +168,12 @@ fun HomeScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("让 AI 更懂你 · 还差 ${homeAssessmentMissing.size} 项", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
-                            Text("目标、训练经验、场地、伤病、饮食偏好、作息、活动量与睡眠；填完才会生成 AI 目标建议并明确写「参考了你的…」", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text("目标、训练经验、场地、伤病、饮食偏好、作息、活动量与睡眠；填完才会生成 AI 目标建议并明确写「参考了你的…」", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Spacer(Modifier.width(6.dp))
                         Text("去补全 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
                     }
                 }
-            }
-        }
-
-        // V2.15.0 (G2.2 AI-2): local-rules proactive insight card — max 1 per page, collapsible, offline
-        item(key = "ai_proactive_home") {
-            val insight = remember(state, today) {
-                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
-                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_HOME, today
-                )
-            }
-            if (insight != null) {
-                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
-                    when (act.actionType) {
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_DIET -> onOpenDiet()
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_TRAIN,
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_REVIEW -> onOpenTrain()
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_COACH -> onOpenAiCoach()
-                        else -> Unit
-                    }
-                })
             }
         }
 
@@ -297,6 +276,27 @@ fun HomeScreen(
             }
         }
 
+        // V2.15.0 (G2.2 AI-2): local-rules proactive insight card — max 1 per page, collapsible, offline
+        item(key = "ai_proactive_home") {
+            val insight = remember(state, today) {
+                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
+                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_HOME, today
+                )
+            }
+            if (insight != null) {
+                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
+                    when (act.actionType) {
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_DIET -> onOpenDiet()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_TRAIN,
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_REVIEW -> onOpenTrain()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_COACH -> onOpenAiCoach()
+                        else -> Unit
+                    }
+                })
+            }
+        }
+
         // 2. GitHub Contribution Heatmap (moved after today's training so the primary action stays above the fold)
         item {
             GitHubContributionCard(state, app = app, toast = toast)
@@ -312,7 +312,7 @@ fun HomeScreen(
             SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("⌚ 今日手表 / 健康数据", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                        Text("今日手表 / 健康数据", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
                         Text(
                             if (healthSyncing) "同步中…" else "同步",
                             fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
@@ -334,9 +334,9 @@ fun HomeScreen(
                         hc?.distanceKm?.let { add("距离 ${Engine.formatNum(it, 2)}km") }
                     }.joinToString(" · ")
                     if (extraLine.isNotBlank()) {
-                        Text(extraLine, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        Text(extraLine, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                     } else if (hc == null && stepsVal == null) {
-                        Text("点「同步」读取 Samsung Health / Health Connect 的步数、心率、睡眠等；也可到饮食 → 手表/同步 查看权限与手动填写", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text("点「同步」读取 Samsung Health / Health Connect 的步数、心率、睡眠等；也可到饮食 → 手表/同步 查看权限与手动填写", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp))
                     }
                 }
             }
@@ -355,7 +355,7 @@ fun HomeScreen(
                         Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text("${summary.consumedKcal}", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1)
-                            Text(" /${summary.targetKcal}", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(bottom = 2.dp))
+                            Text(" /${summary.targetKcal}", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(bottom = 2.dp))
                         }
                         Spacer(Modifier.height(8.dp))
                         RoundedProgressBar(pct = summary.kcalPct, color = palette.accent, height = 5.dp)
@@ -424,7 +424,7 @@ fun CalorieRing(pct: Float, over: Boolean, modifier: Modifier = Modifier) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${(pct * 100).toInt()}%", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Text("达成", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("达成", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -433,7 +433,7 @@ fun CalorieRing(pct: Float, over: Boolean, modifier: Modifier = Modifier) {
 private fun WatchMetric(value: String, label: String, valueColor: Color = MaterialTheme.colorScheme.onSurface) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = valueColor)
-        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -573,7 +573,7 @@ fun MealEditDialog(
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                                 ) { Text("填入热量", fontSize = 12.sp) }
                             }
-                            Text("只填入上方「热量 kcal」，不改其它项。生熟热量差 2~3 倍，请按实际称重选生/熟参考。", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                            Text("只填入上方「热量 kcal」，不改其它项。生熟热量差 2~3 倍，请按实际称重选生/熟参考。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }
@@ -799,7 +799,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                         Surface(color = palette.accentSoft.copy(alpha = 0.55f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(10.dp)) {
                                 Text("分量猜得不对？一句话纠正后自动重算", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = palette.accentSoftText)
-                                Text("例：菜其实有350g、酱两勺约30g / 两人吃我只吃了一半", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                                Text("例：菜其实有350g、酱两勺约30g / 两人吃我只吃了一半", fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                                 Spacer(Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                     SoftTextField(
@@ -982,6 +982,6 @@ private fun HomeWatchMetric(label: String, value: String) {
     val palette = LocalFitPalette.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1)
-        Text(label, fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1)
+        Text(label, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
     }
 }

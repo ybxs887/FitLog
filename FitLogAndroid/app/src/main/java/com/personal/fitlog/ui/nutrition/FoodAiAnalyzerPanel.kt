@@ -250,7 +250,7 @@ fun FoodAiAnalyzerPanel(
                         )
                         Text(
                             if (trialOut) "可填写自己的 Key 继续使用" else "无需 Key，与 AI 私教共用",
-                            fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
+                            fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
                         )
                     }
                     TagPill("公共额度", bg = palette.surface, fg = if (trialOut) FitRed else palette.accentSoftText)
@@ -356,13 +356,13 @@ fun FoodAiAnalyzerPanel(
             modifier = Modifier.fillMaxWidth().height(46.dp),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text(if (busy) statusText else "✨ 开始智能识菜", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(if (busy) statusText else "开始智能识菜", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         Spacer(Modifier.height(4.dp))
         Text(
             if (settings.aiTrialMode) "仅在你主动分析时上传本次照片/文字、所选餐次与今天已记录餐食的文字摘要（不重发此前照片）；公共额度服务不保存正文。"
             else "本次照片/文字、所选餐次与今天已记录餐食的文字摘要会发送到你配置的模型接口，用于本次营养估算（不重发此前照片）。",
-            fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
+            fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
         )
 
         if (error.isNotBlank()) {
@@ -424,12 +424,12 @@ fun MealAnalysisCard(
                         Text(analysis.name, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface, lineHeight = 20.sp)
                     }
                     if (engineLabel.isNotBlank()) {
-                        Text(engineLabel, fontSize = 9.5.sp, color = palette.accentSoftText, lineHeight = 13.sp)
+                        Text(engineLabel, fontSize = 11.sp, color = palette.accentSoftText, lineHeight = 13.sp)
                     }
                 }
                 Spacer(Modifier.width(6.dp))
                 Surface(shape = RoundedCornerShape(50), color = tierColor) {
-                    Text("评分 ${analysis.score} · $tierNote", fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = tierFg, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), maxLines = 1)
+                    Text("评分 ${analysis.score} · $tierNote", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = tierFg, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), maxLines = 1)
                 }
             }
             if (showMacros) {
@@ -481,9 +481,9 @@ fun MealAnalysisCard(
                 }
             }
             if (rawCandidates.isNotBlank()) {
-                Text("识别候选：${rawCandidates.take(90)}", fontSize = 9.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp), lineHeight = 14.sp, maxLines = 2)
+                Text("识别候选：${rawCandidates.take(90)}", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp), lineHeight = 14.sp, maxLines = 2)
             }
-            Text("※ 估算参考非医疗诊断；看实际体重与腰围趋势调整。", fontSize = 9.5.sp, color = palette.onSurfaceVariant, lineHeight = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("※ 估算参考非医疗诊断；看实际体重与腰围趋势调整。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 13.sp, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -493,7 +493,7 @@ private fun MacroMiniBox(label: String, value: String, modifier: Modifier = Modi
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(10.dp)) {
         Column(modifier = Modifier.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = LocalFitPalette.current.accentSoftText)
-            Text(label, fontSize = 9.5.sp, color = LocalFitPalette.current.onSurfaceVariant, maxLines = 1)
+            Text(label, fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant, maxLines = 1)
         }
     }
 }

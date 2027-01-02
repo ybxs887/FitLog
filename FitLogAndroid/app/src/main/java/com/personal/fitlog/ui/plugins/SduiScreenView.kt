@@ -152,7 +152,7 @@ fun SduiScreenView(
                         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("上次变更：${undoRec.label.take(26)}", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("持久保存；修改课表/开始训练/再次变更后旧撤销会自动失效", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                                Text("持久保存；修改课表/开始训练/再次变更后旧撤销会自动失效", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
                             }
                             TextButton(onClick = {
                                 val ok = repo.update { s -> FitCommandBus.undo(s) ?: s }
@@ -182,7 +182,7 @@ fun SduiScreenView(
                                 Row { Text(c.label.ifBlank { "进度" }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f)); Text(c.value + "%", fontSize = 11.5.sp, color = palette.onSurfaceVariant) }
                                 val pct = (c.value.toFloatOrNull() ?: 0f) / 100f
                                 RoundedProgressBar(pct = pct.coerceIn(0f, 1f), color = palette.accent, height = 8.dp)
-                                if (c.text.isNotBlank()) Text(c.text, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                if (c.text.isNotBlank()) Text(c.text, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                             }
                         }
                         "chips" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -236,7 +236,7 @@ fun SduiScreenView(
                 }
             }
             item(key = "sdui_footer") {
-                Text("SDUI 插件不能执行外部代码、读取 API Key 或直接改历史；preview_* 写入必须经确认并保留一键撤销。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
+                Text("SDUI 插件不能执行外部代码、读取 API Key 或直接改历史；preview_* 写入必须经确认并保留一键撤销。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
             }
         }
     }

@@ -229,9 +229,9 @@ fun PluginDevToolDialog(
                             Text("投稿发布包（${submissions.size} 个插件）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                             submissions.take(3).forEach { s ->
                                 Text("• ${s.name} v${s.version} · ${s.kind} · 审核：${s.reviewLevel}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-                                Text("  SHA-256：${s.packageSha256}", fontSize = 9.5.sp, color = palette.onSurfaceVariant)
-                                s.checks.take(4).forEach { c -> Text("  ✓ $c", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp) }
-                                s.warnings.take(3).forEach { w -> Text("  ⚠ $w", fontSize = 10.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp) }
+                                Text("  SHA-256：${s.packageSha256}", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                                s.checks.take(4).forEach { c -> Text("  ✓ $c", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp) }
+                                s.warnings.take(3).forEach { w -> Text("  ⚠ $w", fontSize = 11.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp) }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 TonalButton(onClick = {
@@ -240,12 +240,12 @@ fun PluginDevToolDialog(
                                 }, modifier = Modifier.weight(1f)) { Text("复制 JSON", fontSize = 11.5.sp) }
                                 TonalButton(onClick = { exportLauncher.launch("fitlog-plugin-submission.json") }, modifier = Modifier.weight(1f)) { Text("导出 JSON 文件", fontSize = 11.5.sp) }
                             }
-                            Text("发布包包含规范化插件 JSON、包 SHA-256 与审核摘要（信任来源/权限/内容检查），可提交到官方市场/仓库审核；未签名社区包需人工审核，本 App 不执行外部代码、不联网提交。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
-                            Text("作者发布与审核流程：① 校验并试运行 → ② 生成投稿发布包 → ③ 导出 fitlog-plugin-submission.json 提交官方仓库/PR → ④ 维护者用 plugin_market_admin.py validate / publish 审核发布（保留多版本索引，plugins.json 仅下发最新可用版本）→ ⑤ 投诉或问题版本用 takedown 写入 revocations.json，客户端自动停用并提示回滚。", fontSize = 10.sp, color = palette.accentSoftText, lineHeight = 14.sp)
+                            Text("发布包包含规范化插件 JSON、包 SHA-256 与审核摘要（信任来源/权限/内容检查），可提交到官方市场/仓库审核；未签名社区包需人工审核，本 App 不执行外部代码、不联网提交。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                            Text("作者发布与审核流程：① 校验并试运行 → ② 生成投稿发布包 → ③ 导出 fitlog-plugin-submission.json 提交官方仓库/PR → ④ 维护者用 plugin_market_admin.py validate / publish 审核发布（保留多版本索引，plugins.json 仅下发最新可用版本）→ ⑤ 投诉或问题版本用 takedown 写入 revocations.json，客户端自动停用并提示回滚。", fontSize = 11.sp, color = palette.accentSoftText, lineHeight = 14.sp)
                         }
                     }
                 }
-                Text("提示：官方 ID 不可被同名第三方插件覆盖；含课表/饮食包会自动避免覆盖你已有同名内容。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                Text("提示：官方 ID 不可被同名第三方插件覆盖；含课表/饮食包会自动避免覆盖你已有同名内容。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
             }
         },
         confirmButton = {

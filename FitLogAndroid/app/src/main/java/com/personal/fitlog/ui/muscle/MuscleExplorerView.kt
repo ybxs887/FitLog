@@ -1,5 +1,6 @@
 package com.personal.fitlog.ui.muscle
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -159,7 +160,12 @@ fun MuscleExplorerView(
         else catalog.shownMuscles(listOf(selectedTerm!!)).toSet()
     }
 
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    // 0-based index of the "selected CTA" card: optional header + intro + map + selector
+    val resultsIndex = (if (headerContent != null) 1 else 0) + 4
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -189,6 +195,8 @@ fun MuscleExplorerView(
                             selectedTerm = slug // legacy 21-slot coarse selection from the body map
                             openGroupId = catalog?.muscleBySlug?.get(slug)?.group
                             taxonomy?.finestNodeForLegacySlug(slug)?.let { openTaxonomyNode(it.id, slug) }
+                            // Auto-scroll so the selected muscle + action count + results are immediately visible.
+                            scope.launch { kotlinx.coroutines.delay(180); runCatching { listState.animateScrollToItem(resultsIndex) } }
                         }
                     },
                     body = bodyGender
@@ -215,7 +223,7 @@ fun MuscleExplorerView(
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("按肌群层级选择", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                            Text("部位 → 肌群 → 细分束：可只选粗粒度，也可下钻到细分束", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                            Text("部位 → 肌群 → 细分束：可只选粗粒度，也可下钻到细分束", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                         }
                         if (selectedTerm != null) {
                             TextButton(
@@ -277,7 +285,7 @@ fun MuscleExplorerView(
                                     Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("${n.name} · $levelLabel", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (on) palette.accentSoftText else palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text("$path · $cnt 个动作", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text("$path · $cnt 个动作", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                         Text(if (on) "已选" else "选择", fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = palette.accentSoftText)
                                     }
@@ -332,8 +340,16 @@ fun MuscleExplorerView(
                                             val on = selectedTerm == term
                                             val cnt = taxCounts[m.id] ?: 0
                                             val deep = m.legacySlugs.isEmpty()
+                                            // V2.22: leaves without direct tags fall back to the parent muscle for matching, so showing the
+                                            // parent's count here looked like every subhead had 33 exercises. Label them "未细分" instead.
+                                            val directlyTagged = taxonomy.hasDirectCoverage(m.id, all)
+                                            val cntLabel = when {
+                                                !directlyTagged && cnt > 0 -> "未细分"
+                                                cnt > 0 -> "$cnt"
+                                                else -> "—"
+                                            }
                                             ChoiceChipSimple(
-                                                text = "${m.name} " + (if (cnt > 0) "$cnt" else "—") + (if (deep) " ·深层" else ""),
+                                                text = "${m.name} $cntLabel" + (if (deep) " ·深层" else ""),
                                                 selected = on,
                                                 onClick = {
                                                     if (on) selectedTerm = MuscleTaxonomyData.TAX_PREFIX + openGroup.id
@@ -346,10 +362,10 @@ fun MuscleExplorerView(
                                         }
                                     }
                                     if (leaves.any { it.legacySlugs.isEmpty() }) {
-                                        Text("标「深层」的肌群（肩袖、盆底肌）没有体表地图槽位，动作库可能暂无对应动作，仅作学习索引。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                                        Text("标「深层」的肌群（肩袖、盆底肌）没有体表地图槽位，动作库可能暂无对应动作，仅作学习索引。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
                                     }
                                 } else {
-                                    Text("粗粒度模式：已选肌群「${openGroup.name}」。切换到「细粒度（细分束）」可继续下钻到 ${leaves.size} 个细分束。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                    Text("粗粒度模式：已选肌群「${openGroup.name}」。切换到「细粒度（细分束）」可继续下钻到 ${leaves.size} 个细分束。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                                 }
                             }
                         }
@@ -386,6 +402,13 @@ fun MuscleExplorerView(
             item(key = "filtered_header") {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("$selectedLabel · 训练动作", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                    val fallbackLeaf = selectedTaxNode?.takeIf { it.level == MuscleTaxonomyData.LEVEL_MUSCLE && catalog != null && taxonomy != null && !taxonomy.hasDirectCoverage(it.id, all) }
+                    if (fallbackLeaf != null) {
+                        Text("该细分束在动作库中暂无独立标签，以下按所属肌群回退显示（结果会包含整个肌群的动作）。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    }
+                    if (targetedEx.isEmpty() && selectedTaxNode?.legacySlugs.isNullOrEmpty() && selectedTerm?.startsWith(MuscleTaxonomyData.TAX_PREFIX) == true) {
+                        Text("该深层肌群当前没有对应动作，仅作学习索引。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    }
                     SoftTextField(
                         value = query, onValueChange = { query = it },
                         placeholder = { Text("在结果内按名称或器械筛选...", fontSize = 12.sp) },
@@ -410,7 +433,7 @@ fun MuscleExplorerView(
                             if (info != null && info.pText.isNotBlank()) {
                                 Text("主练：${info.pText}", fontSize = 11.sp, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
                             }
-                            Text(eqInfo?.name ?: lib.equipment, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                            Text(eqInfo?.name ?: lib.equipment, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                         }
                         Spacer(Modifier.width(6.dp))
                         TonalButton(

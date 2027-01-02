@@ -554,7 +554,7 @@ fun AiCoachScreen(
                                     Text(s.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(
                                         java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA).format(java.util.Date(s.updatedAtMs)) + " · ${s.messages.size} 条" + (if (isCur) " · 当前" else ""),
-                                        fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp)
+                                        fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp)
                                     )
                                 }
                                 TextButton(
@@ -626,7 +626,7 @@ fun AiCoachScreen(
             IconButton(onClick = onBack) { Icon(if (isFloating) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = if (isFloating) "最小化收回悬浮球" else "返回", tint = palette.onSurface) }
             Column(modifier = Modifier.weight(1f)) {
                 Text("AI 私教助手", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-                Text(if (isFloating) "悬浮窗模式 · 收起后对话与后台任务继续保留" else "读懂你的训练数据 · 你批准才改课表 · 可一键撤销", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (isFloating) "悬浮窗模式 · 收起后对话与后台任务继续保留" else "读懂你的训练数据 · 你批准才改课表 · 可一键撤销", fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = { onOpenAiConfig() }) { Text(aiQuotaButtonLabel(state.settings), fontSize = 12.sp, color = palette.accentSoftText, maxLines = 1) }
         }
@@ -635,7 +635,7 @@ fun AiCoachScreen(
                 TextButton(onClick = { showHistoryDialog = true }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)) {
                     Text("历史对话 (${remember(historyRev) { history.allSessions().size }})", fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold)
                 }
-                Text("自动保存在本机", fontSize = 10.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text("自动保存在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 TextButton(
                     onClick = {
                         val started = history.startNewSession()
@@ -657,7 +657,7 @@ fun AiCoachScreen(
                             Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("上次 AI 变更：${undoRec.label.take(26)}", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("可恢复到应用前的训练日/草稿/阶段；修改课表或开始训练后此撤销自动失效（重启后仍保留）", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                                    Text("可恢复到应用前的训练日/草稿/阶段；修改课表或开始训练后此撤销自动失效（重启后仍保留）", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
                                 }
                                 TextButton(onClick = { undoLastAiChange(null) }) { Text("一键撤销", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText) }
                             }
@@ -790,7 +790,7 @@ fun AiCoachScreen(
                                                 if (np != null && op != null) {
                                                     Surface(color = palette.surface, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                                                         Column(modifier = Modifier.padding(8.dp)) {
-                                                            Text("改动预览（对比当前「${op.name}」）：", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+                                                            Text("改动预览（对比当前「${op.name}」）：", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
                                                             AiCoachEngine.diffPlanLines(op, np).forEach { dl ->
                                                                 Text(dl, fontSize = 11.sp, color = palette.onSurface, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp))
                                                             }
@@ -928,7 +928,7 @@ fun AiCoachScreen(
                             if (!m.isError && m.role == "coach") {
                                 Spacer(Modifier.height(4.dp))
                                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("这条回答：", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                    Text("这条回答：", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                                     TextButton(
                                         onClick = {
                                             history.updateCurrentMessage(idx, m.timeMs) { it.copy(feedback = 1, feedbackAtMs = System.currentTimeMillis()) }
@@ -983,7 +983,7 @@ fun AiCoachScreen(
                                 }
                             }
                             Spacer(Modifier.height(4.dp))
-                            Text("真实阶段进度（非假动画）· 深度回复约需 15~45 秒，请稍候不要重复发送", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                            Text("真实阶段进度（非假动画）· 深度回复约需 15~45 秒，请稍候不要重复发送", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                         }
                     }
                 }
@@ -1028,7 +1028,7 @@ private fun CoachEvidenceBoard(state: AppState) {
                     Text("AI 定计划前先看真实数据 · 本机实时计算", fontSize = 11.sp, color = palette.buttonText.copy(alpha = 0.72f))
                 }
                 Surface(color = palette.buttonText.copy(alpha = 0.12f), shape = RoundedCornerShape(20.dp)) {
-                    Text("实时", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = palette.buttonText, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                    Text("实时", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = palette.buttonText, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                 }
             }
             Spacer(Modifier.height(14.dp))

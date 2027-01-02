@@ -95,7 +95,7 @@ Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                                             if (cardioMin > 0) TagPill("有氧 ${cardioMin.toInt()} 分", bg = palette.surface, fg = palette.onSurfaceVariant)
                                         }
                                         if (s.avgHeartRate != null) {
-                                            Text("平均心率 ${s.avgHeartRate}", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                                            Text("平均心率 ${s.avgHeartRate}", fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                                         }
                                         Spacer(Modifier.height(6.dp))
                                         val prInfos = remember(s.id, state.history) { com.personal.fitlog.core.WorkoutPrDetector.detectRecordPrs(s, state.history) }
@@ -137,7 +137,7 @@ Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(m.name, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         val sl = state.settings.mealSlots.firstOrNull { it.id == m.slotId }?.label?.replace(Regex("^\\d{2}:\\d{2}\\s*"), "") ?: m.slotId
-                                        Text("$sl · ${m.kcal.toInt()} kcal · 蛋白 ${m.proteinG.toInt()}g", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                        Text("$sl · ${m.kcal.toInt()} kcal · 蛋白 ${m.proteinG.toInt()}g", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                                     }
                                     Text("详情 ›", fontSize = 11.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold)
                                 }

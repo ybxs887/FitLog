@@ -429,7 +429,15 @@ data class CycleTrackerData(
     val periodLengthDays: Int = 5,
     val cycleLengthDays: Int = 28,
     val sharePhaseWithAi: Boolean = false, // opt-in: share only cycle day/phase aggregate with AI, never raw dates/notes
-    val history: List<String> = emptyList() // past period start dates, newest first, max 24
+    val history: List<String> = emptyList(), // past period start dates, newest first, max 24
+    // V2.22 cycle 2.0: optional richer per-period logging (all local only, never shared with AI/plugins)
+    val periodEndDate: String = "", // empty = no end recorded yet
+    val isOngoing: Boolean = false, // currently on period
+    val flow: String = "", // 轻 | 中 | 重 | 很多
+    val symptoms: List<String> = emptyList(), // 痛经 | 腰酸 | 头痛 | 乏力 | 胸胀 | 情绪波动
+    val temperatureC: Double? = null, // basal body temperature (optional)
+    val medication: String = "",
+    val notes: String = ""
 )
 
 @Serializable

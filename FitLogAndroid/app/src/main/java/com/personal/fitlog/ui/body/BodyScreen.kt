@@ -277,7 +277,7 @@ fun BodyScreen(
                 if (state.bodyPhotoRecords.isEmpty()) {
                     Text("还没有体态照片。每 4 周在相同光线角度拍 1 张正面/侧面照存档，变化看得见。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    Text("点照片缩略图：以该部位进行 Before/After 滑块对比", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("点照片缩略图：以该部位进行 Before/After 滑块对比", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(state.bodyPhotoRecords.size, key = { idx -> state.bodyPhotoRecords[idx].id }) { idx ->
@@ -293,7 +293,7 @@ fun BodyScreen(
                                 Column {
                                     StoredPhoto(rec.photoName, modifier = Modifier.fillMaxWidth().height(112.dp))
                                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                        Text("${rec.date.takeLast(5)} ${rec.label}", fontSize = 10.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                                        Text("${rec.date.takeLast(5)} ${rec.label}", fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f))
                                         Box(modifier = Modifier.size(width = 30.dp, height = 28.dp).clickable { deletePhotoId = rec.id }, contentAlignment = Alignment.Center) { Text("删", fontSize = 11.sp, color = FitRed, fontWeight = FontWeight.Bold) }
                                     }
                                 }
@@ -392,7 +392,7 @@ private fun MetricStatusBox(
                 Spacer(Modifier.width(6.dp))
                 Text(meta.label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
                 if (st != "none" && st != "normal") {
-                    Text(Engine.statusText(st), fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = statusLabelColor)
+                    Text(Engine.statusText(st), fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = statusLabelColor)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -512,13 +512,13 @@ private fun TrendChartBox(scansAsc: List<BodyScan>, selectedKeys: Set<String>, p
                 }
                 // Labels under chart
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("最低实测 ${Engine.formatNum(dataMin, m.decimals)}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text((if (refVal != null && refVal > lo && refVal < hi) "虚线参考线 ${Engine.formatNum(refVal, m.decimals)}${m.unit} ｜ " else "") + "最高实测 ${Engine.formatNum(dataMax, m.decimals)}${m.unit}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("最低实测 ${Engine.formatNum(dataMin, m.decimals)}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text((if (refVal != null && refVal > lo && refVal < hi) "虚线参考线 ${Engine.formatNum(refVal, m.decimals)}${m.unit} ｜ " else "") + "最高实测 ${Engine.formatNum(dataMax, m.decimals)}${m.unit}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${pts.first().date.takeLast(5)}: ${Engine.formatNum(vals.first(), m.decimals)}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("${pts.last().date.takeLast(5)}: ${Engine.formatNum(vals.last(), m.decimals)}${m.unit}", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("${pts.first().date.takeLast(5)}: ${Engine.formatNum(vals.first(), m.decimals)}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${pts.last().date.takeLast(5)}: ${Engine.formatNum(vals.last(), m.decimals)}${m.unit}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         } else {
@@ -532,7 +532,7 @@ private fun TrendChartBox(scansAsc: List<BodyScan>, selectedKeys: Set<String>, p
                 return
             }
             val maxN = validSeries.maxOf { it.second.size }
-            Text("多指标模式：按各自最小~最大范围归一化走势（越高代表相对自己越高），看方向不看刻度", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("多指标模式：按各自最小~最大范围归一化走势（越高代表相对自己越高），看方向不看刻度", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
             Canvas(modifier = Modifier.fillMaxWidth().height(170.dp)) {
                 val pad = 22.dp.toPx()

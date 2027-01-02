@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.21.1 · versionCode 40）
+# FitLog Android 工程说明（V2.22.0 · versionCode 41）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,6 +18,15 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.22.0 最新增量（经期插件 2.0 + 首页/训练页减负 + 肌肉地图反馈 + 插件去术语 + 可访问性/健康数据修复；`versionCode = 41`）
+- 经期 2.0：结束日/仍在经期中、经量、症状、基础体温、用药、备注（折叠区，仅本机）；区间预测（历史最短~最长周期）+ 置信度（<3 周期弱化提示）；「预测怎么算」说明对话框；`phaseAdvice` 按经量/症状分层（重/痛经建议休息热敷并提示就医）；`CycleTrackerData` 新增 7 个带默认值字段（向后兼容）。
+- 首页/训练页：首页主动洞察卡移到今日训练主卡之后；训练页有草稿时不显示重复洞察卡，`contentPadding` 底部 20→96dp。
+- 肌肉地图：选中自动滚动（`LazyListState`），未细分细分束显示「未细分」+ 回退说明；热区偏移容错；未选中肌肉对比度提升。
+- 插件详情去术语、官方隐藏举报；标题去 emoji；全局 218 处 9~10.8sp 小字提升；Health Connect 睡眠区间合并去重、心率按采样时长加权。
+- 测试：新增 `V2220CycleV2Test` 3 项；双 Flavor 单测各 **257 项 0 失败**。
+- 发布：owner 22,110,791 字节 sha256 `1a78f10bb589b6c614f986936d9ad151086329bfefca46455f0e709f1861fbc0`；friend 22,110,811 字节 sha256 `d14bccbb24c05d535c09f482a73283ede8e92aa97e1db6b3bb4dc9c4dce6c4a4`；公网 update.json 41/2.22.0、APK HEAD 200、页面 200；备份 `/root/fitlog-backup-20270102-150316/`；GitHub tag `v2.22.0` + Release。
+- **总评审与交接文档**：`docs/EVALUATION_MASTER_AND_HANDOVER_2027-01.md`（汇总全部评审、问题台账、竞对实机结果、发布记录与交接清单）。
 
 ## V2.21.1 最新增量（竞对实机评估后的准确性快修；`versionCode = 40`）
 - 饮食目标口径统一：`DietCoachEngine` 优先使用设置中的当前训练日/休息日目标（与饮食页预算环一致），`AiTargetAdvisor.suggest` 仅作无效设置时兜底；依据注明目标来源；未填写饮食偏好/过敏时新增默认搭配提示。

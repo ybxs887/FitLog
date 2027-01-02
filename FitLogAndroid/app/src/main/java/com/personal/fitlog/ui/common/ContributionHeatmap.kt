@@ -237,7 +237,7 @@ fun ContributionHeatmapCanvas(
             for (r in 0 until 7) {
                 Box(modifier = Modifier.size(18.dp), contentAlignment = Alignment.Center) {
                     if (r == 0 || r == 2 || r == 4) {
-                        Text(listOf("一", "二", "三", "四", "五", "六", "日")[r], fontSize = 9.sp, color = palette.onSurfaceVariant)
+                        Text(listOf("一", "二", "三", "四", "五", "六", "日")[r], fontSize = 11.sp, color = palette.onSurfaceVariant)
                     }
                 }
             }
@@ -250,7 +250,7 @@ fun ContributionHeatmapCanvas(
                 Column(modifier = Modifier.width(18.dp)) {
                     Box(modifier = Modifier.height(20.dp).wrapContentSize(align = Alignment.TopStart, unbounded = true), contentAlignment = Alignment.CenterStart) {
                         if (labelMonth > 0) {
-                            Text("${labelMonth}月", fontSize = 9.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("${labelMonth}月", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
                         }
                     }
                     for (r in 0 until 7) {

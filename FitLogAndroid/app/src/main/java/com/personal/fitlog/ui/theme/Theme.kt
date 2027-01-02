@@ -159,7 +159,7 @@ private val FitTypography = Typography(
     bodyMedium = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Normal, lineHeight = 19.sp),
     labelLarge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp),
     labelMedium = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp),
-    labelSmall = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.Medium, lineHeight = 14.sp)
+    labelSmall = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium, lineHeight = 14.sp)
 )
 
 private val FitShapes = Shapes(

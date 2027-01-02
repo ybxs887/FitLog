@@ -128,7 +128,7 @@ fun HabitTrackerScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(h.name, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("今日 $cnt / ${h.targetPerDay} ${h.unit} · 最近 7 天达标 $hit7 天", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                    Text("今日 $cnt / ${h.targetPerDay} ${h.unit} · 最近 7 天达标 $hit7 天", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                                 }
                                 IconButton(onClick = { deleteTarget = h }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.DeleteOutline, contentDescription = "删除习惯", tint = FitRed, modifier = Modifier.size(18.dp)) }
                             }
@@ -156,7 +156,7 @@ fun HabitTrackerScreen(
                 }
             }
             item(key = "habit_footer") {
-                Text("习惯数据只存在本机 AppState，不参与 AI 上下文、不联网、不随分享/海报导出；卸载或彻底清空数据会一并清除。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
+                Text("习惯数据只存在本机 AppState，不参与 AI 上下文、不联网、不随分享/海报导出；卸载或彻底清空数据会一并清除。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
             }
         }
     }

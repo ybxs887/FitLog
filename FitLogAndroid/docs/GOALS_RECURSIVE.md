@@ -22,6 +22,15 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.22.0（versionCode 41，2027-01-02 已发布）：经期插件 2.0 + 首页/训练页减负 + 肌肉地图 + 插件去术语 + 可访问性/健康数据
+
+- 经期 2.0：`CycleTrackerData` 新增 periodEndDate/isOngoing/flow/symptoms/temperatureC/medication/notes；`CycleTrackerEngine` 新增 effectivePeriodLength、预测区间 earliest/latest、confidence、periodOngoing、phaseAdvice；`CycleTrackerScreen` 新增结束日/经期中/经量/症状/体温/用药/备注折叠区、预测区间与置信度展示、「预测怎么算」说明、自动按症状给建议；`V2220CycleV2Test` 3 项。
+- 首页/训练页：洞察卡后移/训练页有草稿时不显示重复卡 + 底部 96dp 留白。
+- 肌肉地图：选中自动滚动、细分束「未细分」与回退说明、深层无动作提示、热区偏移容错、未选中对比度。
+- 插件详情去技术术语、官方隐藏举报；标题去 emoji；全局 218 处小字 11~11.5sp；Health Connect 睡眠重叠区间合并、心率时间加权。
+- 测试：各 257 项 0 失败；owner 22,110,791 字节 sha256 `1a78f10b…`、friend 22,110,811 字节 sha256 `d14bccbb…`；公网 update.json 41/2.22.0；备份 `/root/fitlog-backup-20270102-150316/`；GitHub tag `v2.22.0` + Release。
+- 总评审与交接：`docs/EVALUATION_MASTER_AND_HANDOVER_2027-01.md`；竞对补充（openGym 与国产竞对可得性）见 `docs/COMPETITOR_HANDS_ON_EVALUATION_CN_2027-01.md`。
+
 ## V2.21.1（versionCode 40，2027-01-02 已发布）：竞对实机评估后的准确性快修
 
 - 第三方子代理在模拟器实机评估 FitLog V2.20.0 与竞品（Period Calendar 实机；Strong/JEFIT/MyFitnessPal/Nike Run Club 因无网络卡在首启登录墙；Clue/Lifesum ARM-only 装不上），报告 `docs/COMPETITOR_HANDS_ON_EVALUATION_2027-01.md` + 36 张截图（本地目录，不入公开仓库）。

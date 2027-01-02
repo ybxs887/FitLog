@@ -66,7 +66,7 @@ fun ExerciseProgressCard(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("我的进步曲线", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-                Text("基于你归档的正式组实时计算 · 不含演示数据", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                Text("基于你归档的正式组实时计算 · 不含演示数据", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
             }
             if (allSeries.isNotEmpty()) {
                 TagPill("已练 ${allSeries.size} 次", bg = palette.accentSoft, fg = palette.accentSoftText)
@@ -137,7 +137,7 @@ fun ExerciseProgressCard(
             pointColor = palette.surface
         )
 
-        Text("当前指标：$unitLabel", fontSize = 10.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium)
+        Text("当前指标：$unitLabel", fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(6.dp))
         val bestIdx = values.indices.maxByOrNull { values[it] } ?: 0
         val firstV = values.first()
@@ -172,7 +172,7 @@ fun ExerciseProgressCard(
                 Text(rirInsight, fontSize = 11.5.sp, lineHeight = 17.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.padding(10.dp))
             }
         }
-        Text("读图提示：实心点越饱满代表当时余力越小（越接近力竭），空心点表示未记 RIR。RIR = 这组做完还能标准再做几次（0=力竭，5=5+）。", fontSize = 10.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp), lineHeight = 14.sp)
+        Text("读图提示：实心点越饱满代表当时余力越小（越接近力竭），空心点表示未记 RIR。RIR = 这组做完还能标准再做几次（0=力竭，5=5+）。", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp), lineHeight = 14.sp)
     }
 }
 
@@ -181,7 +181,7 @@ private fun MiniStatBox(label: String, value: String, modifier: Modifier = Modif
     val palette = LocalFitPalette.current
     Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = modifier) {
         Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-            Text(label, fontSize = 9.5.sp, color = palette.onSurfaceVariant, maxLines = 1)
+            Text(label, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
             Spacer(Modifier.height(3.dp))
             Text(value, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = valueColor ?: palette.onSurface, maxLines = 1)
         }
@@ -200,7 +200,7 @@ private fun LiftLineChart(
     pointColor: Color
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val style = remember(labelColor) { TextStyle(fontSize = 9.5.sp, color = labelColor) }
+    val style = remember(labelColor) { TextStyle(fontSize = 11.sp, color = labelColor) }
     val rirStyle = remember(labelColor) { TextStyle(fontSize = 8.5.sp, color = labelColor) }
 
     Canvas(modifier = Modifier.fillMaxWidth().height(176.dp)) {

@@ -158,12 +158,12 @@ fun IntervalTimerScreen(onBack: () -> Unit) {
                         HorizontalChipRow {
                             listOf(0, 5, 10, 15).forEach { n -> ChoiceChipSimple("${n}s", prepSec == n && !running, { if (!running) prepSec = n }) }
                         }
-                        Text("提示：间歇训练强度高，新手每周 1~2 次即可；高血压、心血管病、关节伤病或久坐多年者先咨询医生，从低冲击动作（快走/椭圆/单车）开始。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        Text("提示：间歇训练强度高，新手每周 1~2 次即可；高血压、心血管病、关节伤病或久坐多年者先咨询医生，从低冲击动作（快走/椭圆/单车）开始。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                     }
                 }
             }
             item(key = "timer_footer") {
-                Text("计时仅在本页面运行（离开页面会停止），不读取或修改训练/饮食数据；如需后台休息倒计时可使用训练页的休息计时。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
+                Text("计时仅在本页面运行（离开页面会停止），不读取或修改训练/饮食数据；如需后台休息倒计时可使用训练页的休息计时。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
             }
         }
     }

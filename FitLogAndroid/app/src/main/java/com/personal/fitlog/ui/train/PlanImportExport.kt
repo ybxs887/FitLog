@@ -179,7 +179,7 @@ fun ImportExportDialog(
                             SoftTextField(
                                 value = text, onValueChange = { text = it },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
-                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
                             )
                             Spacer(Modifier.height(8.dp))
                             TonalButton(onClick = {

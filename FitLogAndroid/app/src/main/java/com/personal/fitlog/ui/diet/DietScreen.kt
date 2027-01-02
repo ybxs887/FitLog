@@ -293,7 +293,7 @@ fun DietScreen(
                     FitProgressBar("蛋白质", "${Engine.formatNum(summary.proteinG, 1)} / ${summary.proteinTargetG} g", summary.proteinPct, palette.accent)
                     FitProgressBar("碳水", "${summary.carbG.toInt()} g（估）", (summary.carbG / (summary.carbTargetG().coerceAtLeast(1))).toFloat().coerceIn(0f, 1.2f), FitBlue)
                     FitProgressBar("脂肪", "${summary.fatG.toInt()} g（估）", (summary.fatG / (summary.fatTargetG().coerceAtLeast(1))).toFloat().coerceIn(0f, 1.2f), Color(0xFFF59E0B))
-                    Text(Engine.nutritionTargetSourceHint(summary.activeSource), fontSize = 10.sp, color = palette.onSurfaceVariant.copy(alpha = 0.8f), lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                    Text(Engine.nutritionTargetSourceHint(summary.activeSource), fontSize = 11.sp, color = palette.onSurfaceVariant.copy(alpha = 0.8f), lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
 
                     Spacer(Modifier.height(10.dp))
                     if (day.meals.isEmpty()) {
@@ -306,7 +306,7 @@ fun DietScreen(
                         ) { Text("记第一餐", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                         Text(
                             "支持 AI 拍照/文字识菜 · 手动输入 · 从搭配库选",
-                            fontSize = 10.5.sp, color = palette.onSurfaceVariant,
+                            fontSize = 11.5.sp, color = palette.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
                         )
@@ -338,9 +338,9 @@ fun DietScreen(
                 SectionCard(contentPadding = PaddingValues(14.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("🥗 AI 饮食建议", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                            Text("AI 饮食建议", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
                             Surface(color = if (advice.isTrainingDay) palette.accentSoft else palette.surfaceAlt, shape = RoundedCornerShape(99.dp)) {
-                                Text(if (advice.isTrainingDay) "训练日" else "休息日", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = if (advice.isTrainingDay) palette.accentSoftText else palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+                                Text(if (advice.isTrainingDay) "训练日" else "休息日", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = if (advice.isTrainingDay) palette.accentSoftText else palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
                             }
                         }
                         if (!advice.profileComplete) {
@@ -359,11 +359,11 @@ fun DietScreen(
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("${m.slotLabel} · ${m.targetKcal} kcal · 蛋白约 ${m.targetProteinG}g", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                                     Text(m.items.joinToString(" + "), fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                                    if (m.tip.isNotBlank()) Text("提示：${m.tip}", fontSize = 10.5.sp, color = palette.accentSoftText, lineHeight = 15.sp)
+                                    if (m.tip.isNotBlank()) Text("提示：${m.tip}", fontSize = 11.5.sp, color = palette.accentSoftText, lineHeight = 15.sp)
                                 }
                             }
-                            Text("饮水约 ${advice.hydrationMl}ml · ${advice.fiberNote}", fontSize = 10.8.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp)
-                            advice.cautions.take(2).forEach { c -> Text("· $c", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
+                            Text("饮水约 ${advice.hydrationMl}ml · ${advice.fiberNote}", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp)
+                            advice.cautions.take(2).forEach { c -> Text("· $c", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             TonalButton(onClick = { showAiDietDetail = !showAiDietDetail }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
@@ -396,7 +396,7 @@ fun DietScreen(
                             Text("今日饮水", fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                             Text(
                                 if (summary.waterMl >= summary.waterTargetMl) "已达标" else "还差 ${summary.waterTargetMl - summary.waterMl} ml",
-                                fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0284C7), maxLines = 1
+                                fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0284C7), maxLines = 1
                             )
                         }
                         Row(verticalAlignment = Alignment.Bottom) {
@@ -487,7 +487,7 @@ fun DietScreen(
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(m.name, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = palette.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text("${m.kcal.toInt()} kcal · 蛋白 ${m.proteinG.toInt()}g · 碳水 ${m.carbG.toInt()}g · 脂肪 ${m.fatG.toInt()}g", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("${m.kcal.toInt()} kcal · 蛋白 ${m.proteinG.toInt()}g · 碳水 ${m.carbG.toInt()}g · 脂肪 ${m.fatG.toInt()}g", fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 IconButton(
                                     onClick = {
@@ -561,7 +561,7 @@ fun DietScreen(
                             Text(
                                 if (day.creatine) "已记录服用（可选补剂）· 今日饮水目标已上调至 ${summary.waterTargetMl} ml"
                                 else "可选补剂 · 开启后今日饮水目标由 ${settings.waterTargetMl} 上调至 ${settings.waterCreatineTargetMl} ml",
-                                fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
+                                fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
                             )
                         }
                         Switch(
@@ -899,7 +899,7 @@ private fun PresetLibraryDialog(
                                             TagPill(slotShortLabel(p.slotId), bg = palette.accentSoft, fg = palette.accentSoftText)
                                             Text(
                                                 "${p.kcal.toInt()} kcal · 蛋白 ${p.proteinG.toInt()}g",
-                                                fontSize = 10.5.sp, color = palette.onSurfaceVariant
+                                                fontSize = 11.5.sp, color = palette.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -964,6 +964,6 @@ private fun NutritionSummary.fatTargetG(): Int = (targetKcal * 0.25 / 9).toInt()
 private fun WatchChipValue(v: String, l: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(v, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface)
-        Text(l, fontSize = 10.sp, color = LocalFitPalette.current.onSurfaceVariant)
+        Text(l, fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant)
     }
 }

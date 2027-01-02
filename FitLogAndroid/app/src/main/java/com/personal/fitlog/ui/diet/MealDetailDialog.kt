@@ -63,7 +63,7 @@ fun MealDetailDialog(
                             StoredPhoto(pn, modifier = Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)).clickable { viewerIndex = idx })
                         }
                     }
-                    Text("点图片可全屏查看 · 支持双指缩放 / 双击放大", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                    Text("点图片可全屏查看 · 支持双指缩放 / 双击放大", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                 }
 
                 if (!editMode) {
@@ -76,7 +76,7 @@ fun MealDetailDialog(
                             Text("蛋白质 ${Engine.formatNum(meal.proteinG, 1)} g  ·  碳水 ${Engine.formatNum(meal.carbG, 1)} g  ·  脂肪 ${Engine.formatNum(meal.fatG, 1)} g", fontSize = 12.sp, color = palette.onSurface, lineHeight = 18.sp)
                             val mk = 4.0 * meal.proteinG + 4.0 * meal.carbG + 9.0 * meal.fatG
                             if (mk > 0) {
-                                Text("供能比估算：蛋白 ${(4.0 * meal.proteinG / mk * 100).toInt()}% · 碳水 ${(4.0 * meal.carbG / mk * 100).toInt()}% · 脂肪 ${(9.0 * meal.fatG / mk * 100).toInt()}%", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                Text("供能比估算：蛋白 ${(4.0 * meal.proteinG / mk * 100).toInt()}% · 碳水 ${(4.0 * meal.carbG / mk * 100).toInt()}% · 脂肪 ${(9.0 * meal.fatG / mk * 100).toInt()}%", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                             }
                         }
                     }
@@ -93,7 +93,7 @@ fun MealDetailDialog(
                             showTitle = false
                         )
                     }
-                    Text("提示：点下方「编辑」可修改食物名称、餐次与营养数值，保存后立即重算今日热量环。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                    Text("提示：点下方「编辑」可修改食物名称、餐次与营养数值，保存后立即重算今日热量环。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                 } else {
                     SoftTextField(value = name, onValueChange = { name = it }, label = { Text("食物名称") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

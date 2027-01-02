@@ -118,7 +118,7 @@ Column(modifier = Modifier.fillMaxWidth().heightIn(max = 690.dp)) {
                                         Text(p.exercise.name, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         val dose = if (p.isDuration) "${p.sets}×${p.minReps}秒" else "${p.sets}×${if (p.minReps == p.maxReps) "${p.minReps}" else "${p.minReps}~${p.maxReps}"}次"
                                         Text("$dose · 休${p.restSec}s" + if (p.weightKg > 0) " · ${Engine.formatNum(p.weightKg, 1)}kg" else " · 自重", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
-                                        Text(p.why, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(p.why, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     Spacer(Modifier.width(6.dp))
                                     TonalButton(

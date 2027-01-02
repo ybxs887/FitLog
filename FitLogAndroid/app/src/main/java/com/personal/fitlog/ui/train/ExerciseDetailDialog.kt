@@ -334,8 +334,8 @@ Column(modifier = Modifier.fillMaxSize()) {
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                            SoftTextField(value = linkTitle, onValueChange = { linkTitle = it }, label = { Text("标题", fontSize = 10.5.sp) }, singleLine = true, modifier = Modifier.weight(0.85f))
-                            SoftTextField(value = linkUrl, onValueChange = { linkUrl = it }, label = { Text("粘贴 http 链接", fontSize = 10.5.sp) }, singleLine = true, modifier = Modifier.weight(1.5f))
+                            SoftTextField(value = linkTitle, onValueChange = { linkTitle = it }, label = { Text("标题", fontSize = 11.5.sp) }, singleLine = true, modifier = Modifier.weight(0.85f))
+                            SoftTextField(value = linkUrl, onValueChange = { linkUrl = it }, label = { Text("粘贴 http 链接", fontSize = 11.5.sp) }, singleLine = true, modifier = Modifier.weight(1.5f))
                             PrimaryButton(
                                 onClick = {
                                     if (linkUrl.isNotBlank()) {
