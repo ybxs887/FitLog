@@ -245,4 +245,4 @@ AI 回复可以先有自然语言，末尾给 ` ```json ` 块（`extractJsonObje
    - `buildPromptContext()` 生成 `dietCoach` 摘要；`AiCoachEngine.buildContextSummary` 注入结构化 `dietCoach` 对象（目标、训练/休息日、分餐样例、注意事项、ragIds），供在线模型结合世界知识给出专业且贴合用户的回答；`offlineAnswer()` 供离线私教/无 Key 场景给具体饮食建议与知识库引用。
    - `ai_coach_skill.md` 新增「专业饮食建议」规则：任何饮食问题必须参考 `dietCoach` + 画像 + 节律 + 近 7 天记录，给 1 天/训练日休息日样例餐（按餐次、每餐蛋白 25~35g 或两餐制加量）、乳糖不耐/素食/外卖替换、减脂/增肌/身体重组热量原则、平台期检查顺序与红线。
    - **DietScreen 新增「🥗 AI 饮食建议」卡片**：展示训练日/休息日目标、分餐摘要，可展开看每餐食材与份量、饮水/纤维/注意事项，并可「问 AI 私教」带问题进入 AI 私教（MainActivity 通过 `onOpenAiCoachPrompt` 预填 prompt）。
-5. **测试**：新增 `V2190AiUpgradeTest`（知识 v8 计划 + 模糊/向量检索；减脂乳糖不耐+不吃海鲜分餐 2 餐、蛋白目标、避开牛奶海鲜、RAG 引用；纯素无动物性食材 + B12 提醒 + 训练日/休息日热量与饮水对比；AI 上下文含 `dietCoach`、`buildRagQuery` 注入画像、离线饮食回答含知识库引用）；`KnowledgePackTest` 新增向量混合模糊测试；`RagEvalHarness` 92 题全过；双 Flavor 单测各 243 项 0 失败。
+5. **测试**：新增 `V2190AiUpgradeTest`（知识 v8 计划 + 模糊/向量检索；减脂乳糖不耐+不吃海鲜分餐 2 餐、蛋白目标、避开牛奶海鲜、RAG 引用；纯素无动物性食材 + B12 提醒 + 训练日/休息日热量与饮水对比；AI 上下文含 `dietCoach`、`buildRagQuery` 注入画像、离线饮食回答含知识库引用）；`KnowledgePackTest` 新增向量混合模糊测试；`RagEvalHarness` 92 题全过；双 Flavor 单测各 244 项 0 失败。

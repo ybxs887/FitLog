@@ -28,8 +28,10 @@
 - **向量化混合 RAG**：`KnowledgePack.kt` 新增 384 维 hashed char n-gram 离线向量（标题/关键词/主题/摘要/keyPoints/正文/来源加权 L2 归一化）、`vectorSearch()` 与 `search()` 混合余弦（vector-only 阈值 0.42；去除噪声 unigram）；同义词补齐推拉腿/PPL/三分化/上下肢/四分化/五分化/新手/居家/宿舍/5x5/531/Tabata/跑步/经期/饮食/外卖等；`AiCoachEngine.buildRagQuery` 按问题意图附加画像提示词，`AiCoachScreen` Top-6 RAG 注入。
 - **新手计划引导**：`ai_coach_skill.md` 新增新手选择路径（2 天推拉/3 天全身或 PPL/4 天上下肢/5~6 天 PHAT/PPL/居家徒手/哑铃/减脂力量+有氧）、缺信息时先给假设 + 可点选项、动作/组数/RIR/加重/减载标准，要求引用 RAG 计划标题并用 add_plans 生成 1~4 套真实 libId 课表。
 - **专业个性化饮食**：新增 `core/DietCoachEngine.kt`（目标/BMR/TDEE/训练日与休息日、mealCount/mealSlots、饮食偏好/乳糖/素食/纯素/过敏忌口/食堂外卖/预算、近 7 天记录、饮水/纤维/加餐、注意事项、RAG ids；`buildPromptContext` / `offlineAnswer`）；`AiCoachEngine.buildContextSummary` 注入 `dietCoach`；`ai_coach_skill.md` 新增专业饮食规则（减脂缺口/增肌盈余/重组、蛋白 1.6~2.2g/kg 分餐、碳水时机、蔬菜纤维饮水、替换与平台期、安全红线）；`DietScreen` 新增「🥗 AI 饮食建议」卡片（训练日/休息日目标、展开分餐建议、问 AI 私教预填 prompt），`MainActivity` 接入 `onOpenAiCoachPrompt`；`AiCoachScreen` 离线问答注入个性化饮食建议。
-- **验证**：新增 `V2190AiUpgradeTest` 4 项；`KnowledgePackTest` 增向量模糊计划测试；`RagEvalHarness` golden 扩至 92 题全过；owner/friend 双 Flavor 单测各 243 项 0 失败；服务端知识包 ECDSA 签名校验通过、公网 manifest/pack v9 200。
-- **未发版**：App 版本仍为 V2.18.0（36）；本地改动待构建 APK/模拟器走查后统一发版；服务端知识库 v9 已发布，V2.18.0+ 客户端可通过知识中心检查更新获取。
+- **验证**：新增 `V2190AiUpgradeTest` 4 项；`KnowledgePackTest` 增向量模糊计划测试；`RagEvalHarness` golden 扩至 92 题全过；owner/friend 双 Flavor 单测各 244 项 0 失败；服务端知识包 ECDSA 签名校验通过、公网 manifest/pack v9 200。
+- **问题反馈（V2.19.0 追加）**：服务端 `server/ai-gateway/gateway.py` 新增 `POST /v1/feedback`（SQLite feedback 表、install_id 哈希、每设备每日 8 条/每日 500 条限流、2~2000 字、可选联系方式、CORS）；App 新增 `data/FeedbackClient.kt` + `ui/settings/FeedbackDialog.kt`（我的 → 问题反馈 / 设置中心 → 问题反馈）；下载页新增问题反馈板块与网页表单；网关已部署（备份 `/root/fitlog-gateway-backup-20270102-feedback/`）并验证公网 POST/OPTIONS。
+- **肌肉地图卡顿修复（V2.19.0 追加）**：`MuscleCatalogRepo.ensureLoaded` 改 `Dispatchers.IO` 解析；`MuscleTaxonomyData` 缓存 children/descendants/leaves/legacySlugs/directCoverage；`MuscleExplorerView.taxCounts` 改 `produceState + Dispatchers.Default`；`InteractiveBodyMap` 点击回调 `rememberUpdatedState`；`G3MuscleTaxonomyTest` 新增性能回归测试；模拟器验证肌肉地图打开与点选不卡（帧 21~42ms），问题反馈对话框显示/输入/错误提示正常。
+- **发版（V2.19.0 / code 37，2027-01-02）**：owner 22,061,583 字节 sha256 `f56b7c35…`；friend 22,061,603 字节 sha256 `ade78261…`；服务器备份 `/root/fitlog-backup-20270102-140506/`；update.json 37/2.19.0、APK HEAD 200、页面 55,768 字节含反馈表单；GitHub 提交 `98f4a14` + tag `v2.19.0` + Release。
 
 ## 已发布里程碑：V2.18.0（versionCode 36，2027-01-02 已部署服务器并同步 GitHub）
 
