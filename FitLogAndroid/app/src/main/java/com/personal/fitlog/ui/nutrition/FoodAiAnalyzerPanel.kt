@@ -469,7 +469,7 @@ fun MealAnalysisCard(
                 Surface(color = warnBg, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         analysis.warnings.forEach { w ->
-                            Text("⚠ $w", fontSize = 11.sp, color = warnFg, lineHeight = 16.sp)
+                            Text("注意：$w", fontSize = 11.sp, color = warnFg, lineHeight = 16.sp)
                         }
                     }
                 }

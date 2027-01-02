@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -98,7 +99,7 @@ fun FeedbackDialog(
                 if (doneMsg.isNotBlank()) {
                     Surface(color = palette.accentSoft, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("✅", fontSize = 30.sp)
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = palette.accent, modifier = Modifier.size(36.dp))
                             Text("反馈已提交", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
                             Text(doneMsg, fontSize = 12.5.sp, color = palette.onSurface, textAlign = TextAlign.Center, lineHeight = 18.sp)
                             Text("谢谢你的反馈，作者会尽快查看；如果是严重问题可以补充联系方式方便回复。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, textAlign = TextAlign.Center, lineHeight = 17.sp)

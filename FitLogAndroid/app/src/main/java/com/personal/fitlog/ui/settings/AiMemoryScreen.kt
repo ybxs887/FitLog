@@ -81,7 +81,7 @@ fun AiMemoryScreen(
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("这里保存 AI 需要长期记住的个人偏好和备注（最多 30 条，每条 ≤100 字）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
                         Text("例如：乳糖不耐，牛奶换无乳糖/酸奶；居家只有一对可调哑铃；通常 02:00 睡、11:00 起；不喜欢波比跳。已结构化的目标/伤病/作息仍以「AI 个人评估」为准，避免重复维护。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                        Text("⚠ 不要写入 模型密钥、密码、身份证号或他人隐私；记忆只存本机，不会自动上传。", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.9f), lineHeight = 15.sp)
+                        Text("注意：不要写入 模型密钥、密码、身份证号或他人隐私；记忆只存本机，不会自动上传。", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.9f), lineHeight = 15.sp)
                     }
                 }
             }

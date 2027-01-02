@@ -563,7 +563,7 @@ fun PluginMarketScreen(
                             Text("第三方插件审核摘要", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (review.level == "blocked") FitRed else palette.onSurface)
                             Text(review.headline, fontSize = 11.sp, color = if (review.level == "verified") palette.accentSoftText else palette.onSurfaceVariant, lineHeight = 16.sp)
                             review.checks.take(5).forEach { c -> Text("✓ $c", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
-                            review.warnings.take(4).forEach { w -> Text("⚠ $w", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
+                            review.warnings.take(4).forEach { w -> Text("注意：$w", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
                             if (review.requiresManualConfirm && review.level != "blocked") {
                                 Text("安装前请自行确认来源可信；所有写入类动作必须经过预览确认，并保留一键撤销。", fontSize = 11.5.sp, color = palette.accentSoftText, lineHeight = 15.sp)
                             }

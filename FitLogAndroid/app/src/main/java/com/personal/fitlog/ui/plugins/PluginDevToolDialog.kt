@@ -231,7 +231,7 @@ fun PluginDevToolDialog(
                                 Text("• ${s.name} v${s.version} · ${s.kind} · 审核：${s.reviewLevel}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                                 Text(" SHA-256：${s.packageSha256}", fontSize = 11.sp, color = palette.onSurfaceVariant)
                                 s.checks.take(4).forEach { c -> Text(" ✓ $c", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp) }
-                                s.warnings.take(3).forEach { w -> Text(" ⚠ $w", fontSize = 11.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp) }
+                                s.warnings.take(3).forEach { w -> Text(" 注意：$w", fontSize = 11.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp) }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 TonalButton(onClick = {

@@ -236,7 +236,7 @@ fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoach: (Str
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                if (hasNote) "✎ 已纠错" else "✎ 纠错",
+                                if (hasNote) "已纠错" else "纠错",
                                 fontSize = 11.sp, fontWeight = FontWeight.Medium,
                                 color = if (hasNote) palette.accentSoftText else palette.onSurfaceVariant
                             )

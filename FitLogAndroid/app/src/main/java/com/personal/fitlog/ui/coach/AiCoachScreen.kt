@@ -722,7 +722,7 @@ fun AiCoachScreen(
                             val prop = m.proposal
                             if (prop != null) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TagPill(if (m.isOffline) "本机规则引擎" else "AI 私教 · ${state.settings.aiModel.take(14)}", bg = palette.accentSoft, fg = palette.accentSoftText)
+                                    TagPill(if (m.isOffline) "本机规则引擎" else "AI 私教", bg = palette.accentSoft, fg = palette.accentSoftText)
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 Text(prop.summary, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface, lineHeight = 21.sp)

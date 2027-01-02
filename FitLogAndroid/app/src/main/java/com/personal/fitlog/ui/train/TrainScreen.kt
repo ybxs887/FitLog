@@ -431,7 +431,7 @@ private fun WorkoutLoggerView(
                         Spacer(Modifier.height(7.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("已完成 $doneSets / $totSets 组 · 容量 $vol kg", color = Color(0xFFF3F4F6), fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
-                            Text(if (started != null) "⏱ $elapsedStr" else "勾第 1 组开始计时", color = Color(0xFFA3E635), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(if (started != null) "已练 $elapsedStr" else "勾第 1 组开始计时", color = Color(0xFFA3E635), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     } else {
                         if (draft == null || draft.exercises.isEmpty()) Text("选一套训练日模板，或从动作库自由组合；每个动作都能记录组数、重量、次数与 RIR。", color = Color(0xFFE5E7EB), fontSize = 12.sp, lineHeight = 17.sp)
@@ -599,7 +599,7 @@ private fun WorkoutLoggerView(
                                     color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                        Text("⏱ 休${ex.restSec}s ✎", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurface)
+                                        Text("休${ex.restSec}s · 改", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurface)
                                     }
                                 }
                             } else {
@@ -608,7 +608,7 @@ private fun WorkoutLoggerView(
                                     color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                        Text("不设组间休息 ✎", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
+                                        Text("不设组间休息 · 改", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
                                     }
                                 }
                             }

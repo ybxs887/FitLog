@@ -22,6 +22,13 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.28.0（versionCode 47，2027-01-02 已发布）：AI 去技术化收尾 + 界面残留 emoji 清理
+
+- AI 私教：课表方案气泡 `TagPill` 不再拼接 `aiModel`（原会显示 deepseek-flash 等），只显示「AI 私教 / 本机规则引擎」。
+- emoji 清理：CommonUi 播放/暂停去掉 ▶/❚❚；DietScreen「✍ 手动记一餐」→「手动记一餐」、去掉手表符号；HomeScreen 手表卡标题去 ⌚；FitnessAcademyView 课程列表不用 ⏳⏱⚖⚡ 而用 accentSoft 圆角方块+章节首字，禁忌文案去 ⚠；HistoryReviewScreen 心率去 ❤；Settings 提醒编辑「✎」→「· 修改」、备份提示去 ☰；TrainScreen 计时「⏱」→「已练」、休息「⏱/✎」→「· 改」；KnowledgePackTab 纠错去 ✎；CycleTracker 排卵阶段去 ⚡；FeedbackDialog 成功页 ✅→CheckCircle 图标；AiMemory/FoodAi/PluginMarket/PluginDevTool/课程禁忌 ⚠→「注意：」。保留 ✓/✕ 单色功能符号。
+- 测试：双 Flavor 单测各 271 项 0 失败；owner 22,191,379 字节 sha256 `395c2eec3370e50cb8f6361719ffffffb71522d8c711d6c80a38e1cf810f20f9`，friend 22,191,403 字节 sha256 `69b26dc935a22f0f60c29649afaeacf93ec009b5f447e1b1934f4141e22e2580`；公网 update.json 47/2.28.0、APK HEAD 200；备份 `/root/fitlog-backup-20270102-163034/`；GitHub tag `v2.28.0` + Release。
+- 仍待后续：AI 回答结构化（结论+要点+折叠依据+行动卡）、训练页/动作详情提效、历史月历明细视图、逐屏字号/对比度复核、Onboarding 3 步（用户暂认可旧引导）、动效/全页面横屏、动作库与肌肉地图合并（动作库暂不管）；动作库插图等用户确认画风；知识库逐条临床复核仍人工。
+
 ## V2.27.0（versionCode 46，2027-01-02 已发布）：热力图铺满与月份修复 + 部位恢复 + 热量口径 + 海报/空态 + 插件主题安全网
 
 - 用户反馈：热力图月份被裁、右侧留白。修复：13 周格子按卡片宽度自适应铺满（`BoxWithConstraints` 计算 14~30dp cell，20dp 星期列 + 3dp gap），月份标签用 `wrapContentSize(unbounded)` 完整显示；本周 7 天条仍在卡内；AI 悬浮按钮默认回到右下（导航栏上方）保持可拖动。

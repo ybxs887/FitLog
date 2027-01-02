@@ -691,7 +691,7 @@ fun DietScreen(
                     TonalButton(
                         onClick = { showFirstMealChooser = false; showMealEdit = Pair(false, null) },
                         modifier = Modifier.fillMaxWidth().height(44.dp)
-                    ) { Text("✍ 手动记一餐", fontSize = 13.sp) }
+                    ) { Text("手动记一餐", fontSize = 13.sp) }
                     TonalButton(
                         onClick = { showFirstMealChooser = false; showPresetLibrary = true },
                         modifier = Modifier.fillMaxWidth().height(44.dp)
@@ -793,7 +793,7 @@ fun DietScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                     }
-                    Text("⌚ 三星手表 / Galaxy Watch：在 Samsung Health 中开启「与 Health Connect 同步」，再到 Health Connect → 应用权限 → FitLog 勾选上述全部读取项；同步后步数、心率、睡眠、运动等会保存到当日数据并供 AI 分析。若只读到了步数，多半是心率/体重等权限未勾选或三星健康未同步到 Health Connect。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("三星手表 / Galaxy Watch：在 Samsung Health 中开启「与 Health Connect 同步」，再到 Health Connect → 应用权限 → FitLog 勾选上述全部读取项；同步后步数、心率、睡眠、运动等会保存到当日数据并供 AI 分析。若只读到了步数，多半是心率/体重等权限未勾选或三星健康未同步到 Health Connect。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                     Spacer(Modifier.height(8.dp))
                     TonalButton(onClick = { onRequestHcPermissions() }, modifier = Modifier.fillMaxWidth()) { Text(if (hcGrantedLabels.isEmpty()) "授权 Health Connect 读取权限" else "补充 / 重新授权健康权限", fontSize = 12.sp) }
                     Spacer(Modifier.height(6.dp))

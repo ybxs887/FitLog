@@ -232,7 +232,7 @@ fun HistoryReviewView(
                                 Text("${s.volumeKg.toInt()} kg", fontSize = 13.5.sp, fontWeight = FontWeight.Black, color = LocalFitPalette.current.accentSoftText)
                                 Icon(if (expanded) androidx.compose.material.icons.Icons.Default.ExpandLess else androidx.compose.material.icons.Icons.Default.ExpandMore, contentDescription = if (expanded) "收起明细" else "展开明细", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
-                            Text("${s.totalSets}组 · ${s.durationSec / 60}分" + (if (s.avgHeartRate != null) " · ❤${s.avgHeartRate}" else ""), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${s.totalSets}组 · ${s.durationSec / 60}分" + (if (s.avgHeartRate != null) " · 心率 ${s.avgHeartRate}" else ""), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
 

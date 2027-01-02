@@ -914,7 +914,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText)
                     ) { Text(" 从文件管理器选择 ZIP（重装/换机必用）", fontSize = 12.sp) }
-                    Text("小提示：在系统文件选择器里点左上角「☰ 菜单 → 下载/Download → FitLog」即可看到所有 zip 备份包（不受卸载重装归属影响）。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text("小提示：在系统文件选择器里点左上角「菜单 → 下载/Download → FitLog」即可看到所有 zip 备份包（不受卸载重装归属影响）。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                     Text("下载/FitLog 中属于本 App 的备份包（${publicItems.size}）", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     if (publicItems.isEmpty()) {
@@ -1112,7 +1112,7 @@ private fun ReminderTimeRow(title: String, enabled: Boolean, time: String, onTog
             SoftTextField(value = timeStr, onValueChange = { timeStr = it }, singleLine = true, placeholder = { Text("HH:mm", fontSize = 11.sp) }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.width(92.dp).focusRequester(fr))
             TextButton(onClick = { if (ReminderScheduler.isValidHm(timeStr)) { onTimeChange(timeStr); editMode = false } else toast("请输入有效时间 HH:mm（00:00~23:59）") }) { Text("好", fontSize = 11.sp) }
         } else {
-            TextButton(onClick = { editMode = true }, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("$time ✎", fontSize = 12.sp) }
+            TextButton(onClick = { editMode = true }, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("$time · 修改", fontSize = 12.sp) }
         }
         Switch(checked = enabled, onCheckedChange = { onToggle() }, modifier = Modifier.padding(start = 4.dp))
     }

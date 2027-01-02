@@ -647,7 +647,7 @@ private fun cyclePhaseColor(phase: String?): Color = when {
 
 private fun cyclePhaseEmoji(phase: String): String = when {
     phase.contains("月经") -> ""
-    phase.contains("排卵") -> "⚡"
+    phase.contains("排卵") -> ""
     phase.contains("卵泡") -> ""
     else -> ""
 }

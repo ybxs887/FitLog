@@ -217,7 +217,7 @@ object AcademyContent {
             listOf(
                "乳清蛋白粉：浓缩牛奶蛋白不是药。日常肉蛋奶没吃够蛋白目标时补半勺~1 勺最方便；胃敏感或乳糖不耐受者练前少喝奶（防腹胀），挪到练后喝。不买高糖增肌粉。",
                "一水肌酸：研究最充分、可选择的补剂（非人人必需）。肾功能正常成人每天 3~5g（休息日也吃、无需冲击期），前两周体重微涨 0.5~1kg 是肌肉内储水。",
-               "⚠ 禁忌与体检：仅限肾功能正常成人。慢性肾病、肌酐偏高未查明原因、未控制高血压或长期服用布洛芬等止痛药者先咨询医生。吃肌酸后血肌酐化验值可能升高 10%~25%，体检抽血前主动告诉医生！"
+               "禁忌与体检：仅限肾功能正常成人。慢性肾病、肌酐偏高未查明原因、未控制高血压或长期服用布洛芬等止痛药者先咨询医生。吃肌酸后血肌酐化验值可能升高 10%~25%，体检抽血前主动告诉医生！"
             ),
            "无论吃不吃肌酸，每天 2.5L 饮水都是基础目标；喝水储水主要在肌肉全身，不能局部瘦脸。",
             null, null),
@@ -344,7 +344,9 @@ fun FitnessAcademyView(state: AppState, app: FitApplication, toast: (String) -> 
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { expandedId = if (expanded) null else lesson.id },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(lesson.emoji, fontSize = 23.sp)
+                        Box(modifier = Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(LocalFitPalette.current.accentSoft), contentAlignment = Alignment.Center) {
+                            Text(lesson.chapter.take(1), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                        }
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(lesson.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)

@@ -511,7 +511,7 @@ fun ExerciseDemoView(
                     color = Color(0xCC141519), shape = RoundedCornerShape(50)
                 ) {
                     Text(
-                        if (showSchematic) "⇄ 看真人参考图" else "⇄ 看发力轨迹图",
+                        if (showSchematic) "看真人参考图" else "看发力轨迹图",
                         color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
@@ -523,7 +523,7 @@ fun ExerciseDemoView(
                     color = Color(0xCC141519), shape = RoundedCornerShape(50)
                 ) {
                     Text(
-                        if (playing) "❚❚ 暂停示范" else "▶ 播放示范",
+                        if (playing) "暂停示范" else "播放示范",
                         color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )

@@ -694,7 +694,7 @@ fun WatchManualDialog(
     var step by remember { mutableStateOf(initialSteps?.toString() ?: "") }
     var sleep by remember { mutableStateOf(initialSleep?.toString() ?: "") }
     SafeFormDialog(
-        title = "⌚ 手表与健康服务今日数据",
+        title = "手表与健康服务今日数据",
         onDismiss = onDismiss,
         onConfirm = null,
         bottomBar = {
