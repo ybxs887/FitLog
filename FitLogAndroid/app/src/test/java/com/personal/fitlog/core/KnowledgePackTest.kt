@@ -15,7 +15,7 @@ class KnowledgePackTest {
         val actual = KnowledgeSearch.sha256Hex(packRaw.toByteArray(Charsets.UTF_8))
         assertEquals(shaFile, actual)
         assertTrue(pack.entries.size >= 1350)
-        assertEquals(8, pack.version)
+        assertEquals(9, pack.version)
         val expectedTopics = listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则", "动作库", "肌肉百科", "学院课程", "食物热量", "训练计划")
         assertEquals(expectedTopics, KnowledgeSearch.topics(pack))
         assertTrue(pack.entries.all { it.id.isNotBlank() && it.title.isNotBlank() && it.content.isNotBlank() && it.keywords.isNotEmpty() })
@@ -31,6 +31,13 @@ class KnowledgePackTest {
         assertTrue(pack.entries.count { it.id.startsWith("kb2_") } >= 65)
         assertTrue(pack.entries.count { it.id.startsWith("kb2_") && it.reviewStatus == "reviewed" && it.sources.isNotEmpty() } >= 15)
         assertTrue(pack.entries.count { it.id.startsWith("plan_") && it.topic == "训练计划" } >= 40)
+        // V2.24 / knowledge v9: 2027-01 self-audit — every entry reviewed, metadata complete, 3 new curated entries added
+        assertTrue(pack.entries.size >= 1398)
+        assertTrue("all entries must be reviewed after audit", pack.entries.all { it.reviewStatus == "reviewed" })
+        assertTrue("all entries need traceable sources", pack.entries.all { it.evidenceLevel.isNotBlank() && it.sources.isNotEmpty() && it.updatedAt.isNotBlank() && it.riskLevel.isNotBlank() && it.contraindications.isNotBlank() && it.appliesTo.isNotEmpty() })
+        listOf("kb2_breathing_rhythm", "kb2_gym_reentry_after_break", "in_menstrual_red_flags").forEach { id ->
+            assertTrue("new audited entry missing: $id", pack.entries.any { it.id == id && it.reviewStatus == "reviewed" })
+        }
     }
 
     @Test fun offlineRag_synonymsFuzzyAndStructuredQueries() {

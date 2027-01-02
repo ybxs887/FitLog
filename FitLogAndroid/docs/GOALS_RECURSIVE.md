@@ -22,6 +22,13 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.24.0（versionCode 43，2027-01-02 已发布）：知识库自审校订 v9（随包）/ v10（服务端签名）+ V2.23.0 全部内容
+
+- 知识库 v9：1398 条（+3），2,717,041 字节 sha256 `c57502c7…`；全部 reviewed；383 条原有知识补齐证据等级/来源/风险/禁忌/适用人群，897 条开源动作库完成字段与内容校对；修正感冒训练/DOMS 就医红线；新增 kb2_breathing_rhythm、kb2_gym_reentry_after_break、in_menstrual_red_flags；KnowledgePackTest 断言全部 reviewed 与元数据完整；RAG 92 题与负例通过。
+- 服务端签名包 v10：1399 条，3,193,766 字节 sha256 `a2a9be19…`，ECDSA 验签通过，已部署（备份 `/root/fitlog-knowledge-backup-20270102-152120/`），公网 manifest/pack v10 验证通过。
+- 联网竞对补充：`docs/COMPETITOR_ONLINE_FEATURES_2027-01.md`（练练健身 KeepStrong 登录墙、Strong/MFP/NRC 无游客、训记需登录、openGym 无登录且**支持简体中文 UI**（纠正先前漏判）、Keep 仅 v7a；FitLog 联网反馈带图成功、AI 公共额度可用）。测试反馈 `[eval-test]` 已从服务器清理。
+- 安装包：owner 22,125,843 字节 sha256 `32f02c893c5a682f34b67877bc0d1fd4f5a9bdf6fea3fa4130581043a55cfdbc`；friend 22,125,867 字节 sha256 `dd344d2461c489cfd92ba6dee629512c2e98fb6a02e3cced0f1710fdd11b50eb`；公网 update.json 43/2.24.0、APK HEAD 200；备份 `/root/fitlog-backup-20270102-152400/`；GitHub tag `v2.24.0` + Release。
+
 ## V2.23.0（versionCode 42，2027-01-02 已发布）：补齐剩余待办（编辑器高级参数、经期按次归档、AI 越界拒绝、插件吊销定期校验、emoji 清理）
 
 - 训练日编辑器「高级参数 开/关」（简明默认：组数/休息/次数/重量；高级显示最多次数、加重步长、记录方式、备注）；训练页有草稿时隐藏入门说明。

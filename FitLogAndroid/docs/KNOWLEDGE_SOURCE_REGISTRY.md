@@ -99,3 +99,8 @@
 - **离线向量化混合检索**（`KnowledgeSearch`）：在原有 BM25 词项 + 中文 2 字滑窗 + 同义词 + 编辑距离基础上，新增 384 维 hashed char n-gram 离线向量（标题 3.2 / 关键词 3.2 / 主题 2.0 / 摘要 1.8 / keyPoints 1.5 / 正文 1.0 / 来源 0.7，L2 归一化）；`search()` 融合词项分 + 向量余弦（vector-only 阈值 0.42）；`vectorSearch()` 可单独返回余弦 Top-K。新增计划/口语/错别字同义词（推拉腿/PPL/三分化/上下肢/四分化/五分化/新手/居家/宿舍/5x5/531/Tabata/跑步/经期/饮食/外卖等）。
 - **RagEvalHarness** golden 集扩展 15 条计划/新手/模糊题（共 92 题），`RagEvalHarnessTest` 全过：Recall@K=1、MRR≥0.8、引用完整性=1；`KnowledgePackTest` 新增向量/模糊计划召回测试。
 - **服务端签名包 v9**：`publish_knowledge_pack.py` 重新签名生成 1,396 条（随包 v8 + 1 条动态热身模板），大小 2,775,475 字节，sha256 `b8751d8d299c1b1e546b889f189f34a8af2c6d5cd9e8219f16a4e61f0a96365c`，已部署 `https://ybxs887.cn/fitlog/knowledge/`（备份 `/root/fitlog-knowledge-backup-20270102-134742/`），ECDSA P-256 签名校验通过；V2.18.0+ 客户端可在知识中心检查更新获取。旧服务端备份 `/root/fitlog-knowledge-backup-20270102-095809/` 为历史记录。
+
+## 2027-01-02 知识库自审校订（随包 v9 / 服务端 v10）
+- 随包 v9：1398 条（1,395 + 3），2,717,041 字节，sha256 `c57502c74851e9460cd679a0a9570c55f29784e419636f316cd2fc6a293532ff`。全部条目 `reviewStatus=reviewed`；383 条 FitLog 原创知识补齐 evidenceLevel/sources/updatedAt/riskLevel/appliesTo/contraindications；897 条开源动作库完成字段完整性与内容校对并标 reviewed；修正 `in_sick_training`（发热/胸闷/乏力停训就医红线）、`in_doms_vs_pain`（横纹肌溶解酱油色尿等就医信号）风险与禁忌；新增 `kb2_breathing_rhythm`、`kb2_gym_reentry_after_break`、`in_menstrual_red_flags` 三条已审核条目。说明：结构化审查（字段完整、无乱码、极端/医疗断言上下文核对、样本抽读）已完成；医学细节仍以引用公开指南为准，不替代医疗诊断。
+- 服务端签名包 v10：1399 条（随包 v9 + 1 条动态热身模板，热身条目也补齐 reviewed 元数据），3,193,766 字节，sha256 `a2a9be19383108039c4090093210a257094c89d3b7b6802475815c6072d065fb`，ECDSA P-256 验签通过；已部署并备份 `/root/fitlog-knowledge-backup-20270102-152120/`。
+- 来源说明：各主题 sources 统一引用 ACSM / NSCA / WHO / ISSN / 中国居民膳食指南 / USDA FoodData Central 等公开指南或数据入口；`license` 标注「原创摘要/仅参考」。

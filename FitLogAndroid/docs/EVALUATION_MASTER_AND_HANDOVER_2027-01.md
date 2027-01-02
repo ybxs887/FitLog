@@ -1,7 +1,7 @@
 # FitLog 评审总文档与交接手册（2027-01）
 
 > 用途：把 2027-01 期间所有第三方评审、竞对实机评估、问题修复状态、发布记录和下一步计划合并成一份可交接的总文档。后续接手者先读本文，再按第 1 节索引查看原始报告与截图。
-> 当前线上版本：**V2.23.0（versionCode 42，2027-01-02）**；最新离线评测/测试基线：双 Flavor 单测各 **257 项 0 失败**。
+> 当前线上版本：**V2.24.0（versionCode 43，2027-01-02）**；最新离线评测/测试基线：双 Flavor 单测各 **257 项 0 失败**。
 
 ## 1. 评审文档索引
 
@@ -71,7 +71,7 @@
 
 - **设备限制**：模拟器 x86_64、**无网络**、无 Google Play；Clue/Lifesum 为 ARM-only 安装失败；Strong/JEFIT/MyFitnessPal/Nike Run Club 首启即登录墙，核心功能无法实机验证（报告中标 Δ，未编造）；FitLog 与 Period Calendar 全程离线可体验。
 - **海外竞对报告结论**：FitLog 在零账号、零付费、离线可用、隐私告知上领先；经期专业深度落后 Period Calendar（已由 V2.21/V2.22 经期 2.0 大幅补齐）；饮食目标冲突、反馈英文异常、离线速评指引、肌肉地图反馈、插件术语等问题已在 V2.21.1/V2.22.0 修复。
-- **国产竞对与 openGym**：见 `COMPETITOR_HANDS_ON_EVALUATION_CN_2027-01.md`。openGym 官方离线 APK（GitHub DuarteSantos8/openGym v1.4.7，sha256 已验证）已在模拟器实机体验；训记/练练健身/魔训/Keep 通过中国区 App Store 官方条目与截图作产品级对照（官方链接 `https://apps.apple.com/cn/app/id1464915553`、`id1671099486`、`id1641917362`、`id952694580`），体序在 CN App Store 未搜到；国产 Android 官方 APK 在小红书/应用商店网页需要登录或跳转客户端，未从第三方下载站获取（避免篡改包），如用户提供官方 APK 可继续做 Android 实机对比。
+- **国产竞对与 openGym**：见 `COMPETITOR_HANDS_ON_EVALUATION_CN_2027-01.md` 与联网补充 `COMPETITOR_ONLINE_FEATURES_2027-01.md`。openGym 无登录/同步且**支持简体中文 UI**（纠正离线初评的漏判）；练练健身联网后仍卡 KeepStrong 登录墙；Strong/MFP/NRC 无游客入口；训记需登录；Keep 仅 armeabi-v7a；体序无官方条目。FitLog 联网实测：问题反馈带截图提交成功、AI 公共额度可用（测试反馈已清理）。openGym 官方离线 APK（GitHub DuarteSantos8/openGym v1.4.7，sha256 已验证）已在模拟器实机体验；训记/练练健身/魔训/Keep 通过中国区 App Store 官方条目与截图作产品级对照（官方链接 `https://apps.apple.com/cn/app/id1464915553`、`id1671099486`、`id1641917362`、`id952694580`），体序在 CN App Store 未搜到；国产 Android 官方 APK 在小红书/应用商店网页需要登录或跳转客户端，未从第三方下载站获取（避免篡改包），如用户提供官方 APK 可继续做 Android 实机对比。
 
 ## 5. 发布与验证记录（本阶段）
 
