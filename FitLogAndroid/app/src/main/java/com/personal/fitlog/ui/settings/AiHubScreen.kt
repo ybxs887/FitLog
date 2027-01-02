@@ -78,30 +78,30 @@ fun AiHubScreen(
 
             SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
                 HubRow(
-                    "💬 AI 私教助手",
-                    "对话、课表调整（先预览再确认，可撤销）、训练复盘与知识问答",
-                    "进入 ›",
+                   " AI 私教助手",
+                   "对话、课表调整（先预览再确认，可撤销）、训练复盘与知识问答",
+                   "进入 ›",
                     onOpenAiCoach
                 )
                 HubDivider()
                 HubRow(
-                    "🔌 AI 接口与识菜设置",
-                    "公共额度、自己的 Key、看图与识菜方式",
-                    "设置 ›",
+                   " AI 接口与识菜设置",
+                   "公共额度、自己的 Key、看图与识菜方式",
+                   "设置 ›",
                     onOpenAiConfig
                 )
                 HubDivider()
                 HubRow(
-                    "🧬 AI 个人评估",
+                   " AI 个人评估",
                     if (assessmentDone) "目标、经验、场地、伤病、饮食与作息画像（已完善）" else "2 分钟完善画像：$assessmentSummary",
                     if (assessmentDone) "已完善 ›" else "去完善 ›",
                     onOpenAssessment
                 )
                 HubDivider()
                 HubRow(
-                    "🧠 AI 记忆管理",
-                    "本地长期偏好与备注（如乳糖不耐、只有哑铃），只在本机，可随时删除",
-                    "${state.aiMemories.size} 条 ›",
+                   " AI 记忆管理",
+                   "本地长期偏好与备注（如乳糖不耐、只有哑铃），只在本机，可随时删除",
+                   "${state.aiMemories.size} 条 ›",
                     onOpenAiMemory
                 )
             }

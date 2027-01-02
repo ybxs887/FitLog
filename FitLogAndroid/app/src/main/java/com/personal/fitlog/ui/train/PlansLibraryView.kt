@@ -49,8 +49,8 @@ fun PlansLibraryView(
     val visiblePlans = remember(state.plans, filterPhase) {
         state.plans.filter { p ->
             when (filterPhase) {
-                "ALL" -> true
-                "CUSTOM" -> p.phase == "CUSTOM" || p.isCustom
+               "ALL" -> true
+               "CUSTOM" -> p.phase == "CUSTOM" || p.isCustom
                 else -> p.phase == filterPhase
             }
         }
@@ -123,7 +123,7 @@ fun PlansLibraryView(
                         if (state.plans.isNotEmpty() && filterPhase != "ALL") {
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "切回查看全部已有训练日（${state.plans.size} 个）›",
+                               "切回查看全部已有训练日（${state.plans.size} 个）›",
                                 fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { filterPhase = "ALL" }.padding(vertical = 8.dp)
                             )

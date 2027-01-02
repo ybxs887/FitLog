@@ -224,7 +224,7 @@ fun BodyScreen(
                                         if (v != null) {
                                             val st = Engine.metricStatus(meta.key, v, personalRanges, isFemale)
                                             Text(
-                                                "• ${meta.label}：${Engine.formatNum(v, meta.decimals)}${meta.unit} (${Engine.statusText(st)})",
+                                               "• ${meta.label}：${Engine.formatNum(v, meta.decimals)}${meta.unit} (${Engine.statusText(st)})",
                                                 fontSize = 12.sp,
                                                 color = if (st == "high") FitRed else if (st == "low" || st == "warn") Color(0xFFB45309) else MaterialTheme.colorScheme.onSurface
                                             )
@@ -379,9 +379,9 @@ private fun MetricStatusBox(
     val dark = palette.isDark
 
     val (tileBg, dotColor, statusLabelColor) = when (st) {
-        "high" -> Triple(if (dark) Color(0xFF35161B) else Color(0xFFFDF3F2), Color(0xFFEF4444), if (dark) Color(0xFFFCA5A5) else Color(0xFFDC2626))
-        "low", "warn" -> Triple(if (dark) Color(0xFF32250F) else Color(0xFFFBF5E6), Color(0xFFF59E0B), if (dark) Color(0xFFFCD34D) else Color(0xFFB45309))
-        "normal" -> Triple(palette.surfaceAlt, palette.accent, palette.accentSoftText)
+       "high" -> Triple(if (dark) Color(0xFF35161B) else Color(0xFFFDF3F2), Color(0xFFEF4444), if (dark) Color(0xFFFCA5A5) else Color(0xFFDC2626))
+       "low", "warn" -> Triple(if (dark) Color(0xFF32250F) else Color(0xFFFBF5E6), Color(0xFFF59E0B), if (dark) Color(0xFFFCD34D) else Color(0xFFB45309))
+       "normal" -> Triple(palette.surfaceAlt, palette.accent, palette.accentSoftText)
         else -> Triple(palette.surfaceAlt, palette.outline, palette.onSurfaceVariant)
     }
 
@@ -408,7 +408,7 @@ private fun MetricStatusBox(
                 prevV != null && v != null -> {
                     val diff = v - prevV
                     val arrow = if (diff > 0) "↑" else if (diff < 0) "↓" else "="
-                    "${datePrefix}较上次 $arrow ${Engine.formatNum(Math.abs(diff), meta.decimals)}"
+                   "${datePrefix}较上次 $arrow ${Engine.formatNum(Math.abs(diff), meta.decimals)}"
                 }
                 measuredDate != null -> "测于 ${measuredDate.takeLast(5)}"
                 else -> ""
@@ -715,7 +715,7 @@ private fun BodyScanEntryDialog(
                         modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)
                     ) { Text("带入上次数据", fontSize = 11.5.sp) }
                     TonalButton(onClick = { showPasteJson = true }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) { Text("粘贴 JSON", fontSize = 11.5.sp) }
-                    TonalButton(onClick = { showAiDialog = true }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) { Text("✨ AI识别", fontSize = 11.5.sp) }
+                    TonalButton(onClick = { showAiDialog = true }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) { Text(" AI识别", fontSize = 11.5.sp) }
                 }
                 if (aiDraftSource.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
@@ -792,7 +792,7 @@ private fun BodyScanEntryDialog(
         }
 
         SafeFormDialog(
-            title = "✨ AI 识别体测单回填",
+            title = " AI 识别体测单回填",
             onDismiss = { if (!aiBusy) showAiDialog = false },
             confirmText = if (aiBusy) "AI 识别中..." else "识别并回填",
             confirmEnabled = !aiBusy,
@@ -825,7 +825,7 @@ private fun BodyScanEntryDialog(
             Text("拍一张体测报告照片（需支持看图的主模型或视觉模型），或粘贴报告文字。AI 只负责把数值填进表单，核对无误后再保存。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             TonalButton(onClick = { pickPhoto.launch("image/*") }, enabled = !aiBusy, modifier = Modifier.fillMaxWidth()) {
-                Text(if (photoB64 == null) "📷 选择体测单照片" else "✓ 已选择照片（点击更换）", fontSize = 12.sp)
+                Text(if (photoB64 == null) " 选择体测单照片" else "✓ 已选择照片（点击更换）", fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
             SoftTextField(value = aiText, onValueChange = { aiText = it; aiErr = "" }, label = { Text("或粘贴报告文字/数值") }, maxLines = 5, modifier = Modifier.fillMaxWidth())

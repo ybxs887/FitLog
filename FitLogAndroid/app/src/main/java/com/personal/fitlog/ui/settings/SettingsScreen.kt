@@ -77,8 +77,8 @@ fun SettingsScreen(
     val assessmentMissing = remember(state.userProfile, state.bodyScans) { AiTargetAdvisor.missingInputs(state) }
     val settingsAssessmentDone = assessmentMissing.isEmpty()
     val aiCenterSummary = (if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}" else "主模型 ${settings.aiModel.ifBlank { "未命名" }}") +
-        " · 评估" + (if (settingsAssessmentDone) "已完善" else "还差 ${assessmentMissing.size} 项") +
-        " · 记忆 ${state.aiMemories.size} 条"
+       " · 评估" + (if (settingsAssessmentDone) "已完善" else "还差 ${assessmentMissing.size} 项") +
+       " · 记忆 ${state.aiMemories.size} 条"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -176,21 +176,21 @@ fun SettingsScreen(
 
     if (viewMode == "detail") {
         val headerTitle = when (settingsSection) {
-            "" -> "设置中心"
-            "appearance" -> "外观与主题"
-            "ai" -> "AI 与识菜"
-            "health" -> "健康与手表"
-            "training" -> "训练与提醒"
-            "data" -> "数据与备份"
+           "" -> "设置中心"
+           "appearance" -> "外观与主题"
+           "ai" -> "AI 与识菜"
+           "health" -> "健康与手表"
+           "training" -> "训练与提醒"
+           "data" -> "数据与备份"
             else -> "插件与扩展"
         }
         val headerSubtitle = when (settingsSection) {
-            "" -> "外观、AI、健康、训练、数据与插件分区管理"
-            "appearance" -> "界面皮肤 · 海报配色（含插件海报皮肤）"
-            "ai" -> "公共额度 · 模型接口 · 拍照识菜"
-            "health" -> "Health Connect · 多品牌手表 · 硬件计步"
-            "training" -> "每日营养目标 · 作息提醒"
-            "data" -> "备份恢复 · 清理重置 · 检查更新"
+           "" -> "外观、AI、健康、训练、数据与插件分区管理"
+           "appearance" -> "界面皮肤 · 海报配色（含插件海报皮肤）"
+           "ai" -> "公共额度 · 模型接口 · 拍照识菜"
+           "health" -> "Health Connect · 多品牌手表 · 硬件计步"
+           "training" -> "每日营养目标 · 作息提醒"
+           "data" -> "备份恢复 · 清理重置 · 检查更新"
             else -> "插件市场 · 工具箱 · 功能模块开关"
         }
         Column(modifier = Modifier.fillMaxSize()) {
@@ -263,31 +263,31 @@ fun SettingsScreen(
                 val hcOk = runCatching { app.healthHelper.isAvailable() }.getOrDefault(false)
                 val posterPluginCount = state.installedPlugins.count { it.kind == "poster_theme" && it.enabled }
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                    SettingsMenuRow("🎨", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
+                    SettingsMenuRow("", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
                     HubDivider()
-                    SettingsMenuRow("🧠", "AI 中心", aiCenterSummary, "进入 ›") { onOpenAiHub() }
+                    SettingsMenuRow("", "AI 中心", aiCenterSummary, "进入 ›") { onOpenAiHub() }
                     HubDivider()
                     SettingsMenuRow("⌚", "健康与手表", if (hcOk) "Health Connect 可用 · 已授权 ${grantedSet.size}/${app.healthHelper.allPermissions.size} · 多品牌与硬件计步" else "Health Connect 不可用 · 支持手动填写与硬件计步", "管理 ›") { settingsSection = "health" }
                     HubDivider()
-                    SettingsMenuRow("🎯", "训练与提醒", "每日营养目标 · 作息提醒", "›") { settingsSection = "training" }
+                    SettingsMenuRow("", "训练与提醒", "每日营养目标 · 作息提醒", "›") { settingsSection = "training" }
                     HubDivider()
-                    SettingsMenuRow("💾", "数据与备份", "本地备份/恢复 · 安全快照 · 清理重置 · 检查更新", "›") { settingsSection = "data" }
+                    SettingsMenuRow("", "数据与备份", "本地备份/恢复 · 安全快照 · 清理重置 · 检查更新", "›") { settingsSection = "data" }
                     HubDivider()
-                    SettingsMenuRow("🧩", "插件与扩展", "插件市场 · 工具箱 · 功能模块开关 · 插件说明", "已装 ${state.installedPlugins.size} ›") { settingsSection = "plugins" }
+                    SettingsMenuRow("", "插件与扩展", "插件市场 · 工具箱 · 功能模块开关 · 插件说明", "已装 ${state.installedPlugins.size} ›") { settingsSection = "plugins" }
                     HubDivider()
-                    SettingsMenuRow("📚", "健身知识中心", "系统课程 · 专业知识库 · 教程笔记", "进入 ›") { onOpenAcademy() }
+                    SettingsMenuRow("", "健身知识中心", "系统课程 · 专业知识库 · 教程笔记", "进入 ›") { onOpenAcademy() }
                     HubDivider()
-                    SettingsMenuRow("💬", "问题反馈", "Bug / 建议 / 内容纠错，直接发送给作者（可匿名）", "去反馈 ›") { showFeedback = true }
+                    SettingsMenuRow("", "问题反馈", "Bug / 建议 / 内容纠错，直接发送给作者（可匿名）", "去反馈 ›") { showFeedback = true }
                 }
             }
         } else {
             item {
                 val sectionDesc = when (settingsSection) {
-                    "appearance" -> "界面皮肤与海报配色分开管理；已安装的海报皮肤会出现在下方「海报配色」。"
-                    "ai" -> "公共额度默认开启，AI 私教与识菜共用；也可以关闭公共试用，改填自己的主模型 Key（仅存本机）。"
-                    "health" -> "Health Connect 授权、多品牌手表说明、本机硬件计步传感器。"
-                    "training" -> "每日营养目标与作息提醒。"
-                    "data" -> "备份、恢复、清理重置与检查更新。"
+                   "appearance" -> "界面皮肤与海报配色分开管理；已安装的海报皮肤会出现在下方「海报配色」。"
+                   "ai" -> "公共额度默认开启，AI 私教与识菜共用；也可以关闭公共试用，改填自己的主模型 Key（仅存本机）。"
+                   "health" -> "Health Connect 授权、多品牌手表说明、本机硬件计步传感器。"
+                   "training" -> "每日营养目标与作息提醒。"
+                   "data" -> "备份、恢复、清理重置与检查更新。"
                     else -> "插件入口、功能模块开关与安全说明。"
                 }
                 Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { settingsSection = "" }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -468,7 +468,7 @@ fun SettingsScreen(
                                     val zipFile = BackupManager.buildZipToTempFile(context, repo.state.value, exportIncludeKeys)
                                     val fname = BackupManager.backupFilePrefix() + "${LocalDate.now()}-${System.currentTimeMillis() % 100000}.zip"
                                     val where = BackupManager.saveZipFileToPublicDownloads(context, zipFile, fname)
-                                    "已自动备份到：$where（约 ${zipFile.length() / 1024}KB）"
+                                   "已自动备份到：$where（约 ${zipFile.length() / 1024}KB）"
                                 }.getOrElse { "自动保存失败：${it.message}，可改用下方「选位置存 ZIP」" }
                             }
                             toast(msg)
@@ -518,11 +518,11 @@ fun SettingsScreen(
                 }
                 val hp = settings.healthProviderPref
                 val guideText = when (hp) {
-                    "samsung" -> "三星健康链路：三星健康 App → 设置 → Health Connect → 开启同步（手表 Galaxy Watch 数据先入三星健康再入 FitLog）。"
-                    "xiaomi" -> "小米/红米链路：HyperOS 新版「小米运动健康」已支持写入 Health Connect（App 设置里开启数据共享，或在系统 Health Connect → 数据共享里允许小米运动健康写入）。部分旧机型国内版尚未开放，可用下方手动步数兜底。"
-                    "huawei" -> "华为运动健康说明：国内版华为运动健康通常不走安卓 Health Connect 通道（鸿蒙私有链路）。建议在「手动步数」里记录每日步数与活动热量，体测体重可直接记进「身体数据与体测」。"
-                    "garmin" -> "Garmin 链路：Garmin Connect → 设置 → 已连接的应用 → Health Connect → 授权写入步数/活动消耗/睡眠/体重，FitLog 即可从 Health Connect 读取。"
-                    "manual" -> "纯手动模式：不依赖手表或 Health Connect，每天点「手动记今日步数/消耗」填入手机计步或估算值即可参与热量目标计算。"
+                   "samsung" -> "三星健康链路：三星健康 App → 设置 → Health Connect → 开启同步（手表 Galaxy Watch 数据先入三星健康再入 FitLog）。"
+                   "xiaomi" -> "小米/红米链路：HyperOS 新版「小米运动健康」已支持写入 Health Connect（App 设置里开启数据共享，或在系统 Health Connect → 数据共享里允许小米运动健康写入）。部分旧机型国内版尚未开放，可用下方手动步数兜底。"
+                   "huawei" -> "华为运动健康说明：国内版华为运动健康通常不走安卓 Health Connect 通道（鸿蒙私有链路）。建议在「手动步数」里记录每日步数与活动热量，体测体重可直接记进「身体数据与体测」。"
+                   "garmin" -> "Garmin 链路：Garmin Connect → 设置 → 已连接的应用 → Health Connect → 授权写入步数/活动消耗/睡眠/体重，FitLog 即可从 Health Connect 读取。"
+                   "manual" -> "纯手动模式：不依赖手表或 Health Connect，每天点「手动记今日步数/消耗」填入手机计步或估算值即可参与热量目标计算。"
                     else -> "通用 Health Connect 中枢：三星健康、小米运动健康（新版）、Garmin、华为部分海外版等只要写入系统 Health Connect，授权后就能同步；也可随时手动填步数。"
                 }
                 Text(guideText, fontSize = 11.5.sp, lineHeight = 17.sp, color = LocalFitPalette.current.onSurfaceVariant)
@@ -659,11 +659,11 @@ fun SettingsScreen(
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                             Text(mf.name, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.onSurface)
                             val shortSummary = when (mf.id) {
-                                "nutrition" -> "热量环与营养配比"
-                                "body" -> "指标曲线与体态照"
-                                "supplements" -> "饮食页肌酸开关"
-                                "tools" -> "1RM 与挂片计算"
-                                "health_connect" -> "手表数据同步"
+                               "nutrition" -> "热量环与营养配比"
+                               "body" -> "指标曲线与体态照"
+                               "supplements" -> "饮食页肌酸开关"
+                               "tools" -> "1RM 与挂片计算"
+                               "health_connect" -> "手表数据同步"
                                 else -> mf.summary.take(12)
                             }
                             Text(shortSummary, fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, maxLines = 1)
@@ -734,7 +734,7 @@ fun SettingsScreen(
                         title = { Text("插件化架构说明", fontWeight = FontWeight.Bold, fontSize = 17.sp) },
                         text = {
                             Text(
-                                "当前版本已上线完整的「声明式沙箱」插件市场（插件市场入口或本页上方「插件市场」即可进入）：\n\n1. 六类插件真实可用：计算工具（进工具箱实时算）、训练课表包（进训练日）、饮食搭配包（进常吃搭配）、海报皮肤（进海报配色）、应用皮肤主题包（进主题皮肤选择）、AI 分析风格（进识菜面板）；\n2. 安装方式：内置 40 个官方离线插件直接装、SAF 导入 .json 插件文件与朋友互传、自定义 https:// 插件源在线拉取；\n3. 安全底线：插件只是纯数据声明（公式、模板、色板、提示词），不下载执行任何代码，读不到你的 API Key，也不会改动你的历史训练记录；AI 风格提示词末尾始终由宿主追加营养安全底线。",
+                               "当前版本已上线完整的「声明式沙箱」插件市场（插件市场入口或本页上方「插件市场」即可进入）：\n\n1. 六类插件真实可用：计算工具（进工具箱实时算）、训练课表包（进训练日）、饮食搭配包（进常吃搭配）、海报皮肤（进海报配色）、应用皮肤主题包（进主题皮肤选择）、AI 分析风格（进识菜面板）；\n2. 安装方式：内置 40 个官方离线插件直接装、SAF 导入 .json 插件文件与朋友互传、自定义 https:// 插件源在线拉取；\n3. 安全底线：插件只是纯数据声明（公式、模板、色板、提示词），不下载执行任何代码，读不到你的 API Key，也不会改动你的历史训练记录；AI 风格提示词末尾始终由宿主追加营养安全底线。",
                                 fontSize = 12.5.sp, lineHeight = 19.sp, modifier = Modifier.verticalScroll(rememberScrollState())
                             )
                         },
@@ -776,8 +776,8 @@ fun SettingsScreen(
             SectionCard {
                 SectionTitle("AI 识菜与模型接口配置", subtitle = if (settings.visionChannel == "dedicated") "看图使用专用视觉接口，主模型独立配置" else "当前看图复用主模型接口、模型名与 Key") {
                     TagPill(when (settings.foodRecogMode) {
-                        "vision_llm" -> "AI 看图"
-                        "text_llm" -> "文字描述"
+                       "vision_llm" -> "AI 看图"
+                       "text_llm" -> "文字描述"
                         else -> "百度识菜"
                     }, bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
                 }
@@ -920,7 +920,7 @@ fun SettingsScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText)
-                    ) { Text("📂 从文件管理器选择 ZIP（重装/换机必用）", fontSize = 12.sp) }
+                    ) { Text(" 从文件管理器选择 ZIP（重装/换机必用）", fontSize = 12.sp) }
                     Text("小提示：在系统文件选择器里点左上角「☰ 菜单 → 下载/Download → FitLog」即可看到所有 zip 备份包（不受卸载重装归属影响）。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                     Text("下载/FitLog 中属于本 App 的备份包（${publicItems.size}）", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -946,7 +946,7 @@ fun SettingsScreen(
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("🛟 覆盖/合并前的自动安全快照（${safetyFiles.size}）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                    Text(" 覆盖/合并前的自动安全快照（${safetyFiles.size}）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
                     if (safetyFiles.isEmpty()) {
                         Text("每次恢复前都会自动保存一份旧数据快照到这里，万一恢复错包可在这里一键救回。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
@@ -1294,7 +1294,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         )
                         if (initial.aiTrialBaiduRemaining >= 0) {
                             Text(
-                                "公共百度识菜：剩 ${initial.aiTrialBaiduRemaining} / ${initial.aiTrialBaiduLimit} 次（每设备上限；用完自动用公共 AI 看图）",
+                               "公共百度识菜：剩 ${initial.aiTrialBaiduRemaining} / ${initial.aiTrialBaiduLimit} 次（每设备上限；用完自动用公共 AI 看图）",
                                 fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1376,7 +1376,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                             ) { Text("预设：${p.label}", fontSize = 11.5.sp) }
                         }
                     }
-                    if (vTip.isNotBlank()) Text("💡 $vTip", fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                    if (vTip.isNotBlank()) Text(" $vTip", fontSize = 11.sp, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
                     SoftTextField(value = vUrl, onValueChange = { vUrl = it }, label = { Text("视觉接口 URL") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                     Spacer(Modifier.height(6.dp))
                     SoftTextField(value = vModel, onValueChange = { vModel = it }, label = { Text("视觉模型名") }, singleLine = true, modifier = Modifier.fillMaxWidth())

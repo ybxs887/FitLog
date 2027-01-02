@@ -148,7 +148,7 @@ fun AiAssessmentScreen(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "这里集中维护训练目标、经验、场地、伤病、饮食偏好、作息与餐次节律；昵称/身高/年龄/头像等基础资料在「个人资料」修改，身体体测表自动读取，均不重复填写。",
+                       "这里集中维护训练目标、经验、场地、伤病、饮食偏好、作息与餐次节律；昵称/身高/年龄/头像等基础资料在「个人资料」修改，身体体测表自动读取，均不重复填写。",
                         fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
                     )
                 }
@@ -348,7 +348,7 @@ fun AiAssessmentScreen(
                     Text(sg.safetyNote, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "当前设置：训练日 ${state.settings.trainDayTargetKcal} kcal / 蛋白 ${state.settings.trainDayProteinG}g；休息日 ${state.settings.restDayTargetKcal} kcal / 蛋白 ${state.settings.restDayProteinG}g",
+                       "当前设置：训练日 ${state.settings.trainDayTargetKcal} kcal / 蛋白 ${state.settings.trainDayProteinG}g；休息日 ${state.settings.restDayTargetKcal} kcal / 蛋白 ${state.settings.restDayProteinG}g",
                         fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
                     )
                     Spacer(Modifier.height(6.dp))

@@ -94,7 +94,7 @@ fun FoodAiAnalyzerPanel(
     val priorMeals = remember(state.nutritionDays, todayStr, slotOptions) {
         state.nutritionDays[todayStr]?.meals.orEmpty().filter { it.name.isNotBlank() }.map { m ->
             val slot = slotOptions.firstOrNull { it.first == m.slotId }?.second ?: m.slotId
-            "- $slot：${m.name.take(40)}（约 ${m.kcal.roundToInt()} kcal / 蛋白 ${m.proteinG.roundToInt()}g）"
+           "- $slot：${m.name.take(40)}（约 ${m.kcal.roundToInt()} kcal / 蛋白 ${m.proteinG.roundToInt()}g）"
         }
     }
     val priorMealsText = priorMeals.joinToString("\n")
@@ -210,7 +210,7 @@ fun FoodAiAnalyzerPanel(
         if (priorMeals.isNotEmpty()) {
             var showPrior by remember { mutableStateOf(false) }
             Text(
-                "AI 会按「${effectiveSlotLabel}」分析，并带上今天此前 ${priorMeals.size} 条餐食的文字摘要一起参考（不重发此前照片，只统计这餐的热量）",
+               "AI 会按「${effectiveSlotLabel}」分析，并带上今天此前 ${priorMeals.size} 条餐食的文字摘要一起参考（不重发此前照片，只统计这餐的热量）",
                 fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
             )
             Text(
@@ -258,14 +258,14 @@ fun FoodAiAnalyzerPanel(
             }
         }
         val modeHint = when (mode) {
-            "baidu_plus_llm" -> if (settings.aiTrialMode && (settings.baiduApiKey.isBlank() || settings.baiduSecretKey.isBlank()))
-                "百度识菜标签 + AI 看图复核，识别更稳"
+           "baidu_plus_llm" -> if (settings.aiTrialMode && (settings.baiduApiKey.isBlank() || settings.baiduSecretKey.isBlank()))
+               "百度识菜标签 + AI 看图复核，识别更稳"
             else "百度标签作参考 + AI 看照片复核"
-            "vision_llm" -> {
+           "vision_llm" -> {
                 if (settings.aiTrialMode) "AI 直接看图，估算热量与分量"
                 else {
                     val vTarget = runCatching { AiUrls.resolveMealVisionTarget(settings).second }.getOrDefault(settings.aiModel)
-                    "直接看图模型：$vTarget"
+                   "直接看图模型：$vTarget"
                 }
             }
             else -> if (settings.aiTrialMode) "文字描述估算营养，不上传照片"
@@ -301,7 +301,7 @@ fun FoodAiAnalyzerPanel(
                 ChoiceChipSimple("标准营养分析", effectivePromptId == "", { selectedPromptId = "" })
                 promptPlugins.forEach { p ->
                     val shortStyle = p.name.removeSuffix("风格").removeSuffix("分析").let { if (it.endsWith("营养")) it.dropLast(2) else it }
-                    ChoiceChipSimple("✦ $shortStyle", effectivePromptId == p.id, { selectedPromptId = p.id })
+                    ChoiceChipSimple(" $shortStyle", effectivePromptId == p.id, { selectedPromptId = p.id })
                 }
             }
         }

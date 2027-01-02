@@ -305,7 +305,7 @@ fun DietScreen(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                         ) { Text("记第一餐", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                         Text(
-                            "支持 AI 拍照/文字识菜 · 手动输入 · 从搭配库选",
+                           "支持 AI 拍照/文字识菜 · 手动输入 · 从搭配库选",
                             fontSize = 11.5.sp, color = palette.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
@@ -346,7 +346,7 @@ fun DietScreen(
                         if (!advice.profileComplete) {
                             Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    "资料还不完整，以下为按已填信息给出的参考估算；先到「我的 → AI 中心 → AI 个人评估」补全后会更准确。",
+                                   "资料还不完整，以下为按已填信息给出的参考估算；先到「我的 → AI 中心 → AI 个人评估」补全后会更准确。",
                                     fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                                 )
                             }
@@ -637,15 +637,15 @@ fun DietScreen(
                         },
                         modifier = Modifier.fillMaxWidth().height(46.dp),
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("📷 AI 拍照/文字识菜", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold) }
+                    ) { Text(" AI 拍照/文字识菜", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold) }
                     TonalButton(
                         onClick = { showFirstMealChooser = false; showMealEdit = Pair(false, null) },
                         modifier = Modifier.fillMaxWidth().height(44.dp)
-                    ) { Text("✍️ 手动记一餐", fontSize = 13.sp) }
+                    ) { Text("✍ 手动记一餐", fontSize = 13.sp) }
                     TonalButton(
                         onClick = { showFirstMealChooser = false; showPresetLibrary = true },
                         modifier = Modifier.fillMaxWidth().height(44.dp)
-                    ) { Text("🍱 从搭配库选（${state.mealPresets.size}）", fontSize = 13.sp) }
+                    ) { Text(" 从搭配库选（${state.mealPresets.size}）", fontSize = 13.sp) }
                 }
             },
             confirmButton = {},
@@ -898,7 +898,7 @@ private fun PresetLibraryDialog(
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TagPill(slotShortLabel(p.slotId), bg = palette.accentSoft, fg = palette.accentSoftText)
                                             Text(
-                                                "${p.kcal.toInt()} kcal · 蛋白 ${p.proteinG.toInt()}g",
+                                               "${p.kcal.toInt()} kcal · 蛋白 ${p.proteinG.toInt()}g",
                                                 fontSize = 11.5.sp, color = palette.onSurfaceVariant
                                             )
                                         }

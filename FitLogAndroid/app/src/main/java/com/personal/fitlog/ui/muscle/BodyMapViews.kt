@@ -24,9 +24,9 @@ import com.personal.fitlog.core.muscle.MuscleJsonParser
 import com.personal.fitlog.ui.theme.LocalFitPalette
 
 private val DRAW_ORDER = listOf(
-    "trapezius", "front-delts", "side-delts", "rear-delts", "chest", "lats", "upper-back", "serratus",
-    "biceps", "triceps", "forearm", "abs", "obliques", "lower-back",
-    "gluteal", "quadriceps", "hamstring", "adductors", "hip-flexors", "calves", "tibialis"
+   "trapezius", "front-delts", "side-delts", "rear-delts", "chest", "lats", "upper-back", "serratus",
+   "biceps", "triceps", "forearm", "abs", "obliques", "lower-back",
+   "gluteal", "quadriceps", "hamstring", "adductors", "hip-flexors", "calves", "tibialis"
 )
 
 private class ViewPaths(

@@ -59,9 +59,9 @@ fun CheckInComposerDialog(
     }
 
     fun defaultTitleFor(t: String, sid: String): String = when (t) {
-        "meal" -> "${cleanSlotName(sid)}打卡"
-        "workout" -> "今日训练打卡"
-        "body" -> "体重腰围打卡"
+       "meal" -> "${cleanSlotName(sid)}打卡"
+       "workout" -> "今日训练打卡"
+       "body" -> "体重腰围打卡"
         else -> "今日状态打卡"
     }
 
@@ -133,8 +133,8 @@ fun CheckInComposerDialog(
         error = ""
         title = "" // clear to placeholder so user never types inside auto text
         when (t) {
-            "workout" -> fillWorkoutFromHistoryOrDraft()
-            "body" -> {
+           "workout" -> fillWorkoutFromHistoryOrDraft()
+           "body" -> {
                 val w = state.bodyScans.filter { it.weightKg != null && it.weightKg > 0 }.maxByOrNull { it.date }?.weightKg
                 if (w != null && weight.isBlank()) weight = EngineFormat(w)
             }
@@ -202,7 +202,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                     modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
                 ) {
                     HorizontalChipRow {
-                        listOf("meal" to "🍚 饮食", "workout" to "🏋️ 训练", "body" to "📏 体测", "daily" to "✨ 日常").forEach { (k, lbl) ->
+                        listOf("meal" to " 饮食", "workout" to " 训练", "body" to " 体测", "daily" to " 日常").forEach { (k, lbl) ->
                             ChoiceChipSimple(lbl, type == k, { switchType(k) }, selectedColor = LocalFitPalette.current.heroBg)
                         }
                     }
@@ -224,8 +224,8 @@ Column(modifier = Modifier.fillMaxSize()) {
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        TonalButton(onClick = onCamSaved, modifier = Modifier.weight(1f)) { Text("📷 拍照", fontSize = 12.sp) }
-                        TonalButton(onClick = onGallery, modifier = Modifier.weight(1f)) { Text("🖼 相册多选", fontSize = 12.sp) }
+                        TonalButton(onClick = onCamSaved, modifier = Modifier.weight(1f)) { Text(" 拍照", fontSize = 12.sp) }
+                        TonalButton(onClick = onGallery, modifier = Modifier.weight(1f)) { Text(" 相册多选", fontSize = 12.sp) }
                     }
 
                     Spacer(Modifier.height(8.dp))
@@ -252,7 +252,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                         ) {
                             Column(modifier = Modifier.padding(10.dp)) {
                                 Text(
-                                    if (showAiPanel) "收起 AI 识菜分析 ▲" else "✨ 拍照/描述 → AI 识菜营养分析（自动填入热量蛋白） ▼",
+                                    if (showAiPanel) "收起 AI 识菜分析 ▲" else " 拍照/描述 → AI 识菜营养分析（自动填入热量蛋白） ▼",
                                     fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText,
                                     modifier = Modifier.clickable { showAiPanel = !showAiPanel }
                                 )

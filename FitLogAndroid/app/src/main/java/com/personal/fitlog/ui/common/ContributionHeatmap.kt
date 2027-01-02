@@ -37,8 +37,8 @@ fun GitHubContributionCard(
 
     // V2.10.0: distinguish heatmap modes by color — 综合活跃 green / 训练数据 blue / 饮食打卡 amber-orange
     val accentColor = when (mode) {
-        "train" -> Color(0xFF3B82F6)
-        "diet" -> Color(0xFFB45309)
+       "train" -> Color(0xFF3B82F6)
+       "diet" -> Color(0xFFB45309)
         else -> palette.accent
     }
     val colors = heatColors(palette, accentColor)
@@ -201,8 +201,8 @@ fun ContributionHeatmapCanvas(
         val res = mutableMapOf<String, Int>()
         (sets.keys + meals.keys + cis.keys + water.keys).forEach { d ->
             val v = when (mode) {
-                "train" -> sets[d] ?: 0
-                "diet" -> (meals[d] ?: 0) * 4
+               "train" -> sets[d] ?: 0
+               "diet" -> (meals[d] ?: 0) * 4
                 else -> (sets[d] ?: 0) + (cis[d] ?: 0) * 3 + (if ((meals[d] ?: 0) > 0 || (water[d] ?: 0) > 0) (meals[d] ?: 0) * 2 + 2 else 0)
             }
             if (v > 0) res[d] = v

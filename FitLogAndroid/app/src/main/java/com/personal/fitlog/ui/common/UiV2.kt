@@ -166,7 +166,7 @@ fun PhotoViewerDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "${pagerState.currentPage + 1} / ${photoNames.size}",
+                   "${pagerState.currentPage + 1} / ${photoNames.size}",
                     color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x88000000)).padding(horizontal = 10.dp, vertical = 5.dp)
                 )
@@ -177,7 +177,7 @@ fun PhotoViewerDialog(
                 ) { Text("✕", color = Color.White, fontSize = 18.sp) }
             }
             Text(
-                "双指缩放 · 双击放大/还原 · 左右滑动切换",
+               "双指缩放 · 双击放大/还原 · 左右滑动切换",
                 color = Color.White.copy(alpha = 0.88f), fontSize = 11.5.sp,
                 // 部分机型（尤其三键导航）弹窗内 navigationBars inset 可能为 0，这里同时保留固定底部安全距离
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp)
@@ -369,7 +369,7 @@ fun PosterPreviewDialog(
                     modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(6.dp)
                 ) { Text("✕", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
                 Text(
-                    "双指缩放 · 拖动查看 · 点右上角 ✕ 返回",
+                   "双指缩放 · 拖动查看 · 点右上角 ✕ 返回",
                     color = Color.White.copy(alpha = 0.9f), fontSize = 11.5.sp,
                     modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 22.dp)
                         .clip(RoundedCornerShape(50)).background(Color(0x88000000)).padding(horizontal = 12.dp, vertical = 6.dp)

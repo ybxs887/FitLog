@@ -399,7 +399,7 @@ private fun WorkoutLoggerView(
             val hintLine: String? = when {
                 safeAdvice.warning != null -> safeAdvice.warning
                 nextSuggest != null && currentPlan?.id != nextSuggest.id ->
-                    "建议下一课：${nextSuggest.name}" + (lastS?.let { " · 上次 ${it.date.takeLast(5)} ${it.planName}" } ?: "")
+                   "建议下一课：${nextSuggest.name}" + (lastS?.let { " · 上次 ${it.date.takeLast(5)} ${it.planName}" } ?: "")
                 lastS != null -> "上次训练：${lastS.date.takeLast(5)} ${lastS.planName} · ${lastS.totalSets} 组 · 容量 ${lastS.volumeKg.toInt()} kg"
                 else -> "还没有训练记录，从第一课开始吧"
             }
@@ -434,7 +434,7 @@ private fun WorkoutLoggerView(
                             Text(if (started != null) "⏱ $elapsedStr" else "勾第 1 组开始计时", color = Color(0xFFA3E635), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     } else {
-                        Text("选一套训练日模板，或从动作库自由组合；每个动作都能记录组数、重量、次数与 RIR。", color = Color(0xFFE5E7EB), fontSize = 12.sp, lineHeight = 17.sp)
+                        if (draft == null || draft.exercises.isEmpty()) Text("选一套训练日模板，或从动作库自由组合；每个动作都能记录组数、重量、次数与 RIR。", color = Color(0xFFE5E7EB), fontSize = 12.sp, lineHeight = 17.sp)
                     }
                     if (!hintLine.isNullOrBlank()) {
                         Spacer(Modifier.height(8.dp))
@@ -470,7 +470,7 @@ private fun WorkoutLoggerView(
                     }
                     if (!hasExercises) {
                         Text(
-                            "一键套用新手示例模板 ›",
+                           "一键套用新手示例模板 ›",
                             color = Color(0xFFA3E635), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.fillMaxWidth().padding(top = 9.dp).clip(RoundedCornerShape(6.dp)).clickable {
                                 val msg = repo.applyStarterTemplatePack(com.personal.fitlog.core.SeedData.starterTemplateOptions().first(), replaceExisting = false)
@@ -482,7 +482,7 @@ private fun WorkoutLoggerView(
                         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (doneSets > 0) {
                                 Text(
-                                    "重置勾选", color = Color(0xFFD1D5DB), fontSize = 11.sp,
+                                   "重置勾选", color = Color(0xFFD1D5DB), fontSize = 11.sp,
                                     modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable {
                                         confirmPrompt = Triple("重置本节勾选？", "所有已勾选的组会恢复为未完成状态（保留动作与重量设置）。", { repo.resetDraftSets(); toast("已重置本节勾选") })
                                     }.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -492,7 +492,7 @@ private fun WorkoutLoggerView(
                                 var expandNote by remember { mutableStateOf(false) }
                                 Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
                                     Text(currentPlan?.note ?: "", color = Color(0xFFD1D5DB), fontSize = 11.5.sp, lineHeight = 15.sp, maxLines = if (expandNote) 10 else 1, overflow = TextOverflow.Ellipsis)
-                                    Text(if (expandNote) "收起说明" else "展开训练日说明 ›", color = Color(0xFFA3E635), fontSize = 11.sp, modifier = Modifier.clickable { expandNote = !expandNote })
+                                    if (draft == null || draft.exercises.isEmpty()) Text(if (expandNote) "收起说明" else "展开训练日说明 ›", color = Color(0xFFA3E635), fontSize = 11.sp, modifier = Modifier.clickable { expandNote = !expandNote })
                                 }
                             }
                         }
@@ -616,7 +616,7 @@ private fun WorkoutLoggerView(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (lastRec != null) {
                                 Text(
-                                    "上次明细", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText,
+                                   "上次明细", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText,
                                     modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { showLastDetail = !showLastDetail }.padding(horizontal = 6.dp, vertical = 4.dp)
                                 )
                             }
@@ -677,8 +677,8 @@ private fun WorkoutLoggerView(
                                     val mtBox = Engine.metricTypeOf(ex)
                                     Text(
                                         when (mtBox) {
-                                            "cardio_dist_time" -> Engine.formatNum(st.minutes, 1)
-                                            "duration_sec" -> if (ex.isBodyweight) "自重" else Engine.formatKg(st.kg)
+                                           "cardio_dist_time" -> Engine.formatNum(st.minutes, 1)
+                                           "duration_sec" -> if (ex.isBodyweight) "自重" else Engine.formatKg(st.kg)
                                             else -> if (st.kg % 1.0 == 0.0) st.kg.toInt().toString() else Engine.formatKg(st.kg)
                                         },
                                         fontSize = if (mtBox == "duration_sec" && ex.isBodyweight) 12.sp else 15.sp, fontWeight = FontWeight.Bold,
@@ -777,11 +777,11 @@ private fun WorkoutLoggerView(
                 TonalButton(
                     onClick = { val n = repo.addWarmupDynamicToDraft(); toast(if (n > 0) "已在最前面加入 $n 个动态热身（每个30秒，标W不占力量容量）" else "动态热身已经加好啦") },
                     modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
-                ) { Text("🔥 练前热身", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                ) { Text(" 练前热身", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
                 TonalButton(
                     onClick = { val n = repo.addStretchCooldownToDraft(); toast(if (n > 0) "已按本次练的部位在末尾加入 $n 个静态拉伸（每侧30秒）" else "练后拉伸已加全啦") },
                     modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
-                ) { Text("🧘 练后拉伸", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                ) { Text(" 练后拉伸", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
             }
         }
         }
@@ -889,7 +889,7 @@ private fun WorkoutLoggerView(
                                             }
                                         }
                                         Text(
-                                            "${p.exercises.size} 个动作 · $pSets 组" + if (p.note.isNotBlank()) " · ${p.note.take(24)}" else "",
+                                           "${p.exercises.size} 个动作 · $pSets 组" + if (p.note.isNotBlank()) " · ${p.note.take(24)}" else "",
                                             fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
                                         )
                                     }
@@ -995,8 +995,8 @@ private fun WorkoutLoggerView(
             title = { Text("把 $missing 个临时动作保存到训练日模板？", fontSize = 16.sp) },
             text = {
                 Text(
-                    "本次训练新增了 $missing 个当前训练日模板里没有的动作。" +
-                        "保存后下次练同一天会自动带上；已存在动作的组次和重量不会被覆盖。",
+                   "本次训练新增了 $missing 个当前训练日模板里没有的动作。" +
+                       "保存后下次练同一天会自动带上；已存在动作的组次和重量不会被覆盖。",
                     fontSize = 13.sp, lineHeight = 19.sp
                 )
             },
@@ -1057,7 +1057,7 @@ private fun WorkoutLoggerView(
                         targetSpeedKmh = ex.targetSpeedKmh, targetInclinePct = ex.targetInclinePct,
                         targetResistanceLevel = ex.targetResistanceLevel, targetCadence = ex.targetCadence
                     )
-                    "计划：${com.personal.fitlog.core.CardioMetricCatalog.summaryLine(fake, prof)}"
+                   "计划：${com.personal.fitlog.core.CardioMetricCatalog.summaryLine(fake, prof)}"
                 } else ""
                 CardioSetDialog(
                     exName = ex.name, setNo = sIdx + 1, st = st, profile = prof, planHint = planHint,
@@ -1203,7 +1203,7 @@ private fun WorkoutLoggerView(
     finishedSession?.let { sess ->
         AlertDialog(
             onDismissRequest = { if (!hcSyncing) finishedSession = null },
-            title = { Text("🎉 训练完成！", fontWeight = FontWeight.Black, fontSize = 20.sp) },
+            title = { Text(" 训练完成！", fontWeight = FontWeight.Black, fontSize = 20.sp) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(sess.planName, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -1218,7 +1218,7 @@ private fun WorkoutLoggerView(
                         Spacer(Modifier.height(8.dp))
                         Surface(color = if (LocalFitPalette.current.isDark) Color(0xFF422006) else Color(0xFFFEF3C7), shape = RoundedCornerShape(10.dp)) {
                             Column(modifier = Modifier.padding(10.dp)) {
-                                Text("🏆 恭喜！打破个人新纪录 (PR)", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = if (LocalFitPalette.current.isDark) Color(0xFFFCD34D) else Color(0xFFB45309))
+                                Text(" 恭喜！打破个人新纪录 (PR)", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = if (LocalFitPalette.current.isDark) Color(0xFFFCD34D) else Color(0xFFB45309))
                                 lastNewPRs.forEach { Text("• $it", fontSize = 11.5.sp, color = if (LocalFitPalette.current.isDark) Color(0xFFFDE68A) else Color(0xFF92400E)) }
                             }
                         }
@@ -1241,7 +1241,7 @@ private fun WorkoutLoggerView(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText)
-                    ) { Text("🎨 生成训练打卡海报发教练", fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text(" 生成训练打卡海报发教练", fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
                     Spacer(Modifier.height(6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                     TextButton(
@@ -1734,8 +1734,8 @@ private fun ActiveWorkoutSessionView(
             title = { Text("把 $missing 个临时动作保存到训练日模板？", fontSize = 16.sp) },
             text = {
                 Text(
-                    "本次训练新增了 $missing 个当前训练日模板里没有的动作。" +
-                        "保存后下次练同一天会自动带上；已存在动作的组次和重量不会被覆盖。",
+                   "本次训练新增了 $missing 个当前训练日模板里没有的动作。" +
+                       "保存后下次练同一天会自动带上；已存在动作的组次和重量不会被覆盖。",
                     fontSize = 13.sp, lineHeight = 19.sp
                 )
             },
@@ -1760,7 +1760,7 @@ private fun ActiveWorkoutSessionView(
     finishedSession?.let { sess ->
         AlertDialog(
             onDismissRequest = { if (!hcSyncing) { finishedSession = null; onExitSessionMode() } },
-            title = { Text("训练完成！🎉", fontWeight = FontWeight.Bold, fontSize = 19.sp) },
+            title = { Text("训练完成！", fontWeight = FontWeight.Bold, fontSize = 19.sp) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Box(modifier = Modifier.fillMaxWidth().height(90.dp), contentAlignment = Alignment.Center) {
@@ -1796,7 +1796,7 @@ private fun ActiveWorkoutSessionView(
                             toast("已存为训练日模板「${p.name}」（${p.exercises.size} 个动作），可在「训练日」查看和开练")
                         },
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
-                    ) { Text("📋 把本次实战存为训练日模板（不影响当前轮换）", fontSize = 12.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold) }
+                    ) { Text(" 把本次实战存为训练日模板（不影响当前轮换）", fontSize = 12.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold) }
                     if (sess.hcRecordId.isNotEmpty()) {
                         Text("✓ 已同步到 Health Connect", fontSize = 11.5.sp, color = palette.accentSoftText, modifier = Modifier.padding(top = 8.dp))
                     }
@@ -1945,17 +1945,17 @@ private fun isStretchDraft(ex: DraftExercise): Boolean =
 private fun col1Label(ex: DraftExercise): String {
     val mt = Engine.metricTypeOf(ex)
     return when (mt) {
-        "cardio_dist_time" -> "时长(分)"
-        "duration_sec" -> if (ex.isBodyweight) "方式" else "负重kg"
-        "assist_reps" -> "辅助kg"
-        "bodyweight_reps" -> if (isStretchDraft(ex)) "自重" else if (ex.perSide) "负重/只" else "负重(可0)"
+       "cardio_dist_time" -> "时长(分)"
+       "duration_sec" -> if (ex.isBodyweight) "方式" else "负重kg"
+       "assist_reps" -> "辅助kg"
+       "bodyweight_reps" -> if (isStretchDraft(ex)) "自重" else if (ex.perSide) "负重/只" else "负重(可0)"
         else -> if (ex.perSide) "每只 kg" else "重量 kg"
     }
 }
 
 private fun col2Label(ex: DraftExercise): String = when (Engine.metricTypeOf(ex)) {
-    "cardio_dist_time" -> "距离km"
-    "duration_sec" -> "秒数"
+   "cardio_dist_time" -> "距离km"
+   "duration_sec" -> "秒数"
     else -> "次数"
 }
 

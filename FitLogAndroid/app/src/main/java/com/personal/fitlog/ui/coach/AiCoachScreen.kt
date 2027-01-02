@@ -68,15 +68,15 @@ private data class PendingApply(
 )
 
 private fun aiApplyKey(msgTimeMs: Long, chIdx: Int, ch: AiCoachEngine.CoachChange): String =
-    "${msgTimeMs}:$chIdx:${ch.type}:${ch.title.hashCode()}"
+   "${msgTimeMs}:$chIdx:${ch.type}:${ch.title.hashCode()}"
 
 private fun aiQuotaButtonLabel(s: com.personal.fitlog.model.AppSettings): String = when {
     s.aiTrialMode -> "公共额度 · ¥${Engine.formatNum(s.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}"
     s.aiKey.isBlank() -> "连接 AI"
     s.aiUsageCalls > 0 -> if (AiUsageMath.hasPricing(s.aiPriceInputYuanPerM, s.aiPriceOutputYuanPerM)) {
-        "自填 · 已用 ¥${AiUsageMath.formatYuan(AiUsageMath.costYuan(s.aiUsagePromptTokens, s.aiUsageCompletionTokens, s.aiPriceInputYuanPerM, s.aiPriceOutputYuanPerM))}"
+       "自填 · 已用 ¥${AiUsageMath.formatYuan(AiUsageMath.costYuan(s.aiUsagePromptTokens, s.aiUsageCompletionTokens, s.aiPriceInputYuanPerM, s.aiPriceOutputYuanPerM))}"
     } else {
-        "自填 · ${AiUsageMath.formatTokens(s.aiUsagePromptTokens + s.aiUsageCompletionTokens)} tok"
+       "自填 · ${AiUsageMath.formatTokens(s.aiUsagePromptTokens + s.aiUsageCompletionTokens)} tok"
     }
     else -> "API 设置"
 }
@@ -297,7 +297,7 @@ fun AiCoachScreen(
                     val kpRag = KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, AiCoachEngine.buildRagQuery(repo.state.value, question), limit = 6) }
                     val kpHits = kpRag?.hits ?: emptyList()
                     ragEvidenceRef.set(kpHits.take(5).map { h ->
-                        "[${h.entry.id}] ${h.entry.title} · ${h.entry.evidenceLevel.ifBlank { h.entry.topic }} · ${h.entry.source.take(60)}"
+                       "[${h.entry.id}] ${h.entry.title} · ${h.entry.evidenceLevel.ifBlank { h.entry.topic }} · ${h.entry.source.take(60)}"
                     })
                     val kpBlock = AiCoachEngine.buildRagContext(kpHits)
                     val libPrompt = libBase + kpBlock
@@ -318,16 +318,16 @@ fun AiCoachScreen(
                     history.repairing.value = true
                     history.stage.value = 1
                     val repairMsg = AiCoachEngine.buildRepairPrompt(p1.errors) + "\n" + prep[1] +
-                        "\n\n用户数据摘要供参考：\n" + prep[0] +
-                        "\n\n【你上次未通过校验的回复】\n" + raw1.take(5000) +
-                        "\n\n请重新输出修正后的完整回复（含简短分析与末尾 JSON 代码块）："
+                       "\n\n用户数据摘要供参考：\n" + prep[0] +
+                       "\n\n【你上次未通过校验的回复】\n" + raw1.take(5000) +
+                       "\n\n请重新输出修正后的完整回复（含简短分析与末尾 JSON 代码块）："
                     val raw2 = chatWithNetRetry(prep[2], repairMsg)
                     history.stage.value = 2
                     val p2 = withContext(Dispatchers.Default) { AiCoachEngine.parseAndValidate(raw2, lib, existingPlans = repo.state.value.plans) }
                     p2.proposal ?: AiCoachEngine.CoachProposal(
                         summary = "AI 回复暂未通过本地安全校验",
                         analysis = (p2.plainTextFallback.ifBlank { p1.plainTextFallback.ifBlank { raw1.take(900) } }) +
-                            "\n\n（已自动重试修复 1 次，仍未完全符合结构化课表契约，本次未对课表做任何修改。你可以换种更具体的问法再试。）",
+                           "\n\n（已自动重试修复 1 次，仍未完全符合结构化课表契约，本次未对课表做任何修改。你可以换种更具体的问法再试。）",
                         changes = emptyList(), nutritionTips = emptyList(), rawText = raw2
                     )
                 }
@@ -436,14 +436,14 @@ fun AiCoachScreen(
                     )
                     Text("会发送的数据（逐项列明，仅用于本次回答）：", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "• 个人画像与评估：性别、年龄、身高、目标、训练水平、每周可练天数、场地、活动量、睡眠质量、伤病/训练/饮食/作息备注等你填写的内容\n" +
-                        "• 体测：最近 8 次记录的体重、BMI、体脂率/量、腰围、骨骼肌、肌肉量、去脂体重、内脏脂肪、水分、无机盐、蛋白、BMR、腰臀比、健康评分、身体年龄\n" +
-                        "• 训练摘要：近 28 天最多 24 次（日期、课表名、时长、容量、组数、部分动作重量×次数），以及近 7/14/28 天频率统计\n" +
-                        "• 饮食：有记录日的热量与蛋白/碳水/脂肪、目标、完整记录天数（未记录日不按 0 计）\n" +
-                        "• 健康/手表数据（仅在你已同步时）：今日步数、睡眠时长、平均/最低/最高心率、HRV、血氧\n" +
-                        "• 经期阶段（仅当经期插件已启用且你手动开启共享）：周期第几天、阶段、平均周期长度；不含原始日期、历史或备注\n" +
-                        "• 你手动保存的 AI 长期记忆（标签 + 文本）\n" +
-                        "• 现有课表摘要、最近 4 条历史对话摘要（衔接上下文）、你本次输入的问题文本；如你主动附图，则包含该图片",
+                       "• 个人画像与评估：性别、年龄、身高、目标、训练水平、每周可练天数、场地、活动量、睡眠质量、伤病/训练/饮食/作息备注等你填写的内容\n" +
+                       "• 体测：最近 8 次记录的体重、BMI、体脂率/量、腰围、骨骼肌、肌肉量、去脂体重、内脏脂肪、水分、无机盐、蛋白、BMR、腰臀比、健康评分、身体年龄\n" +
+                       "• 训练摘要：近 28 天最多 24 次（日期、课表名、时长、容量、组数、部分动作重量×次数），以及近 7/14/28 天频率统计\n" +
+                       "• 饮食：有记录日的热量与蛋白/碳水/脂肪、目标、完整记录天数（未记录日不按 0 计）\n" +
+                       "• 健康/手表数据（仅在你已同步时）：今日步数、睡眠时长、平均/最低/最高心率、HRV、血氧\n" +
+                       "• 经期阶段（仅当经期插件已启用且你手动开启共享）：周期第几天、阶段、平均周期长度；不含原始日期、历史或备注\n" +
+                       "• 你手动保存的 AI 长期记忆（标签 + 文本）\n" +
+                       "• 现有课表摘要、最近 4 条历史对话摘要（衔接上下文）、你本次输入的问题文本；如你主动附图，则包含该图片",
                         fontSize = 11.sp, color = palette.onSurface, lineHeight = 17.5.sp
                     )
                     Text("绝不发送：昵称、API Key、训练/打卡照片、提醒配置。Key 只用于 HTTPS 请求头，不写入提示词。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
@@ -741,7 +741,7 @@ fun AiCoachScreen(
                                                 Text(
                                                     buildAnnotatedString {
                                                         withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = palette.onSurface)) { append(head) }
-                                                        append("  ")
+                                                        append(" ")
                                                         append(rest)
                                                     },
                                                     fontSize = 12.5.sp, lineHeight = 20.sp, color = palette.onSurface
@@ -776,8 +776,8 @@ fun AiCoachScreen(
                                                 TagPill(ch.levelLabel, bg = palette.surface, fg = palette.accentSoftText)
                                                 Text(
                                                     when (ch.type) {
-                                                        "update_plans" -> "修改现有课表：${ch.plans.firstOrNull()?.name ?: ch.title}（只改这一套）"
-                                                        "replace_plans" -> "整体替换全部课表：${ch.title}（${ch.plans.size} 套）"
+                                                       "update_plans" -> "修改现有课表：${ch.plans.firstOrNull()?.name ?: ch.title}（只改这一套）"
+                                                       "replace_plans" -> "整体替换全部课表：${ch.title}（${ch.plans.size} 套）"
                                                         else -> "方案：${ch.title}（追加 ${ch.plans.size} 套课表）"
                                                     },
                                                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f)
@@ -838,11 +838,11 @@ fun AiCoachScreen(
                                                 pl.exercises.forEach { pe ->
                                                     val mt = Engine.metricTypeOf(pe)
                                                     val dose = when (mt) {
-                                                        "cardio_dist_time" -> "${pe.targetMinutes.takeIf { it > 0 } ?: pe.minReps} 分钟" + (if (pe.targetDistanceKm > 0) " · ${Engine.formatNum(pe.targetDistanceKm, 1)} km" else "")
-                                                        "duration_sec" -> "${pe.sets} 组 × ${pe.minReps} 秒"
+                                                       "cardio_dist_time" -> "${pe.targetMinutes.takeIf { it > 0 } ?: pe.minReps} 分钟" + (if (pe.targetDistanceKm > 0) " · ${Engine.formatNum(pe.targetDistanceKm, 1)} km" else "")
+                                                       "duration_sec" -> "${pe.sets} 组 × ${pe.minReps} 秒"
                                                         else -> "${pe.sets} 组 × ${if (pe.minReps == pe.maxReps) "${pe.minReps}" else "${pe.minReps}~${pe.maxReps}"} 次" + (if (pe.weightKg > 0) " · ${Engine.formatNum(pe.weightKg, 1)}kg" else "")
                                                     }
-                                                    Text("  · ${pe.name}：$dose", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                                                    Text(" · ${pe.name}：$dose", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                                                 }
                                             }
                                             Spacer(Modifier.height(4.dp))

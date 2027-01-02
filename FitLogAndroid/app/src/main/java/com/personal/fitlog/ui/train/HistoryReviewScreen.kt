@@ -194,7 +194,7 @@ fun HistoryReviewView(
                                 if (prCount > 0) {
                                     Spacer(Modifier.width(4.dp))
                                     TagPill(
-                                        "PR ×$prCount",
+                                       "PR ×$prCount",
                                         bg = if (palette.isDark) Color(0xFF451A03) else Color(0xFFFEF3C7),
                                         fg = if (palette.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)
                                     )
@@ -268,7 +268,7 @@ fun HistoryReviewView(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text("同训练日最近 ${samePlanSessions.size} 次容量趋势", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                                         Text(
-                                            "${firstV.toInt()} → ${lastV.toInt()} kg" + (deltaPct?.let { " · ${if (it >= 0) "↑" else "↓"} ${kotlin.math.abs(it).toInt()}%" } ?: ""),
+                                           "${firstV.toInt()} → ${lastV.toInt()} kg" + (deltaPct?.let { " · ${if (it >= 0) "↑" else "↓"} ${kotlin.math.abs(it).toInt()}%" } ?: ""),
                                             fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
                                         )
                                     }
@@ -282,7 +282,7 @@ fun HistoryReviewView(
                             onClick = { requestRedo(s) },
                             modifier = Modifier.fillMaxWidth().height(44.dp),
                             shape = RoundedCornerShape(10.dp)
-                        ) { Text("🔁 再练一次（载入为新草稿）", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
+                        ) { Text(" 再练一次（载入为新草稿）", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                         Spacer(Modifier.height(6.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             TonalButton(
@@ -295,12 +295,12 @@ fun HistoryReviewView(
                                 },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                            ) { Text("🎨 生成海报发教练", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+                            ) { Text(" 生成海报发教练", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
                             TonalButton(
                                 onClick = { saveTemplateFor = s },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                            ) { Text("📋 存为训练日模板", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText, maxLines = 1) }
+                            ) { Text(" 存为训练日模板", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText, maxLines = 1) }
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { deleteTarget = s.id }) { Text("删除此条记录", color = FitRed, fontSize = 11.5.sp) }
@@ -314,7 +314,7 @@ fun HistoryReviewView(
         item(key = "data_insights") {
             SectionCard {
                 SectionTitle(
-                    "你的数据洞察",
+                   "你的数据洞察",
                     subtitle = if (insightReport.hasEnoughData) insightReport.guidance else "离线规则引擎 · 只基于你的本机真实记录"
                 ) {
                     if (insightReport.hasEnoughData) {
@@ -538,11 +538,11 @@ fun HistoryReviewView(
 }
 
 private fun patternColor(pattern: String): Color = when (pattern) {
-    "push" -> Color(0xFFEF4444)
-    "pull" -> FitGreen
-    "legs" -> FitBlue
-    "core" -> Color(0xFFF59E0B)
-    "cardio" -> Color(0xFF8B5CF6)
+   "push" -> Color(0xFFEF4444)
+   "pull" -> FitGreen
+   "legs" -> FitBlue
+   "core" -> Color(0xFFF59E0B)
+   "cardio" -> Color(0xFF8B5CF6)
     else -> Color(0xFF94A3B8)
 }
 

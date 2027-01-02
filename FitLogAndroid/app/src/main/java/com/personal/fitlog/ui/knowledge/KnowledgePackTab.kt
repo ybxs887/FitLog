@@ -225,7 +225,7 @@ fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoach: (Str
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                if (isUseful) "👍 有用 ✓" else "👍 有用",
+                                if (isUseful) " 有用 ✓" else " 有用",
                                 fontSize = 11.sp, fontWeight = FontWeight.Medium,
                                 color = if (isUseful) palette.accentSoftText else palette.onSurfaceVariant
                             )

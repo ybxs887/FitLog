@@ -85,10 +85,10 @@ fun CheckInScreen(
     val filtered = remember(state.checkIns, filter) {
         state.checkIns.sortedWith(compareByDescending<com.personal.fitlog.model.CheckInItem> { it.date }.thenByDescending { it.timeMs }).filter { c ->
             when (filter) {
-                "meal" -> c.type == "meal"
-                "workout" -> c.type == "workout"
-                "body" -> c.type == "body"
-                "coach" -> c.coachFeedback.isNotEmpty()
+               "meal" -> c.type == "meal"
+               "workout" -> c.type == "workout"
+               "body" -> c.type == "body"
+               "coach" -> c.coachFeedback.isNotEmpty()
                 else -> true
             }
         }
@@ -341,7 +341,7 @@ fun CheckInScreen(
             onPublished = { item, withPoster ->
                 showComposer = false
                 if (withPoster) {
-                    toast("打卡已保存，正在生成海报 🎉")
+                    toast("打卡已保存，正在生成海报 ")
                     generatePosterFor(item)
                 } else {
                     toast("打卡已保存！需要发教练时点这条打卡下方的「海报」即可")
@@ -373,7 +373,7 @@ private fun formatDateHeader(dateStr: String): String {
             else -> ""
         }
         val w = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")[d.dayOfWeek.value - 1]
-        "$prefix $dateStr · $w".trim()
+       "$prefix $dateStr · $w".trim()
     } catch (_: Exception) { dateStr }
 }
 
@@ -398,12 +398,12 @@ private fun CheckInCard(
     }
 
     val typeShort = when (item.type) {
-        "meal" -> "饮食"; "workout" -> "训练"; "body" -> "体测"; else -> "日常"
+       "meal" -> "饮食"; "workout" -> "训练"; "body" -> "体测"; else -> "日常"
     }
     val typeColor = when (item.type) {
-        "meal" -> if (palette.isDark) Color(0xFFFDBA74) else Color(0xFFEA580C)
-        "workout" -> if (palette.isDark) Color(0xFF6EE7B7) else Color(0xFF059669)
-        "body" -> if (palette.isDark) Color(0xFF93C5FD) else Color(0xFF2563EB)
+       "meal" -> if (palette.isDark) Color(0xFFFDBA74) else Color(0xFFEA580C)
+       "workout" -> if (palette.isDark) Color(0xFF6EE7B7) else Color(0xFF059669)
+       "body" -> if (palette.isDark) Color(0xFF93C5FD) else Color(0xFF2563EB)
         else -> if (palette.isDark) Color(0xFFC4B5FD) else Color(0xFF7C3AED)
     }
 
@@ -448,11 +448,11 @@ private fun CheckInCard(
 
             if (statParts.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
-                Text(statParts.joinToString("  ·  "), fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant)
+                Text(statParts.joinToString(" · "), fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant)
             }
             if (item.tags.isNotEmpty()) {
                 Spacer(Modifier.height(5.dp))
-                Text(item.tags.joinToString("   ") { "# $it" }, fontSize = 11.5.sp, color = palette.accentSoftText)
+                Text(item.tags.joinToString(" ") { "# $it" }, fontSize = 11.5.sp, color = palette.accentSoftText)
             }
             val ai = item.aiDetail
             if (item.type == "meal" && ai != null &&
@@ -493,7 +493,7 @@ private fun CheckInCard(
                                 )
                                 Spacer(Modifier.width(16.dp))
                                 Text(
-                                    "删除", fontSize = 11.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f),
+                                   "删除", fontSize = 11.sp, color = palette.onSurfaceVariant.copy(alpha = 0.85f),
                                     modifier = Modifier.heightIn(min = 40.dp).wrapContentHeight().clickable { deleteFbTarget = fb.id }.padding(horizontal = 8.dp)
                                 )
                             }

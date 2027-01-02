@@ -60,8 +60,8 @@ fun KnowledgeCenterScreen(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             tabStateHolder.SaveableStateProvider(tab) {
                 when (tab) {
-                    "courses" -> FitnessAcademyView(state = state, app = app, toast = toast)
-                    "knowledge" -> KnowledgePackTab(
+                   "courses" -> FitnessAcademyView(state = state, app = app, toast = toast)
+                   "knowledge" -> KnowledgePackTab(
                         context = context,
                         toast = toast,
                         onAskCoach = { q -> onAskCoach(q) }

@@ -64,16 +64,16 @@ fun SduiScreenView(
             return
         }
         when (action) {
-            "toast" -> toast(c.actionTarget.ifBlank { c.actionLabel }.take(160))
-            "copy_text" -> {
+           "toast" -> toast(c.actionTarget.ifBlank { c.actionLabel }.take(160))
+           "copy_text" -> {
                 runCatching {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                     cm?.setPrimaryClip(ClipData.newPlainText("FitLog", c.actionTarget.take(500)))
                 }
                 toast("已复制到剪贴板")
             }
-            "refresh_calc" -> toast("已刷新（静态 SDUI 组件无需重算）")
-            "open_diet", "open_train", "open_plans", "open_ai_coach", "open_toolbox", "open_body", "open_market" -> {
+           "refresh_calc" -> toast("已刷新（静态 SDUI 组件无需重算）")
+           "open_diet", "open_train", "open_plans", "open_ai_coach", "open_toolbox", "open_body", "open_market" -> {
                 onBack()
                 onNavigate(action)
             }
@@ -165,19 +165,19 @@ fun SduiScreenView(
             if (screen != null && errors.isEmpty()) {
                 itemsIndexed(screen.components, key = { idx, c -> "sdui_${idx}_${c.id}" }) { _, c ->
                     when (c.type) {
-                        "section" -> Text(c.text.ifBlank { c.label }, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface, modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
-                        "card" -> SectionCard(contentPadding = PaddingValues(14.dp)) { Text(c.text.ifBlank { c.label }, fontSize = 12.5.sp, color = palette.onSurface, lineHeight = 18.sp) }
-                        "text" -> Text(c.text.ifBlank { c.label }, fontSize = 12.sp, color = palette.onSurface, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 2.dp))
-                        "quote" -> Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                       "section" -> Text(c.text.ifBlank { c.label }, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface, modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
+                       "card" -> SectionCard(contentPadding = PaddingValues(14.dp)) { Text(c.text.ifBlank { c.label }, fontSize = 12.5.sp, color = palette.onSurface, lineHeight = 18.sp) }
+                       "text" -> Text(c.text.ifBlank { c.label }, fontSize = 12.sp, color = palette.onSurface, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 2.dp))
+                       "quote" -> Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                             Text(c.text.ifBlank { c.label }, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp, modifier = Modifier.padding(11.dp))
                         }
-                        "metric" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
+                       "metric" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(c.label.ifBlank { c.id }, fontSize = 12.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
                                 Text(c.value + if (c.unit.isNotBlank()) " ${c.unit}" else "", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                             }
                         }
-                        "progress" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
+                       "progress" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row { Text(c.label.ifBlank { "进度" }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f)); Text(c.value + "%", fontSize = 11.5.sp, color = palette.onSurfaceVariant) }
                                 val pct = (c.value.toFloatOrNull() ?: 0f) / 100f
@@ -185,7 +185,7 @@ fun SduiScreenView(
                                 if (c.text.isNotBlank()) Text(c.text, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                             }
                         }
-                        "chips" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                       "chips" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(c.label.ifBlank { c.id }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.padding(horizontal = 2.dp))
                             HorizontalChipRow {
                                 c.options.forEach { opt ->
@@ -194,7 +194,7 @@ fun SduiScreenView(
                                 }
                             }
                         }
-                        "input", "slider" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                       "input", "slider" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(c.label.ifBlank { c.id }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                             SoftTextField(
                                 value = selected[c.id] ?: c.value,
@@ -203,7 +203,7 @@ fun SduiScreenView(
                                 singleLine = true, modifier = Modifier.fillMaxWidth()
                             )
                         }
-                        "result", "calc" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
+                       "result", "calc" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(c.label.ifBlank { c.id }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
@@ -212,14 +212,14 @@ fun SduiScreenView(
                                 Text(c.value + if (c.unit.isNotBlank()) " ${c.unit}" else "", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
                             }
                         }
-                        "table" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
+                       "table" -> SectionCard(contentPadding = PaddingValues(12.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 if (c.label.isNotBlank()) Text(c.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                                 c.options.forEach { row -> Text("• $row", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp) }
                             }
                         }
-                        "divider" -> HorizontalDivider(color = palette.outline.copy(alpha = 0.5f))
-                        "button" -> {
+                       "divider" -> HorizontalDivider(color = palette.outline.copy(alpha = 0.5f))
+                       "button" -> {
                             val isPreview = SduiCatalog.isPreviewWriteAction(c.actionType)
                             if (isPreview) {
                                 PrimaryButton(onClick = { handleAction(c) }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {

@@ -145,7 +145,7 @@ fun MuscleExplorerView(
                 else "对应身体地图：${selectedTaxNode.legacySlugs.joinToString("、")}"
             } else ""
             listOf(
-                "层级：$levelLabel · $path",
+               "层级：$levelLabel · $path",
                 if (selectedTaxNode.latin.isNotBlank()) "拉丁名：${selectedTaxNode.latin}" else "",
                 if (selectedTaxNode.english.isNotBlank()) "英文名：${selectedTaxNode.english}" else "",
                 slots
@@ -394,7 +394,7 @@ fun MuscleExplorerView(
                             onClick = { showBuilder = true },
                             enabled = selectedTerm != null,
                             modifier = Modifier.fillMaxWidth().height(46.dp)
-                        ) { Text("✨ 用它组一节训练", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                        ) { Text(" 用它组一节训练", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                     }
                 }
             }

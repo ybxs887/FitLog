@@ -113,16 +113,16 @@ fun ExerciseProgressCard(
 
         val values: List<Double> = points.map { p ->
             when (effectiveMetric) {
-                "e1rm" -> p.bestE1rm
-                "weight" -> p.topKg
-                "volume" -> p.volumeKg
+               "e1rm" -> p.bestE1rm
+               "weight" -> p.topKg
+               "volume" -> p.volumeKg
                 else -> if (lib.isDuration) p.topReps.toDouble() else p.maxReps.toDouble()
             }
         }
         val unitLabel = when (effectiveMetric) {
-            "e1rm" -> "估算1RM(kg)"
-            "weight" -> "最大重量(kg)"
-            "volume" -> "单次容量(kg)"
+           "e1rm" -> "估算1RM(kg)"
+           "weight" -> "最大重量(kg)"
+           "volume" -> "单次容量(kg)"
             else -> if (lib.isDuration) "秒" else "次"
         }
 
@@ -144,7 +144,7 @@ fun ExerciseProgressCard(
         val lastV = values.last()
         val deltaPct = if (firstV > 0.0) ((lastV - firstV) / firstV * 100.0) else null
         val unitSuffix = when (effectiveMetric) {
-            "e1rm", "weight", "volume" -> "kg"
+           "e1rm", "weight", "volume" -> "kg"
             else -> if (lib.isDuration) "s" else "次"
         }
         fun fmtShort(v: Double): String = (if (effectiveMetric == "volume" || v % 1.0 == 0.0) v.toInt().toString() else Engine.formatNum(v, 1)) + unitSuffix
@@ -162,7 +162,7 @@ fun ExerciseProgressCard(
         val lastRir = points.lastOrNull()?.avgRir
         if (lastRir != null) {
             Text(
-                "最近一次平均 RIR ${Engine.formatNum(lastRir, 1)}" + (if (lastRir <= 1.0) "（接近力竭）" else if (lastRir >= 4) "（余力充足，可适当进阶）" else "（余力适中）"),
+               "最近一次平均 RIR ${Engine.formatNum(lastRir, 1)}" + (if (lastRir <= 1.0) "（接近力竭）" else if (lastRir >= 4) "（余力充足，可适当进阶）" else "（余力适中）"),
                 fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp)
             )
         }

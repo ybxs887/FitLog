@@ -49,13 +49,13 @@ fun RecordExerciseCard(
     val volumeKg = if (isCardio || isDurationMetric) 0.0 else summarySets.sumOf { it.kg * it.reps }
 
     fun setSummaryText(s: com.personal.fitlog.model.SetRecord): String = when (mt) {
-        "cardio_dist_time" -> buildString {
+       "cardio_dist_time" -> buildString {
             append("${Engine.formatNum(s.minutes, 1)}分")
             if (s.distanceKm > 0.0) append("/${Engine.formatNum(s.distanceKm, 2)}km")
         }
-        "duration_sec", "stretch" -> "${s.reps}秒"
-        "assist_reps" -> "辅${Engine.formatKg(s.kg)}kg×${s.reps}"
-        "bodyweight_reps" -> if (s.kg > 0.0) "+${Engine.formatKg(s.kg)}kg×${s.reps}" else "${s.reps}次"
+       "duration_sec", "stretch" -> "${s.reps}秒"
+       "assist_reps" -> "辅${Engine.formatKg(s.kg)}kg×${s.reps}"
+       "bodyweight_reps" -> if (s.kg > 0.0) "+${Engine.formatKg(s.kg)}kg×${s.reps}" else "${s.reps}次"
         else -> if (record.isDuration) "${s.reps}秒" else if (s.kg > 0.0) "${Engine.formatKg(s.kg)}kg×${s.reps}" else "${s.reps}次"
     }
 

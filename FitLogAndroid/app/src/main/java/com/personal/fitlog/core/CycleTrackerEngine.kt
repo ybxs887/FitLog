@@ -53,6 +53,18 @@ object CycleTrackerEngine {
         val endDate = parseDate(input.periodEndDate)?.toString()?.takeIf { e ->
             val ed = parseDate(e); lastDate != null && ed != null && !ed.isBefore(lastDate)
         }.orEmpty()
+        val cleanLogs = input.periodLogs.mapNotNull { log ->
+            val sd = parseDate(log.startDate) ?: return@mapNotNull null
+            val ed = parseDate(log.endDate)?.takeIf { !it.isBefore(sd) }?.toString().orEmpty()
+            log.copy(
+                startDate = sd.toString(), endDate = ed,
+                flow = if (log.flow in FLOW_OPTIONS) log.flow else "",
+                symptoms = log.symptoms.map { it.trim() }.filter { it in SYMPTOM_OPTIONS }.distinct().take(6),
+                temperatureC = log.temperatureC?.takeIf { it.isFinite() && it in 34.0..42.0 },
+                medication = log.medication.trim().take(80),
+                notes = log.notes.trim().take(160)
+            )
+        }.distinctBy { it.startDate }.sortedByDescending { it.startDate }.take(24)
         return input.copy(
             lastPeriodStart = last,
             cycleLengthDays = cycleLen,
@@ -64,7 +76,8 @@ object CycleTrackerEngine {
             symptoms = input.symptoms.map { it.trim() }.filter { it in SYMPTOM_OPTIONS }.distinct().take(6),
             temperatureC = input.temperatureC?.takeIf { it.isFinite() && it in 34.0..42.0 },
             medication = input.medication.trim().take(80),
-            notes = input.notes.trim().take(160)
+            notes = input.notes.trim().take(160),
+            periodLogs = cleanLogs
         )
     }
 

@@ -58,7 +58,7 @@ fun ImportExportDialog(
                         val s = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
                         val plans = Engine.parsePlansFromJson(s)
                         repo.importPlans(plans)
-                        "成功导入 ${plans.size} 套 JSON 计划！"
+                       "成功导入 ${plans.size} 套 JSON 计划！"
                     }
                 }
                 busy = false
@@ -77,7 +77,7 @@ fun ImportExportDialog(
                         val s = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
                         val plans = Engine.parseCsvToPlans(s)
                         repo.importPlans(plans)
-                        "成功从 CSV 导入 ${plans.size} 套训练模板！"
+                       "成功从 CSV 导入 ${plans.size} 套训练模板！"
                     }
                 }
                 busy = false
@@ -173,7 +173,7 @@ fun ImportExportDialog(
                             Button(
                                 onClick = { openCsvLauncher.launch(arrayOf("*/*")) },
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("📂 从手机选择 CSV 文件导入", fontWeight = FontWeight.Bold) }
+                            ) { Text(" 从手机选择 CSV 文件导入", fontWeight = FontWeight.Bold) }
                             Spacer(Modifier.height(8.dp))
                             Text("或者粘贴 CSV 文本：", fontSize = 11.5.sp)
                             SoftTextField(
@@ -220,7 +220,7 @@ fun ImportExportDialog(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text(if (busy) "AI 正在生成课表..." else "✨ AI 转换并导入") }
+                            ) { Text(if (busy) "AI 正在生成课表..." else " AI 转换并导入") }
                         }
 
                         3 -> {

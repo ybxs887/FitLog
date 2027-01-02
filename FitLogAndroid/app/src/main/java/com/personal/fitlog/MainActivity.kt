@@ -331,6 +331,28 @@ class MainActivity : ComponentActivity() {
                             Lifecycle.Event.ON_RESUME -> {
                                 // V2.7.1: if Android froze the background app mid-download, resume quietly when user returns
                                 runCatching { app.updateManager.onAppForeground() }
+                                // V2.23: periodic plugin revocation refresh (throttled to once per 6h) so blocked plugin versions
+                                // are disabled even if the user never opens the plugin market.
+                                scope.launch(Dispatchers.IO) {
+                                    runCatching {
+                                        val prefs = getSharedPreferences("fitlog_ui_prefs", MODE_PRIVATE)
+                                        val now = System.currentTimeMillis()
+                                        if (now - prefs.getLong("last_revocation_check", 0L) < 6L * 3600_000L) return@launch
+                                        val conn = (java.net.URL("https://ybxs887.cn/fitlog/market/revocations.json").openConnection() as java.net.HttpURLConnection).apply {
+                                            connectTimeout = 8000; readTimeout = 8000; requestMethod = "GET"
+                                        }
+                                        val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                                        conn.disconnect()
+                                        val list = com.personal.fitlog.core.plugin.PluginRevocationPolicy.parse(body)
+                                        if (list.schema == com.personal.fitlog.core.plugin.PluginRevocationPolicy.SCHEMA) {
+                                            val clean = com.personal.fitlog.core.plugin.PluginRevocationPolicy.sanitizeEntries(list.entries)
+                                            if (com.personal.fitlog.core.plugin.PluginRevocationPolicy.validateEntries(clean).isEmpty()) {
+                                                repo.setPluginRevocations(clean)
+                                            }
+                                        }
+                                        prefs.edit().putLong("last_revocation_check", now).apply()
+                                    }
+                                }
                                 if (currentState.settings.autoReadHealthConnect && app.healthHelper.isAvailable()) {
                                     scope.launch {
                                         val granted = app.healthHelper.grantedPermissions()

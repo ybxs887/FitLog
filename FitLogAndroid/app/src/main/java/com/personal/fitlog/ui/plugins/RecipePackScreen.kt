@@ -65,7 +65,7 @@ fun RecipePackScreen(
             item(key = "recipe_intro") {
                 Surface(color = palette.accentSoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "点食谱查看食材用量、步骤和过敏原提示；在详情里选择份量与餐次后，点「记入今日饮食」才会写入饮食记录（可同时在饮食页删除/修改）。热量与营养为估算值，实际以食材份量与包装标签为准，有食物过敏请先核对配料。",
+                       "点食谱查看食材用量、步骤和过敏原提示；在详情里选择份量与餐次后，点「记入今日饮食」才会写入饮食记录（可同时在饮食页删除/修改）。热量与营养为估算值，实际以食材份量与包装标签为准，有食物过敏请先核对配料。",
                         fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(12.dp)
                     )
                 }

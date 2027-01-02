@@ -239,7 +239,7 @@ fun CycleTrackerScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("✨", fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
+                        Text("", fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("允许 AI 参考周期阶段", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                             Text(
@@ -255,7 +255,7 @@ fun CycleTrackerScreen(
             item(key = "cycle_history_title") {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("历史经期开始日", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                    Text("  ${localData.history.size}/24", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                    Text(" ${localData.history.size}/24", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                     Spacer(Modifier.weight(1f))
                     Text("只保存在本机", fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold)
                 }
@@ -296,7 +296,15 @@ fun CycleTrackerScreen(
                 PrimaryButton(
                     onClick = {
                         if (!canSave) { err = "日期无效"; return@PrimaryButton }
-                        val clean = CycleTrackerEngine.sanitize(localData)
+                        val baseClean = CycleTrackerEngine.sanitize(localData)
+                        val curLog = com.personal.fitlog.model.CyclePeriodLog(
+                            startDate = baseClean.lastPeriodStart, endDate = baseClean.periodEndDate, flow = baseClean.flow,
+                            symptoms = baseClean.symptoms, temperatureC = baseClean.temperatureC,
+                            medication = baseClean.medication, notes = baseClean.notes
+                        )
+                        val clean = CycleTrackerEngine.sanitize(
+                            baseClean.copy(periodLogs = listOf(curLog) + baseClean.periodLogs.filterNot { it.startDate == baseClean.lastPeriodStart })
+                        )
                         repo.update { it.copy(cycleTracker = clean) }
                         lastStart = clean.lastPeriodStart
                         history = clean.history
@@ -372,7 +380,15 @@ fun CycleTrackerScreen(
             confirmButton = {
                 PrimaryButton(onClick = {
                     if (!canSaveNow) { showLeaveConfirm = false; err = "日期无效，请先修正"; return@PrimaryButton }
-                    val clean = CycleTrackerEngine.sanitize(localData)
+                    val baseClean = CycleTrackerEngine.sanitize(localData)
+                    val curLog = com.personal.fitlog.model.CyclePeriodLog(
+                        startDate = baseClean.lastPeriodStart, endDate = baseClean.periodEndDate, flow = baseClean.flow,
+                        symptoms = baseClean.symptoms, temperatureC = baseClean.temperatureC,
+                        medication = baseClean.medication, notes = baseClean.notes
+                    )
+                    val clean = CycleTrackerEngine.sanitize(
+                        baseClean.copy(periodLogs = listOf(curLog) + baseClean.periodLogs.filterNot { it.startDate == baseClean.lastPeriodStart })
+                    )
                     repo.update { it.copy(cycleTracker = clean) }
                     lastStart = clean.lastPeriodStart
                     history = clean.history
@@ -469,7 +485,7 @@ private fun CycleHeroCard(
                         val daysLeft = (summary.cycleLengthDays - summary.cycleDay + 1).coerceAtLeast(1)
                         Text("预计 $daysLeft 天后下次经期", fontSize = 11.sp, color = sub)
                     } else {
-                        Text("🌸", fontSize = 34.sp)
+                        Text("", fontSize = 34.sp)
                         Text("还没有周期记录", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onCard)
                         Text("填写开始日，自动估算阶段", fontSize = 11.sp, color = sub)
                         Spacer(Modifier.height(8.dp))
@@ -498,7 +514,7 @@ private fun CycleHeroCard(
                 }
                 Text("预计下次经期：$predText（$confText）", fontSize = 11.5.sp, color = sub, textAlign = TextAlign.Center, lineHeight = 16.sp)
                 Text(
-                    "预测怎么算 ›", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = phaseColor,
+                   "预测怎么算 ›", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = phaseColor,
                     modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onShowCalc() }.padding(horizontal = 8.dp, vertical = 6.dp)
                 )
             }
@@ -570,10 +586,10 @@ private fun cyclePhaseColor(phase: String?): Color = when {
 }
 
 private fun cyclePhaseEmoji(phase: String): String = when {
-    phase.contains("月经") -> "🌸"
+    phase.contains("月经") -> ""
     phase.contains("排卵") -> "⚡"
-    phase.contains("卵泡") -> "🌱"
-    else -> "🌙"
+    phase.contains("卵泡") -> ""
+    else -> ""
 }
 
 private fun cyclePhaseTip(phase: String): String = when {

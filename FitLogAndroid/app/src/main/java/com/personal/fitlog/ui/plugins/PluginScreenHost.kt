@@ -34,7 +34,7 @@ import com.personal.fitlog.ui.theme.LocalFitPalette
 object PluginEntries {
     // Ordered by expected daily/weekly usage; stable order so installed plugins do not jump around.
     private val FULL_SCREEN_KINDS = listOf(
-        "cycle_tracker", "habit_tracker", "interval_timer", "recovery_pack", "recipe_pack", "sdui_screen"
+       "cycle_tracker", "habit_tracker", "interval_timer", "recovery_pack", "recipe_pack", "sdui_screen"
     )
     private val order: Map<String, Int> = FULL_SCREEN_KINDS.withIndex().associate { it.value to it.index }
 
@@ -49,13 +49,13 @@ object PluginEntries {
             .sortedWith(compareBy({ order[it.kind] ?: 99 }, { it.name }))
 
     fun iconFor(kind: String): ImageVector = when (kind) {
-        "cycle_tracker" -> Icons.Default.Favorite
-        "habit_tracker" -> Icons.Default.CheckCircle
-        "interval_timer" -> Icons.Default.Timer
-        "recovery_pack" -> Icons.Default.SelfImprovement
-        "recipe_pack" -> Icons.Default.Restaurant
-        "sdui_screen" -> Icons.Default.AutoAwesome
-        "calculator" -> Icons.Default.Calculate
+       "cycle_tracker" -> Icons.Default.Favorite
+       "habit_tracker" -> Icons.Default.CheckCircle
+       "interval_timer" -> Icons.Default.Timer
+       "recovery_pack" -> Icons.Default.SelfImprovement
+       "recipe_pack" -> Icons.Default.Restaurant
+       "sdui_screen" -> Icons.Default.AutoAwesome
+       "calculator" -> Icons.Default.Calculate
         else -> Icons.Default.Extension
     }
 }
@@ -87,12 +87,12 @@ fun PluginScreenHost(
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
             when (plugin.kind) {
-                "cycle_tracker" -> CycleTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
-                "habit_tracker" -> HabitTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
-                "interval_timer" -> IntervalTimerScreen(onBack = onBack)
-                "recovery_pack" -> RecoveryPackScreen(plugin = plugin, onBack = onBack)
-                "recipe_pack" -> RecipePackScreen(state = state, app = app, onBack = onBack, toast = toast)
-                "sdui_screen" -> SduiScreenView(
+               "cycle_tracker" -> CycleTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
+               "habit_tracker" -> HabitTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
+               "interval_timer" -> IntervalTimerScreen(onBack = onBack)
+               "recovery_pack" -> RecoveryPackScreen(plugin = plugin, onBack = onBack)
+               "recipe_pack" -> RecipePackScreen(state = state, app = app, onBack = onBack, toast = toast)
+               "sdui_screen" -> SduiScreenView(
                     state = state, app = app, plugin = plugin, onBack = onBack, toast = toast,
                     onNavigate = { act ->
                         onBack()

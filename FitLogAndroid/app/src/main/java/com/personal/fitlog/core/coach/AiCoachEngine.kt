@@ -227,17 +227,35 @@ object AiCoachEngine {
                             else -> Engine.inferMetricType(lib.name, lib.pattern, lib.isDuration, lib.defaultWeightKg <= 0.0)
                         }
                         val isDur = mt == "duration_sec"
-                        val sets = eo.optInt("sets", 3).coerceIn(1, 6)
+                        // V2.23: reject out-of-range AI plan values instead of silently clamping them to legal ranges.
+                        val rawSets = eo.optInt("sets", 3)
+                        if (rawSets !in 1..6) { errors.add("「$pname」${lib.name} 组数 $rawSets 超出允许范围 1~6，已拒绝该方案"); continue }
+                        val sets = rawSets
                         val (mnDef, mxDef) = when (mt) {
-                            "cardio_dist_time" -> Pair(eo.optInt("targetMinutes", 20).coerceIn(5, 90), eo.optInt("targetMinutes", 20).coerceIn(5, 90))
-                            "duration_sec" -> Pair(eo.optInt("minReps", 30).coerceIn(10, 300), eo.optInt("maxReps", 30).coerceIn(10, 300))
-                            else -> Pair(eo.optInt("minReps", 10).coerceIn(1, 40), eo.optInt("maxReps", 12).coerceIn(1, 50))
+                            "cardio_dist_time" -> {
+                                val m = eo.optInt("targetMinutes", 20)
+                                if (m !in 5..90) { errors.add("「$pname」${lib.name} 有氧时长 $m 分钟超出允许范围 5~90，已拒绝该方案"); continue }
+                                Pair(m, m)
+                            }
+                            "duration_sec" -> {
+                                val a = eo.optInt("minReps", 30); val b = eo.optInt("maxReps", 30)
+                                if (a !in 10..300 || b !in 10..300) { errors.add("「$pname」${lib.name} 时长 $a~$b 秒超出允许范围 10~300，已拒绝该方案"); continue }
+                                Pair(a, b)
+                            }
+                            else -> {
+                                val a = eo.optInt("minReps", 10); val b = eo.optInt("maxReps", 12)
+                                if (a !in 1..40 || b !in 1..50) { errors.add("「$pname」${lib.name} 次数 $a~$b 超出允许范围（最少 1~40 / 最多 1~50），已拒绝该方案"); continue }
+                                Pair(a, b)
+                            }
                         }
                         val mn = minOf(mnDef, mxDef)
                         val mx = maxOf(mnDef, mxDef)
-                        val kg = if (mt in setOf("cardio_dist_time", "duration_sec") && lib.trainingType != "strength") 0.0
-                        else eo.optDouble("weightKg", lib.defaultWeightKg).let { if (it.isFinite()) it.coerceIn(0.0, 300.0) else 0.0 }
-                        val rest = eo.optInt("restSec", lib.restSec).coerceIn(0, 600)
+                        val rawKg = eo.optDouble("weightKg", lib.defaultWeightKg)
+                        if (!rawKg.isFinite() || rawKg < 0.0 || rawKg > 300.0) { errors.add("「$pname」${lib.name} 重量 $rawKg 超出允许范围 0~300kg，已拒绝该方案"); continue }
+                        val kg = if (mt in setOf("cardio_dist_time", "duration_sec") && lib.trainingType != "strength") 0.0 else rawKg
+                        val rawRest = eo.optInt("restSec", lib.restSec)
+                        if (rawRest !in 0..600) { errors.add("「$pname」${lib.name} 休息 $rawRest 秒超出允许范围 0~600，已拒绝该方案"); continue }
+                        val rest = rawRest
                         peList.add(
                             PlanExercise(
                                 id = "${type}_${nowMs}_${i}_${pIdx}_e$eIdx",
@@ -248,7 +266,10 @@ object AiCoachEngine {
                                 weightKg = kg, stepKg = if (kg <= 3.5) 1.0 else 2.5, restSec = rest,
                                 isDuration = isDur, isBodyweight = kg <= 0.0, pattern = if (lib.pattern in setOf("push", "pull", "legs", "core", "cardio", "mobility")) lib.pattern else Engine.guessPattern(lib.name),
                                 metricType = mt, targetMinutes = if (mt == "cardio_dist_time") mn else 0,
-                                targetDistanceKm = if (mt == "cardio_dist_time") eo.optDouble("targetDistanceKm", 3.0).coerceIn(0.3, 30.0) else 0.0,
+                                targetDistanceKm = if (mt == "cardio_dist_time") {
+                                    val d = eo.optDouble("targetDistanceKm", 3.0)
+                                    if (!d.isFinite() || d < 0.3 || d > 30.0) { errors.add("「$pname」${lib.name} 距离 $d km 超出允许范围 0.3~30，已拒绝该方案"); 0.0 } else d
+                                } else 0.0,
                                 notes = "AI私教配课"
                             )
                         )

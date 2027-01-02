@@ -103,8 +103,8 @@ fun ExerciseDetailDialog(
 
     val cleanName = lib.name.substringBefore("（").substringBefore("/").trim()
     val smartQuery = when (lib.trainingType) {
-        "stretch" -> "$cleanName 拉伸 正确姿势"
-        "hiit" -> "$cleanName 新手 标准动作 教学"
+       "stretch" -> "$cleanName 拉伸 正确姿势"
+       "hiit" -> "$cleanName 新手 标准动作 教学"
         else -> "$cleanName 动作教学 发力细节"
     }
 
@@ -246,7 +246,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                                     if (onExploreMuscle != null && mInfo.prim.isNotEmpty()) {
                                         Spacer(Modifier.height(6.dp))
                                         Text(
-                                            "在人体肌肉地图中查看 ›",
+                                           "在人体肌肉地图中查看 ›",
                                             fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
                                             modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable {
                                                 onDismiss()

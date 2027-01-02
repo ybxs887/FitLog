@@ -424,6 +424,17 @@ data class HabitTrackerData(
 )
 
 @Serializable
+data class CyclePeriodLog(
+    val startDate: String = "",
+    val endDate: String = "",
+    val flow: String = "",
+    val symptoms: List<String> = emptyList(),
+    val temperatureC: Double? = null,
+    val medication: String = "",
+    val notes: String = ""
+)
+
+@Serializable
 data class CycleTrackerData(
     val lastPeriodStart: String = "", // YYYY-MM-DD (local only)
     val periodLengthDays: Int = 5,
@@ -437,7 +448,8 @@ data class CycleTrackerData(
     val symptoms: List<String> = emptyList(), // 痛经 | 腰酸 | 头痛 | 乏力 | 胸胀 | 情绪波动
     val temperatureC: Double? = null, // basal body temperature (optional)
     val medication: String = "",
-    val notes: String = ""
+    val notes: String = "",
+    val periodLogs: List<CyclePeriodLog> = emptyList() // per-period archived records (start-anchored, newest first, max 24)
 )
 
 @Serializable

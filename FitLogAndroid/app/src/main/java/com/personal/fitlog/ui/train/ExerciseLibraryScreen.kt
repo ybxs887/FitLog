@@ -156,13 +156,13 @@ fun ExerciseLibraryView(
 
     val stretchPartKeywords = remember {
         mapOf(
-            "颈肩上背" to listOf("颈", "斜方", "上背", "菱形", "肩后束", "肩胛提"),
-            "胸臂" to listOf("胸", "三头", "二头", "前臂"),
-            "腰背侧腰" to listOf("腰", "腹", "竖脊", "背阔", "体侧", "脊柱"),
-            "臀与髋部" to listOf("臀", "梨状", "内收", "髂腰", "髋屈"),
-            "大腿后侧" to listOf("腘绳"),
-            "大腿前侧" to listOf("股四头"),
-            "小腿踝足" to listOf("小腿", "比目鱼", "腓骨", "跟腱")
+           "颈肩上背" to listOf("颈", "斜方", "上背", "菱形", "肩后束", "肩胛提"),
+           "胸臂" to listOf("胸", "三头", "二头", "前臂"),
+           "腰背侧腰" to listOf("腰", "腹", "竖脊", "背阔", "体侧", "脊柱"),
+           "臀与髋部" to listOf("臀", "梨状", "内收", "髂腰", "髋屈"),
+           "大腿后侧" to listOf("腘绳"),
+           "大腿前侧" to listOf("股四头"),
+           "小腿踝足" to listOf("小腿", "比目鱼", "腓骨", "跟腱")
         )
     }
 
@@ -327,7 +327,7 @@ fun ExerciseLibraryView(
                                 Text(targetText + if (lib.equipment.isNotBlank()) " · " + lib.equipment else "", fontSize = 11.sp, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
                                 Spacer(Modifier.height(3.dp))
                                 val typeLabel = when (lib.trainingType) {
-                                    "stretch" -> lib.category; "cardio" -> "有氧"; "hiit" -> "HIIT/间歇"; else -> "力量"
+                                   "stretch" -> lib.category; "cardio" -> "有氧"; "hiit" -> "HIIT/间歇"; else -> "力量"
                                 }
                                 val weightHint = when {
                                     lib.isDuration -> "按秒计时"
@@ -425,13 +425,13 @@ fun CreateCustomLibraryExerciseDialog(onDismiss: () -> Unit, onSave: (LibraryExe
                     else -> "core"
                 }
                 val finalCat = when (typeChoice) {
-                    "stretch" -> "练后静态拉伸"
-                    "cardio", "hiit" -> "有氧燃脂"
+                   "stretch" -> "练后静态拉伸"
+                   "cardio", "hiit" -> "有氧燃脂"
                     else -> cat
                 }
                 val m = when (cat) {
-                    "胸部" -> listOf("胸大肌"); "背部" -> listOf("背部肌群"); "肩部" -> listOf("三角肌")
-                    "手臂" -> listOf("手臂肌群"); "腿部" -> listOf("臀腿"); else -> listOf("核心")
+                   "胸部" -> listOf("胸大肌"); "背部" -> listOf("背部肌群"); "肩部" -> listOf("三角肌")
+                   "手臂" -> listOf("手臂肌群"); "腿部" -> listOf("臀腿"); else -> listOf("核心")
                 }
                 onSave(
                     LibraryExercise(

@@ -208,7 +208,7 @@ fun RecoveryPackScreen(
                 item(key = "recovery_safety_banner") {
                     Surface(color = FitRed.copy(alpha = 0.08f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            "安全提示：本插件只提供拉伸/放松引导，不替代医疗诊断或康复治疗。出现胸痛、胸闷、头晕、晕厥、明显心悸、放射性麻木/无力、单侧小腿肿痛或关节锐痛请立即停止并就医；伤病、术后、孕期或慢性病人群先咨询医生/康复师。每个流程下方都有具体红旗提示。",
+                           "安全提示：本插件只提供拉伸/放松引导，不替代医疗诊断或康复治疗。出现胸痛、胸闷、头晕、晕厥、明显心悸、放射性麻木/无力、单侧小腿肿痛或关节锐痛请立即停止并就医；伤病、术后、孕期或慢性病人群先咨询医生/康复师。每个流程下方都有具体红旗提示。",
                             fontSize = 11.sp, color = palette.onSurface, lineHeight = 16.sp, modifier = Modifier.padding(12.dp)
                         )
                     }

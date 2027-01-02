@@ -716,7 +716,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                 // Fixed header
                 Row(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("✨ 智能识菜", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = palette.onSurface)
+                        Text(" 智能识菜", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = palette.onSurface)
                         Text("选方式 → 拍照或描述 → 核对数值 → 确认入账", fontSize = 11.sp, color = palette.onSurfaceVariant)
                     }
                     IconButton(onClick = onDismiss) { Text("✕", fontSize = 17.sp, color = palette.onSurfaceVariant) }
@@ -915,7 +915,7 @@ fun AiMealDialog(
 
     AlertDialog(
         onDismissRequest = { if (!loading) onDismiss() },
-        title = { Text("✨ AI 估算热量与三大营养素", fontWeight = FontWeight.ExtraBold) },
+        title = { Text(" AI 估算热量与三大营养素", fontWeight = FontWeight.ExtraBold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 if (state.settings.aiKey.isBlank()) {
@@ -928,7 +928,7 @@ fun AiMealDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 TonalButton(onClick = { pickImage.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (imgBase64 == null) "📷 附加餐食照片（需视觉模型）" else "✓ 已附加照片（点击更换）", fontSize = 12.sp)
+                    Text(if (imgBase64 == null) " 附加餐食照片（需视觉模型）" else "✓ 已附加照片（点击更换）", fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(8.dp))
                 Button(

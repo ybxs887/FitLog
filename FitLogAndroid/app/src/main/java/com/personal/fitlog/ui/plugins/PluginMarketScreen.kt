@@ -168,15 +168,15 @@ fun PluginMarketScreen(
     val filteredStore = remember(catalog, kindFilter, query) {
         catalog.filter { p ->
             val kindOk = when (kindFilter) {
-                "all" -> true
-                "calc" -> p.kind == "calculator"
-                "plan" -> p.kind == "plan_pack"
-                "meal" -> p.kind == "meal_preset_pack" || p.kind == "recipe_pack"
-                "recovery" -> p.kind == "recovery_pack"
-                "cards" -> p.kind == "home_card" || p.kind == "report_block"
-                "poster" -> p.kind == "poster_theme"
-                "theme" -> p.kind == "theme_pack"
-                "ai" -> p.kind == "ai_prompt_pack"
+               "all" -> true
+               "calc" -> p.kind == "calculator"
+               "plan" -> p.kind == "plan_pack"
+               "meal" -> p.kind == "meal_preset_pack" || p.kind == "recipe_pack"
+               "recovery" -> p.kind == "recovery_pack"
+               "cards" -> p.kind == "home_card" || p.kind == "report_block"
+               "poster" -> p.kind == "poster_theme"
+               "theme" -> p.kind == "theme_pack"
+               "ai" -> p.kind == "ai_prompt_pack"
                 else -> true
             }
             val qOk = query.isBlank() || p.name.contains(query, ignoreCase = true) || p.summary.contains(query, ignoreCase = true) || p.tags.any { it.contains(query) }
@@ -219,55 +219,55 @@ fun PluginMarketScreen(
     }
 
     fun kindLabel(k: String) = when (k) {
-        "calculator" -> "工具插件"; "plan_pack" -> "课表包"; "meal_preset_pack" -> "饮食包"
-        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; "cycle_tracker" -> "经期周期"; "sdui_screen" -> "功能页"; "habit_tracker" -> "习惯打卡"; "interval_timer" -> "间歇计时"; "recipe_pack" -> "食谱包"; "recovery_pack" -> "恢复流程"; "home_card" -> "首页卡片"; "report_block" -> "汇报块"; else -> "插件"
+       "calculator" -> "工具插件"; "plan_pack" -> "课表包"; "meal_preset_pack" -> "饮食包"
+       "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; "cycle_tracker" -> "经期周期"; "sdui_screen" -> "功能页"; "habit_tracker" -> "习惯打卡"; "interval_timer" -> "间歇计时"; "recipe_pack" -> "食谱包"; "recovery_pack" -> "恢复流程"; "home_card" -> "首页卡片"; "report_block" -> "汇报块"; else -> "插件"
     }
 
     fun kindColor(k: String): Color = when (k) {
-        "calculator" -> if (palette.isDark) Color(0xFF60A5FA) else Color(0xFF2563EB)
-        "plan_pack" -> if (palette.isDark) Color(0xFFFB923C) else Color(0xFFEA580C)
-        "meal_preset_pack" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
-        "poster_theme" -> if (palette.isDark) Color(0xFFA78BFA) else Color(0xFF7C3AED)
-        "ai_prompt_pack" -> if (palette.isDark) Color(0xFFF472B6) else Color(0xFFDB2777)
-        "cycle_tracker" -> if (palette.isDark) Color(0xFFF472B6) else Color(0xFFDB2777)
-        "sdui_screen" -> if (palette.isDark) Color(0xFF34D399) else Color(0xFF059669)
-        "habit_tracker" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
-        "interval_timer" -> if (palette.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
-        "recipe_pack" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
-        "recovery_pack" -> if (palette.isDark) Color(0xFF34D399) else Color(0xFF059669)
-        "home_card" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
-        "report_block" -> if (palette.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+       "calculator" -> if (palette.isDark) Color(0xFF60A5FA) else Color(0xFF2563EB)
+       "plan_pack" -> if (palette.isDark) Color(0xFFFB923C) else Color(0xFFEA580C)
+       "meal_preset_pack" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+       "poster_theme" -> if (palette.isDark) Color(0xFFA78BFA) else Color(0xFF7C3AED)
+       "ai_prompt_pack" -> if (palette.isDark) Color(0xFFF472B6) else Color(0xFFDB2777)
+       "cycle_tracker" -> if (palette.isDark) Color(0xFFF472B6) else Color(0xFFDB2777)
+       "sdui_screen" -> if (palette.isDark) Color(0xFF34D399) else Color(0xFF059669)
+       "habit_tracker" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+       "interval_timer" -> if (palette.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+       "recipe_pack" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+       "recovery_pack" -> if (palette.isDark) Color(0xFF34D399) else Color(0xFF059669)
+       "home_card" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+       "report_block" -> if (palette.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
         else -> palette.accent
     }
 
     fun kindIcon(k: String): ImageVector = when (k) {
-        "calculator" -> Icons.Default.Calculate
-        "plan_pack" -> Icons.Default.FitnessCenter
-        "meal_preset_pack" -> Icons.Default.Restaurant
-        "poster_theme" -> Icons.Default.Palette
-        "ai_prompt_pack" -> Icons.Default.AutoAwesome
-        "theme_pack" -> Icons.Default.Palette
-        "cycle_tracker" -> Icons.Default.Favorite
-        "sdui_screen" -> Icons.Default.AutoAwesome
-        "habit_tracker" -> Icons.Default.CheckCircle
-        "interval_timer" -> Icons.Default.PlayArrow
-        "recipe_pack" -> Icons.Default.Restaurant
-        "recovery_pack" -> Icons.Default.Favorite
-        "home_card" -> Icons.Default.Home
-        "report_block" -> Icons.Default.Star
+       "calculator" -> Icons.Default.Calculate
+       "plan_pack" -> Icons.Default.FitnessCenter
+       "meal_preset_pack" -> Icons.Default.Restaurant
+       "poster_theme" -> Icons.Default.Palette
+       "ai_prompt_pack" -> Icons.Default.AutoAwesome
+       "theme_pack" -> Icons.Default.Palette
+       "cycle_tracker" -> Icons.Default.Favorite
+       "sdui_screen" -> Icons.Default.AutoAwesome
+       "habit_tracker" -> Icons.Default.CheckCircle
+       "interval_timer" -> Icons.Default.PlayArrow
+       "recipe_pack" -> Icons.Default.Restaurant
+       "recovery_pack" -> Icons.Default.Favorite
+       "home_card" -> Icons.Default.Home
+       "report_block" -> Icons.Default.Star
         else -> Icons.Default.Extension
     }
 
     fun permLabel(perm: String): String = when (perm) {
-        "sdui.render" -> "渲染受限 SDUI 组件（文本/指标/选项/按钮）"
-        "sdui.action.preview" -> "发起写入预览（确认后才写入，可一键撤销）"
-        "sdui.action.navigate" -> "跳转到宿主已有页面（训练/饮食/计划等）"
-        "tools.calc" -> "使用安全公式计算器（AST 沙箱）"
-        "plans.write" -> "安装时导入课表包（不覆盖你的既有课表）"
-        "presets.write" -> "安装时导入常吃搭配（不覆盖既有预设）"
-        "poster.read" -> "读取海报配色设置（仅用于渲染）"
-        "theme.read" -> "读取/应用界面主题色"
-        "prompt.append" -> "向 AI 提示词追加风格说明（宿主仍强制安全底线）"
+       "sdui.render" -> "渲染受限 SDUI 组件（文本/指标/选项/按钮）"
+       "sdui.action.preview" -> "发起写入预览（确认后才写入，可一键撤销）"
+       "sdui.action.navigate" -> "跳转到宿主已有页面（训练/饮食/计划等）"
+       "tools.calc" -> "使用安全公式计算器（AST 沙箱）"
+       "plans.write" -> "安装时导入课表包（不覆盖你的既有课表）"
+       "presets.write" -> "安装时导入常吃搭配（不覆盖既有预设）"
+       "poster.read" -> "读取海报配色设置（仅用于渲染）"
+       "theme.read" -> "读取/应用界面主题色"
+       "prompt.append" -> "向 AI 提示词追加风格说明（宿主仍强制安全底线）"
         else -> perm
     }
 
@@ -319,7 +319,7 @@ fun PluginMarketScreen(
                     Text("共 ${filteredStore.size} 个插件 · 点击卡片看详情", fontSize = 11.sp, color = palette.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "举报记录 (${state.pluginReports.size})",
+                           "举报记录 (${state.pluginReports.size})",
                             fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
                             modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { showReports = true }.padding(6.dp)
                         )
@@ -371,7 +371,7 @@ fun PluginMarketScreen(
                                 Text(p.summary, fontSize = 12.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
                                 Spacer(Modifier.height(3.dp))
                                 Text(
-                                    "${p.author} · ${kindLabel(p.kind)}" + (if (inst != null) (if (inst.enabled) " · 已启用" else " · 已停用") else ""),
+                                   "${p.author} · ${kindLabel(p.kind)}" + (if (inst != null) (if (inst.enabled) " · 已启用" else " · 已停用") else ""),
                                     fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1
                                 )
                             }
@@ -794,8 +794,8 @@ fun PluginMarketScreen(
     }
     uninstallPkg?.let { p ->
         val ownedCount = when (p.kind) {
-            "plan_pack" -> state.plans.count { it.originPluginId == p.id }
-            "meal_preset_pack" -> state.mealPresets.count { it.originPluginId == p.id }
+           "plan_pack" -> state.plans.count { it.originPluginId == p.id }
+           "meal_preset_pack" -> state.mealPresets.count { it.originPluginId == p.id }
             else -> 0
         }
         val modifiedOwnedCount = if (p.kind == "plan_pack") state.plans.count { it.originPluginId == p.id && it.userModified } else 0

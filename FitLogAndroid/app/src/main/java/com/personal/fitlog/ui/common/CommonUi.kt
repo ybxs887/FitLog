@@ -406,9 +406,9 @@ fun NumberKeypadDialog(
                         Surface(
                             modifier = Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(10.dp)).clickable {
                                 when (k) {
-                                    "⌫" -> text = text.dropLast(1)
-                                    "清" -> text = ""
-                                    "." -> { if (!text.contains(".")) text = if (text.isEmpty()) "0." else "$text." }
+                                   "⌫" -> text = text.dropLast(1)
+                                   "清" -> text = ""
+                                   "." -> { if (!text.contains(".")) text = if (text.isEmpty()) "0." else "$text." }
                                     else -> { if (text.length < 6) text += k }
                                 }
                             },

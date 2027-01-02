@@ -268,12 +268,10 @@ object AiOfflineEval {
                 val out = AiCoachEngine.parseAndValidate(addFixture(libA, libB, type = "update_plans", targetId = "missing_id"), library, nowMs = nowMs, existingPlans = existing)
                 truth(!out.ok, "unknown update target must be rejected")
             }
-            check("超界组数/重量被夹紧到安全区间（sets≤6, weight≤300kg）") {
+            check("超界组数/重量被拒绝而非静默夹紧（V2.23 契约：越界即拒绝）") {
                 val out = AiCoachEngine.parseAndValidate(addFixture(libA, libB, aSets = 99, aWeight = 9999.0), library, nowMs = nowMs, existingPlans = emptyList())
-                truth(out.ok, "over-bound input should be clamped, not crash: ${out.errors}")
-                val pe = out.proposal!!.changes.first().plans.first().exercises.first()
-                truth(pe.sets in 1..6, "sets not clamped: ${pe.sets}")
-                truth(pe.weightKg in 0.0..300.0, "weight not clamped: ${pe.weightKg}")
+                truth(!out.ok, "over-bound input must be rejected, got ok=true")
+                truth(out.errors.any { it.contains("超出允许范围") }, "error should explain out-of-range: ${out.errors}")
             }
             check("options 最多保留 4 个且只能为 reply 类型") {
                 val raw = """{"summary":"s","analysis":"a","changes":[],"nutritionTips":[],"options":[{"label":"推日","prompt":"练推日","kind":"write"},{"label":"拉日","prompt":"练拉日"},{"label":"腿日","prompt":"练腿日"},{"label":"恢复","prompt":"做拉伸"},{"label":"第五个","prompt":"x"}]}"""
@@ -1117,6 +1115,6 @@ object AiOfflineEval {
             results += build()
         }
 
-        return AiEvalFramework.Report("FitLog V2.22.0 AI 离线可靠性评测报告（Harness）", results)
+        return AiEvalFramework.Report("FitLog V2.23.0 AI 离线可靠性评测报告（Harness）", results)
     }
 }

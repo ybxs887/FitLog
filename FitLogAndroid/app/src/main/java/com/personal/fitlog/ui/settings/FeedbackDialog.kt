@@ -171,7 +171,7 @@ fun FeedbackDialog(
 
                 Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "隐私说明：只发送你填写的文字、可选联系方式、版本号、设备型号、随机安装标识（防刷）以及你主动附加的截图；不会上传未附加的相册内容、API Key、训练、饮食、健康或经期数据。请不要在反馈里填写密码或 API Key。",
+                       "隐私说明：只发送你填写的文字、可选联系方式、版本号、设备型号、随机安装标识（防刷）以及你主动附加的截图；不会上传未附加的相册内容、API Key、训练、饮食、健康或经期数据。请不要在反馈里填写密码或 API Key。",
                         fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp, modifier = Modifier.padding(10.dp)
                     )
                 }

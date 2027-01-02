@@ -86,6 +86,8 @@ fun PlanEditorScreen(
     }
 
     var expandedIds by rememberSaveable { mutableStateOf(setOf<String>().let { init -> if (initialExs.isNotEmpty()) setOf(initialExs.first().id) else init }) }
+    // V2.23: simple mode hides technical fields (max reps / step / record-style chips / notes); advanced mode shows everything.
+    var advancedParams by rememberSaveable { mutableStateOf(false) }
     var showLibraryPicker by rememberSaveable { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf("") }
     val invalidKeys = remember { mutableStateMapOf<String, Boolean>() }
@@ -275,6 +277,12 @@ fun PlanEditorScreen(
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("动作列表（${exs.size}）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (advancedParams) "高级参数 开" else "高级参数 关",
+                            fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                            color = if (advancedParams) palette.accentSoftText else palette.onSurfaceVariant,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { advancedParams = !advancedParams }.padding(horizontal = 6.dp, vertical = 6.dp)
+                        )
                         if (exs.isNotEmpty()) {
                             val allOpen = exs.all { it.id in expandedIds }
                             Text(
@@ -317,11 +325,11 @@ fun PlanEditorScreen(
                     isStretchLike -> "${e.sets}组 × ${if (e.isDuration) "${e.minReps}秒" else "${e.minReps}${if (e.perSide) "次/侧" else "次"}"} · 休${e.restSec}s"
                     else -> {
                         val summaryReps = when (mtEdit) {
-                            "duration_sec" -> "${e.minReps}秒"
+                           "duration_sec" -> "${e.minReps}秒"
                             else -> if (e.minReps == e.maxReps) "${e.minReps}次" else "${e.minReps}-${e.maxReps}次"
                         }
                         val summaryKg = if (mtEdit in setOf("weight_reps", "assist_reps") && e.weightKg > 0.0) " · ${if (mtEdit == "assist_reps") "辅助" else ""}${Engine.formatNum(e.weightKg, 1)}kg" else ""
-                        "${e.sets}组 × $summaryReps$summaryKg · 休${e.restSec}s"
+                       "${e.sets}组 × $summaryReps$summaryKg · 休${e.restSec}s"
                     }
                 }
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
@@ -618,8 +626,10 @@ fun PlanEditorScreen(
                                         Text("静态拉伸/支撑以秒数衡量，无需负重。", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1.8f))
                                         Spacer(Modifier.weight(0.2f))
                                     } else if (!e.isDuration) {
-                                        IntField(label = "最多次数", onValidityChange = { ok -> if (ok) invalidKeys.remove("最多次数") else invalidKeys["最多次数"] = true }, external = e.maxReps, minVal = e.minReps, maxVal = 300, modifier = Modifier.weight(1f)) { newVal ->
-                                            exs[idx] = exs[idx].copy(maxReps = maxOf(newVal, e.minReps))
+                                        if (advancedParams) {
+                                            IntField(label = "最多次数", onValidityChange = { ok -> if (ok) invalidKeys.remove("最多次数") else invalidKeys["最多次数"] = true }, external = e.maxReps, minVal = e.minReps, maxVal = 300, modifier = Modifier.weight(1f)) { newVal ->
+                                                exs[idx] = exs[idx].copy(maxReps = maxOf(newVal, e.minReps))
+                                            }
                                         }
                                         DecimalField(label = if (e.perSide) "重量(每只kg)" else "重量(kg)", onValidityChange = { ok -> if (ok) invalidKeys.remove("重量(kg)") else invalidKeys["重量(kg)"] = true }, external = e.weightKg, minVal = 0.0, maxVal = 2000.0, decimals = 2, modifier = Modifier.weight(1.1f)) { newVal ->
                                             exs[idx] = exs[idx].copy(weightKg = newVal.coerceAtLeast(0.0))
@@ -630,34 +640,38 @@ fun PlanEditorScreen(
                                         }
                                     }
                                     // "步长kg" is load progression increment, only meaningful for weighted strength metrics.
-                                    if (mtEdit in setOf("weight_reps", "assist_reps")) {
+                                    if (advancedParams && mtEdit in setOf("weight_reps", "assist_reps")) {
                                         DecimalField(label = "加重步长 kg", onValidityChange = { ok -> if (ok) invalidKeys.remove("加重步长 kg") else invalidKeys["加重步长 kg"] = true }, external = e.stepKg, minVal = 0.0, maxVal = 50.0, decimals = 2, modifier = Modifier.weight(1f)) { newVal ->
                                             exs[idx] = exs[idx].copy(stepKg = newVal.coerceIn(0.0, 50.0))
                                         }
                                     }
                                 }
 
+                                if (advancedParams) {
                                 Text("这个动作的记录方式（有氧按分钟+距离，静态支撑/拉伸按秒，力量按重量×次数）", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                                 HorizontalChipRow {
                                     listOf("weight_reps" to "重量×次", "bodyweight_reps" to "自重/负重", "assist_reps" to "辅助器械", "duration_sec" to "计时秒", "cardio_dist_time" to "有氧分+km").forEach { (k, lbl) ->
                                         ChoiceChipSimple(lbl, mtEdit == k, {
                                             exs[idx] = when (k) {
-                                                "weight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, minReps = e.minReps.coerceIn(1, 50), maxReps = e.maxReps.coerceIn(e.minReps.coerceIn(1, 50), 80), weightKg = if (e.weightKg > 0) e.weightKg else 10.0)
-                                                "bodyweight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = true, minReps = e.minReps.coerceIn(1, 60), maxReps = maxOf(e.maxReps, e.minReps.coerceIn(1, 60)))
-                                                "assist_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, weightKg = if (e.weightKg > 0) e.weightKg else 20.0, minReps = 8, maxReps = 12)
-                                                "duration_sec" -> e.copy(metricType = k, isDuration = true, minReps = 30, maxReps = 30, weightKg = 0.0)
+                                               "weight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, minReps = e.minReps.coerceIn(1, 50), maxReps = e.maxReps.coerceIn(e.minReps.coerceIn(1, 50), 80), weightKg = if (e.weightKg > 0) e.weightKg else 10.0)
+                                               "bodyweight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = true, minReps = e.minReps.coerceIn(1, 60), maxReps = maxOf(e.maxReps, e.minReps.coerceIn(1, 60)))
+                                               "assist_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, weightKg = if (e.weightKg > 0) e.weightKg else 20.0, minReps = 8, maxReps = 12)
+                                               "duration_sec" -> e.copy(metricType = k, isDuration = true, minReps = 30, maxReps = 30, weightKg = 0.0)
                                                 else -> e.copy(metricType = k, isDuration = false, isBodyweight = true, targetMinutes = e.targetMinutes.takeIf { it > 0 } ?: 20, targetDistanceKm = e.targetDistanceKm.takeIf { it > 0 } ?: 3.0, sets = 1, restSec = e.restSec)
                                             }
                                         })
                                     }
                                 }
-                            }
+                                }
+                                }
 
-                            SoftTextField(
-                                value = e.notes, onValueChange = { v -> exs[idx] = exs[idx].copy(notes = v) },
-                                label = { Text("动作备注（选填，如 每只重量 / 替代动作）", fontSize = 11.sp) },
-                                singleLine = false, maxLines = 3, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-                            )
+                            if (advancedParams) {
+                                SoftTextField(
+                                    value = e.notes, onValueChange = { v -> exs[idx] = exs[idx].copy(notes = v) },
+                                    label = { Text("动作备注（选填，如 每只重量 / 替代动作）", fontSize = 11.sp) },
+                                    singleLine = false, maxLines = 3, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }

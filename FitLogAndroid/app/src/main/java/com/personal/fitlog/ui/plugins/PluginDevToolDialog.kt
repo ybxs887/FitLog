@@ -45,69 +45,69 @@ fun PluginDevToolDialog(
 
     val samples = remember {
         listOf(
-            "计算器" to """{
-  "id": "my_whey_calc", "name": "乳清蛋白勺数换算", "kind": "calculator", "version": "1.0.0",
-  "summary": "输入想补的蛋白克数算需要几勺乳清",
-  "inputs": [
+           "计算器" to """{
+ "id": "my_whey_calc", "name": "乳清蛋白勺数换算", "kind": "calculator", "version": "1.0.0",
+ "summary": "输入想补的蛋白克数算需要几勺乳清",
+ "inputs": [
     {"key": "p", "label": "目标补蛋白(g)", "defaultValue": "30", "minValue": 5, "maxValue": 100},
     {"key": "per", "label": "每勺含蛋白(g)", "defaultValue": "24", "minValue": 15, "maxValue": 30}
   ],
-  "results": [
+ "results": [
     {"label": "需要乳清勺数", "formula": "p / per", "unit": "勺", "decimals": 2},
     {"label": "按克称量粉重", "formula": "p / per * 30", "unit": "g", "decimals": 0}
   ]
 }""",
-            "主题皮肤" to """{
-  "id": "my_ocean_theme", "name": "我的深海主题", "kind": "theme_pack", "version": "1.0.0",
-  "summary": "自定义全局界面配色皮肤",
-  "themeColors": {
-    "background":"#F2FAF7","surface":"#FFFFFF","surfaceAlt":"#E4F4EE","onSurface":"#122B23","onSurfaceVariant":"#4E6F63",
-    "outline":"#D1EAE0","accent":"#0D9488","accentText":"#FFFFFF","accentSoft":"#CCFBF1","accentSoftText":"#0F766E",
-    "heroBg":"#0F2E27","heroSoft":"#18473D","buttonBg":"#0F766E","buttonText":"#FFFFFF"
+           "主题皮肤" to """{
+ "id": "my_ocean_theme", "name": "我的深海主题", "kind": "theme_pack", "version": "1.0.0",
+ "summary": "自定义全局界面配色皮肤",
+ "themeColors": {
+   "background":"#F2FAF7","surface":"#FFFFFF","surfaceAlt":"#E4F4EE","onSurface":"#122B23","onSurfaceVariant":"#4E6F63",
+   "outline":"#D1EAE0","accent":"#0D9488","accentText":"#FFFFFF","accentSoft":"#CCFBF1","accentSoftText":"#0F766E",
+   "heroBg":"#0F2E27","heroSoft":"#18473D","buttonBg":"#0F766E","buttonText":"#FFFFFF"
   }
 }""",
-            "配比环工具" to """{
-  "id": "my_macro_ring", "name": "我的宏量比环", "kind": "calculator", "specialRenderer": "macro_ring",
-  "summary": "前3个结果依次作为蛋白/碳水/脂肪占比画环",
-  "inputs": [
+           "配比环工具" to """{
+ "id": "my_macro_ring", "name": "我的宏量比环", "kind": "calculator", "specialRenderer": "macro_ring",
+ "summary": "前3个结果依次作为蛋白/碳水/脂肪占比画环",
+ "inputs": [
     {"key":"p","label":"蛋白g","defaultValue":"140","minValue":10,"maxValue":350},
     {"key":"c","label":"碳水g","defaultValue":"220","minValue":20,"maxValue":600},
     {"key":"f","label":"脂肪g","defaultValue":"60","minValue":10,"maxValue":200}
   ],
-  "results": [
+ "results": [
     {"label":"蛋白%","formula":"p*4/(p*4+c*4+f*9)*100","unit":"%","decimals":1},
     {"label":"碳水%","formula":"c*4/(p*4+c*4+f*9)*100","unit":"%","decimals":1},
     {"label":"脂肪%","formula":"f*9/(p*4+c*4+f*9)*100","unit":"%","decimals":1}
   ]
 }""",
-            "课表包" to """{
-  "id": "my_chest_day", "name": "我的练胸日课表包", "kind": "plan_pack",
-  "plans": [
+           "课表包" to """{
+ "id": "my_chest_day", "name": "我的练胸日课表包", "kind": "plan_pack",
+ "plans": [
     { "id":"p1", "name":"胸肌强化 A", "code":"A",
-      "exercises":[
+     "exercises":[
         {"name":"坐姿器械推胸","libId":"0577","sets":3,"minReps":8,"maxReps":12,"weightKg":25,"stepKg":2.5,"restSec":90,"pattern":"push"},
         {"name":"蝴蝶机夹胸","libId":"0000","sets":3,"minReps":12,"maxReps":15,"weightKg":20,"stepKg":2.5,"restSec":60,"pattern":"push"}
       ]
     }
   ]
 }""",
-            "饮食包" to """{
-  "id": "my_bfast_pack", "name": "我的早餐预设包", "kind": "meal_preset_pack",
-  "presets": [
+           "饮食包" to """{
+ "id": "my_bfast_pack", "name": "我的早餐预设包", "kind": "meal_preset_pack",
+ "presets": [
     {"id":"b1","slotId":"breakfast","name":"鸡蛋牛奶燕麦杯","kcal":420,"proteinG":24,"carbG":48,"fatG":14},
     {"id":"b2","slotId":"breakfast","name":"全麦鸡胸三明治","kcal":380,"proteinG":26,"carbG":40,"fatG":11}
   ]
 }""",
-            "海报皮肤" to """{
-  "id": "my_poster_sky", "name": "我的海盐海报", "kind": "poster_theme",
-  "posterColors": {
-    "bgStart":"#F0F8FF","bgEnd":"#DCEEFF","cardBg":"#FFFFFF","primaryText":"#102A43","subText":"#627D98",
-    "accent":"#0284C7","accentSoft":"#E0F2FE","accentSoftText":"#0369A1","pillBg":"#EDF5FC","pillText":"#243B53"
+           "海报皮肤" to """{
+ "id": "my_poster_sky", "name": "我的海盐海报", "kind": "poster_theme",
+ "posterColors": {
+   "bgStart":"#F0F8FF","bgEnd":"#DCEEFF","cardBg":"#FFFFFF","primaryText":"#102A43","subText":"#627D98",
+   "accent":"#0284C7","accentSoft":"#E0F2FE","accentSoftText":"#0369A1","pillBg":"#EDF5FC","pillText":"#243B53"
   }
 }""",
-            "AI 风格" to """{
-  "id": "my_ai_style", "name": "我的清爽点评风格", "kind": "ai_prompt_pack",
-  "promptAddition": "请用更简短的三句话点评这餐：先说亮点，再说一个最值得改的点，最后给一个下一餐的具体替换建议。"
+           "AI 风格" to """{
+ "id": "my_ai_style", "name": "我的清爽点评风格", "kind": "ai_prompt_pack",
+ "promptAddition": "请用更简短的三句话点评这餐：先说亮点，再说一个最值得改的点，最后给一个下一餐的具体替换建议。"
 }"""
         )
     }
@@ -229,9 +229,9 @@ fun PluginDevToolDialog(
                             Text("投稿发布包（${submissions.size} 个插件）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                             submissions.take(3).forEach { s ->
                                 Text("• ${s.name} v${s.version} · ${s.kind} · 审核：${s.reviewLevel}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-                                Text("  SHA-256：${s.packageSha256}", fontSize = 11.sp, color = palette.onSurfaceVariant)
-                                s.checks.take(4).forEach { c -> Text("  ✓ $c", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp) }
-                                s.warnings.take(3).forEach { w -> Text("  ⚠ $w", fontSize = 11.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp) }
+                                Text(" SHA-256：${s.packageSha256}", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                                s.checks.take(4).forEach { c -> Text(" ✓ $c", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp) }
+                                s.warnings.take(3).forEach { w -> Text(" ⚠ $w", fontSize = 11.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp) }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 TonalButton(onClick = {

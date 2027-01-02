@@ -78,7 +78,7 @@ fun UpdateHost(app: FitApplication) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "安装包约 ${s.edition.sizeBytes / 1024 / 1024} MB · 与当前版本同一官方签名，覆盖安装不会丢失训练、饮食与设置数据。",
+                       "安装包约 ${s.edition.sizeBytes / 1024 / 1024} MB · 与当前版本同一官方签名，覆盖安装不会丢失训练、饮食与设置数据。",
                         fontSize = 11.5.sp,
                         lineHeight = 17.sp
                     )
@@ -117,7 +117,7 @@ fun UpdateHost(app: FitApplication) {
             title = { Text("更新包已就绪") },
             text = {
                 Text(
-                    "安装包已通过 SHA-256 与官方发布证书校验。\n点击「立即安装」，在系统安装器中确认即可完成覆盖更新，数据与设置都会保留。",
+                   "安装包已通过 SHA-256 与官方发布证书校验。\n点击「立即安装」，在系统安装器中确认即可完成覆盖更新，数据与设置都会保留。",
                     fontSize = 13.5.sp,
                     lineHeight = 21.sp
                 )

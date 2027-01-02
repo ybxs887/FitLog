@@ -22,6 +22,14 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.23.0（versionCode 42，2027-01-02 已发布）：补齐剩余待办（编辑器高级参数、经期按次归档、AI 越界拒绝、插件吊销定期校验、emoji 清理）
+
+- 训练日编辑器「高级参数 开/关」（简明默认：组数/休息/次数/重量；高级显示最多次数、加重步长、记录方式、备注）；训练页有草稿时隐藏入门说明。
+- 经期按次归档：`CyclePeriodLog` + `CycleTrackerData.periodLogs`，保存时归档当前经期详情（最多 24 条仅本机）。
+- AI 计划越界改为拒绝（组数/次数/时长/重量/休息/距离），离线 Harness 更新为「越界即拒绝」；插件吊销前台每 6 小时最多刷新一次；UI 移除 86 处装饰性 emoji。
+- 双 Flavor 单测各 257 项 0 失败；owner 22,110,791 字节 sha256 `fca6e813a990221e2ca52c2b035e2754ac4b7ccb6bd1738cc752c5552ca05d15`，friend 22,110,811 字节 sha256 `0be3719a…`；公网 update.json 42/2.23.0、APK HEAD 200、页面 200；备份 `/root/fitlog-backup-20270102-151533/`；GitHub tag `v2.23.0` + Release。
+- 仍需人工/环境：知识库未审核内容逐条审核（未批量删除以免破坏 RAG）、动作详情自有视频素材、官网旧截图重拍、设置页精修；模拟器 Wi-Fi 已可开启（`adb shell svc wifi enable` 后 wlan0 连接 AndroidWifi 可上网），联网竞对功能补充由子代理进行中（`docs/COMPETITOR_ONLINE_FEATURES_2027-01.md`）。
+
 ## V2.22.0（versionCode 41，2027-01-02 已发布）：经期插件 2.0 + 首页/训练页减负 + 肌肉地图 + 插件去术语 + 可访问性/健康数据
 
 - 经期 2.0：`CycleTrackerData` 新增 periodEndDate/isOngoing/flow/symptoms/temperatureC/medication/notes；`CycleTrackerEngine` 新增 effectivePeriodLength、预测区间 earliest/latest、confidence、periodOngoing、phaseAdvice；`CycleTrackerScreen` 新增结束日/经期中/经量/症状/体温/用药/备注折叠区、预测区间与置信度展示、「预测怎么算」说明、自动按症状给建议；`V2220CycleV2Test` 3 项。
