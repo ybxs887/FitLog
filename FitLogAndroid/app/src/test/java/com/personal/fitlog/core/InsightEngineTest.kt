@@ -57,14 +57,15 @@ class InsightEngineTest {
         assertTrue(one.guidance.contains("再记录 1 次训练"))
     }
 
-    @Test fun fromSeedHistoryIsExcluded() {
+    @Test fun baselineImportedHistoryCountsAsReal() {
+        // V2.19.x: "基线导入" records are imported real history shown under 全部记录 and must count everywhere.
         val seeded = listOf(
             session("s1", "2027-01-01", fromSeed = true),
             session("s2", "2026-12-31", fromSeed = true)
         )
         val r = InsightEngine.build(baseState(history = seeded), today)
-        assertFalse(r.hasEnoughData)
-        assertTrue(r.insights.isEmpty())
+        assertTrue(r.hasEnoughData)
+        assertEquals(2, r.sessionsConsidered)
     }
 
     @Test fun pushPullImbalance_isDetectedWithPullPlanDeepLink() {

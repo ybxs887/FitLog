@@ -68,12 +68,8 @@ fun PluginMarketScreen(
     var removeImported by remember { mutableStateOf(false) }
     var showRepoDialog by remember { mutableStateOf(false) }
     var showDevTool by remember { mutableStateOf(false) }
-    var showCycleTracker by remember { mutableStateOf(false) }
-    var sduiPluginId by remember { mutableStateOf<String?>(null) }
-    var showHabitTracker by remember { mutableStateOf(false) }
-    var showIntervalTimer by remember { mutableStateOf(false) }
-    var showRecipePack by remember { mutableStateOf(false) }
-    var showRecoveryPack by remember { mutableStateOf(false) }
+    // V2.19.x: single generic plugin-screen launcher (was 6 separate booleans/ids + duplicated Dialog blocks)
+    var openPluginId by remember { mutableStateOf<String?>(null) }
     var showReports by remember { mutableStateOf(false) }
     var reportTargetId by remember { mutableStateOf<String?>(null) }
     var reportReason by remember { mutableStateOf("其他") }
@@ -478,52 +474,12 @@ fun PluginMarketScreen(
                                 ) { Text("补齐缺失内容", fontSize = 12.sp, color = palette.accentSoftText) }
                                 Spacer(Modifier.width(8.dp))
                             }
-                            if (p.id == "cycle_tracker" && p.enabled) {
+                            if (PluginEntries.canOpen(p) && p.enabled) {
                                 TonalButton(
-                                    onClick = { showCycleTracker = true },
-                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
-                                ) { Text("打开周期记录", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            if (p.kind == "sdui_screen" && p.enabled) {
-                                TonalButton(
-                                    onClick = { sduiPluginId = p.id },
+                                    onClick = { openPluginId = p.id },
                                     containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
                                 ) { Text("打开", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            if (p.id == "habit_tracker" && p.enabled) {
-                                TonalButton(
-                                    onClick = { showHabitTracker = true },
-                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
-                                ) { Text("打开习惯打卡", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            if (p.id == "interval_timer" && p.enabled) {
-                                TonalButton(
-                                    onClick = { showIntervalTimer = true },
-                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
-                                ) { Text("打开间歇计时", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            if (p.id == "recipe_pack" && p.enabled) {
-                                TonalButton(
-                                    onClick = { showRecipePack = true },
-                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
-                                ) { Text("打开食谱", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            if (p.id == "recovery_pack" && p.enabled) {
-                                TonalButton(
-                                    onClick = { showRecoveryPack = true },
-                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
-                                ) { Text("打开放松流程", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                                 Spacer(Modifier.width(8.dp))
                             }
                             TonalButton(
@@ -969,84 +925,11 @@ fun PluginMarketScreen(
         )
     }
 
-    // V2.15.0 (G4.2): official Tier-1 cycle_tracker full-screen local screen (host-controlled sensitive data)
-    if (showCycleTracker) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showCycleTracker = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-        ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
-                CycleTrackerScreen(state = state, app = app, onBack = { showCycleTracker = false }, toast = toast)
-            }
-        }
-    }
-
-    if (showHabitTracker) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showHabitTracker = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-        ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
-                HabitTrackerScreen(state = state, app = app, onBack = { showHabitTracker = false }, toast = toast)
-            }
-        }
-    }
-    if (showIntervalTimer) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showIntervalTimer = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-        ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
-                IntervalTimerScreen(onBack = { showIntervalTimer = false })
-            }
-        }
-    }
-
-    if (showRecipePack) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showRecipePack = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-        ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
-                RecipePackScreen(state = state, app = app, onBack = { showRecipePack = false }, toast = toast)
-            }
-        }
-    }
-    if (showRecoveryPack) {
-        val rp = state.installedPlugins.firstOrNull { it.id == "recovery_pack" }
-        if (rp != null) {
-            androidx.compose.ui.window.Dialog(
-                onDismissRequest = { showRecoveryPack = false },
-                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-            ) {
-                Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
-                    RecoveryPackScreen(plugin = rp, onBack = { showRecoveryPack = false })
-                }
-            }
-        } else {
-            LaunchedEffect(Unit) { showRecoveryPack = false; toast("请先安装恢复流程插件") }
-        }
-    }
-
-    // V2.15.0 (G4.2): host-rendered SDUI plugin screen with preview-confirm + persistent undo
-    sduiPluginId?.let { pid ->
-        val plugin = catalog.firstOrNull { it.id == pid } ?: state.installedPlugins.firstOrNull { it.id == pid }
-        if (plugin != null && plugin.sduiScreen != null) {
-            androidx.compose.ui.window.Dialog(
-                onDismissRequest = { sduiPluginId = null },
-                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-            ) {
-                Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
-                    SduiScreenView(
-                        state = state, app = app, plugin = plugin,
-                        onBack = { sduiPluginId = null },
-                        toast = toast,
-                        onNavigate = { act -> toast("已关闭插件页：请从底部导航进入「${act.removePrefix("open_")}」对应页面") }
-                    )
-                }
-            }
-        } else {
-            LaunchedEffect(pid) { sduiPluginId = null; toast("该插件没有可渲染的 SDUI 屏幕") }
-        }
+    // V2.19.x: one shared host launches cycle / habit / timer / recovery / recipe / SDUI plugin screens.
+    openPluginId?.let { pid ->
+        PluginScreenHost(
+            pluginId = pid, state = state, app = app,
+            onBack = { openPluginId = null }, toast = toast
+        )
     }
 }

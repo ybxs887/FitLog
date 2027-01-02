@@ -46,6 +46,10 @@ fun ToolboxScreen(
     val tools = remember(state.installedPlugins) {
         state.installedPlugins.filter { it.kind == "calculator" && it.enabled }
     }
+    // V2.19.x: installed functional plugins with their own screen are first-class citizens here too
+    // (cycle tracker, habit tracker, interval timer, recovery flow, recipes, SDUI screens).
+    val runnablePlugins = remember(state.installedPlugins) { PluginEntries.installedRunnable(state.installedPlugins) }
+    var openPluginId by rememberSaveable { mutableStateOf<String?>(null) }
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
     val effectiveExpanded = expandedId?.takeIf { id -> tools.any { it.id == id } }
 
@@ -58,8 +62,8 @@ fun ToolboxScreen(
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.onSurface)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("工具箱", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                Text("力量与饮食计算工具 · 已启用 ${tools.size} 个", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                Text("工具与插件", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                Text("已装功能插件 ${runnablePlugins.size} 个 · 计算工具 ${tools.size} 个", fontSize = 11.sp, color = palette.onSurfaceVariant)
             }
             TonalButton(onClick = onOpenMarket, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
                 Text("插件市场 ›", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
@@ -71,12 +75,69 @@ fun ToolboxScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // 1) Functional plugins: open their own full-screen UI with one tap.
+            item(key = "runnable_plugins_header") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("功能插件", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                    Text("经期记录、习惯打卡、间歇计时、放松流程、食谱便当等，安装后在这里随时打开", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                }
+            }
+            if (runnablePlugins.isEmpty()) {
+                item(key = "empty_runnable") {
+                    SectionCard(contentPadding = PaddingValues(14.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("还没有已装的功能插件", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                            Text("去插件市场挑一个：经期与周期记录、习惯打卡、间歇计时、拉伸与放松流程、食谱便当，装好后会出现在这里和「我的 → 已装功能插件」。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                            TonalButton(onClick = onOpenMarket, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                                Text("去插件市场看看 ›", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                            }
+                        }
+                    }
+                }
+            }
+            items(runnablePlugins, key = { "run_${it.id}" }) { plugin ->
+                SectionCard(contentPadding = PaddingValues(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { openPluginId = plugin.id },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(modifier = Modifier.size(40.dp), shape = RoundedCornerShape(11.dp), color = palette.accentSoft) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(PluginEntries.iconFor(plugin.kind), contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(21.dp))
+                            }
+                        }
+                        Spacer(Modifier.width(11.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(plugin.name, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(plugin.summary, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        TonalButton(
+                            onClick = { openPluginId = plugin.id },
+                            containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) { Text("打开", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                    }
+                }
+            }
+
+            // 2) Calculators: expandable inline formula tools.
+            item(key = "calc_tools_header") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    Text("计算工具", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                    Text("1RM、挂片、TDEE、体脂等，点开即可实时计算，数据只在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                }
+            }
             if (tools.isEmpty()) {
                 item(key = "empty_tools") {
-                    SectionCard {
-                        EmptyBoxHint("工具箱里还没有启用的计算工具\n去插件市场安装 1RM、挂片、TDEE、体脂等工具吧")
-                        Spacer(Modifier.height(8.dp))
-                        PrimaryButton(onClick = onOpenMarket, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text("去插件市场挑选工具") }
+                    SectionCard(contentPadding = PaddingValues(14.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("还没有启用的计算工具", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                            Text("去插件市场安装 1RM、挂片、TDEE、体脂等工具。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                            TonalButton(onClick = onOpenMarket, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                                Text("去插件市场挑选工具 ›", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                            }
+                        }
                     }
                 }
             }
@@ -117,6 +178,13 @@ fun ToolboxScreen(
                 }
             }
         }
+    }
+
+    openPluginId?.let { pid ->
+        PluginScreenHost(
+            pluginId = pid, state = state, app = app,
+            onBack = { openPluginId = null }, toast = toast
+        )
     }
 }
 

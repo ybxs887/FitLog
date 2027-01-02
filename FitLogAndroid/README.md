@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.19.0 · versionCode 37）
+# FitLog Android 工程说明（V2.20.0 · versionCode 38）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -10,6 +10,7 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **多品牌手机与手表支持**：`./docs/HEALTH_AND_DEVICES.md`
 - **构建签名发版、测试与踩坑手册**：`./docs/BUILD_RELEASE_AND_TEST.md`
 - **插件开发与沙箱规范**：`./PLUGIN_ARCHITECTURE_V3.md`
+- **插件入口信息架构与后续插件路线图（2027-01）**：`./docs/PLUGIN_IA_AND_ROADMAP_2027-01.md`
 - **竞品 UI 与功能深度调研（含反臃肿宪法与路线图）**：`./docs/COMPETITOR_UI_BENCHMARK.md`
 - **许可与图片来源声明**：`./NOTICE.md`（另见 `app/src/main/assets/THIRD_PARTY_NOTICES.txt`）
 
@@ -17,6 +18,21 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.20.0 最新增量模块速查（插件入口升级 + 训练历史周统计修复 + 问题反馈截图；`versionCode = 38`）
+- 插件入口升级（已发版）：`ui/plugins/PluginScreenHost.kt`（`PluginEntries` + `PluginScreenHost`）统一打开周期记录/习惯打卡/间歇计时/放松流程/食谱便当/SDUI；工具箱改为「工具与插件」（功能插件首屏 + 计算工具）；我的页「已装功能插件」直达条 + `MainActivity` 顶层 `plugin` overlay 路由；插件市场统一走 host；安装 toast 告知打开位置。
+- 训练历史周统计修复：`fromSeed=true` 的「基线导入」历史训练（旧版本导入的真实历史）此前被 `ProactiveInsightEngine` / `InsightEngine` / `TrainingInsights.buildCoachEvidence` 过滤，导致列表显示 4 次而周复盘显示 2 次；现在全部计入，与 `LogicV2.weeklySummary`、首页卡片、AI 上下文一致，依据文案写明「含基线导入；排除基线导入仅筛选列表」。新增 `V2191HistoryStatsConsistencyTest`（3 项）。
+- 问题反馈支持截图：`FeedbackDialog` 新增系统照片选择器（最多 3 张，`FeedbackImagePrep` 压缩至约 1280px JPEG、EXIF 旋转校正、去除位置元数据）；`FeedbackClient` 增加 `images` 数组；`gateway.py` 增加图片解码/魔数校验/大小与数量限制、私有目录 `feedback_images/` 保存与 `feedback.images` 列迁移；nginx `/ai-gateway/` `client_max_body_size` 1m→10m；下载页反馈表单支持浏览器内压缩、缩略图预览与移除。
+- 验证：双 Flavor 单测各 **248 项 0 失败**；本地网关图片反馈测试与公网 POST（含 1 张 PNG，返回 `images:1`）通过并已清理测试行；公网 `update.json` 38/2.20.0/22,061,579/sha256 `a83a4cd2…`、APK HEAD 200、页面 200（60,440 字节）。
+- 安装包：owner 22,061,579 字节 sha256 `a83a4cd2d1cb8061f679f126bf6155504348cd6046e95cda7c207737df606a8e`；friend 22,061,603 字节 sha256 `9183af709494b915bfbde9eb873c20a54f0ff9272ef22563c1dc7b9971b6a55b`。
+- 服务端：网关备份 `/root/fitlog-gateway-backup-20270102-feedbackimg/`，nginx 备份 `/root/fitlog-nginx-backup-20270102-feedbackimg`；网页备份 `/root/fitlog-backup-20270102-142415/`。
+- 动作库插图仍暂停，等用户确认画风后再继续；最终系统评估（竞对实机对比子代理）在发版后进行。
+
+## V2.19.x 增量（已并入 V2.20.0）：插件入口信息架构升级（工具与插件枢纽 + 我的已装功能插件 + 统一 PluginScreenHost）
+- 新增 `ui/plugins/PluginScreenHost.kt`：`PluginEntries` 统一判定哪些已装插件有独立可打开界面（周期记录、习惯打卡、间歇计时、放松流程、食谱便当、SDUI），稳定排序并提供图标；`PluginScreenHost` 按 kind 渲染全屏页，缺失/停用/无界面时安全退回。
+- 工具箱升级为「工具与插件」：首屏「功能插件」列出全部已启用全屏插件（一键打开），其下「计算工具」保留 1RM/挂片/TDEE 等折叠工具；空态引导去插件市场。
+- 我的页新增「已装功能插件」条（48dp 行可点直达）；`MainActivity` 新增顶层 overlay 路由 `plugin`；设置中心 → 插件与扩展同步列出；插件市场移除 6 组硬编码开关与重复 Dialog，统一走 `PluginScreenHost`；安装 toast 告知后续打开位置。
+- 新增 `V2190PluginEntriesTest`；双 Flavor 单测各 245 项 0 失败。设计说明与后续插件（游泳/跑步/骑行/健康等）路线图见 `docs/PLUGIN_IA_AND_ROADMAP_2027-01.md`。
 
 ## V2.19.0 最新增量模块速查（知识库 v8 + 向量化模糊 RAG + 新手计划引导 + 专业 AI 饮食 + 问题反馈；`versionCode = 37`）
 - 知识库：随包 `knowledge_pack.json` 升级 v8（1,395 条 / 11 主题），新增「训练计划」42 条（Starting Strength、StrongLifts 5x5、GZCLP、PPL 6/3 天、PHUL、PHAT、5/3/1、上下肢四分化、徒手 RR、居家哑铃、Tabata、Couch to 5K、Smolov、Sheiko 等原创摘要 + 风险/禁忌 + 5 条新手/减脂/增肌指南）；服务端签名包 v9（1,396 条）已上线，客户端可在知识中心检查更新获取。

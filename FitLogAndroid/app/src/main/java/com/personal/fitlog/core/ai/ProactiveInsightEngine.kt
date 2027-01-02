@@ -64,8 +64,11 @@ object ProactiveInsightEngine {
 
     private fun parseDate(s: String): LocalDate? = runCatching { LocalDate.parse(s.trim()) }.getOrNull()
 
+    // V2.19.x fix: "基线导入" sessions (legacy fromSeed=true) are real training history imported from older
+    // versions and are listed under 全部记录; excluding them made the weekly insight show 2 sessions while the
+    // list, weekly summary poster, home cards and AI context counted 4. All history records now count.
     private fun realHistory(state: AppState, today: LocalDate): List<Pair<LocalDate, com.personal.fitlog.model.WorkoutSession>> =
-        state.history.filter { !it.fromSeed }.mapNotNull { s -> parseDate(s.date)?.takeIf { !it.isAfter(today) }?.let { d -> d to s } }
+        state.history.mapNotNull { s -> parseDate(s.date)?.takeIf { !it.isAfter(today) }?.let { d -> d to s } }
 
     private fun nutritionToday(state: AppState, today: LocalDate): Triple<DayNutrition, com.personal.fitlog.core.NutritionSummary, Boolean> {
         val todayStr = today.toString()
@@ -116,7 +119,7 @@ object ProactiveInsightEngine {
         val last = real.lastOrNull()?.second
         val lastDate = real.lastOrNull()?.first
         val cutoff14 = today.minusDays(13)
-        val bal = Engine.muscleBalance(state.history.filter { !it.fromSeed }, 14, today)
+        val bal = Engine.muscleBalance(state.history, 14, today)
         val push = bal["推(胸/肩/三头)"] ?: 0
         val pull = bal["拉(背/后束/二头)"] ?: 0
         val legs = bal["腿臀"] ?: 0
@@ -201,7 +204,7 @@ object ProactiveInsightEngine {
         val nextPlan = Engine.nextRotationPlan(state)
         val currentPlan = state.plans.firstOrNull { it.id == state.selectedPlanId }
         val recent7 = real.count { !it.first.isBefore(today.minusDays(6)) }
-        val bal = Engine.muscleBalance(state.history.filter { !it.fromSeed }, 14, today)
+        val bal = Engine.muscleBalance(state.history, 14, today)
         val push = bal["推(胸/肩/三头)"] ?: 0
         val pull = bal["拉(背/后束/二头)"] ?: 0
         val legs = bal["腿臀"] ?: 0
@@ -332,7 +335,7 @@ object ProactiveInsightEngine {
         evidence += "本周（$weekStart~$today）训练 ${thisWeek.size} 次 · 总容量 ${volThis.roundToInt()} kg"
         evidence += if (lastWeek.isEmpty()) "上周没有训练记录" else "上周训练 ${lastWeek.size} 次 · 容量 ${volLast.roundToInt()} kg"
         evidence += if (dietDaysThisWeek.isEmpty()) "本周暂无饮食记录（未记录不按 0 摄入评估）" else "本周有饮食记录 ${dietDaysThisWeek.size} 天 · 有记录日日均蛋白 ${avgP?.roundToInt()}g"
-        evidence += "周统计从周一开始，只基于本机真实记录（不含演示数据）"
+        evidence += "周统计从周一开始，按本机训练历史全部记录统计（含基线导入；上方「排除基线导入」仅筛选列表）"
 
         if (real.isEmpty()) {
             return ProactiveInsight(

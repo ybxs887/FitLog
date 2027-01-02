@@ -190,7 +190,8 @@ object TrainingInsights {
     /** Local, honest, non-network evidence board for AI Coach (openGym Coach / Keep 卡卡 inspired). */
     fun buildCoachEvidence(state: AppState, today: LocalDate = LocalDate.now()): CoachEvidence {
         val cutoff28 = today.minusDays(27)
-        val realHistory = state.history.filter { !it.fromSeed }
+        // V2.19.x: include baseline-imported (fromSeed) history so coach evidence matches the visible history list.
+        val realHistory = state.history
         val h28 = realHistory.filter { s ->
             val d = runCatching { LocalDate.parse(s.date) }.getOrNull()
             d != null && !d.isBefore(cutoff28) && !d.isAfter(today)
@@ -265,7 +266,7 @@ object TrainingInsights {
         val core = bal["核心"] ?: 0
 
         val insight = when {
-            realHistory.isEmpty() -> "本机还没有你的正式训练记录。完成 1 次训练后，这里会生成只属于你的真实证据面板（不使用演示假数据）。"
+            realHistory.isEmpty() -> "本机还没有训练记录。完成 1 次训练后，这里会生成只属于你的训练证据面板（基线导入的历史记录同样计入）。"
             push + pull + legs + core == 0 -> "近 14 天正式组数为 0，注意保持训练节奏；下面是近 28 天累计数据。"
             push > 0 && pull < push * 0.8 -> "近 14 天推（$push 组）明显多于拉（$pull 组），下次优先安排划船/下拉等背部动作平衡体态。"
             pull >= push * 0.8 && legs >= 6 -> "近 14 天推（$push）、拉（$pull）、腿臀（$legs）比例较均衡，继续保持渐进超负荷。"

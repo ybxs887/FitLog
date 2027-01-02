@@ -52,8 +52,8 @@ object InsightEngine {
     private fun fmt1(v: Double): String = Engine.formatNum(v, 1)
 
     fun build(state: AppState, today: LocalDate = LocalDate.now()): InsightReport {
+        // V2.19.x: baseline-imported (fromSeed) records are real imported history and must count here too.
         val real = state.history
-            .filter { !it.fromSeed }
             .filter { s -> parseDate(s.date)?.let { !it.isAfter(today) } ?: false }
             .sortedWith(compareBy({ parseDate(it.date) ?: LocalDate.MIN }, { it.endEpochMs }))
 

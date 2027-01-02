@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.FitApplication
@@ -68,7 +69,8 @@ fun SettingsScreen(
     onOpenAssessment: () -> Unit = {},
     onOpenAiMemory: () -> Unit = {},
     onOpenAiHub: () -> Unit = {},
-    onOpenOnboarding: () -> Unit = {}
+    onOpenOnboarding: () -> Unit = {},
+    onOpenPlugin: (String) -> Unit = {}
 ) {
     val repo = app.repo
     val settings = state.settings
@@ -297,10 +299,15 @@ fun SettingsScreen(
 
         if (settingsSection == "plugins") {
             item {
+                val runnableNow = com.personal.fitlog.ui.plugins.PluginEntries.installedRunnable(state.installedPlugins)
                 SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                     HubRow("插件市场", "工具、课表、饮食包、海报皮肤、界面主题与 AI 风格插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
                     HubDivider()
-                    HubRow("工具箱", "由工具插件组成的计算工具合集", "进入 ›", onOpenToolbox)
+                    HubRow("工具与插件", "已装功能插件（周期记录、习惯、计时、放松、食谱）与计算工具", "进入 ›", onOpenToolbox)
+                    runnableNow.forEach { rp ->
+                        HubDivider()
+                        HubRow(rp.name, rp.summary, "打开 ›") { onOpenPlugin(rp.id) }
+                    }
                 }
             }
         }
@@ -839,7 +846,8 @@ fun SettingsScreen(
             onOpenAiMemory = onOpenAiMemory,
             onOpenAiHub = onOpenAiHub,
             onOpenOnboarding = onOpenOnboarding,
-            onOpenFeedback = { showFeedback = true }
+            onOpenFeedback = { showFeedback = true },
+            onOpenPlugin = onOpenPlugin
         )
     }
 
@@ -1619,7 +1627,8 @@ private fun SettingsHubView(
     onOpenAiMemory: () -> Unit = {},
     onOpenAiHub: () -> Unit = {},
     onOpenOnboarding: () -> Unit = {},
-    onOpenFeedback: () -> Unit = {}
+    onOpenFeedback: () -> Unit = {},
+    onOpenPlugin: (String) -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
@@ -1674,14 +1683,46 @@ private fun SettingsHubView(
             }
         }
 
+        // V2.19.x: installed functional plugins get a visible, one-tap strip on 我的 (no need to dig into 插件市场 → 已安装).
+        val hubRunnable = remember(state.installedPlugins) { com.personal.fitlog.ui.plugins.PluginEntries.installedRunnable(state.installedPlugins) }
+        if (hubRunnable.isNotEmpty()) {
+            SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("已装功能插件", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                        Text("点一下直接打开", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                    }
+                    hubRunnable.forEach { rp ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { onOpenPlugin(rp.id) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(modifier = Modifier.size(34.dp), shape = RoundedCornerShape(10.dp), color = palette.accentSoft) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(com.personal.fitlog.ui.plugins.PluginEntries.iconFor(rp.kind), contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(rp.name, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(rp.summary, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text("打开 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+
         SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
             HubRow("AI 中心", "AI 私教对话 · 接口与识菜设置 · 个人评估 · 长期记忆（统一入口）", "进入 ›", onOpenAiHub)
             HubDivider()
             HubRow("身体数据与体测", "体重、体脂、围度与趋势记录", "查看 ›", onOpenBody)
             HubDivider()
-            HubRow("插件市场", "工具、课表、饮食包、海报皮肤与界面主题插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
+            HubRow("插件市场", "安装与管理工具、课表、饮食包、皮肤与功能插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
             HubDivider()
-            HubRow("工具箱", "计算器、挂片器与实用小工具", "进入 ›", onOpenToolbox)
+            HubRow("工具与插件", "已装功能插件（周期记录、计时、食谱等）与计算工具", "进入 ›", onOpenToolbox)
             HubDivider()
             HubRow("健身知识中心", "${com.personal.fitlog.ui.train.AcademyContent.LESSONS.size} 节系统课程 + 专业知识库 + 教程笔记", "进入 ›", onOpenAcademy)
             HubDivider()

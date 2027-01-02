@@ -131,6 +131,7 @@ class MainActivity : ComponentActivity() {
                 var trainSubTab by rememberSaveable { mutableIntStateOf(0) } // 0 今日训练, 1 训练日, 2 动作库, 3 训练记录
                 var sessionMode by rememberSaveable { mutableStateOf(false) } // Focused workout session UI
                 var overlayStack by rememberSaveable { mutableStateOf(listOf<String>()) } // Secondary full-screen pages stack
+    var pluginOverlayId by remember { mutableStateOf<String?>(null) }
                 var showOnboardingReplay by rememberSaveable { mutableStateOf(false) }
                 var editingPlanId by rememberSaveable { mutableStateOf<String?>(null) } // null means create new plan
     // V2.14.0: each open of the plan editor gets a fresh saveable-state key; otherwise reopening "planEditor"
@@ -511,7 +512,8 @@ class MainActivity : ComponentActivity() {
                                             onOpenAssessment = { overlayStack = overlayStack + "assessment" },
                                             onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" },
                                             onOpenAiHub = { overlayStack = overlayStack + "aiHub" },
-                                            onOpenOnboarding = { showOnboardingReplay = true }
+                                            onOpenOnboarding = { showOnboardingReplay = true },
+                                            onOpenPlugin = { id -> pluginOverlayId = id; overlayStack = overlayStack + "plugin" }
                                         )
                                     }
                                     "aiMemory" -> com.personal.fitlog.ui.settings.AiMemoryScreen(
@@ -529,6 +531,14 @@ class MainActivity : ComponentActivity() {
                                         onDelete = { id -> repo.update { st -> st.copy(aiMemories = st.aiMemories.filterNot { it.id == id }) } },
                                         toast = toast
                                     )
+                                    "plugin" -> {
+                                        com.personal.fitlog.ui.plugins.PluginScreenHost(
+                                            pluginId = pluginOverlayId.orEmpty(),
+                                            state = state, app = app,
+                                            onBack = { overlayStack = overlayStack.dropLast(1); pluginOverlayId = null },
+                                            toast = toast
+                                        )
+                                    }
                                     "aiCoach" -> {
                                         com.personal.fitlog.ui.coach.AiCoachScreen(
                                             state = state, app = app,
@@ -620,7 +630,8 @@ class MainActivity : ComponentActivity() {
                                             onOpenAssessment = { overlayStack = overlayStack + "assessment" },
                                             onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" },
                                             onOpenAiHub = { overlayStack = overlayStack + "aiHub" },
-                                            onOpenOnboarding = { showOnboardingReplay = true }
+                                            onOpenOnboarding = { showOnboardingReplay = true },
+                                            onOpenPlugin = { id -> pluginOverlayId = id; overlayStack = overlayStack + "plugin" }
                                         )
                                     }
                                 }

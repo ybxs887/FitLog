@@ -8,19 +8,40 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /**
- * V2.19.0: problem/feature feedback submission to FitLog gateway (/v1/feedback).
- * Only category + user-written content + optional contact + app version/device/page are sent;
- * no API Key, no training/diet/health history is attached. Server stores install hash + message.
+ * V2.19.x: problem/feature feedback submission to FitLog gateway (/v1/feedback).
+ * Sends only category + user-written content + optional contact + up to 3 user-attached screenshots (JPEG data URLs,
+ * already compressed client-side) + app version/device/page. No API Key, no training/diet/health history is attached.
+ * Server stores install hash + message + optional images under /opt/fitlog-gateway/data/feedback_images/.
  */
 object FeedbackClient {
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(25, TimeUnit.SECONDS)
+        .writeTimeout(40, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
         .build()
+
+    fun buildPayload(
+        installId: String, category: String, content: String, contact: String,
+        appVersion: String, page: String, device: String, images: List<String>
+    ): String {
+        val arr = JSONArray()
+        images.take(3).forEach { arr.put(it) }
+        return JSONObject()
+            .put("install_id", installId)
+            .put("category", category)
+            .put("content", content.trim())
+            .put("contact", contact.trim())
+            .put("app_version", appVersion)
+            .put("page", page)
+            .put("device", device)
+            .put("images", arr)
+            .toString()
+    }
 
     suspend fun submit(
         settings: AppSettings,
@@ -29,18 +50,16 @@ object FeedbackClient {
         content: String,
         contact: String = "",
         appVersion: String = "",
-        page: String = "app"
+        page: String = "app",
+        images: List<String> = emptyList()
     ): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         val base = settings.aiTrialUrl.trim().trimEnd('/').ifBlank { "https://ybxs887.cn/ai-gateway" }
-        val payload = JSONObject()
-            .put("install_id", installId)
-            .put("category", category)
-            .put("content", content.trim())
-            .put("contact", contact.trim())
-            .put("app_version", appVersion)
-            .put("page", page)
-            .put("device", (Build.MANUFACTURER + " " + Build.MODEL).take(60))
-            .toString()
+        val payload = buildPayload(
+            installId = installId, category = category, content = content, contact = contact,
+            appVersion = appVersion, page = page,
+            device = (Build.MANUFACTURER + " " + Build.MODEL).take(60),
+            images = images
+        )
         val req = Request.Builder()
             .url("$base/v1/feedback")
             .header("User-Agent", "FitLog-Android")

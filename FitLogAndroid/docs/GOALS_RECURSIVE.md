@@ -22,6 +22,15 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## 已发布里程碑：V2.20.0（versionCode 38，2027-01-02 已部署服务器并同步 GitHub）
+
+- 插件入口升级（见 `docs/PLUGIN_IA_AND_ROADMAP_2027-01.md`）：`PluginEntries` + `PluginScreenHost`、工具箱「工具与插件」、我的页「已装功能插件」条与 MainActivity `plugin` overlay 路由、插件市场统一 host、安装 toast 提示；模拟器走查通过。
+- 训练历史周统计修复：`ProactiveInsightEngine.realHistory`、`InsightEngine.build`、`TrainingInsights.buildCoachEvidence` 不再排除 `fromSeed=true` 的「基线导入」历史；与 `LogicV2.weeklySummary`、首页卡片、AI 上下文口径一致；新增 `V2191HistoryStatsConsistencyTest`（3 项），更新 `InsightEngineTest`/`TrainingInsightsTest` 预期。
+- 问题反馈图片：App `FeedbackDialog` 支持最多 3 张截图（`FeedbackImagePrep` 压缩/EXIF/去元数据）+ `FeedbackClient.images`；网关 `/v1/feedback` 支持 `images`（3 张 / 单张解码 ≤2.5MB / 总计 ≤6MB / JPG/PNG/WebP 魔数校验）保存至 `feedback_images/`，`feedback.images` 列自动迁移；nginx `/ai-gateway/` body 上限 10m；下载页反馈表单支持图片压缩/预览/移除。
+- 验证：双 Flavor 单测各 248 项 0 失败；本地网关图片测试与公网图片反馈（返回 images:1）通过并清理测试数据；公网 update.json 38/2.20.0/22,061,579/sha `a83a4cd2…`、APK HEAD 200、页面 60,440 字节。
+- 服务端备份：网关 `/root/fitlog-gateway-backup-20270102-feedbackimg/`、nginx `/root/fitlog-nginx-backup-20270102-feedbackimg`、网页/APK `/root/fitlog-backup-20270102-142415/`。
+- 动作库插图继续暂停，等用户确认画风；发版后启动第三方子代理竞对实机对比评估。
+
 ## 本地下一批（V2.19.0 开发中，未发版）：知识库 v8 + 向量化混合 RAG + 新手计划引导 + 专业个性化饮食
 
 - **知识库扩容（v8 / 服务端 v9）**：新增 `训练计划` 主题 42 条（Starting Strength、StrongLifts 5x5、Greyskull LP、Ivysaur 4-4-8、GZCLP、Texas Method、Madcow 5x5、Candito、Reddit PPL、PPL 6/3 天、PHUL、PHAT、5/3/1、BBB、nSuns、Arnold Blueprint、Golden Six、Bro Split、上下肢四分化、Jeff Nippard、全身三练、推拉两分化、徒手 RR、Hybrid Calisthenics、居家哑铃/弹力带/固定器械、7 分钟、Tabata、Simple&Sinister、Couch to 5K、女性臀腿三练、Smolov、Sheiko、DC、Mentzer 等经典体系原创摘要 + 来源/风险/禁忌，另 5 条新手选计划/重量/分化/减脂/增肌指南）；随包 v8 1,395 条 2,371,105 字节 sha256 `e2b59c23…`；`KnowledgePackTest` 更新 version=8/主题含训练计划/plan≥40；服务端签名包 v9 1,396 条 2,775,475 字节 sha256 `b8751d8d…`，已部署 `/fitlog/knowledge/`，备份 `/root/fitlog-knowledge-backup-20270102-134742/`。

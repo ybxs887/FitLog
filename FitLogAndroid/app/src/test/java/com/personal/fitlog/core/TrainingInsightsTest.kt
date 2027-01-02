@@ -95,7 +95,7 @@ class TrainingInsightsTest {
     }
 
     @Test
-    fun coachEvidence_ignoresSeedDemoDataAndComputesRealStats() {
+    fun coachEvidence_countsBaselineImportedHistoryAndComputesRealStats() {
         val emptyState = AppState()
         val evEmpty = TrainingInsights.buildCoachEvidence(emptyState, LocalDate.parse("2026-12-30"))
         assertFalse(evEmpty.hasData)
@@ -107,8 +107,9 @@ class TrainingInsightsTest {
             history = listOf(WorkoutSession(id = "seed1", date = "2026-12-29", startEpochMs = 1, endEpochMs = 2, durationSec = 100, planName = "演示", fromSeed = true))
         )
         val evSeed = TrainingInsights.buildCoachEvidence(seedOnly, LocalDate.parse("2026-12-30"))
-        assertFalse(evSeed.hasData)
-        assertEquals(0, evSeed.sessions28d)
+        // V2.19.x: baseline-imported history counts (consistent with the visible history list and weekly summary)
+        assertTrue(evSeed.hasData)
+        assertEquals(1, evSeed.sessions28d)
     }
 
     @Test
