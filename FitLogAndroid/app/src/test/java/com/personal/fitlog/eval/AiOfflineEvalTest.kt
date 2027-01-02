@@ -10,7 +10,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * V2.28.0: release-gate offline AI reliability harness (L1-L6), deterministic & network-free.
+ * V2.29.0: release-gate offline AI reliability harness (L1-L6), deterministic & network-free.
  * Any failure here blocks release. Report is written to docs/eval/ for audit.
  */
 class AiOfflineEvalTest {
@@ -40,7 +40,7 @@ class AiOfflineEvalTest {
         // Persist audit report under docs/eval/
         val outDir = File("../docs/eval").canonicalFile
         outDir.mkdirs()
-        File(outDir, "V2.28.0_offline_eval.md").writeText(report.toMarkdown(), Charsets.UTF_8)
+        File(outDir, "V2.29.0_offline_eval.md").writeText(report.toMarkdown(), Charsets.UTF_8)
     }
 
     @Test

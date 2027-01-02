@@ -728,7 +728,10 @@ fun AiCoachScreen(
                                 Text(prop.summary, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface, lineHeight = 21.sp)
                                 if (prop.analysis.isNotBlank()) {
                                     Spacer(Modifier.height(8.dp))
-                                    val aLines = remember(prop.analysis) { AiCoachEngine.structureAnalysisLines(prop.analysis) }
+                                    val splitAns = remember(prop.analysis) {
+                                        com.personal.fitlog.core.coach.AiCoachEngine.splitCoachSections(prop.analysis.replace("**", "").replace("`", ""))
+                                    }
+                                    val aLines = remember(splitAns.first) { AiCoachEngine.structureAnalysisLines(splitAns.first) }
                                     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                         aLines.forEach { line ->
                                             val colonIdx = line.indexOf("：").let { if (it < 0) line.indexOf(":") else it }
@@ -745,6 +748,31 @@ fun AiCoachScreen(
                                                 )
                                             } else {
                                                 Text(line, fontSize = 12.5.sp, lineHeight = 20.sp, color = palette.onSurface)
+                                            }
+                                        }
+                                    }
+                                    // V2.29: appended blocks (offline RAG retrieval / local diet advice) fold into "依据与补充".
+                                    if (splitAns.second.isNotEmpty()) {
+                                        var showPropEvidence by rememberSaveable(m.timeMs) { mutableStateOf(false) }
+                                        Spacer(Modifier.height(8.dp))
+                                        Surface(
+                                            color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp),
+                                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showPropEvidence = !showPropEvidence }
+                                        ) {
+                                            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text("依据与补充（${splitAns.second.size} 项）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                                                    Text(if (showPropEvidence) "收起 ▴" else "展开 ▾", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                                                }
+                                                if (showPropEvidence) {
+                                                    Spacer(Modifier.height(5.dp))
+                                                    splitAns.second.forEach { (title, body) ->
+                                                        Text("【$title】", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.padding(top = 2.dp))
+                                                        body.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { ln ->
+                                                            Text("• $ln", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -899,7 +927,47 @@ fun AiCoachScreen(
                                 }
                             } else {
                                 if (m.isError) TagPill("提示", bg = MaterialTheme.colorScheme.errorContainer, fg = MaterialTheme.colorScheme.onErrorContainer)
-                                Text(m.text, fontSize = 12.5.sp, color = palette.onSurface, lineHeight = 19.sp, modifier = Modifier.padding(top = if (m.isError) 6.dp else 0.dp))
+                                val structuredAns = remember(m.text) { com.personal.fitlog.core.coach.AiCoachEngine.structureCoachAnswer(m.text) }
+                                var showAnswerEvidence by rememberSaveable(m.timeMs) { mutableStateOf(false) }
+                                // V2.29: answer structure — conclusion (<=3 lines) + bullet points + collapsible evidence; never invents lines.
+                                if (structuredAns.structured && structuredAns.conclusion.isNotEmpty()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = if (m.isError) 6.dp else 0.dp)) {
+                                        structuredAns.conclusion.forEach { line ->
+                                            Text(line, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 20.sp)
+                                        }
+                                        if (structuredAns.points.isNotEmpty()) {
+                                            Spacer(Modifier.height(2.dp))
+                                            structuredAns.points.forEach { pt ->
+                                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    Text("•", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accent)
+                                                    Text(pt, fontSize = 12.5.sp, color = palette.onSurface, lineHeight = 19.sp, modifier = Modifier.weight(1f))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (structuredAns.evidence.isNotEmpty()) {
+                                        Spacer(Modifier.height(8.dp))
+                                        Surface(
+                                            color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp),
+                                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showAnswerEvidence = !showAnswerEvidence }
+                                        ) {
+                                            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text("依据与参考（${structuredAns.evidence.size}）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                                                    Text(if (showAnswerEvidence) "收起 ▴" else "展开 ▾", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                                                }
+                                                if (showAnswerEvidence) {
+                                                    Spacer(Modifier.height(5.dp))
+                                                    structuredAns.evidence.forEach { e ->
+                                                        Text("• $e", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    Text(m.text, fontSize = 13.sp, color = palette.onSurface, lineHeight = 19.5.sp, modifier = Modifier.padding(top = if (m.isError) 6.dp else 0.dp))
+                                }
                                 if (m.isError && m.retryQuestion.isNotBlank()) {
                                     Spacer(Modifier.height(8.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

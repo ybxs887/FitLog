@@ -431,7 +431,7 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     // background BEFORE padding(innerPadding) so system bar / nav-bar inset areas are filled with palette.background (no black bands)
                     Box(modifier = Modifier.fillMaxSize().background(palette.background).padding(innerPadding)) {
-                        Box(modifier = Modifier.fillMaxSize().widthIn(max = 680.dp).align(Alignment.TopCenter)) {
+                        Box(modifier = Modifier.widthIn(max = 680.dp).fillMaxSize().align(Alignment.TopCenter)) {
                         if (overlayStack.isNotEmpty()) {
                             val currentOverlay = overlayStack.last()
                             val overlayStateKey = if (currentOverlay == "planEditor") {
@@ -580,7 +580,7 @@ class MainActivity : ComponentActivity() {
                             AnimatedContent(
                                 targetState = tab,
                                 transitionSpec = {
-                                    (fadeIn(tween(200)) + slideInHorizontally(tween(220, easing = FastOutSlowInEasing)) { if (targetState > initialState) it / 10 else -it / 10 }) togetherWith
+                                    (fadeIn(tween(FitMotion.STATE_MS)) + slideInHorizontally(tween(FitMotion.PAGE_MS, easing = FitMotion.EASE)) { if (targetState > initialState) it / 10 else -it / 10 }) togetherWith
                                         fadeOut(tween(140))
                                 },
                                 label = "mainTabTransition"
@@ -686,18 +686,20 @@ class MainActivity : ComponentActivity() {
                         if (state.settings.coachBubbleEnabled && !coachFloatOpen && !onFullCoachPage && state.onboardingDone && overlayStack.isEmpty()) {
                             // V2.26: draggable AI button. Default sits at the bottom-right but ABOVE the bottom navigation bar
                             // (the V2.25 pinned FAB overlapped the nav bar and could not be moved). Dragging clamps inside the
-                            // safe area (status bar top .. nav bar top) and snaps to the nearest side edge when released. Default y=1 sits at the bottom-right just above
-                            // the bottom navigation bar (standard FAB position; draggable anywhere in the safe area).
+                            // safe area (status bar top .. nav bar top; right side avoids a landscape system nav bar) and snaps to the nearest side
+                            // edge when released. Default y=1 sits at the bottom-right just above the bottom navigation bar.
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                                 val density = androidx.compose.ui.platform.LocalDensity.current
                                 val navBottomPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density)
+                                val navRightPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getRight(density, androidx.compose.ui.platform.LocalLayoutDirection.current)
                                 val statusTopPx = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density)
                                 val imeBottomPx = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density)
                                 val bubbleSize = 48.dp
                                 val edgeMargin = 10.dp
                                 val bottomBarReserve = with(density) { navBottomPx.toDp() + 88.dp + imeBottomPx.toDp() } // 80dp NavigationBar + bottom margin
+                                val rightReserve = with(density) { navRightPx.toDp() }
                                 val minX = edgeMargin
-                                val maxX = (maxWidth - bubbleSize - edgeMargin).coerceAtLeast(minX)
+                                val maxX = (maxWidth - bubbleSize - edgeMargin - rightReserve).coerceAtLeast(minX)
                                 val minY = with(density) { statusTopPx.toDp() + 8.dp }
                                 val maxY = (maxHeight - bottomBarReserve - bubbleSize).coerceAtLeast(minY)
                                 var bubbleX by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_x", 1f).coerceIn(0f, 1f)) }

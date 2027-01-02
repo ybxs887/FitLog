@@ -10,8 +10,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,6 +36,7 @@ import com.personal.fitlog.ui.muscle.MiniBodyMapThumb
 import com.personal.fitlog.ui.theme.*
 import com.personal.fitlog.core.muscle.MuscleCatalogRepo
 import java.net.URLEncoder
+import kotlinx.coroutines.launch
 import com.personal.fitlog.ui.common.SafeDialogFrame
 
 /** Converts a LibraryExercise into a ready-to-use PlanExercise (shared by row button, detail dialog, custom-create). */
@@ -79,6 +83,7 @@ fun planExerciseFromLibrary(lib: LibraryExercise): PlanExercise {
 }
 
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ExerciseDetailDialog(
     lib: LibraryExercise,
@@ -100,6 +105,10 @@ fun ExerciseDetailDialog(
     var linkTitle by remember { mutableStateOf("") }
     var expandCustomTools by remember { mutableStateOf(false) }
     var pendingLinkDelete by remember { mutableStateOf<Int?>(null) }
+    val detailScope = rememberCoroutineScope()
+    val mediaRef = remember { BringIntoViewRequester() }
+    val muscleRef = remember { BringIntoViewRequester() }
+    val progressRef = remember { BringIntoViewRequester() }
 
     val cleanName = lib.name.substringBefore("（").substringBefore("/").trim()
     val smartQuery = when (lib.trainingType) {
@@ -177,6 +186,20 @@ Column(modifier = Modifier.fillMaxSize()) {
                 }
                 HorizontalDivider(color = palette.outline.copy(alpha = 0.5f))
 
+                // V2.29: 四个圆钮快捷动作（视频 / 肌群 / 进步曲线 / 加入训练）——不用在长详情里翻找
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    DetailQuickAction("视频", Icons.Default.PlayArrow, Modifier.weight(1f)) { detailScope.launch { mediaRef.bringIntoView() } }
+                    DetailQuickAction("肌群", Icons.Default.FitnessCenter, Modifier.weight(1f)) { detailScope.launch { muscleRef.bringIntoView() } }
+                    DetailQuickAction("进步曲线", Icons.Default.ShowChart, Modifier.weight(1f)) { detailScope.launch { progressRef.bringIntoView() } }
+                    if (onAddToPlan != null) {
+                        DetailQuickAction(addButtonLabel.take(4), Icons.Default.Add, Modifier.weight(1f), primary = true) {
+                            onAddToPlan(planExerciseFromLibrary(lib))
+                            onDismiss()
+                        }
+                    }
+                }
+                HorizontalDivider(color = palette.outline.copy(alpha = 0.25f))
+
                 // Scrollable body
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp)) {
                     ExerciseDemoView(lib = lib, customMediaUri = customMediaUri, modifier = Modifier.fillMaxWidth())
@@ -191,6 +214,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                     Spacer(Modifier.height(10.dp))
                     val brandPink = if (isLinkDark) Color(0xFFFF8A99) else Color(0xFFD91C38)
                     Surface(
+                        modifier = Modifier.bringIntoViewRequester(mediaRef),
                         color = Color(0xFFFF2442).copy(alpha = if (isLinkDark) 0.12f else 0.05f),
                         border = BorderStroke(1.dp, Color(0xFFFF2442).copy(alpha = if (isLinkDark) 0.35f else 0.22f)),
                         shape = RoundedCornerShape(14.dp)
@@ -231,7 +255,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                     // 1. Muscle target card with mini body map highlight
                     if (mInfo != null && (mInfo.pText.isNotBlank() || mInfo.weights.isNotEmpty())) {
                         Spacer(Modifier.height(12.dp))
-                        Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().bringIntoViewRequester(muscleRef)) {
                             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("练哪里 · 目标肌群", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
@@ -307,7 +331,7 @@ Column(modifier = Modifier.fillMaxSize()) {
 
                     // Personal strength / volume / 1RM curve from real archived sets
                     Spacer(Modifier.height(14.dp))
-                    ExerciseProgressCard(history = history, lib = lib, modifier = Modifier.fillMaxWidth())
+                    ExerciseProgressCard(history = history, lib = lib, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(progressRef))
 
                     // Collapsible custom links & local media management
                     Spacer(Modifier.height(10.dp))
@@ -399,5 +423,32 @@ Column(modifier = Modifier.fillMaxSize()) {
             },
             dismissButton = { TextButton(onClick = { pendingLinkDelete = null }) { Text("取消") } }
         )
+    }
+}
+
+@Composable
+private fun DetailQuickAction(
+    label: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    onClick: () -> Unit
+) {
+    val palette = LocalFitPalette.current
+    Column(
+        modifier = modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            modifier = Modifier.size(38.dp),
+            shape = RoundedCornerShape(50),
+            color = if (primary) palette.buttonBg else palette.accentSoft
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (primary) palette.buttonText else palette.accentSoftText, modifier = Modifier.size(19.dp))
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = if (primary) palette.onSurface else palette.onSurfaceVariant, maxLines = 1)
     }
 }

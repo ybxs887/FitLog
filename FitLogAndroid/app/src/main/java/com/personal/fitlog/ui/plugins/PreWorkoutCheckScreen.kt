@@ -96,7 +96,7 @@ fun PreWorkoutCheckScreen(
                                 Surface(color = accent, shape = RoundedCornerShape(14.dp), modifier = Modifier.size(64.dp)) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                         Text("${r.score}", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 26.sp)
-                                        Text("/ 10", fontSize = 10.5.sp, color = Color.White.copy(alpha = 0.9f))
+                                        Text("/ 10", fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))
                                     }
                                 }
                                 Spacer(Modifier.width(12.dp))

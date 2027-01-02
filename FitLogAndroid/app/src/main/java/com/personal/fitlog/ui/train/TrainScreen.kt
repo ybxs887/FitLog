@@ -718,7 +718,7 @@ private fun WorkoutLoggerView(
                                 contentPadding = PaddingValues(0.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (st.done) LocalFitPalette.current.buttonBg else LocalFitPalette.current.surfaceAlt,
-                                    contentColor = if (st.done) LocalFitPalette.current.buttonText else LocalFitPalette.current.onSurfaceVariant.copy(alpha = 0.65f)
+                                    contentColor = if (st.done) LocalFitPalette.current.buttonText else LocalFitPalette.current.onSurfaceVariant
                                 )
                             ) {
                                 Icon(Icons.Default.Check, contentDescription = "完成本组", modifier = Modifier.size(22.dp).graphicsLayer { scaleX = checkPop; scaleY = checkPop })
@@ -1473,7 +1473,8 @@ private fun ActiveWorkoutSessionView(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(draft?.planName ?: currentPlan?.name ?: "本次训练", fontSize = 16.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(timerText, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
+                        // V2.29: one compact line = done/total sets + volume + timer (replaces the separate summary card below)
+                        Text("$doneSets/$totSets 组 · 容量 $vol kg · $timerText", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("$doneSets/$totSets", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
@@ -1481,6 +1482,13 @@ private fun ActiveWorkoutSessionView(
                     }
                 }
                 RoundedProgressBar(pct = if (totSets > 0) doneSets.toFloat() / totSets else 0f, color = palette.accent, height = 3.dp)
+                if (!currentPlan?.note.isNullOrBlank()) {
+                    Text(
+                        "计划备注：${currentPlan!!.note}",
+                        fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 5.dp, bottom = 5.dp)
+                    )
+                }
             }
         }
 
@@ -1489,21 +1497,6 @@ private fun ActiveWorkoutSessionView(
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item {
-                Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("容量 $vol kg · 共 ${exs.size} 个动作", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-                            Text("返回清单 / 切换训练日 ›", fontSize = 11.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { onExitSessionMode() }.padding(4.dp))
-                        }
-                        if (!currentPlan?.note.isNullOrBlank()) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(currentPlan!!.note, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-            }
-
             itemsIndexed(exs, key = { _, e -> e.planExId }) { exIdx, ex ->
                 SectionCard(contentPadding = PaddingValues(15.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -1624,7 +1617,7 @@ private fun ActiveWorkoutSessionView(
                                 contentPadding = PaddingValues(0.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (st.done) palette.buttonBg else palette.surfaceAlt,
-                                    contentColor = if (st.done) palette.buttonText else palette.onSurfaceVariant.copy(alpha = 0.65f)
+                                    contentColor = if (st.done) palette.buttonText else palette.onSurfaceVariant
                                 )
                             ) { Icon(Icons.Default.Check, contentDescription = "完成本组", modifier = Modifier.size(20.dp)) }
                         }

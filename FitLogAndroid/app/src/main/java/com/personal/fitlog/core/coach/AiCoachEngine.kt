@@ -347,6 +347,75 @@ object AiCoachEngine {
      * Formats AI analysis into clean separate lines so inline ①... ②... or "1. ... 2. ..." never render as a wall of text.
      * Never splits decimals like 2.5kg. Pure JVM and unit-testable.
      */
+    /** V2.29: A coach answer split into a short conclusion (<=3 lines), bullet points, and collapsible evidence. */
+    data class StructuredAnswer(
+        val conclusion: List<String>,
+        val points: List<String>,
+        val evidence: List<String>,
+        val structured: Boolean
+    )
+
+    private val COACH_SECTION_RE = Regex("【([^】]{2,30})】")
+
+    /**
+     * Splits text into the main body and appended "【section】body" blocks (e.g. offline RAG retrieval results,
+     * local diet advice). The main body keeps its original wording; blocks are used as collapsible evidence.
+     */
+    fun splitCoachSections(raw: String): Pair<String, List<Pair<String, String>>> {
+        val text = raw.replace("\r\n", "\n").trim()
+        val matches = COACH_SECTION_RE.findAll(text).toList()
+        if (matches.isEmpty()) return text to emptyList()
+        val main = text.substring(0, matches.first().range.first).trim()
+        val sections = matches.mapIndexed { i, m ->
+            val end = if (i + 1 < matches.size) matches[i + 1].range.first else text.length
+            m.groupValues[1].trim() to text.substring(m.range.last + 1, end).trim()
+        }
+        return main to sections
+    }
+
+    private val COACH_BULLET_RE = Regex("^([•·\\-*]|\\d{1,2}[、．.)]|[①②③④⑤⑥⑦⑧⑨⑩])\\s*")
+
+    private fun isEvidenceLine(line: String): Boolean =
+        line.startsWith("参考知识库") || line.startsWith("参考：") || line.startsWith("依据：") ||
+            line.startsWith("来源：") || line.startsWith("参考 ") || line.contains("参考知识库：") ||
+            line.startsWith("[") && line.contains("]") && (line.contains("·") || line.contains("证据"))
+
+    /**
+     * Structures a free-form coach answer without inventing content:
+     *  - first up to 3 non-bullet lines become the conclusion;
+     *  - bullet/numbered lines and any further lines become points;
+     *  - citation lines and 【…】 sections (offline RAG / diet advice) become evidence.
+     */
+    fun structureCoachAnswer(raw: String): StructuredAnswer {
+        val cleaned = raw.replace("\r\n", "\n").replace("**", "").replace("`", "").trim()
+        if (cleaned.isEmpty()) return StructuredAnswer(emptyList(), emptyList(), emptyList(), structured = false)
+        val (main, sections) = splitCoachSections(cleaned)
+        val evidence = mutableListOf<String>()
+        for ((title, body) in sections) {
+            val bl = body.lines().map { it.trim() }.filter { it.isNotEmpty() }
+            if (bl.isEmpty()) continue
+            val evTitle = title.contains("知识库") || title.contains("RAG") || title.contains("参考") ||
+                title.contains("依据") || title.contains("证据")
+            if (evTitle) evidence.addAll(bl)
+            else {
+                evidence.add("【$title】${bl.first()}")
+                evidence.addAll(bl.drop(1))
+            }
+        }
+        val lines = main.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val conclusion = mutableListOf<String>()
+        val points = mutableListOf<String>()
+        for (l in lines) {
+            if (isEvidenceLine(l)) { evidence.add(l); continue }
+            val isBullet = COACH_BULLET_RE.containsMatchIn(l)
+            if (!isBullet && conclusion.size < 3) conclusion.add(l.take(120))
+            else points.add(COACH_BULLET_RE.replace(l, "").trim().take(220))
+        }
+        if (conclusion.isEmpty() && points.isNotEmpty()) conclusion.add(points.removeAt(0))
+        val structured = lines.size > 1 || evidence.isNotEmpty() || points.isNotEmpty()
+        return StructuredAnswer(conclusion, points, evidence.distinct(), structured)
+    }
+
     fun structureAnalysisLines(raw: String): List<String> {
         if (raw.isBlank()) return emptyList()
         var s = raw.replace("\r\n", "\n").replace("**", "").replace("`", "").trim()

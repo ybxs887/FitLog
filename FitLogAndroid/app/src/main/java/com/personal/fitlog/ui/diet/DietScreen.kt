@@ -337,7 +337,7 @@ fun DietScreen(
                     FitProgressBar("蛋白质", "${Engine.formatNum(summary.proteinG, 1)} / ${summary.proteinTargetG} g", summary.proteinPct, palette.accent)
                     FitProgressBar("碳水", "${summary.carbG.toInt()} g（估）", (summary.carbG / (summary.carbTargetG().coerceAtLeast(1))).toFloat().coerceIn(0f, 1.2f), FitBlue)
                     FitProgressBar("脂肪", "${summary.fatG.toInt()} g（估）", (summary.fatG / (summary.fatTargetG().coerceAtLeast(1))).toFloat().coerceIn(0f, 1.2f), Color(0xFFF59E0B))
-                    if (!showKcalDetail) Text(Engine.nutritionTargetSourceHint(summary.activeSource), fontSize = 11.sp, color = palette.onSurfaceVariant.copy(alpha = 0.8f), lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                    if (!showKcalDetail) Text(Engine.nutritionTargetSourceHint(summary.activeSource), fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
 
                     Spacer(Modifier.height(10.dp))
                     if (day.meals.isEmpty()) {
@@ -558,7 +558,7 @@ fun DietScreen(
                                     },
                                     modifier = Modifier.size(44.dp)
                                 ) {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = "删除此餐", tint = palette.onSurfaceVariant.copy(alpha = 0.8f), modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "删除此餐", tint = palette.onSurfaceVariant, modifier = Modifier.size(20.dp))
                                 }
                                 Icon(androidx.compose.material.icons.Icons.Default.KeyboardArrowRight, contentDescription = "查看详情", tint = palette.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
                             }

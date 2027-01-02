@@ -349,7 +349,7 @@ fun CheckInScreen(
                                                 Box(modifier = Modifier.fillMaxWidth(0.45f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(palette.outline))
                                                 Box(modifier = Modifier.fillMaxWidth(0.3f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(palette.outline.copy(alpha = 0.6f)))
                                             }
-                                            Text("海报预览位", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                            Text("海报预览位", fontSize = 11.sp, color = palette.onSurfaceVariant)
                                         }
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             listOf(0.32f, 0.26f, 0.22f).forEach { f ->
@@ -489,11 +489,11 @@ private fun RecoveryGroupTile(g: com.personal.fitlog.core.RecoveryGroup, modifie
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(g.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f), maxLines = 1)
                 Surface(color = pillBg, shape = RoundedCornerShape(99.dp)) {
-                    Text(pillText, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = pillFg, modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), maxLines = 1)
+                    Text(pillText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = pillFg, modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), maxLines = 1)
                 }
             }
             Spacer(Modifier.height(3.dp))
-            Text(sub, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -193,6 +193,14 @@ object FitPalettes {
     }
 }
 
+/** V2.29 motion tokens (style guide §C): state 140–180ms, page 240ms with FastOutSlowIn; Compose honours system animator scale. */
+object FitMotion {
+    const val FAST_MS = 140
+    const val STATE_MS = 180
+    const val PAGE_MS = 240
+    val EASE = androidx.compose.animation.core.FastOutSlowInEasing
+}
+
 val LocalFitPalette = staticCompositionLocalOf { FitPalettes.get("cream") }
 
 private val FitTypography = Typography(

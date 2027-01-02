@@ -666,7 +666,7 @@ private fun CycleStatTile(label: String, value: String, sub: String, modifier: M
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
             Text(value, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface, maxLines = 1)
-            Text(sub, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

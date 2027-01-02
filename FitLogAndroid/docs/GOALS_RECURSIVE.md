@@ -22,6 +22,18 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.29.0（versionCode 48，2027-01-02 已发布）：热力图合并 + AI 回答结构化 + 训练/动作详情提效 + 历史月历明细 + 动效/横屏/字号 + 下载页同步更新
+
+- 用户反馈「坚持打卡热力图和训练热力图重复太多应合并，今天/昨天不用了」：`ContributionHeatmap.kt` 重写为单卡片——三模式（综合活跃/训练数据/饮食打卡）同时作用于格子与本周条；13 周铺满；「看近 26 周」在同一卡片内原地扩展为可横向滚动、初始停在最新周的 26 周网格；删除旧展开视图（全屏式热力图）与今天/昨天 chips，仅保留融合的本周条；`heatLevel` 统一阈值；标记本周条在综合模式下显示 练/餐/卡、训练显示组数、饮食显示餐数。
+- AI 回答结构化：`AiCoachEngine.splitCoachSections` + `structureCoachAnswer`（结论≤3 行、要点去编号为 •、证据行与【…】段落折叠）；普通回答渲染结论+要点+默认折叠「依据与参考」；课表方案回答把离线 RAG/个性化饮食建议折叠到「依据与补充」；不新增/不编造来源；3 项单测。
+- 训练专注模式：顶部一行「训练名 + 完成 x/y 组 · 容量 X kg · 计时」，删除列表首项容量汇总卡与「返回清单」链接；计划备注收进顶部一行。`ExerciseDetailDialog` 顶部新增四圆钮（视频/肌群/进步曲线/加入本次|加入训练），`BringIntoViewRequester` 平滑滚到对应区块，`@OptIn(ExperimentalFoundationApi)`。
+- 历史月历明细：`HistoryCalendarEngine`（shortPlanTag 支持 P1-腿→腿、shortVolume 9.8k/1.3w、month 按日聚合容量/组数/多标签/sessionIds，支持 excludeSeed）；`HistoryReviewScreen` 新增「列表 / 月历明细」切换、月份翻页、日期摘要与「列表查看 ›」自动展开；2 项单测。
+- 动效/横屏/字号：`FitMotion`（140/180/240ms）+ MainActivity 页面转场接入；修复 `.fillMaxSize().widthIn(max=680.dp)` 在横屏不生效（改为 `.widthIn(max=680.dp).fillMaxSize()`，实测横屏居中限宽）；AI 悬浮按钮加 `navigationBars.getRight(density, layoutDirection)` 横向安全区；全 UI 清理 10/10.5sp→11sp 并把 onSurfaceVariant 0.65~0.8 透明度改实色（7 文件 21 行）。
+- 下载页同步：`server/web/index.html` 文案更新（热力图合并/26 周、AI 回答结构、部位恢复、热量口径、经期 2.1、练前状态自检、插件卸载在插件市场→已安装、主题安全网、四圆钮、月历明细；去掉「公共额度」「百度」）；product-images 替换 6 张旧图（01/02/03/05/24/34）+ 新增 5 张（35 汇报恢复、36 历史月历、37 动作详情四圆钮、38 热量口径、39 26 周热力图）；版本号/大小/SHA 同步 2.29.0；公网逐图校验 SHA 通过。
+- 测试：双 Flavor 单测各 276 项 0 失败；owner 22,207,763 字节 sha256 `5cbfc543778feb3408f973673a59f9e6f401a0debe80bab708836ea6a43fa41a`，friend 22,207,787 字节 sha256 `a90cd62f7b15b5e403c203ace861c4c2d40c848f60dfbd39d78e19d6d381d571`；公网 update.json 48/2.29.0、APK HEAD 200；备份 `/root/fitlog-backup-20270102-165319/`；GitHub tag `v2.29.0` + Release。
+- 仍暂缓（按用户意见）：动作库插图/画风重制、动作库与肌肉地图合并（动作库先不管）；Onboarding 3 步向导（用户认可旧引导）；知识库逐条临床专家复核（人工/素材项）。
+- 实机：首页 13 周与 26 周原地切换、我的、饮食+热量口径、训练、汇报部位恢复（胸部恢复中还需约27h/肩部、肱三头恢复中）、历史月历（1.1k/上肢推/今天描边）、动作详情四圆钮、经期 2.1、插件市场均已截图。
+
 ## V2.28.0（versionCode 47，2027-01-02 已发布）：AI 去技术化收尾 + 界面残留 emoji 清理
 
 - AI 私教：课表方案气泡 `TagPill` 不再拼接 `aiModel`（原会显示 deepseek-flash 等），只显示「AI 私教 / 本机规则引擎」。

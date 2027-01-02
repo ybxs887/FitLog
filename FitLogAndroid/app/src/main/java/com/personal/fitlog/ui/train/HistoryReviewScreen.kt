@@ -67,6 +67,9 @@ fun HistoryReviewView(
     var posterLoading by remember { mutableStateOf(false) }
     var redoConfirm by remember { mutableStateOf<com.personal.fitlog.model.WorkoutSession?>(null) }
     var showAllInsights by remember { mutableStateOf(false) }
+    var historyView by rememberSaveable { mutableStateOf("list") }
+    var calendarMonth by remember { mutableStateOf(java.time.YearMonth.now()) }
+    var calendarSelectedDate by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -120,6 +123,9 @@ fun HistoryReviewView(
     val visibleHistory = state.history
         .filter { !filterOnlyNew || !it.fromSeed }
         .sortedByDescending { it.endEpochMs }
+    val calendarData = remember(state.history, calendarMonth, filterOnlyNew) {
+        com.personal.fitlog.core.HistoryCalendarEngine.month(state.history, calendarMonth, excludeSeed = filterOnlyNew)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
@@ -166,6 +172,29 @@ fun HistoryReviewView(
             }
         }
 
+        item(key = "history_view_switch") {
+            SegmentedControl(
+                options = listOf("list" to "列表", "calendar" to "月历明细"),
+                selectedKey = historyView,
+                onSelect = { historyView = it }
+            )
+        }
+
+        if (historyView == "calendar") {
+            item(key = "history_calendar") {
+                HistoryCalendarMonthCard(
+                    month = calendarMonth, calendar = calendarData,
+                    selectedDate = calendarSelectedDate,
+                    onPrev = { calendarMonth = calendarMonth.minusMonths(1); calendarSelectedDate = null },
+                    onNext = { calendarMonth = calendarMonth.plusMonths(1); calendarSelectedDate = null },
+                    onSelectDate = { calendarSelectedDate = it },
+                    onOpenInList = { ids ->
+                        expandedIds = expandedIds + ids
+                        historyView = "list"
+                    }
+                )
+            }
+        } else {
         if (visibleHistory.isEmpty()) {
             item { SectionCard { EmptyBoxHint("还没有训练记录。去「今日训练」勾选几组并归档，或点右上角「+ 补记训练」补记漏记训练吧") } }
         }
@@ -311,6 +340,8 @@ fun HistoryReviewView(
         }
 
         // V2.4 / V2.13.0: 数据洞察提权 + Top 2 摘要 + 查看全部；近14天部位分布合并进同一卡片，移除重复肌群平衡卡
+        }
+
         item(key = "data_insights") {
             SectionCard {
                 SectionTitle(
@@ -579,6 +610,99 @@ private fun VolumeSparkline(values: List<Float>, modifier: Modifier = Modifier) 
 }
 
 private fun LogicV2ActiveDays(state: AppState): Set<String> = com.personal.fitlog.core.LogicV2.activeDates(state)
+
+@Composable
+private fun HistoryCalendarMonthCard(
+    month: java.time.YearMonth,
+    calendar: com.personal.fitlog.core.HistoryCalendarMonth,
+    selectedDate: String?,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onSelectDate: (String) -> Unit,
+    onOpenInList: (Set<String>) -> Unit
+) {
+    val palette = LocalFitPalette.current
+    val engine = com.personal.fitlog.core.HistoryCalendarEngine
+    val selectedDay = calendar.days.firstOrNull { it.date == selectedDate && it.sessionCount > 0 }
+    SectionCard(contentPadding = PaddingValues(12.dp)) {
+        Column {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onPrev, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("‹ 上月", fontSize = 12.sp, color = palette.accentSoftText) }
+                Text("${month.year}年${month.monthValue}月", fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                TextButton(onClick = onNext, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("下月 ›", fontSize = 12.sp, color = palette.accentSoftText) }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                listOf("一", "二", "三", "四", "五", "六", "日").forEach { w ->
+                    Text(w, fontSize = 11.sp, color = palette.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f))
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            val cells: List<com.personal.fitlog.core.HistoryCalendarDay?> = List(calendar.leadingBlanks) { null } + calendar.days
+            cells.chunked(7).forEach { week ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    week.forEach { day ->
+                        if (day == null) {
+                            Spacer(Modifier.weight(1f).height(66.dp))
+                        } else {
+                            val active = day.sessionCount > 0
+                            val selected = selectedDate == day.date
+                            val isToday = day.date == LocalDate.now().toString()
+                            Column(
+                                modifier = Modifier.weight(1f).height(66.dp).clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        if (active) palette.accentSoft.copy(alpha = if (palette.isDark) 0.55f else 0.85f)
+                                        else palette.surfaceAlt.copy(alpha = 0.45f)
+                                    )
+                                    .then(
+                                        when {
+                                            selected -> Modifier.border(1.5.dp, palette.onSurface, RoundedCornerShape(8.dp))
+                                            isToday -> Modifier.border(1.5.dp, palette.accent, RoundedCornerShape(8.dp))
+                                            else -> Modifier
+                                        }
+                                    )
+                                    .clickable(enabled = active) { onSelectDate(day.date) }
+                                    .padding(horizontal = 2.dp, vertical = 3.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(day.dayOfMonth.toString(), fontSize = 11.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active) palette.onSurface else palette.onSurfaceVariant)
+                                if (active) {
+                                    Text(engine.shortVolume(day.volumeKg), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
+                                    day.tags.take(2).forEach { tg ->
+                                        Text(tg, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    if (day.tags.size > 2) Text("+${day.tags.size - 2}", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    if (week.size < 7) repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
+                }
+                Spacer(Modifier.height(3.dp))
+            }
+            Spacer(Modifier.height(6.dp))
+            if (selectedDay != null) {
+                Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "${selectedDay.date.takeLast(5).replace("-", "月")}日 · ${selectedDay.sessionCount} 次训练 · 容量 ${selectedDay.volumeKg} kg · ${selectedDay.totalSets} 组",
+                                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                "列表查看 ›", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                                modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onOpenInList(selectedDay.sessionIds.toSet()) }.padding(4.dp)
+                            )
+                        }
+                        Text("当天安排：${selectedDay.tags.joinToString(" / ")}", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                    }
+                }
+            } else {
+                Text("点有记录的日期查看当天明细；格内数字为当日训练容量（kg），一天多练会显示多个计划短标签。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+            }
+        }
+    }
+}
 
 @Composable
 private fun BackfillWorkoutDialog(state: AppState, onDismiss: () -> Unit, onConfirm: (String, com.personal.fitlog.model.WorkoutPlan) -> Unit) {
