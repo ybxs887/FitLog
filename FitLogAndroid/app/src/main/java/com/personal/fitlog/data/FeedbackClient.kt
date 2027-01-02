@@ -77,7 +77,8 @@ object FeedbackClient {
                 }
             }
         } catch (e: Exception) {
-            false to "网络异常，请检查网络后重试（${e.message.orEmpty().take(48)}）"
+            // V2.21.x: no raw English exception text in the user-facing message (content + screenshots stay in the form).
+            false to "当前无网络或连接超时，反馈内容与截图已保留，请联网后重试"
         }
     }
 }

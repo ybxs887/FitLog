@@ -114,8 +114,13 @@ object DietCoachEngine {
         val missingInputs = AiTargetAdvisor.missingInputs(state)
         val profileComplete = missingInputs.isEmpty()
         val training = isTrainingDay(state, today)
-        val targetKcal = if (training) target.trainKcal else target.restKcal
-        val targetProtein = if (training) target.trainProteinG else target.restProteinG
+        // V2.21.x accuracy: the AI meal card must speak the SAME target numbers as the diet page budget ring
+        // (settings current train/rest targets). AiTargetAdvisor.suggest is only a fallback when settings are invalid.
+        val settingKcal = (if (training) s.trainDayTargetKcal else s.restDayTargetKcal).takeIf { it in 800..6000 }
+        val settingProtein = (if (training) s.trainDayProteinG else s.restDayProteinG).takeIf { it in 20..400 }
+        val targetKcalSource = if (settingKcal != null) "当前目标（与饮食页预算一致）" else "AI 参考目标（尚未应用你的目标设置）"
+        val targetKcal = settingKcal ?: if (training) target.trainKcal else target.restKcal
+        val targetProtein = settingProtein ?: if (training) target.trainProteinG else target.restProteinG
         val weight = target.weightKg
         val fatG = ((weight * 0.8).coerceAtLeast((targetKcal * 0.20 / 9.0))).roundToInt().coerceAtLeast(35)
         val carbG = (((targetKcal - targetProtein * 4.0 - fatG * 9.0) / 4.0).coerceAtLeast(80.0)).roundToInt()
@@ -237,11 +242,12 @@ object DietCoachEngine {
             if (allergenMentions.isNotEmpty()) add("过敏原提醒（${allergenMentions.joinToString("、")}）：所有推荐食材请再次核对配料/酱料，外食主动说明忌口。")
             if (completeDays.size >= 3 && avgProtein > 0 && avgProtein < targetProtein * 0.85) add("最近完整记录日蛋白约 ${avgProtein.roundToInt()}g，低于目标 ${targetProtein}g：每餐补 1 份蛋白（按你的饮食偏好选豆腐、蛋、鱼禽、奶制品或分离乳清/植物蛋白）。")
             if (!profileComplete) add(0, "画像还差：${missingInputs.take(3).joinToString("、")}${if (missingInputs.size > 3) " 等 ${missingInputs.size} 项" else ""}；当前分餐为按已填资料的参考估算，建议先到「我的 → AI 中心 → AI 个人评估」完善。")
+            if (p.dietPreference.isBlank()) add("你还没有填写饮食偏好/过敏/忌口信息：以下为默认搭配；如有乳糖不耐、素食或对某些食物过敏，请先到「我的 → AI 个人评估」补充，避免推荐不适合你的食物。")
             add("以上为一般健身营养参考，不替代医生或营养师诊断；孕产期、慢性病、进食障碍或用药人群请先咨询专业人士。")
         }
 
         val basis = buildList {
-            add("目标：${target.goalLabel}（${target.goalAdjustDesc}）")
+            add("目标口径：$targetKcalSource · ${target.goalLabel}（${target.goalAdjustDesc}）；训练日/休息日分别计算")
             add("BMR ≈ ${target.bmr.roundToInt()} kcal，TDEE ≈ ${target.tdee.roundToInt()} kcal，体重 ${String.format(java.util.Locale.US, "%.1f", weight)}kg")
             add(if (training) "今天是训练日：用训练日热量/蛋白目标" else "今天是休息日：用休息日热量/蛋白目标")
             add("分 ${chosen.size} 餐（按你的 ${p.mealCount} 餐节律）：每餐蛋白约 ${(targetProtein.toDouble() / chosen.size).roundToInt()}g")

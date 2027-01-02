@@ -1674,12 +1674,12 @@ private fun SettingsHubView(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("设置中心", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                        Text("点进去统一调整偏好，不再堆满整页", fontSize = 11.5.sp, color = Color(0xFFE5E7EB))
+                        Text("外观 · AI · 健康 · 提醒 · 备份 · 插件集中管理", fontSize = 11.5.sp, color = Color(0xFFE5E7EB))
                     }
                     Text("›", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = palette.accent)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("内含：外观皮肤 · AI 中心 · 健康 · 提醒 · 备份 · 知识中心 · 插件 · 新手引导", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
+                Text("点一次设置中心，常用偏好都在里面", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
             }
         }
 

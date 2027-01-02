@@ -22,6 +22,14 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.21.1（versionCode 40，2027-01-02 已发布）：竞对实机评估后的准确性快修
+
+- 第三方子代理在模拟器实机评估 FitLog V2.20.0 与竞品（Period Calendar 实机；Strong/JEFIT/MyFitnessPal/Nike Run Club 因无网络卡在首启登录墙；Clue/Lifesum ARM-only 装不上），报告 `docs/COMPETITOR_HANDS_ON_EVALUATION_2027-01.md` + 36 张截图（本地目录，不入公开仓库）。
+- 本版修复：饮食页预算与 AI 饮食卡目标统一（same settings targets）；未填偏好/过敏提示；AI 报错页真实可点的「用离线规则回答」并修正误导文案；反馈网络错误友好文案；肌肉地图选中显示「已选：肌名 · N 个动作」、轮廓按钮动作命名、器械提示去掉「深蹲」错文；工具与插件命名/我的页文案。
+- 测试：双 Flavor 各 254 项 0 失败；模拟器覆盖安装 V2.21.1 实测 AI 饮食卡 1750/93 与预算一致、AI 识菜「这餐是」餐次选择与提示正常。
+- 发布：owner 22,094,407 字节 sha256 `ffae09a3960f9099653267b1d6e07d1cd4ebaef4cc58fc643556e4955777ed67`；friend 22,094,427 字节 sha256 `923b30a5202d2eb751445f8bb9d8169028645f5fa0ad1d84a03a00fd47630905`；公网 update.json 40/2.21.1/22,094,407/sha `ffae09a3…`、APK HEAD 200、页面 61,341 字节；备份 `/root/fitlog-backup-20270102-144854/`；GitHub tag `v2.21.1` + Release。
+- 依据评测仍待后续：经期插件 2.0（结束日/经量/症状/体温/用药/备注、区间预测、数据不足与算法说明页、阶段建议按症状分层）；首页/训练页洞察卡与主卡重复、训练页底栏遮挡；肌肉地图细分束回退计数虚高与前锯肌 0、热区扩大；动作详情站内教学、海报 loading、插件详情去开发者术语；官网旧截图重拍；全局小字号/热区、编辑器简明/高级、emoji→图标、设置页去重；Health Connect 睡眠去重/心率加权、AI 计划越界拒绝、插件吊销定期校验、未审核知识清理。动作库插图等用户确认画风。
+
 ## V2.21.0（versionCode 39，2027-01-02）：补齐上一轮评审待办 + AI 识菜餐次上下文 + 经期专业预测 + 离线私教画像化
 
 - **AI 识菜更原生**：餐次可选（早餐/午餐/晚餐/加餐，纯标签，不再写死 08:00 等时间；`SeedData` 默认标签与 `LogicV2.normalize` 清理旧标签），默认按时段预选并与入账餐次同步；`SmartFoodAnalyzer.analyze()` 新增 `mealSlotLabel`/`priorMealsText`，把当天已记录餐食的文字摘要（不含旧照片）带入 system prompt，要求只统计本次这餐、不重复计入既往、不得虚构；面板可展开查看将发送的摘要。

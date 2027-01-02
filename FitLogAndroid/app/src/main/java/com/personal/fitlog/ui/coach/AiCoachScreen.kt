@@ -351,7 +351,7 @@ fun AiCoachScreen(
             } catch (e: Exception) {
                 val friendly = com.personal.fitlog.ai.MealJsonRepair.friendlyError(e.message)
                 if (history.currentSessionId() == startSid) {
-                    addMsg(CoachUiMsg(role = "coach", text = "这次 AI 请求没完成（你的问题、课表与历史记录都没有改动）：\n$friendly\n\n你可以点下方「重试刚才的问题」一键重发，也可以点右上角「离线速评」让我用本机引擎直接给你排计划。", isError = true, retryQuestion = question))
+                    addMsg(CoachUiMsg(role = "coach", text = "这次 AI 请求没完成（你的问题、课表与历史记录都没有改动）：\n$friendly\n\n可以点下方「重试刚才的问题」联网重发，或点「用离线规则回答」直接用本机引擎给你排计划 / 解答（不消耗额度）。", isError = true, retryQuestion = question))
                 }
             } finally {
                 // single-flight job: always release busy flags even if the host screen/session changed
@@ -905,8 +905,13 @@ fun AiCoachScreen(
                                 Text(m.text, fontSize = 12.5.sp, color = palette.onSurface, lineHeight = 19.sp, modifier = Modifier.padding(top = if (m.isError) 6.dp else 0.dp))
                                 if (m.isError && m.retryQuestion.isNotBlank()) {
                                     Spacer(Modifier.height(8.dp))
-                                    PrimaryButton(onClick = { sendQuestion(m.retryQuestion) }, enabled = !busy, modifier = Modifier.height(40.dp), shape = RoundedCornerShape(10.dp)) {
-                                        Text("↻ 重试刚才的问题", fontSize = 12.sp)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        PrimaryButton(onClick = { sendQuestion(m.retryQuestion) }, enabled = !busy, modifier = Modifier.height(40.dp), shape = RoundedCornerShape(10.dp)) {
+                                            Text("重试刚才的问题", fontSize = 12.sp)
+                                        }
+                                        TonalButton(onClick = { runOfflineAdvice(m.retryQuestion) }, enabled = !busy, modifier = Modifier.height(40.dp)) {
+                                            Text("用离线规则回答", fontSize = 12.sp)
+                                        }
                                     }
                                 }
                             }

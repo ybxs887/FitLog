@@ -339,7 +339,7 @@ class FitRepository(private val context: Context) {
             kind == "poster_theme" -> "已安装海报皮肤「${targetName}」，可在「我的 → 设置中心 → 外观与主题」或「汇报 → 海报配色」选用"
             kind == "ai_prompt_pack" -> "已安装插件「${targetName}」，风格已加入 AI 识菜面板"
             kind == "cycle_tracker" || kind == "habit_tracker" || kind == "interval_timer" || kind == "recipe_pack" || kind == "recovery_pack" || kind == "sdui_screen" ->
-                "已安装「${targetName}」，可在「工具箱 → 功能插件」或「我的 → 已装功能插件」一键打开"
+                "已安装「${targetName}」，可在「工具与插件 → 功能插件」或「我的 → 已装功能插件」一键打开"
             kind == "theme_pack" -> "已安装界面主题「${targetName}」，可在「我的 → 设置中心 → 外观与主题」选用"
             kind == "home_card" || kind == "report_block" -> "已安装「${targetName}」，首页 / 汇报会自动显示对应卡片"
             else -> "已安装插件「${targetName}」"

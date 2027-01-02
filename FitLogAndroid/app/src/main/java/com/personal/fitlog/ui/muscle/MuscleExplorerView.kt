@@ -173,7 +173,7 @@ fun MuscleExplorerView(
                 TonalButton(
                     onClick = { bodyGender = if (bodyGender == "male") "female" else "male" },
                     contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp)
-                ) { Text(if (bodyGender == "male") "男性轮廓" else "女性轮廓", fontSize = 11.sp) }
+                ) { Text(if (bodyGender == "male") "切换为女性轮廓" else "切换为男性轮廓", fontSize = 11.sp) }
             }
         }
 
@@ -193,6 +193,15 @@ fun MuscleExplorerView(
                     },
                     body = bodyGender
                 )
+                if (selectedTerm != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("已选：$selectedLabel", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, modifier = Modifier.weight(1f))
+                            Text("${targetedEx.size} 个动作 · 下滑查看结果", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                        }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Text("点按人体上的肌肉部位（正面/背面均可点）", fontSize = 11.sp, color = palette.onSurfaceVariant)

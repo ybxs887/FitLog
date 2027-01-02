@@ -125,7 +125,7 @@ fun ToolboxScreen(
             item(key = "calc_tools_header") {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 4.dp)) {
                     Text("计算工具", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                    Text("1RM、挂片、TDEE、体脂等，点开即可实时计算，数据只在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("已安装的计算工具，点开即可实时计算，数据只在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                 }
             }
             if (tools.isEmpty()) {
@@ -133,7 +133,7 @@ fun ToolboxScreen(
                     SectionCard(contentPadding = PaddingValues(14.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("还没有启用的计算工具", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-                            Text("去插件市场安装 1RM、挂片、TDEE、体脂等工具。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                            Text("去插件市场挑一个计算工具安装后即可在这里使用。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                             TonalButton(onClick = onOpenMarket, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
                                 Text("去插件市场挑选工具 ›", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
                             }

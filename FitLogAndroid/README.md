@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.21.0 · versionCode 39）
+# FitLog Android 工程说明（V2.21.1 · versionCode 40）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,6 +18,16 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.21.1 最新增量（竞对实机评估后的准确性快修；`versionCode = 40`）
+- 饮食目标口径统一：`DietCoachEngine` 优先使用设置中的当前训练日/休息日目标（与饮食页预算环一致），`AiTargetAdvisor.suggest` 仅作无效设置时兜底；依据注明目标来源；未填写饮食偏好/过敏时新增默认搭配提示。
+- AI 私教报错：修正不存在的「右上角离线速评」指引；错误消息下新增可点击「用离线规则回答」（`runOfflineAdvice`）与「重试刚才的问题」。
+- 问题反馈：无网络/超时不再暴露英文异常，改为「当前无网络或连接超时，反馈内容与截图已保留，请联网后重试」。
+- 肌肉地图：选中后地图下方新增「已选：肌名 · N 个动作 · 下滑查看结果」条；轮廓按钮改为动作明确的「切换为女性/男性轮廓」；`muscle_catalog.json` 器械提示中混入的「深蹲脚微前站半个脚掌」改为「不同动作站位不同，以目标动作要领为准」。
+- 命名一致：安装 toast 改为「工具与插件 → 功能插件」；我的页/设置中心去掉更新日志式副标题；工具箱不再宣称未安装的 TDEE 等工具。
+- 评测材料：`docs/COMPETITOR_HANDS_ON_EVALUATION_2027-01.md`（第三方实机评估，基于 V2.20.0；36 张截图在 `docs/eval/competitor_hands_on_2027-01/`，仅本地保留不进入公开仓库）与 `docs/COMPETITOR_EVAL_RESPONSE_2027-01.md`（逐条修复状态）。
+- 测试：双 Flavor 单测各 **254 项 0 失败**；模拟器覆盖安装 V2.21.1 验证饮食目标一致（1750/93 同屏一致）与 AI 识菜餐次选择/无前序餐食提示。
+- 发布：owner 22,094,407 字节 sha256 `ffae09a3960f9099653267b1d6e07d1cd4ebaef4cc58fc643556e4955777ed67`；friend 22,094,427 字节 sha256 `923b30a5202d2eb751445f8bb9d8169028645f5fa0ad1d84a03a00fd47630905`；服务端 `update.json` 40/2.21.1、APK HEAD 200、页面 61,341 字节；备份 `/root/fitlog-backup-20270102-144854/`；GitHub tag `v2.21.1` + Release。
 
 ## V2.21.0 最新增量模块速查（AI 识菜餐次/前序文字上下文 + 经期历史平均/不规律提示 + 离线私教画像化 + UI/隐私修复；`versionCode = 39`）
 - **AI 识菜（`FoodAiAnalyzerPanel` / `SmartFoodAnalyzer`）**：面板顶部选择「这餐是」早餐/午餐/晚餐/加餐（`mealSlots` 清洗后的纯标签，`SeedData` 默认标签与 `LogicV2.normalize` 去除 `08:00` 等时间前缀），默认按时段预选并与保存餐次同步（`HomeScreen` `initialSlotId`/`onSlotChange`）；`analyze()` 新增 `mealSlotLabel`/`priorMealsText`，把当天已记录餐食的文字摘要（`buildMealContextBlock`，不含旧照片）追加到 system prompt，明确「只统计本次这餐、不重复计入既往」；面板可展开查看将发送的摘要。
