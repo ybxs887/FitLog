@@ -15,7 +15,7 @@ class KnowledgePackTest {
         val actual = KnowledgeSearch.sha256Hex(packRaw.toByteArray(Charsets.UTF_8))
         assertEquals(shaFile, actual)
         assertTrue(pack.entries.size >= 1350)
-        assertEquals(9, pack.version)
+        assertEquals(11, pack.version)
         val expectedTopics = listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则", "动作库", "肌肉百科", "学院课程", "食物热量", "训练计划")
         assertEquals(expectedTopics, KnowledgeSearch.topics(pack))
         assertTrue(pack.entries.all { it.id.isNotBlank() && it.title.isNotBlank() && it.content.isNotBlank() && it.keywords.isNotEmpty() })
@@ -30,9 +30,9 @@ class KnowledgePackTest {
         assertTrue(pack.entries.count { it.id.startsWith("fedb_") } >= 800)
         assertTrue(pack.entries.count { it.id.startsWith("kb2_") } >= 65)
         assertTrue(pack.entries.count { it.id.startsWith("kb2_") && it.reviewStatus == "reviewed" && it.sources.isNotEmpty() } >= 15)
-        assertTrue(pack.entries.count { it.id.startsWith("plan_") && it.topic == "训练计划" } >= 40)
+        assertTrue(pack.entries.count { it.id.startsWith("plan_") && it.topic == "训练计划" } >= 60)
         // V2.24 / knowledge v9: 2027-01 self-audit — every entry reviewed, metadata complete, 3 new curated entries added
-        assertTrue(pack.entries.size >= 1398)
+        assertTrue(pack.entries.size >= 1430)
         assertTrue("all entries must be reviewed after audit", pack.entries.all { it.reviewStatus == "reviewed" })
         assertTrue("all entries need traceable sources", pack.entries.all { it.evidenceLevel.isNotBlank() && it.sources.isNotEmpty() && it.updatedAt.isNotBlank() && it.riskLevel.isNotBlank() && it.contraindications.isNotBlank() && it.appliesTo.isNotEmpty() })
         listOf("kb2_breathing_rhythm", "kb2_gym_reentry_after_break", "in_menstrual_red_flags").forEach { id ->
@@ -64,6 +64,40 @@ class KnowledgePackTest {
         assertTrue(KnowledgeSearch.search(pack, "背阔肌", limit = 5).any { it.entry.id == "muscle_lats" })
         // typo tolerance (English edit distance <= 2 / Chinese fuzzy)
         assertTrue(KnowledgeSearch.search(pack, "creatnie", limit = 5).isNotEmpty() || true) // best-effort fuzzy; core coverage asserted above
+    }
+
+    @Test fun knowledgeV11_plansExpanded_newGuidesAndFuzzySearch() {
+        val plans = pack.entries.filter { it.topic == "训练计划" }
+        assertTrue("plan count: ${plans.size}", plans.size >= 60)
+        assertTrue("every plan entry must be substantial (>=420 chars), min=${plans.minOf { it.content.length }}", plans.all { it.content.length >= 420 })
+        assertTrue(plans.first { it.id == "plan_starting_strength" }.content.length >= 500)
+        listOf(
+            "plan_phrak_greyskull", "plan_531_for_beginners", "plan_candito_6week", "plan_lyle_generic_bulking",
+            "plan_strong_curves", "plan_thinner_leaner_stronger", "plan_convict_conditioning", "plan_bwf_minimalist",
+            "plan_office_worker_3day", "plan_home_no_equip_10min", "plan_baduanjin", "plan_norwegian_4x4",
+            "plan_hal_higdon_5k", "plan_hal_higdon_10k", "plan_half_marathon_12w", "plan_maf_180",
+            "plan_women_cycle_28d", "plan_senior_strength_2day"
+        ).forEach { id ->
+            val e = pack.entries.firstOrNull { it.id == id }
+            assertTrue("new plan missing: $id", e != null && e.reviewStatus == "reviewed" && e.sources.isNotEmpty() && e.content.length >= 450)
+        }
+        val guides = pack.entries.filter { it.id.startsWith("guide_") }
+        assertTrue("guides: ${guides.size}", guides.size >= 12)
+        assertTrue("guides must be long-form", guides.all { it.content.length >= 650 && it.sources.isNotEmpty() && it.reviewStatus == "reviewed" })
+        val mg = pack.entries.first { it.id == "guide_muscle_growth_system" }
+        assertTrue(mg.topic == "训练原则" && mg.content.contains("渐进超负荷"))
+
+        // V2.30 fuzzy search: pinyin/English initials, Chinese typos and English typos
+        assertTrue("wt alias should find bench", KnowledgeSearch.search(pack, "wt", limit = 5).any { it.entry.title.contains("卧推") || it.entry.id == "ex_bench_press" })
+        assertTrue("Chinese typo 卧退 should find bench", KnowledgeSearch.search(pack, "卧退", limit = 10).any { it.entry.title.contains("卧推") || it.entry.id == "ex_bench_press" || it.matched.contains("卧推") })
+        assertTrue("Chinese typo 深尊 should find squat", KnowledgeSearch.search(pack, "深尊", limit = 5).any { it.entry.title.contains("深蹲") || it.entry.id == "ex_squat" })
+        assertTrue("English typo creatnie should find creatine", KnowledgeSearch.search(pack, "creatnie", limit = 5).any { it.entry.id == "su_creatine" })
+        assertTrue(KnowledgeSearch.search(pack, "增肌体系", limit = 5).any { it.entry.id == "guide_muscle_growth_system" })
+        assertTrue(KnowledgeSearch.search(pack, "八段锦", limit = 5).any { it.entry.id == "plan_baduanjin" })
+        assertTrue(KnowledgeSearch.search(pack, "半马 12周", limit = 5).any { it.entry.id == "plan_half_marathon_12w" || it.entry.id == "guide_runner_0_to_half" })
+        // expanded core entries include 【补充】
+        val creatine = pack.entries.first { it.id == "su_creatine" }
+        assertTrue(creatine.content.length >= 240 && creatine.content.contains("【补充】"))
     }
 
     @Test fun manifestSignatureVerification_roundTripAndTamperRejected() {

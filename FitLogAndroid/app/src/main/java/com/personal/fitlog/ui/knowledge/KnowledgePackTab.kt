@@ -113,7 +113,7 @@ fun KnowledgePackTab(context: Context, toast: (String) -> Unit, onAskCoach: (Str
                         // 输入搜索词时自动回到「全部」主题，避免带着旧主题筛出 0 条造成困惑
                         if (it.isNotBlank()) topic = "ALL"
                     },
-                    placeholder = { Text("搜：小臂拉伸 / 肌酸 / 卧推 / 鸡胸肉热量…", fontSize = 12.5.sp) },
+                    placeholder = { Text("搜：小臂拉伸 / 肌酸 / 卧推 / 增肌计划（支持错字、缩写与口语）", fontSize = 12.5.sp) },
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = palette.onSurfaceVariant, modifier = Modifier.size(18.dp)) },
                     shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()

@@ -165,7 +165,23 @@ object KnowledgeSearch {
         "饮食" to listOf("营养", "吃", "餐", "食谱", "diet"),
         "外卖" to listOf("食堂", "点餐", "外食"),
         "宿舍" to listOf("居家", "宿舍党", "徒手", "哑铃"),
-        "力量" to listOf("力量训练", "杠铃", "深蹲", "卧推", "硬拉")
+        "力量" to listOf("力量训练", "杠铃", "深蹲", "卧推", "硬拉"),
+        // V2.30: abbreviations, pinyin initials and English aliases (fuzzy search friendly)
+        "wt" to listOf("卧推", "bench"), "bench" to listOf("卧推", "bench press"),
+        "st" to listOf("深蹲", "squat"), "squat" to listOf("深蹲"),
+        "yl" to listOf("硬拉", "deadlift"), "deadlift" to listOf("硬拉"),
+        "ytx" to listOf("引体向上", "引体"), "rir" to listOf("余力", "还能做几次"),
+        "rpe" to listOf("自觉用力", "rir"), "1rm" to listOf("最大重量", "极限重量", "pr"),
+        "pr" to listOf("个人最佳", "个人纪录", "1rm"), "superset" to listOf("超级组"),
+        "deload" to listOf("减载", "减量"), "protein" to listOf("蛋白质", "蛋白"),
+        "creatine" to listOf("肌酸", "一水肌酸"), "calorie" to listOf("热量", "卡路里"),
+        "cardio" to listOf("有氧", "跑步"), "ppl" to listOf("推拉腿", "三分化"),
+        "ul" to listOf("上下肢", "上下分化"), "fb" to listOf("全身", "全身训练"),
+        "sbd" to listOf("深蹲", "卧推", "硬拉"), "bmi" to listOf("体重指数"),
+        "warmup" to listOf("热身"), "stretch" to listOf("拉伸", "放松"),
+        "sleep" to listOf("睡眠"), "knee" to listOf("膝", "膝盖"),
+        "shoulder" to listOf("肩", "肩部"), "back" to listOf("背", "下背"),
+        "push" to listOf("推", "上肢推"), "pull" to listOf("拉", "上肢拉")
     )
 
     fun topics(pack: KnowledgePack): List<String> =
@@ -358,11 +374,19 @@ object KnowledgeSearch {
         }
         val hits = mutableListOf<KnowledgeHit>()
         val fuzzyCandidates = terms.filter { (t, _) -> t.length >= 3 && (df[t] ?: 0) == 0 }.map { it.first }
+        // V2.30: unmatched pure-CJK terms get edit-distance typo tolerance.
+        // 2-char terms only match same-length 2-char keywords with the same first character (e.g. 卧退 → 卧推, 深尊 → 深蹲),
+        // which avoids false positives like 肌酸 vs 酸痛/肌肉; longer terms match CJK windows in title+keywords.
+        // Only single-word queries (2 chars) or 3~4-char short phrases get CJK typo tolerance, so long natural-language
+        // queries never produce random bigram fuzzy hits (e.g. 量子纠缠火箭发动机 stays empty).
+        val cjkFuzzy2 = if (norm.length == 2) terms.filter { (t, _) -> t.length == 2 && (df[t] ?: 0) == 0 && t.all { c -> c.code > 0x2E80 } }.map { it.first } else emptyList()
+        val cjkFuzzyLong = if (norm.length in 3..4) terms.filter { (t, _) -> t.length in 3..4 && (df[t] ?: 0) == 0 && t.all { c -> c.code > 0x2E80 } }.map { it.first } else emptyList()
         val qv = buildQueryVector(norm, terms)
         val docVecs = docVectors(pack)
         for ((idx, e) in candidates) {
             val title = e.title.lowercase()
             val kw = e.keywords.joinToString(" ").lowercase()
+            val kwTokens = e.keywords.map { it.lowercase() }
             val body = (e.summary + " " + e.content).lowercase()
             val entryTokens = allTokens.getOrNull(idx) ?: emptySet()
             var score = 0.0
@@ -372,7 +396,10 @@ object KnowledgeSearch {
             for ((t, factor) in terms) {
                 val idf = ln(1.0 + n.toDouble() / (1.0 + (df[t] ?: 0)))
                 val w = idf * factor
-                weightSum += w
+                // V2.30: coverage only counts core query terms (tokens/bigrams, factor >= 0.8); synonym expansions still add
+                // score when matched but no longer penalise concise authoritative entries for missing synonyms.
+                val core = factor >= 0.8
+                if (core) weightSum += w
                 var field = 0.0
                 if (title.contains(t)) field = 5.0
                 if (kw.contains(t)) field = maxOf(field, 4.0)
@@ -381,24 +408,61 @@ object KnowledgeSearch {
                 if (body.contains(t)) field = maxOf(field, 1.0)
                 if (field > 0.0) {
                     score += w * field
-                    matchedWeight += w
+                    if (core) matchedWeight += w
                     matched.add(t)
                 }
             }
             // phrase boost (exact normalized query in title/keywords/body)
             if (norm.length >= 2) {
+                val titleTrim = title.trim()
+                if (titleTrim == norm) { score += 8.0; matched.add(norm) } // exact title match ranks above partial-title matches
+                if (titleTrim.length >= 2 && norm.contains(titleTrim)) { score += 8.0; matched.add(titleTrim) } // e.g. query 背阔肌在哪 怎么练 → entry titled 背阔肌
                 if (title.contains(norm)) { score += 12.0; matched.add(norm) }
                 if (kw.contains(norm)) { score += 8.0; matched.add(norm) }
                 if (body.contains(norm)) { score += 3.0; matched.add(norm) }
             }
             // fuzzy fallback for typo/mishearing: edit distance vs title/keyword tokens (only for unmatched terms)
-            if (fuzzyCandidates.isNotEmpty()) {
-                val fieldWords = (title + " " + kw).split(Regex("[\\s,，/、]+")).filter { it.length >= 3 }.take(30)
+            if (fuzzyCandidates.isNotEmpty() || cjkFuzzy2.isNotEmpty() || cjkFuzzyLong.isNotEmpty()) {
+                val fieldWords = (title + " " + kw).split(Regex("[\\s,，/、·]+")).filter { it.length >= 2 }.take(40).toMutableList()
+                // include known English aliases of Chinese keywords (e.g. 肌酸 → creatine) so Latin typos can match too
+                SYNONYMS.forEach { (k, syns) ->
+                    if (title.contains(k) || kw.contains(k)) {
+                        syns.forEach { v -> if (v.length >= 4 && v.all { it.code <= 0x7F }) fieldWords.add(v) }
+                    } else if (k.length >= 4 && k.all { it.code <= 0x7F } && syns.any { it.length >= 2 && (title.contains(it) || kw.contains(it)) }) {
+                        fieldWords.add(k)
+                    }
+                }
                 for (fq in fuzzyCandidates) {
                     val maxDist = if (fq.length >= 5) 2 else 1
-                    if (fieldWords.any { fw -> levenshtein(fq, fw, maxDist) <= maxDist }) {
+                    if (fieldWords.any { fw -> fw.length >= 3 && levenshtein(fq, fw, maxDist) <= maxDist }) {
                         score += 4.0
                         matched.add(fq)
+                    }
+                }
+                if (cjkFuzzy2.isNotEmpty()) {
+                    for (fq in cjkFuzzy2) {
+                        val hit = kwTokens.firstOrNull { kt -> kt.length == 2 && kt[0] == fq[0] && levenshtein(fq, kt, 1) <= 1 }
+                        if (hit != null) {
+                            score += 4.0
+                            matched.add(hit)
+                        }
+                    }
+                }
+                if (cjkFuzzyLong.isNotEmpty()) {
+                    val cjkSource = (title + " " + kw).replace(Regex("[\\s,，/、·()（）\\-]+"), "")
+                    for (fq in cjkFuzzyLong) {
+                        val fl = fq.length
+                        var i = 0
+                        var hit: String? = null
+                        while (i + fl <= cjkSource.length) {
+                            val w = cjkSource.substring(i, i + fl)
+                            if (w.all { c -> c.code > 0x2E80 } && levenshtein(fq, w, 1) <= 1) { hit = w; break }
+                            i++
+                        }
+                        if (hit != null) {
+                            score += 5.0
+                            matched.add(hit)
+                        }
                     }
                 }
             }

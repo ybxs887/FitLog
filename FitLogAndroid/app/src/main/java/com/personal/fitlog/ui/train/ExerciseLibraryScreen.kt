@@ -126,7 +126,8 @@ fun ExerciseLibraryView(
     onExploreMuscle: ((String) -> Unit)? = null,
     headerContent: (@Composable () -> Unit)? = null
 ,
-    pinSearchBar: Boolean = false
+    pinSearchBar: Boolean = false,
+    muscleMapEntry: (@Composable () -> Unit)? = null
 ) {
     val repo = app.repo
     val palette = LocalFitPalette.current
@@ -230,6 +231,9 @@ fun ExerciseLibraryView(
             }
             if (pickModeLabel == null && !pinSearchBar) {
                 item(key = "library_search_bar_item") { searchBarRow() }
+            if (muscleMapEntry != null) {
+                item(key = "library_muscle_map_entry") { muscleMapEntry() }
+            }
             }
             item(key = "library_filters_header") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 2.dp)) {

@@ -648,8 +648,9 @@ private fun HistoryCalendarMonthCard(
                             val active = day.sessionCount > 0
                             val selected = selectedDate == day.date
                             val isToday = day.date == LocalDate.now().toString()
+                            // V2.30: fixed 3-line cell (date / volume / first plan tag) so the tag is never clipped after the 11sp font floor.
                             Column(
-                                modifier = Modifier.weight(1f).height(66.dp).clip(RoundedCornerShape(8.dp))
+                                modifier = Modifier.weight(1f).height(68.dp).clip(RoundedCornerShape(8.dp))
                                     .background(
                                         if (active) palette.accentSoft.copy(alpha = if (palette.isDark) 0.55f else 0.85f)
                                         else palette.surfaceAlt.copy(alpha = 0.45f)
@@ -662,16 +663,25 @@ private fun HistoryCalendarMonthCard(
                                         }
                                     )
                                     .clickable(enabled = active) { onSelectDate(day.date) }
-                                    .padding(horizontal = 2.dp, vertical = 3.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                    .padding(horizontal = 1.dp, vertical = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Top
                             ) {
-                                Text(day.dayOfMonth.toString(), fontSize = 11.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active) palette.onSurface else palette.onSurfaceVariant)
+                                Text(day.dayOfMonth.toString(), fontSize = 11.sp, lineHeight = 13.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active) palette.onSurface else palette.onSurfaceVariant, maxLines = 1)
                                 if (active) {
-                                    Text(engine.shortVolume(day.volumeKg), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
-                                    day.tags.take(2).forEach { tg ->
-                                        Text(tg, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                    if (day.tags.size > 2) Text("+${day.tags.size - 2}", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        engine.shortVolume(day.volumeKg) + if (day.sessionCount > 1) "×${day.sessionCount}" else "",
+                                        fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(Modifier.height(1.dp))
+                                    Text(
+                                        day.tags.firstOrNull().orEmpty(),
+                                        fontSize = 11.sp, lineHeight = 13.sp, color = palette.onSurfaceVariant,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
                                 }
                             }
                         }

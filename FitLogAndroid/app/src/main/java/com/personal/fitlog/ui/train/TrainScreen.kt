@@ -168,55 +168,64 @@ fun TrainScreen(
                 onOpenTemplateLibrary = onOpenTemplateLibrary,
                 onOpenMarket = onOpenMarket
             )
+            // V2.30: 动作库 + 肌肉地图合并为单页 —— 无二级 Tab；搜索→肌群入口/人体地图→分类→列表；
+            // 顶部只留一行「本次已有 X 个动作 + 加入方式」，把整屏高度还给列表。
             2 -> Column(modifier = Modifier.fillMaxSize()) {
                 var exploreMode by rememberSaveable { mutableStateOf(false) }
                 var explorerMuscleTarget by remember { mutableStateOf<String?>(null) }
+                val palette = LocalFitPalette.current
+                val addedCount = state.draft?.exercises?.size ?: 0
+                val hasTemplateForAdds = state.draft?.planId?.let { pid -> state.plans.any { it.id == pid } } ?: false
                 val libraryHeaderContent: @Composable () -> Unit = {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Box(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                            SegmentedControl(
-                                options = listOf("list" to "动作列表", "muscle" to "肌肉地图"),
-                                selectedKey = if (exploreMode) "muscle" else "list",
-                                onSelect = { exploreMode = (it == "muscle") }
-                            )
-                        }
-                        run {
-                            val addedCount = state.draft?.exercises?.size ?: 0
-                            val hasTemplateForAdds = state.draft?.planId?.let { pid -> state.plans.any { it.id == pid } } ?: false
-                            Surface(
-                                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                                color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onSubTabChange(0) },
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text("本次已有 $addedCount 个动作 · 点此回今日训练 ›", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(1f), maxLines = 2)
-                                    }
-                                    // 加入方式只作用于「动作列表」的添加按钮；肌肉地图是整组配课入口，不展示以免误导
-                                    if (!exploreMode) {
-                                        Spacer(Modifier.height(6.dp))
-                                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                            Text("加入方式", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.weight(0.65f))
-                                            SegmentedControl(
-                                                options = listOf("once" to "仅本次", "sync" to "同步模板"),
-                                                selectedKey = if (syncLibraryAddsToPlan) "sync" else "once",
-                                                onSelect = { syncLibraryAddsToPlan = (it == "sync") },
-                                                modifier = Modifier.weight(1.35f)
-                                            )
-                                        }
-                                        Text(
-                                            when {
-                                                !hasTemplateForAdds -> "当前没有对应的训练日模板（自由训练），新增动作只会加入本次训练"
-                                                syncLibraryAddsToPlan -> "新增动作会去重合并回写当前训练日模板，不覆盖原有组次"
-                                                else -> "只加入今天，不改动已保存的训练日模板"
-                                            },
-                                            fontSize = 11.5.sp, color = LocalFitPalette.current.accentSoftText, maxLines = 2
-                                        )
-                                    }
+                    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                        if (exploreMode) {
+                            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "‹ 返回动作库列表", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { exploreMode = false }.padding(horizontal = 6.dp, vertical = 8.dp)
+                                )
+                                Spacer(Modifier.weight(1f))
+                                Text("点选肌群 · 按肌群组课", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                            }
+                        } else {
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(
+                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(99.dp)).clickable { onSubTabChange(0) },
+                                    color = palette.accentSoft, shape = RoundedCornerShape(99.dp)
+                                ) {
+                                    Text(
+                                        "本次已有 $addedCount 个动作 · 回今日训练 ›",
+                                        fontSize = 11.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
+                                }
+                                Surface(
+                                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(enabled = hasTemplateForAdds) { syncLibraryAddsToPlan = !syncLibraryAddsToPlan },
+                                    color = if (syncLibraryAddsToPlan && hasTemplateForAdds) palette.buttonBg else palette.surfaceAlt,
+                                    shape = RoundedCornerShape(99.dp)
+                                ) {
+                                    Text(
+                                        when {
+                                            !hasTemplateForAdds -> "仅本次（无模板）"
+                                            syncLibraryAddsToPlan -> "加入：同步模板 ⇄"
+                                            else -> "加入：仅本次 ⇄"
+                                        },
+                                        fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                                        color = if (syncLibraryAddsToPlan && hasTemplateForAdds) palette.buttonText else palette.onSurfaceVariant,
+                                        maxLines = 1, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
                                 }
                             }
+                            Text(
+                                when {
+                                    !hasTemplateForAdds -> "当前没有对应的训练日模板（自由训练），新增动作只会加入本次训练"
+                                    syncLibraryAddsToPlan -> "新增动作会去重合并回写当前训练日模板，不覆盖原有组次"
+                                    else -> "只加入今天，不改动已保存的训练日模板；点右侧可切换为同步模板"
+                                },
+                                fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp,
+                                modifier = Modifier.padding(top = 4.dp, start = 4.dp)
+                            )
                         }
                     }
                 }
@@ -254,7 +263,25 @@ fun TrainScreen(
                                 }
                             },
                             onExploreMuscle = { slug -> explorerMuscleTarget = slug; exploreMode = true },
-                            headerContent = libraryHeaderContent
+                            headerContent = libraryHeaderContent,
+                            muscleMapEntry = {
+                                // 肌群入口：不用切换二级 Tab 就能打开人体肌肉地图；下方仍保留胸/背/肩/腿等快捷筛选 chips
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp))
+                                        .clickable { explorerMuscleTarget = null; exploreMode = true },
+                                    color = palette.accentSoft, shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.FitnessCenter, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(9.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("按肌群找动作 · 人体肌肉地图", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
+                                            Text("点选胸 / 背 / 肩 / 腿 / 臀等肌群，按肌群直接组一节课", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        Text("打开 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
+                                    }
+                                }
+                            }
                         )
                     }
                 }
