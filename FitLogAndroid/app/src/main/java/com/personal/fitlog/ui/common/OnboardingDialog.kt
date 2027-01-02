@@ -25,29 +25,34 @@ import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun OnboardingDialog(
+    initialProfile: com.personal.fitlog.model.UserProfile? = null,
+    initialWeightKg: Double? = null,
+    replay: Boolean = false,
+    onCancel: (() -> Unit)? = null,
     onComplete: (
         mode: String, nickname: String, heightCm: Double, age: Int, gender: String, weightKg: Double?,
         bedTime: String, wakeTime: String, workoutTime: String, mealCount: Int, mealRhythmNote: String, eveningSnack: String
     ) -> Unit
 ) {
-    var nickname by remember { mutableStateOf("") }
-    var height by remember { mutableStateOf("170") }
-    var weight by remember { mutableStateOf("") }
-    var age by remember { mutableStateOf("25") }
-    var gender by remember { mutableStateOf("male") }
+    fun numText(v: Double): String = if (v == v.toInt().toDouble()) v.toInt().toString() else String.format(java.util.Locale.US, "%.1f", v)
+    var nickname by remember { mutableStateOf(initialProfile?.nickname.orEmpty()) }
+    var height by remember { mutableStateOf(initialProfile?.heightCm?.let { numText(it) } ?: "170") }
+    var weight by remember { mutableStateOf(initialWeightKg?.let { numText(it) } ?: "") }
+    var age by remember { mutableStateOf((initialProfile?.age ?: 25).toString()) }
+    var gender by remember { mutableStateOf(initialProfile?.gender?.takeIf { it == "male" || it == "female" } ?: "male") }
     var mode by remember { mutableStateOf("clean") }
-    var bedTime by remember { mutableStateOf("02:00") }
-    var wakeTime by remember { mutableStateOf("11:00") }
-    var workoutTime by remember { mutableStateOf("17:30") }
-    var mealCount by remember { mutableStateOf(3) }
-    var mealRhythmNote by remember { mutableStateOf("") }
-    var eveningSnack by remember { mutableStateOf("") }
+    var bedTime by remember { mutableStateOf(initialProfile?.bedTime ?: "02:00") }
+    var wakeTime by remember { mutableStateOf(initialProfile?.wakeTime ?: "11:00") }
+    var workoutTime by remember { mutableStateOf(initialProfile?.workoutTime ?: "17:30") }
+    var mealCount by remember { mutableStateOf(initialProfile?.mealCount ?: 3) }
+    var mealRhythmNote by remember { mutableStateOf(initialProfile?.mealRhythmNote.orEmpty()) }
+    var eveningSnack by remember { mutableStateOf(initialProfile?.eveningSnack.orEmpty()) }
     var err by remember { mutableStateOf("") }
     val palette = LocalFitPalette.current
 
     // In-Activity full-screen layer (NOT an android.app.Dialog window) so WindowInsets (navigationBars/systemBars/ime)
     // always match the main Activity window on Samsung, Xiaomi/HyperOS, Huawei in 3-button or gesture navigation.
-    androidx.activity.compose.BackHandler(enabled = true) {}
+    androidx.activity.compose.BackHandler(enabled = true) { if (replay) onCancel?.invoke() }
     Surface(modifier = Modifier.fillMaxSize().background(palette.background).systemBarsPadding(), color = palette.background) {
         Column(modifier = Modifier.fillMaxSize().imePadding()) {
                 // Scrollable welcoming content
@@ -55,6 +60,12 @@ fun OnboardingDialog(
                     modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)
                 ) {
                     Spacer(Modifier.height(14.dp))
+                    if (replay && onCancel != null) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { onCancel() }, contentPadding = PaddingValues(0.dp)) { Text("关闭引导", fontSize = 12.sp, color = palette.accentSoftText) }
+                        }
+                        Spacer(Modifier.height(2.dp))
+                    }
                     Surface(
                         modifier = Modifier.size(56.dp),
                         shape = RoundedCornerShape(18.dp),
@@ -65,9 +76,9 @@ fun OnboardingDialog(
                         }
                     }
                     Spacer(Modifier.height(20.dp))
-                    Text("欢迎使用 FitLog", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                    Text(if (replay) "新手引导与基础资料" else "欢迎使用 FitLog", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                     Spacer(Modifier.height(8.dp))
-                    Text("记录训练、饮食与体测，一键给教练做汇报。\n训练与体测记录默认保存在本机。", fontSize = 14.sp, color = palette.onSurfaceVariant, lineHeight = 22.sp)
+                    Text(if (replay) "重新查看新手引导并更新基础资料与作息节律；不会清空训练、饮食、课表或 AI 设置。" else "记录训练、饮食与体测，一键给教练做汇报。\n训练与体测记录默认保存在本机。", fontSize = 14.sp, color = palette.onSurfaceVariant, lineHeight = 22.sp)
 
                     Spacer(Modifier.height(30.dp))
                     Text("你的基本资料", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
@@ -181,6 +192,7 @@ fun OnboardingDialog(
                         Text(err, fontSize = 12.sp, color = com.personal.fitlog.ui.theme.FitRed)
                     }
 
+                    if (!replay) {
                     Spacer(Modifier.height(28.dp))
                     Text("初始训练日模板", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                     Spacer(Modifier.height(4.dp))
@@ -215,6 +227,13 @@ fun OnboardingDialog(
                     }
                     Text("开启后会按你的身高、体重、年龄与性别自动估算基础代谢和每日参考目标，之后随时可在「我的」修改。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                     Spacer(Modifier.height(20.dp))
+                    } else {
+                        Spacer(Modifier.height(28.dp))
+                        Text("训练日模板", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                        Spacer(Modifier.height(4.dp))
+                        Text("重新查看新手引导不会改动你现有的训练日模板、历史训练、饮食记录或 AI 设置。如需更换模板，请到「训练 → 训练日」或首页新手模板入口操作；如想调整目标/经验/伤病等画像，请到「我的 → AI 中心 → AI 个人评估」。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                        Spacer(Modifier.height(20.dp))
+                    }
                 }
 
                 // Fixed bottom CTA
@@ -241,7 +260,7 @@ fun OnboardingDialog(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).heightIn(min = 52.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = palette.buttonBg, contentColor = palette.buttonText)
-                    ) { Text("开启我的 FitLog", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                    ) { Text(if (replay) "保存基础资料并返回" else "开启我的 FitLog", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }
     }

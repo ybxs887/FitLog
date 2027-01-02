@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.15.0 · versionCode 32）
+# FitLog Android 工程说明（V2.16.0 · versionCode 33）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -17,6 +17,13 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.16.0 最新增量模块速查（AI 中心 + 新手引导重看 + G4.2 官方插件 + G4.3 举报/吊销/回滚；`versionCode = 33`）
+- AI 中心：`ui/settings/AiHubScreen.kt` 统一私教/接口与识菜/个人评估/记忆入口；`SettingsScreen` 我的页与设置中心合并为单一「AI 中心」入口；相关文案改为「我的 → AI 中心 → AI 接口与识菜设置」。
+- 新手引导：`SettingsHubView` 新增「新手引导」入口；`OnboardingDialog` 支持 `replay` 预填模式（可关闭，保存仅更新基础资料/可选今日体重，不清空训练/饮食/课表/AI 设置）。
+- G4.2 官方插件：`recipe_pack`（`RecipePackEngine` + `RecipePackScreen`，7 道食谱）、`recovery_pack`（`RecoveryPackEngine` + `RecoveryPackScreen`，5 套引导计时+红旗提示）、`home_card`（`PluginCardsEngine` + `PluginCardsHost`，首页速览卡）、`report_block`（汇报页近 7 天聚合块）。
+- G4.3 第三方生态：`PluginGovernance.kt`（`PluginRevocationPolicy` 吊销 `block/warn` + 一步快照回滚 `PluginLifecycle.rollback/rollbackPluginPackage`；`PluginSubmissionPolicy` 投稿发布包；`PluginReportPolicy` 本机举报与复制文本）；`PluginMarketScreen` 详情举报/举报记录/吊销标签/回滚按钮；`PluginDevToolDialog` 生成/导出投稿发布包与流程指引；`scripts/plugin_market_admin.py`（validate/publish/takedown/complaint/rollback/migrate/list/selftest）与服务端 `fitlog.market-index/v2` 多版本索引。
+- 知识库 v7（1,353 条/73 条带引用）；离线 Harness 11 套件 78 项（报告 `docs/eval/V2.16.0_offline_eval.md`）；双 Flavor 单测各 234 项全过；G3 风格锁定文档 `docs/G3_STYLE_LOCK.md`（Flow 样张阶段，尚未替换动作/肌肉图）。
 
 ## V2.15.0 最新增量模块速查（AI 主动洞察/记忆 + 插件信任与 SDUI + 官方 Tier-1 插件 + 肌群层级选择 + 知识库 v7；`versionCode = 32`）
 - AI-2：`ProactiveInsightEngine` + `model/AiBlocks.kt`（insight_card/evidence/plan_diff/meal_draft）接入首页/训练/饮食/汇报；AI 私教 RAG 证据块 `AiBlockView` 与本地「有用/不准确」反馈（`SavedCoachMsg.blocks/feedback/feedbackAtMs`）。

@@ -106,7 +106,7 @@ fun AiMemoryScreen(
                                     if (state.aiMemories.size >= 30) { toast("最多保存 30 条记忆，请先删除不用的"); return@PrimaryButton }
                                     val lower = clean.lowercase()
                                     if (lower.contains("sk-") || lower.contains("api key") || lower.contains("apikey") || lower.contains("密码") || lower.contains("password")) {
-                                        toast("请勿把 API Key/密码写入记忆；Key 请到「AI 接口」配置")
+                                        toast("请勿把 API Key/密码写入记忆；Key 请到「AI 中心 → AI 接口与识菜设置」配置")
                                         return@PrimaryButton
                                     }
                                     onAdd(clean, tag)

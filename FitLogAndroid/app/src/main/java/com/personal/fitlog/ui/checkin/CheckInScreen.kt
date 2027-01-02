@@ -75,6 +75,8 @@ fun CheckInScreen(
     var justPublished by remember { mutableStateOf<CheckInItem?>(null) }
 
     val today = LocalDate.now()
+    // V2.15.0 (G4.2): read-only weekly aggregate report blocks contributed by enabled official report_block plugins
+    val pluginReportBlocks = remember(state, today) { com.personal.fitlog.core.plugin.PluginCardsEngine.reportBlocks(state, today) }
     val streak = LogicV2.computeStreak(state, today)
     val unresolvedItems = remember(state.checkIns) { state.checkIns.mapNotNull { c -> val u = c.coachFeedback.filter { !it.resolved }; if (u.isEmpty()) null else c.copy(coachFeedback = u) } }
     val insights = remember(unresolvedItems) { LogicV2.coachKeywordInsights(unresolvedItems) }
@@ -250,6 +252,12 @@ fun CheckInScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     TagPill("当前配色：${selectedTheme.label}", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
+                }
+            }
+
+            if (pluginReportBlocks.isNotEmpty()) {
+                item(key = "plugin_report_blocks") {
+                    com.personal.fitlog.ui.plugins.PluginReportBlocksSection(pluginReportBlocks)
                 }
             }
 

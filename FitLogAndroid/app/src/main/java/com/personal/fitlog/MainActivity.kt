@@ -131,6 +131,7 @@ class MainActivity : ComponentActivity() {
                 var trainSubTab by rememberSaveable { mutableIntStateOf(0) } // 0 今日训练, 1 训练日, 2 动作库, 3 训练记录
                 var sessionMode by rememberSaveable { mutableStateOf(false) } // Focused workout session UI
                 var overlayStack by rememberSaveable { mutableStateOf(listOf<String>()) } // Secondary full-screen pages stack
+                var showOnboardingReplay by rememberSaveable { mutableStateOf(false) }
                 var editingPlanId by rememberSaveable { mutableStateOf<String?>(null) } // null means create new plan
     // V2.14.0: each open of the plan editor gets a fresh saveable-state key; otherwise reopening "planEditor"
     // restores the previous plan's rememberSaveable draft (clicking different 训练日 always edited the first one).
@@ -483,6 +484,14 @@ class MainActivity : ComponentActivity() {
                                             toast = toast
                                         )
                                     }
+                                    "aiHub" -> com.personal.fitlog.ui.settings.AiHubScreen(
+                                        state = state,
+                                        onBack = { overlayStack = overlayStack.dropLast(1) },
+                                        onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" },
+                                        onOpenAiConfig = { overlayStack = emptyList(); tab = 4; aiConfigRequestNonce += 1 },
+                                        onOpenAssessment = { overlayStack = overlayStack + "assessment" },
+                                        onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" }
+                                    )
                                     "settingsCenter" -> {
                                         com.personal.fitlog.ui.settings.SettingsScreen(
                                             state = state, app = app, healthSyncing = healthSyncing,
@@ -496,7 +505,9 @@ class MainActivity : ComponentActivity() {
                                             viewMode = "detail",
                                             onBackFromDetail = { overlayStack = overlayStack.dropLast(1) },
                                             onOpenAssessment = { overlayStack = overlayStack + "assessment" },
-                                            onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" }
+                                            onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" },
+                                            onOpenAiHub = { overlayStack = overlayStack + "aiHub" },
+                                            onOpenOnboarding = { showOnboardingReplay = true }
                                         )
                                     }
                                     "aiMemory" -> com.personal.fitlog.ui.settings.AiMemoryScreen(
@@ -602,7 +613,9 @@ class MainActivity : ComponentActivity() {
                                             onOpenSettingsCenter = { overlayStack = overlayStack + "settingsCenter" },
                                             onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" },
                                             onOpenAssessment = { overlayStack = overlayStack + "assessment" },
-                                            onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" }
+                                            onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" },
+                                            onOpenAiHub = { overlayStack = overlayStack + "aiHub" },
+                                            onOpenOnboarding = { showOnboardingReplay = true }
                                         )
                                     }
                                 }
@@ -753,6 +766,43 @@ class MainActivity : ComponentActivity() {
                         repo.completeOnboarding(mode, nick, h, age, gender, weightKg, bedTime, wakeTime, workoutTime, mealCount, mealRhythmNote, eveningSnack)
                         toast("欢迎加入 FitLog，$nick！已根据你的档案与节律生成专属参考目标 🎉")
                     }
+                }
+                // Exposed onboarding replay from 我的/设置中心: prefilled, profile-only update, never wipes plans/history/diet/AI settings
+                if (state.onboardingDone && showOnboardingReplay) {
+                    val replayWeight = state.bodyScans.filter { it.weightKg != null }.maxByOrNull { it.date }?.weightKg
+                    OnboardingDialog(
+                        initialProfile = state.userProfile,
+                        initialWeightKg = replayWeight,
+                        replay = true,
+                        onCancel = { showOnboardingReplay = false },
+                        onComplete = { _, nick, h, age, gender, weightKg, bed, wake, workout, mealCount, rhythm, snack ->
+                            repo.updateProfile { cur ->
+                                cur.copy(
+                                    nickname = nick.trim().ifBlank { "朋友" },
+                                    heightCm = h.coerceIn(120.0, 230.0),
+                                    age = age.coerceIn(12, 100),
+                                    gender = if (gender == "female") "female" else "male",
+                                    bedTime = bed, wakeTime = wake, workoutTime = workout,
+                                    mealCount = mealCount.coerceIn(1, 6),
+                                    mealRhythmNote = rhythm.trim().take(160),
+                                    eveningSnack = snack.trim().take(30)
+                                )
+                            }
+                            if (weightKg != null && weightKg.isFinite() && weightKg in 25.0..250.0) {
+                                val todayStr = java.time.LocalDate.now().toString()
+                                val existing = state.bodyScans.firstOrNull { it.date == todayStr && it.source == "manual" }
+                                repo.upsertScan(
+                                    existing?.copy(weightKg = weightKg)
+                                        ?: com.personal.fitlog.model.BodyScan(
+                                            id = "scan_${System.currentTimeMillis()}", date = todayStr,
+                                            source = "manual", updatedAt = System.currentTimeMillis(), weightKg = weightKg
+                                        )
+                                )
+                            }
+                            showOnboardingReplay = false
+                            toast("新手引导已重新查看，基础资料已更新（训练/饮食/课表与 AI 设置保持不变）")
+                        }
+                    )
                 }
 
                 pendingStartPlanId?.let { targetPid ->

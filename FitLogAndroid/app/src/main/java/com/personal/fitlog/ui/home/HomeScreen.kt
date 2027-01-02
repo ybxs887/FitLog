@@ -106,6 +106,8 @@ fun HomeScreen(
     val latestBf = state.bodyScans.filter { it.bodyFatPct != null }.maxByOrNull { it.date }?.bodyFatPct
     val latestWaist = state.bodyScans.filter { it.waistCm != null }.maxByOrNull { it.date }?.waistCm
     val homeAssessmentMissing = remember(state.userProfile, state.bodyScans) { com.personal.fitlog.core.coach.AiTargetAdvisor.missingInputs(state) }
+    // V2.15.0 (G4.2): read-only home cards contributed by enabled official home_card plugins (max 4, hidden when no data)
+    val pluginHomeCards = remember(state, today) { com.personal.fitlog.core.plugin.PluginCardsEngine.homeCards(state, today) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(palette.background),
@@ -193,6 +195,12 @@ fun HomeScreen(
                         else -> Unit
                     }
                 })
+            }
+        }
+
+        if (pluginHomeCards.isNotEmpty()) {
+            item(key = "plugin_home_cards") {
+                com.personal.fitlog.ui.plugins.PluginHomeCardsSection(pluginHomeCards)
             }
         }
 
@@ -954,7 +962,7 @@ fun AiMealDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 if (state.settings.aiKey.isBlank()) {
-                    Text("还未配置 AI Key：可先在「我的 → AI 接口设置」填入主模型 API Key（OpenAI 兼容接口），也可以直接用下方免费手动记餐。", fontSize = 12.sp, color = FitAmber)
+                    Text("还未配置 AI Key：可先在「我的 → AI 中心 → AI 接口与识菜设置」填入主模型 API Key（OpenAI 兼容接口），也可以直接用下方免费手动记餐。", fontSize = 12.sp, color = FitAmber)
                 }
                 SoftTextField(
                     value = desc, onValueChange = { desc = it },

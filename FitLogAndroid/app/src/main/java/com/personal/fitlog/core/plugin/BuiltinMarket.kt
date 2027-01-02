@@ -62,6 +62,244 @@ object BuiltinMarket {
                 "仅作训练强度与恢复参考，不用于诊断、避孕或医疗决策；异常出血、停经或持续疼痛请就医。"
             )
         ),
+        PluginPackage(
+            id = "recipe_pack", name = "食谱与便当包", version = "1.0.0", author = "FitLog 官方",
+            summary = "7 道高蛋白/低卡/素食/快手食谱：含食材用量、步骤、估算热量与过敏原提示；可调整份量后记入今日饮食",
+            kind = "recipe_pack", tags = listOf("食谱", "饮食", "便当"),
+            recipes = listOf(
+                RecipeSpec(
+                    id = "chicken_bento", name = "高蛋白鸡胸便当", slotId = "lunch", servings = 1,
+                    kcal = 550.0, proteinG = 45.0, carbG = 55.0, fatG = 15.0, minutes = 25,
+                    tags = listOf("高蛋白", "便当", "减脂"), allergens = listOf("大豆"),
+                    ingredients = listOf(
+                        RecipeIngredient("鸡胸肉", "150g"), RecipeIngredient("熟糙米饭", "150g"),
+                        RecipeIngredient("西兰花", "150g"), RecipeIngredient("胡萝卜", "50g"), RecipeIngredient("生抽", "10ml")
+                    ),
+                    steps = listOf(
+                        "鸡胸肉切块，用少量生抽和黑胡椒腌 10 分钟",
+                        "平底锅少油中火煎熟鸡胸肉，西兰花与胡萝卜焯水",
+                        "糙米饭装盒，码入鸡胸肉和蔬菜即可"
+                    ),
+                    tips = "外带建议米饭与菜分开装、酱汁另放；训练日可加半份米饭补碳水。"
+                ),
+                RecipeSpec(
+                    id = "tomato_tofu_egg", name = "番茄豆腐鸡蛋煲", slotId = "dinner", servings = 1,
+                    kcal = 380.0, proteinG = 28.0, carbG = 22.0, fatG = 18.0, minutes = 20,
+                    tags = listOf("素食", "低卡", "高蛋白"), allergens = listOf("鸡蛋", "大豆"),
+                    ingredients = listOf(
+                        RecipeIngredient("北豆腐", "200g"), RecipeIngredient("番茄", "2个"),
+                        RecipeIngredient("鸡蛋", "1个"), RecipeIngredient("葱花", "少许"), RecipeIngredient("食用油", "5g")
+                    ),
+                    steps = listOf(
+                        "番茄切块炒出汁，加适量清水煮开",
+                        "放入切块豆腐小火煮 5 分钟",
+                        "淋入打散的鸡蛋液，凝固后撒葱花调味即可"
+                    ),
+                    tips = "素食蛋白来源；可搭配半碗米饭补碳水。"
+                ),
+                RecipeSpec(
+                    id = "oats_yogurt_cup", name = "燕麦酸奶蛋白杯", slotId = "breakfast", servings = 1,
+                    kcal = 420.0, proteinG = 30.0, carbG = 50.0, fatG = 10.0, minutes = 5,
+                    tags = listOf("高蛋白", "快手", "素食"), allergens = listOf("乳制品", "麸质"),
+                    ingredients = listOf(
+                        RecipeIngredient("无糖希腊酸奶", "200g"), RecipeIngredient("即食燕麦", "50g"),
+                        RecipeIngredient("乳清蛋白粉", "15g"), RecipeIngredient("蓝莓", "50g"), RecipeIngredient("奇亚籽", "5g")
+                    ),
+                    steps = listOf(
+                        "燕麦用少量热水或牛奶泡软",
+                        "拌入酸奶与蛋白粉至顺滑",
+                        "铺上蓝莓与奇亚籽即可"
+                    ),
+                    tips = "乳糖不耐受可换无乳糖酸奶或植物蛋白粉。"
+                ),
+                RecipeSpec(
+                    id = "salmon_quinoa_salad", name = "三文鱼藜麦沙拉", slotId = "dinner", servings = 1,
+                    kcal = 520.0, proteinG = 35.0, carbG = 40.0, fatG = 22.0, minutes = 20,
+                    tags = listOf("高蛋白", "低卡", "便当"), allergens = listOf("鱼类"),
+                    ingredients = listOf(
+                        RecipeIngredient("三文鱼", "120g"), RecipeIngredient("熟藜麦", "120g"),
+                        RecipeIngredient("生菜", "100g"), RecipeIngredient("小番茄", "80g"),
+                        RecipeIngredient("橄榄油", "5g"), RecipeIngredient("柠檬汁", "少许")
+                    ),
+                    steps = listOf(
+                        "三文鱼用少许盐和黑胡椒调味，煎熟或烤熟",
+                        "藜麦、生菜、小番茄装碗，放上三文鱼",
+                        "淋橄榄油与柠檬汁拌匀即可"
+                    ),
+                    tips = "三文鱼务必完全熟透；便当携带时沙拉汁另放。"
+                ),
+                RecipeSpec(
+                    id = "chickpea_veg_bowl", name = "鹰嘴豆蔬菜碗", slotId = "lunch", servings = 1,
+                    kcal = 480.0, proteinG = 20.0, carbG = 65.0, fatG = 15.0, minutes = 15,
+                    tags = listOf("素食", "高纤维", "便当"), allergens = listOf("豆类"),
+                    ingredients = listOf(
+                        RecipeIngredient("熟鹰嘴豆", "150g"), RecipeIngredient("熟糙米饭", "100g"),
+                        RecipeIngredient("彩椒", "80g"), RecipeIngredient("黄瓜", "80g"),
+                        RecipeIngredient("紫甘蓝", "60g"), RecipeIngredient("橄榄油", "5g")
+                    ),
+                    steps = listOf(
+                        "鹰嘴豆沥干，彩椒切条",
+                        "少油快炒鹰嘴豆与彩椒，撒孜然或黑胡椒调味",
+                        "与糙米饭、黄瓜、紫甘蓝装碗"
+                    ),
+                    tips = "可一次煮 3 天份鹰嘴豆冷藏分装。"
+                ),
+                RecipeSpec(
+                    id = "beef_pepper_rice", name = "牛肉彩椒快手炒饭", slotId = "lunch", servings = 1,
+                    kcal = 620.0, proteinG = 38.0, carbG = 70.0, fatG = 18.0, minutes = 15,
+                    tags = listOf("高蛋白", "快手"), allergens = listOf("大豆", "鸡蛋"),
+                    ingredients = listOf(
+                        RecipeIngredient("瘦牛肉", "120g"), RecipeIngredient("隔夜米饭", "180g"),
+                        RecipeIngredient("彩椒", "100g"), RecipeIngredient("鸡蛋", "1个"), RecipeIngredient("生抽", "10ml")
+                    ),
+                    steps = listOf(
+                        "牛肉切薄片用少量生抽抓匀，彩椒切丁",
+                        "少油炒散鸡蛋盛出，再快炒牛肉至变色",
+                        "加入米饭与彩椒翻炒，最后拌入鸡蛋即可"
+                    ),
+                    tips = "少油快炒，牛肉变色即熟；控盐可少放生抽。"
+                ),
+                RecipeSpec(
+                    id = "pre_banana_toast", name = "练前香蕉花生吐司", slotId = "pre_workout", servings = 1,
+                    kcal = 250.0, proteinG = 18.0, carbG = 35.0, fatG = 5.0, minutes = 5,
+                    tags = listOf("快手", "练前"), allergens = listOf("花生", "麸质", "乳制品"),
+                    ingredients = listOf(
+                        RecipeIngredient("全麦吐司", "1片"), RecipeIngredient("香蕉", "1根"),
+                        RecipeIngredient("花生酱", "8g"), RecipeIngredient("无糖酸奶", "100g")
+                    ),
+                    steps = listOf("吐司烤热后抹花生酱", "铺上香蕉片，配无糖酸奶一起吃"),
+                    tips = "训练前 60~90 分钟吃；胃肠敏感可减半。"
+                )
+            ),
+            notes = listOf(
+                "食谱热量与营养为估算值，实际以食材份量与包装标签为准；如有食物过敏请先核对配料。",
+                "食谱只随插件保存在本机；记入饮食需你在食谱详情中确认，不会自动修改饮食记录或保存为搭配。"
+            )
+        ),
+        PluginPackage(
+            id = "recovery_pack", name = "拉伸与放松流程", version = "1.0.0", author = "FitLog 官方",
+            summary = "5 套引导式拉伸/放松流程：训练后全身、久坐肩颈、下背舒缓、睡前放松、跑后小腿；逐步计时并附红旗就医提示",
+            kind = "recovery_pack", tags = listOf("恢复", "拉伸", "放松"),
+            recoveryFlows = listOf(
+                RecoveryFlow(
+                    id = "post_workout_full", title = "训练后全身拉伸", target = "训练后", minutes = 6,
+                    steps = listOf(
+                        RecoveryStep("门框胸大肌拉伸", 60, "前臂贴门框，身体缓慢前移，感受胸部轻拉感，不塌腰", "左右"),
+                        RecoveryStep("站姿股四头肌拉伸", 60, "扶墙站稳，脚跟贴臀，膝盖朝向地面，不弓腰", "左右"),
+                        RecoveryStep("坐姿腘绳肌拉伸", 60, "一腿伸直，背部挺直向前折叠，膝盖不要锁死", "左右"),
+                        RecoveryStep("猫牛式", 60, "四点支撑，吸气塌腰抬头，呼气含胸拱背，缓慢流动", ""),
+                        RecoveryStep("婴儿式放松呼吸", 90, "臀部坐向脚跟，额头贴地，缓慢深呼吸让背部放松", "")
+                    ),
+                    redFlags = listOf(
+                        "出现胸痛、胸闷、头晕、晕厥或明显心悸请立即停止并就医",
+                        "关节锐痛、麻木或症状加重时不要继续拉伸，必要时就医",
+                        "骨折未愈、术后恢复期、急性扭伤肿胀期先咨询医生或康复师"
+                    ),
+                    note = "训练后做低强度静态拉伸即可，每个动作以轻微牵拉感为度，不要弹震。"
+                ),
+                RecoveryFlow(
+                    id = "desk_neck_shoulder", title = "久坐肩颈放松", target = "肩颈", minutes = 5,
+                    steps = listOf(
+                        RecoveryStep("颈部侧屈拉伸", 60, "肩膀下沉，头缓慢向一侧倾斜，感受颈侧拉伸，不耸肩", "左右"),
+                        RecoveryStep("斜方肌上束拉伸", 60, "一手扶椅面固定肩膀，另一手轻扶头侧倾，幅度小而温和", "左右"),
+                        RecoveryStep("胸小肌门框拉伸", 60, "前臂贴门框、肘略低于肩，身体前移，不耸肩", "左右"),
+                        RecoveryStep("肩胛后缩", 45, "沉肩，两侧肩胛骨向后下方轻夹，停 2 秒再放松", ""),
+                        RecoveryStep("猫牛式", 60, "四点支撑，缓慢活动胸椎，避免脖子过度后仰", "")
+                    ),
+                    redFlags = listOf(
+                        "颈部或手臂出现放射性麻木、无力或持续头痛请停止并就医",
+                        "头晕、胸闷、恶心或明显心悸请立即停止并就医",
+                        "颈椎伤病急性期、术后或骨质疏松者先咨询医生或康复师"
+                    ),
+                    note = "久坐每小时起来活动 2~3 分钟；拉伸动作缓慢温和，不追求大幅度。"
+                ),
+                RecoveryFlow(
+                    id = "low_back_soothe", title = "下背舒缓流程", target = "下背", minutes = 6,
+                    steps = listOf(
+                        RecoveryStep("猫牛式", 60, "四点支撑，缓慢拱背与塌腰交替，配合呼吸", ""),
+                        RecoveryStep("仰卧抱膝", 60, "仰卧双手抱膝贴向胸口，下背放松，肩颈不紧张", ""),
+                        RecoveryStep("仰卧4字梨状肌拉伸", 90, "一腿搭成 4 字，双手抱支撑腿后侧轻拉，臀部贴地", "左右"),
+                        RecoveryStep("婴儿式放松呼吸", 90, "臀部坐向脚跟，手臂前伸，额头贴地深呼吸", ""),
+                        RecoveryStep("鸟狗式", 60, "四点支撑，对侧手脚缓慢伸展，收紧核心不塌腰", "左右")
+                    ),
+                    redFlags = listOf(
+                        "下肢麻木、放射痛、大小便异常或外伤后腰背剧痛请立即就医",
+                        "动作中出现锐痛或疼痛向腿部扩散请停止，不要勉强",
+                        "腰椎间盘突出急性期、骨折或术后先咨询医生或康复师"
+                    ),
+                    note = "动作缓慢、不憋气；以舒适牵拉感为度，不追求幅度。"
+                ),
+                RecoveryFlow(
+                    id = "sleep_wind_down", title = "睡前放松流程", target = "睡前", minutes = 8,
+                    steps = listOf(
+                        RecoveryStep("腹式呼吸", 180, "仰卧，一手放腹部，吸气 4 秒腹部隆起，呼气 6 秒缓慢吐尽", ""),
+                        RecoveryStep("婴儿式放松呼吸", 90, "臀部坐向脚跟，额头贴地，缓慢深呼吸", ""),
+                        RecoveryStep("仰卧4字梨状肌拉伸", 90, "一腿搭 4 字，双手抱支撑腿轻拉，保持自然呼吸", "左右"),
+                        RecoveryStep("靠墙抬腿", 120, "臀部靠近墙根，双腿轻搭墙面，膝盖微屈，自然呼吸", "")
+                    ),
+                    redFlags = listOf(
+                        "腿部出现麻木、刺痛或发冷请及时放下并活动，不要长时间保持",
+                        "头晕、胸闷或明显不适请停止并就医",
+                        "孕期、严重静脉曲张或心血管疾病者先咨询医生"
+                    ),
+                    note = "睡前 30~60 分钟进行，灯光调暗，以放松为主，不做疼痛拉伸。"
+                ),
+                RecoveryFlow(
+                    id = "runner_calf", title = "跑后小腿放松", target = "训练后", minutes = 5,
+                    steps = listOf(
+                        RecoveryStep("靠墙小腿拉伸", 60, "后脚脚跟踩实地面、脚尖朝前，后腿伸直，慢慢把重心前移", "左右"),
+                        RecoveryStep("泡沫轴小腿放松", 90, "坐姿把小腿搭在泡沫轴上缓慢前后滚动，酸痛点停留 15~20 秒，不滚关节", ""),
+                        RecoveryStep("站姿股四头肌拉伸", 60, "扶墙站稳，脚跟贴臀，膝盖朝向地面，不弓腰", "左右"),
+                        RecoveryStep("弓步髂腰肌拉伸", 60, "弓步下压，后腿膝盖轻触地，收紧腹部、骨盆略后倾，不要塌腰", "左右")
+                    ),
+                    redFlags = listOf(
+                        "小腿单侧突然肿胀、发热、发红或剧痛请勿按摩拉伸，尽快就医",
+                        "跟腱或足底出现晨起第一步剧痛、持续不缓解时停止并就医",
+                        "关节锐痛、麻木或头晕胸闷请立即停止"
+                    ),
+                    note = "跑后先补水，再做低强度放松；泡沫轴疼痛明显时减轻压力。"
+                )
+            ),
+            notes = listOf(
+                "流程仅作健身放松引导，不替代医疗诊断或康复治疗；如有伤病、术后或持续疼痛请先咨询医生或康复师。",
+                "每个流程都显示红旗症状停止提示；出现胸痛、胸闷、头晕、晕厥、麻木或锐痛请立即停止并就医。",
+                "纯本机引导计时，不自动写入训练/健康数据，不联网。"
+            )
+        ),
+        PluginPackage(
+            id = "home_card", name = "首页今日速览卡", version = "1.0.0", author = "FitLog 官方",
+            summary = "在首页显示今日步数、饮水、训练、习惯与周期速览卡（最多 4 张，只读本地聚合；可随时停用）",
+            kind = "home_card", tags = listOf("首页", "速览", "习惯"),
+            homeCards = listOf(
+                PluginCardSpec(id = "home_steps", title = "今日步数", metric = "steps", target = 8000.0, style = "progress", note = "读取本机健康缓存或手动步数"),
+                PluginCardSpec(id = "home_water", title = "今日饮水", metric = "water", style = "progress"),
+                PluginCardSpec(id = "home_workout", title = "今日训练", metric = "workout_today"),
+                PluginCardSpec(id = "home_habit", title = "习惯打卡", metric = "habit_today", style = "progress"),
+                PluginCardSpec(id = "home_cycle", title = "周期阶段", metric = "cycle_phase", subtitle = "仅经期插件启用且已记录时显示", style = "compact")
+            ),
+            notes = listOf(
+                "仅读取本机 AppState 做只读聚合，不联网、不写入数据、不进入 AI 上下文。",
+                "首页最多展示 4 张卡（按顺序且无数据自动隐藏）；周期卡仅在经期与周期记录插件启用且已记录时显示，且不展示原始日期。",
+                "安装后自动在首页显示；在插件市场停用/卸载即从首页移除，原有数据不受影响。"
+            )
+        ),
+        PluginPackage(
+            id = "report_block", name = "周报聚合复盘块", version = "1.0.0", author = "FitLog 官方",
+            summary = "在汇报页显示近 7 天训练组数/次数、蛋白达标天数、体重趋势与习惯达标率聚合卡片，只读本机数据",
+            kind = "report_block", tags = listOf("汇报", "周报", "复盘"),
+            reportBlocks = listOf(
+                PluginCardSpec(id = "report_sets", title = "近 7 天训练组数", metric = "weekly_sets"),
+                PluginCardSpec(id = "report_workouts", title = "近 7 天训练次数", metric = "weekly_workouts"),
+                PluginCardSpec(id = "report_protein_days", title = "蛋白达标天数", metric = "protein_days_7d", style = "progress"),
+                PluginCardSpec(id = "report_weight_trend", title = "体重趋势", metric = "weight_trend"),
+                PluginCardSpec(id = "report_habit_week", title = "习惯达标率", metric = "habit_week", style = "progress")
+            ),
+            notes = listOf(
+                "只读聚合本机近 7 天训练/饮食/体测/习惯数据，不联网、不上传、不进入 AI 上下文。",
+                "无数据的块会自动隐藏（例如没有记录习惯时隐藏习惯达标率，没有体重记录时隐藏体重趋势）。",
+                "安装后自动在汇报页显示；在插件市场停用/卸载即移除。"
+            )
+        ),
         // ================= 1. 工具箱计算插件 (7) =================
         PluginPackage(
             id = "calc_tdee", name = "TDEE 热量与减脂建议", version = "1.0.0", author = "FitLog 官方",

@@ -1,5 +1,7 @@
 package com.personal.fitlog.ui.plugins
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,6 +9,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -14,9 +19,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.core.Engine
+import com.personal.fitlog.core.plugin.PluginSubmissionPolicy
 import com.personal.fitlog.core.plugin.PluginValidator
 import com.personal.fitlog.core.plugin.SafeExpr
 import com.personal.fitlog.model.PluginPackage
+import com.personal.fitlog.model.PluginSubmission
 import com.personal.fitlog.ui.common.*
 import com.personal.fitlog.ui.theme.*
 import kotlinx.serialization.builtins.ListSerializer
@@ -31,7 +38,10 @@ fun PluginDevToolDialog(
     toast: (String) -> Unit
 ) {
     val palette = LocalFitPalette.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val json = remember { Json { ignoreUnknownKeys = true } }
+    val prettyJson = remember { Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true } }
 
     val samples = remember {
         listOf(
@@ -112,8 +122,32 @@ fun PluginDevToolDialog(
     var statusMsg by remember { mutableStateOf("") }
     var statusOk by remember { mutableStateOf(false) }
     var dryRunLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var submissions by remember { mutableStateOf<List<PluginSubmission>>(emptyList()) }
+    var publishJson by remember { mutableStateOf("") }
+    var publishError by remember { mutableStateOf("") }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null && publishJson.isNotBlank()) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(publishJson.toByteArray(Charsets.UTF_8)) }
+            }.onSuccess { toast("已导出投稿发布包 JSON") }.onFailure { toast("导出失败：${it.message ?: "无法写入文件"}") }
+        }
+    }
+
+    fun buildPublishBundle() {
+        try {
+            val subs = checkedList.map { PluginSubmissionPolicy.build(it, appVersionCode = com.personal.fitlog.BuildConfig.VERSION_CODE) }
+            submissions = subs
+            publishJson = prettyJson.encodeToString(ListSerializer(PluginSubmission.serializer()), subs)
+            publishError = ""
+        } catch (e: Exception) {
+            submissions = emptyList()
+            publishJson = ""
+            publishError = "生成发布包失败：${e.message ?: "未知错误"}"
+        }
+    }
 
     fun doValidate() {
+        submissions = emptyList(); publishJson = ""; publishError = ""
         try {
             val t = text.trim()
             val rawList: List<PluginPackage> = when {
@@ -182,6 +216,34 @@ fun PluginDevToolDialog(
                 }
                 if (checkedList.isNotEmpty()) {
                     Text("待安装：${checkedList.joinToString("、") { it.name }}", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                    TonalButton(onClick = { buildPublishBundle() }, enabled = statusOk, modifier = Modifier.fillMaxWidth()) { Text("生成投稿发布包（含审核摘要 / SHA-256）", fontSize = 12.sp) }
+                }
+                if (publishError.isNotBlank()) {
+                    Surface(color = Color(0xFFFEF2F2), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Text(publishError, color = FitRed, fontSize = 11.5.sp, modifier = Modifier.padding(10.dp), lineHeight = 17.sp)
+                    }
+                }
+                if (submissions.isNotEmpty()) {
+                    Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("投稿发布包（${submissions.size} 个插件）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                            submissions.take(3).forEach { s ->
+                                Text("• ${s.name} v${s.version} · ${s.kind} · 审核：${s.reviewLevel}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                                Text("  SHA-256：${s.packageSha256}", fontSize = 9.5.sp, color = palette.onSurfaceVariant)
+                                s.checks.take(4).forEach { c -> Text("  ✓ $c", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp) }
+                                s.warnings.take(3).forEach { w -> Text("  ⚠ $w", fontSize = 10.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 14.sp) }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                TonalButton(onClick = {
+                                    clipboard.setText(AnnotatedString(publishJson))
+                                    toast("已复制投稿发布包 JSON")
+                                }, modifier = Modifier.weight(1f)) { Text("复制 JSON", fontSize = 11.5.sp) }
+                                TonalButton(onClick = { exportLauncher.launch("fitlog-plugin-submission.json") }, modifier = Modifier.weight(1f)) { Text("导出 JSON 文件", fontSize = 11.5.sp) }
+                            }
+                            Text("发布包包含规范化插件 JSON、包 SHA-256 与审核摘要（信任来源/权限/内容检查），可提交到官方市场/仓库审核；未签名社区包需人工审核，本 App 不执行外部代码、不联网提交。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                            Text("作者发布与审核流程：① 校验并试运行 → ② 生成投稿发布包 → ③ 导出 fitlog-plugin-submission.json 提交官方仓库/PR → ④ 维护者用 plugin_market_admin.py validate / publish 审核发布（保留多版本索引，plugins.json 仅下发最新可用版本）→ ⑤ 投诉或问题版本用 takedown 写入 revocations.json，客户端自动停用并提示回滚。", fontSize = 10.sp, color = palette.accentSoftText, lineHeight = 14.sp)
+                        }
+                    }
                 }
                 Text("提示：官方 ID 不可被同名第三方插件覆盖；含课表/饮食包会自动避免覆盖你已有同名内容。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
             }

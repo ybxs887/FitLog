@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,7 @@ fun PluginMarketScreen(
 ) {
     val palette = LocalFitPalette.current
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val repo = app.repo
     val scope = rememberCoroutineScope()
 
@@ -69,6 +72,12 @@ fun PluginMarketScreen(
     var sduiPluginId by remember { mutableStateOf<String?>(null) }
     var showHabitTracker by remember { mutableStateOf(false) }
     var showIntervalTimer by remember { mutableStateOf(false) }
+    var showRecipePack by remember { mutableStateOf(false) }
+    var showRecoveryPack by remember { mutableStateOf(false) }
+    var showReports by remember { mutableStateOf(false) }
+    var reportTargetId by remember { mutableStateOf<String?>(null) }
+    var reportReason by remember { mutableStateOf("其他") }
+    var reportDetail by remember { mutableStateOf("") }
     var repoUrlInput by remember { mutableStateOf(state.settings.marketRepoUrl) }
     var remoteLoading by remember { mutableStateOf(false) }
     var remotePlugins by remember { mutableStateOf<List<PluginPackage>>(emptyList()) }
@@ -131,6 +140,24 @@ fun PluginMarketScreen(
             }
             if (pub.isNotEmpty()) remotePlugins = pub
         }
+        // G4.3: 拉取官方插件吊销/回滚建议列表（不存在或网络失败时保留本地列表，不影响市场）
+        val revs = withContext(Dispatchers.IO) {
+            runCatching {
+                val cli = OkHttpClient.Builder().connectTimeout(6, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).followSslRedirects(false).build()
+                val req = Request.Builder().url("https://ybxs887.cn/fitlog/market/revocations.json").get().build()
+                cli.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) return@runCatching null
+                    if (resp.request.url.scheme != "https") return@runCatching null
+                    val body = resp.body?.string().orEmpty()
+                    if (body.length > 300_000) return@runCatching null
+                    val list = com.personal.fitlog.core.plugin.PluginRevocationPolicy.parse(body)
+                    if (list.schema != com.personal.fitlog.core.plugin.PluginRevocationPolicy.SCHEMA) return@runCatching null
+                    if (com.personal.fitlog.core.plugin.PluginRevocationPolicy.validateEntries(list.entries).isNotEmpty()) return@runCatching null
+                    com.personal.fitlog.core.plugin.PluginRevocationPolicy.sanitizeEntries(list.entries)
+                }
+            }.getOrNull()
+        }
+        if (revs != null) repo.setPluginRevocations(revs)
     }
 
     val catalog = remember(remotePlugins) {
@@ -148,7 +175,9 @@ fun PluginMarketScreen(
                 "all" -> true
                 "calc" -> p.kind == "calculator"
                 "plan" -> p.kind == "plan_pack"
-                "meal" -> p.kind == "meal_preset_pack"
+                "meal" -> p.kind == "meal_preset_pack" || p.kind == "recipe_pack"
+                "recovery" -> p.kind == "recovery_pack"
+                "cards" -> p.kind == "home_card" || p.kind == "report_block"
                 "poster" -> p.kind == "poster_theme"
                 "theme" -> p.kind == "theme_pack"
                 "ai" -> p.kind == "ai_prompt_pack"
@@ -195,7 +224,7 @@ fun PluginMarketScreen(
 
     fun kindLabel(k: String) = when (k) {
         "calculator" -> "工具插件"; "plan_pack" -> "课表包"; "meal_preset_pack" -> "饮食包"
-        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; "cycle_tracker" -> "经期周期"; "sdui_screen" -> "SDUI 功能页"; "habit_tracker" -> "习惯打卡"; "interval_timer" -> "间歇计时"; else -> "插件"
+        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; "cycle_tracker" -> "经期周期"; "sdui_screen" -> "SDUI 功能页"; "habit_tracker" -> "习惯打卡"; "interval_timer" -> "间歇计时"; "recipe_pack" -> "食谱包"; "recovery_pack" -> "恢复流程"; "home_card" -> "首页卡片"; "report_block" -> "汇报块"; else -> "插件"
     }
 
     fun kindColor(k: String): Color = when (k) {
@@ -208,6 +237,10 @@ fun PluginMarketScreen(
         "sdui_screen" -> if (palette.isDark) Color(0xFF34D399) else Color(0xFF059669)
         "habit_tracker" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
         "interval_timer" -> if (palette.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+        "recipe_pack" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+        "recovery_pack" -> if (palette.isDark) Color(0xFF34D399) else Color(0xFF059669)
+        "home_card" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+        "report_block" -> if (palette.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
         else -> palette.accent
     }
 
@@ -222,6 +255,10 @@ fun PluginMarketScreen(
         "sdui_screen" -> Icons.Default.AutoAwesome
         "habit_tracker" -> Icons.Default.CheckCircle
         "interval_timer" -> Icons.Default.PlayArrow
+        "recipe_pack" -> Icons.Default.Restaurant
+        "recovery_pack" -> Icons.Default.Favorite
+        "home_card" -> Icons.Default.Home
+        "report_block" -> Icons.Default.Star
         else -> Icons.Default.Extension
     }
 
@@ -278,17 +315,24 @@ fun PluginMarketScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 HorizontalChipRow {
-                    listOf("all" to "全部", "calc" to "工具插件", "theme" to "界面主题", "plan" to "课表包", "meal" to "饮食包", "poster" to "海报皮肤", "ai" to "AI 风格").forEach { (k, lbl) ->
+                    listOf("all" to "全部", "calc" to "工具插件", "theme" to "界面主题", "plan" to "课表包", "meal" to "饮食/食谱", "recovery" to "恢复放松", "cards" to "首页/汇报", "poster" to "海报皮肤", "ai" to "AI 风格").forEach { (k, lbl) ->
                         ChoiceChipSimple(lbl, kindFilter == k, { kindFilter = k })
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("共 ${filteredStore.size} 个插件 · 点击卡片看详情", fontSize = 11.sp, color = palette.onSurfaceVariant)
-                    Text(
-                        if (remoteLoading) "拉取中..." else "管理插件源",
-                        fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(enabled = !remoteLoading) { repoUrlInput = state.settings.marketRepoUrl; showRepoDialog = true }.padding(6.dp)
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "举报记录 (${state.pluginReports.size})",
+                            fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { showReports = true }.padding(6.dp)
+                        )
+                        Text(
+                            if (remoteLoading) "拉取中..." else "管理插件源",
+                            fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(enabled = !remoteLoading) { repoUrlInput = state.settings.marketRepoUrl; showRepoDialog = true }.padding(6.dp)
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -307,6 +351,7 @@ fun PluginMarketScreen(
                 }
                 items(filteredStore, key = { it.id }) { p ->
                     val inst = installedMap[p.id]
+                    val rev = com.personal.fitlog.core.plugin.PluginRevocationPolicy.matchingEntry(p.id, p.version, state.pluginRevocations)
                     SectionCard(contentPadding = PaddingValues(14.dp)) {
                         Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { detailPkgId = p.id }, verticalAlignment = Alignment.CenterVertically) {
                             Surface(modifier = Modifier.size(44.dp), shape = RoundedCornerShape(12.dp), color = kindColor(p.kind).copy(alpha = 0.14f)) {
@@ -322,6 +367,10 @@ fun PluginMarketScreen(
                                         Spacer(Modifier.width(6.dp))
                                         TagPill("官方", bg = palette.accentSoft, fg = palette.accentSoftText)
                                     }
+                                    if (rev != null) {
+                                        Spacer(Modifier.width(6.dp))
+                                        TagPill(if (rev.severity == "block") "已吊销" else "警告", bg = FitRed.copy(alpha = 0.12f), fg = FitRed)
+                                    }
                                 }
                                 Text(p.summary, fontSize = 12.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
                                 Spacer(Modifier.height(3.dp))
@@ -331,7 +380,9 @@ fun PluginMarketScreen(
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
-                            if (inst == null) {
+                            if (rev?.severity == "block") {
+                                Text("已吊销", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = FitRed, modifier = Modifier.padding(horizontal = 4.dp))
+                            } else if (inst == null) {
                                 TonalButton(
                                     onClick = { detailPkgId = p.id },
                                     containerColor = palette.accentSoft,
@@ -366,6 +417,8 @@ fun PluginMarketScreen(
                     item(key = "none_installed") { SectionCard { EmptyBoxHint("还没有安装插件，去「插件商店」挑选吧") } }
                 }
                 items(state.installedPlugins, key = { it.id }) { p ->
+                    val rev = com.personal.fitlog.core.plugin.PluginRevocationPolicy.matchingEntry(p.id, p.version, state.pluginRevocations)
+                    val rollbackPkg = state.pluginRollbacks[p.id]?.takeIf { !com.personal.fitlog.core.plugin.PluginRevocationPolicy.isBlocked(it, state.pluginRevocations) }
                     SectionCard(contentPadding = PaddingValues(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(modifier = Modifier.size(38.dp), shape = RoundedCornerShape(10.dp), color = kindColor(p.kind).copy(alpha = 0.14f)) {
@@ -383,6 +436,7 @@ fun PluginMarketScreen(
                             } else {
                                 Switch(
                                     checked = p.enabled,
+                                    enabled = rev?.severity != "block",
                                     onCheckedChange = { enabled ->
                                         if (repo.isWriteBlocked) toast("当前处于数据保护模式，请先恢复备份") else {
                                             repo.setPluginPackageEnabled(p.id, enabled)
@@ -393,8 +447,27 @@ fun PluginMarketScreen(
                                 )
                             }
                         }
+                        if (rev != null) {
+                            Spacer(Modifier.height(5.dp))
+                            Surface(color = FitRed.copy(alpha = 0.09f), shape = RoundedCornerShape(9.dp), modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text((if (rev.severity == "block") "已被市场吊销并停用：" else "市场安全警告：") + rev.reason, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = FitRed)
+                                    if (rev.message.isNotBlank()) Text(rev.message, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                    if (rev.rollbackToVersion.isNotBlank()) Text("官方建议回滚到 v${rev.rollbackToVersion}" + (if (rollbackPkg != null) "；本机有 v${rollbackPkg.version} 可一键回滚" else "（本机暂无历史快照，回滚需重新安装旧版或卸载）"), fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                    if (rev.severity == "block") Text("请卸载该插件，或回滚到历史版本后重新启用。", fontSize = 10.5.sp, color = FitRed.copy(alpha = 0.85f))
+                                }
+                            }
+                        }
                         Spacer(Modifier.height(6.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            if (rollbackPkg != null) {
+                                TonalButton(
+                                    onClick = { repo.rollbackPluginPackage(p.id).fold({ toast(it) }, { e -> toast("回滚失败：${e.message}") }) },
+                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 5.dp)
+                                ) { Text("回滚到 v${rollbackPkg.version}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                Spacer(Modifier.width(8.dp))
+                            }
                             if (p.kind == "plan_pack" || p.kind == "meal_preset_pack") {
                                 TonalButton(
                                     onClick = {
@@ -437,6 +510,22 @@ fun PluginMarketScreen(
                                 ) { Text("打开间歇计时", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                                 Spacer(Modifier.width(8.dp))
                             }
+                            if (p.id == "recipe_pack" && p.enabled) {
+                                TonalButton(
+                                    onClick = { showRecipePack = true },
+                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                                ) { Text("打开食谱", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            if (p.id == "recovery_pack" && p.enabled) {
+                                TonalButton(
+                                    onClick = { showRecoveryPack = true },
+                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                                ) { Text("打开放松流程", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                Spacer(Modifier.width(8.dp))
+                            }
                             TonalButton(
                                 onClick = { uninstallTargetId = p.id; removeImported = false },
                                 containerColor = FitRed.copy(alpha = 0.10f), contentColor = FitRed,
@@ -467,6 +556,8 @@ fun PluginMarketScreen(
         val trustErr = trustCheck.exceptionOrNull()?.message
         // V2.15.0 (G4.3): third-party review summary (advisory content checks + manual confirm requirement)
         val review = remember(p) { com.personal.fitlog.core.plugin.PluginReviewPolicy.assess(p, com.personal.fitlog.BuildConfig.VERSION_CODE) }
+        // G4.3: market revocation/warning for this exact version
+        val revocation = remember(p, state.pluginRevocations) { com.personal.fitlog.core.plugin.PluginRevocationPolicy.matchingEntry(p.id, p.version, state.pluginRevocations) }
         AlertDialog(
             onDismissRequest = { detailPkgId = null },
             shape = RoundedCornerShape(24.dp),
@@ -499,6 +590,17 @@ fun PluginMarketScreen(
                             Text("插件仅以声明式数据/计算/受限 SDUI 运行：不执行外部代码、读不到 API Key、不能直接修改历史/训练数据；任何写入都必须走宿主预览确认+撤销。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                         }
                     }
+                    if (revocation != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Surface(color = FitRed.copy(alpha = 0.10f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(if (revocation.severity == "block") "市场吊销（禁止安装/更新）" else "市场安全警告", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = FitRed)
+                                Text(revocation.reason, fontSize = 11.5.sp, color = palette.onSurface, lineHeight = 17.sp)
+                                if (revocation.message.isNotBlank()) Text(revocation.message, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                                if (revocation.rollbackToVersion.isNotBlank()) Text("官方建议回滚到 v${revocation.rollbackToVersion}" + (if (revocation.revokedAt.isNotBlank()) " · ${revocation.revokedAt}" else ""), fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     Surface(color = if (review.level == "blocked") FitRed.copy(alpha = 0.10f) else palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -523,6 +625,22 @@ fun PluginMarketScreen(
                     }
                     if (p.kind == "interval_timer") {
                         Text("官方 Tier-1 功能插件：HIIT / 循环训练间歇计时器（准备、训练、休息、轮数可调），纯本机运行、不读写训练/饮食数据。安装后在「已安装」点「打开间歇计时」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (p.kind == "recipe_pack") {
+                        Text("官方 Tier-1 功能插件：内置 ${p.recipes.size} 道食谱（高蛋白/低卡/素食/快手），含食材用量、做法步骤、估算热量与过敏原提示。安装后在「已安装」点「打开食谱」：查看详情、选择份量与餐次，确认后才记入今日饮食（可选同时存为常吃搭配）；热量为估算值，不联网。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (p.kind == "recovery_pack") {
+                        Text("官方 Tier-1 功能插件：内置 ${p.recoveryFlows.size} 套引导式拉伸/放松流程（训练后全身、久坐肩颈、下背舒缓、睡前放松、跑后小腿），逐步计时并附红旗症状停止/就医提示；不自动写入训练或健康数据。安装后在「已安装」点「打开放松流程」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (p.kind == "home_card") {
+                        Text("官方 Tier-1 功能插件：包含 ${p.homeCards.size} 张首页速览卡（今日步数、饮水、训练、习惯、周期阶段）。安装并启用后自动显示在首页顶部（最多展示 4 张，无数据自动隐藏；周期卡仅在经期插件启用且已记录时显示阶段，不显示原始日期）。只读本机聚合、不联网、不进入 AI 上下文；停用/卸载即移除。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (p.kind == "report_block") {
+                        Text("官方 Tier-1 功能插件：包含 ${p.reportBlocks.size} 个近 7 天聚合复盘块（训练组数、训练次数、蛋白达标天数、体重趋势、习惯达标率）。安装并启用后自动显示在汇报页；只读本机数据、不上传、不进入 AI 上下文，无数据的块自动隐藏，停用/卸载即移除。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                         Spacer(Modifier.height(8.dp))
                     }
                     if (p.kind == "sdui_screen") {
@@ -595,6 +713,11 @@ fun PluginMarketScreen(
                         Spacer(Modifier.height(10.dp))
                         Text("本机当前安装版本：v${inst.version}（${if (inst.enabled) "启用中" else "已停用"}）", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                     }
+                    Spacer(Modifier.height(6.dp))
+                    TextButton(
+                        onClick = { reportReason = "其他"; reportDetail = ""; reportTargetId = p.id; detailPkgId = null },
+                        contentPadding = PaddingValues(0.dp)
+                    ) { Text("举报该插件（仅本机记录，不自动上传）", fontSize = 11.5.sp, color = FitRed) }
                 }
             },
             confirmButton = {
@@ -604,7 +727,7 @@ fun PluginMarketScreen(
                             repo.installPluginPackage(p).fold({ toast(it) }, { e -> toast("安装失败：${e.message}") })
                             detailPkgId = null
                         },
-                        enabled = trustErr == null && review.level != "blocked",
+                        enabled = trustErr == null && review.level != "blocked" && revocation?.severity != "block",
                         shape = RoundedCornerShape(12.dp)
                     ) { Text("确认安装", fontWeight = FontWeight.SemiBold) }
                     inst.version != p.version -> PrimaryButton(
@@ -612,7 +735,7 @@ fun PluginMarketScreen(
                             repo.installPluginPackage(p).fold({ toast("已更新到 v${p.version}") }, { e -> toast("更新失败：${e.message}") })
                             detailPkgId = null
                         },
-                        enabled = trustErr == null && review.level != "blocked",
+                        enabled = trustErr == null && review.level != "blocked" && revocation?.severity != "block",
                         shape = RoundedCornerShape(12.dp)
                     ) { Text("确认更新到 v${p.version}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                     else -> PrimaryButton(
@@ -622,6 +745,85 @@ fun PluginMarketScreen(
                 }
             },
             dismissButton = { TextButton(onClick = { detailPkgId = null }) { Text("关闭") } }
+        )
+    }
+
+    // G4.3: local complaint/report dialogs (report entry in detail dialog + local report log + copyable text)
+    val reportPkg = reportTargetId?.let { id -> catalog.firstOrNull { it.id == id } ?: state.installedPlugins.firstOrNull { it.id == id } }
+    if (reportPkg != null) {
+        AlertDialog(
+            onDismissRequest = { reportTargetId = null },
+            title = { Text("举报插件「${reportPkg.name}」", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("版本 v${reportPkg.version} · 类型 ${kindLabel(reportPkg.kind)}", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                    Text("举报内容只保存在本机并生成可复制文本，不会自动上传。如需正式投诉，请在「举报记录」复制举报信息并通过官方仓库或维护者渠道提交；问题版本下架由市场吊销清单控制。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("举报原因", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                    HorizontalChipRow {
+                        com.personal.fitlog.core.plugin.PluginReportPolicy.REASONS.forEach { r -> ChoiceChipSimple(r, reportReason == r, { reportReason = r }) }
+                    }
+                    SoftTextField(
+                        value = reportDetail, onValueChange = { reportDetail = it.take(200) },
+                        label = { Text("补充说明（可选，≤200 字）") },
+                        singleLine = false, maxLines = 4, modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp)
+                    )
+                }
+            },
+            confirmButton = {
+                PrimaryButton(
+                    onClick = {
+                        repo.reportPlugin(reportPkg, reportReason, reportDetail).fold({ toast(it) }, { e -> toast("举报记录保存失败：${e.message}") })
+                        reportTargetId = null
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("记录举报", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = { TextButton(onClick = { reportTargetId = null }) { Text("取消") } }
+        )
+    }
+    if (showReports) {
+        AlertDialog(
+            onDismissRequest = { showReports = false },
+            title = { Text("我的插件举报记录（${state.pluginReports.size}）", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.pluginReports.isEmpty()) {
+                        Text("还没有举报记录。在插件详情底部点「举报该插件」可记录本地举报。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                    } else {
+                        Text("举报只保存在本机、不自动上传；可复制举报信息后通过官方仓库或维护者渠道提交。问题版本由市场 revocations.json 下架并触发客户端停用/回滚提示。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        state.pluginReports.forEach { r ->
+                            Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("${r.pluginName} v${r.version} · ${r.reason}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                                    if (r.detail.isNotBlank()) Text(r.detail, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                                    Text("记录时间：${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.createdAtMs))}" + if (r.packageSha256.isNotBlank()) " · SHA ${r.packageSha256.take(12)}…" else "", fontSize = 10.sp, color = palette.onSurfaceVariant)
+                                    Text("复制本条", fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, modifier = Modifier.clickable {
+                                        clipboard.setText(AnnotatedString(com.personal.fitlog.core.plugin.PluginReportPolicy.reportToText(r)))
+                                        toast("已复制该条举报信息")
+                                    }.padding(top = 2.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                PrimaryButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(com.personal.fitlog.core.plugin.PluginReportPolicy.reportsToText(state.pluginReports)))
+                        toast("已复制全部举报信息")
+                    },
+                    enabled = state.pluginReports.isNotEmpty(), shape = RoundedCornerShape(12.dp)
+                ) { Text("复制全部", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = {
+                Row {
+                    if (state.pluginReports.isNotEmpty()) {
+                        TextButton(onClick = { repo.clearPluginReports(); toast("已清空举报记录") }) { Text("清空", color = FitRed) }
+                    }
+                    TextButton(onClick = { showReports = false }) { Text("关闭") }
+                }
+            }
         )
     }
 
@@ -798,6 +1000,32 @@ fun PluginMarketScreen(
             Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
                 IntervalTimerScreen(onBack = { showIntervalTimer = false })
             }
+        }
+    }
+
+    if (showRecipePack) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showRecipePack = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
+                RecipePackScreen(state = state, app = app, onBack = { showRecipePack = false }, toast = toast)
+            }
+        }
+    }
+    if (showRecoveryPack) {
+        val rp = state.installedPlugins.firstOrNull { it.id == "recovery_pack" }
+        if (rp != null) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { showRecoveryPack = false },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+            ) {
+                Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
+                    RecoveryPackScreen(plugin = rp, onBack = { showRecoveryPack = false })
+                }
+            }
+        } else {
+            LaunchedEffect(Unit) { showRecoveryPack = false; toast("请先安装恢复流程插件") }
         }
     }
 

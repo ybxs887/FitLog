@@ -1,13 +1,15 @@
 package com.personal.fitlog.core.plugin
 
 import com.personal.fitlog.model.*
+import com.personal.fitlog.core.RecipePackEngine
+import com.personal.fitlog.core.RecoveryPackEngine
 import kotlin.math.max
 import kotlin.math.min
 
 object PluginValidator {
     private val ID_RE = Regex("^[a-z0-9_]{2,40}$")
     private val COLOR_RE = Regex("^#[0-9A-Fa-f]{6}$")
-    private val VALID_KINDS = setOf("calculator", "plan_pack", "meal_preset_pack", "poster_theme", "ai_prompt_pack", "theme_pack", "cycle_tracker", "sdui_screen", "habit_tracker", "interval_timer")
+    private val VALID_KINDS = setOf("calculator", "plan_pack", "meal_preset_pack", "poster_theme", "ai_prompt_pack", "theme_pack", "cycle_tracker", "sdui_screen", "habit_tracker", "interval_timer", "recipe_pack", "recovery_pack", "home_card", "report_block")
     private val REQUIRED_THEME_KEYS = listOf("background", "surface", "surfaceAlt", "onSurface", "onSurfaceVariant", "outline", "accent", "accentText", "accentSoft", "accentSoftText", "heroBg", "heroSoft", "buttonBg", "buttonText")
     private val VALID_PATTERNS = setOf("push", "pull", "legs", "core", "cardio", "mobility")
     private val REQUIRED_POSTER_KEYS = listOf("bgStart", "bgEnd", "cardBg", "primaryText", "subText", "accent", "accentSoft", "accentSoftText", "pillBg", "pillText")
@@ -56,6 +58,11 @@ object PluginValidator {
             results = emptyList(),
             notes = emptyList(),
             specialRenderer = "",
+            sduiScreen = null,
+            recipes = emptyList(),
+            recoveryFlows = emptyList(),
+            homeCards = emptyList(),
+            reportBlocks = emptyList(),
             enabled = p.enabled
         )
         return when (p.kind) {
@@ -71,6 +78,10 @@ object PluginValidator {
             "theme_pack" -> base.copy(themeColors = p.themeColors.filterKeys { it in REQUIRED_THEME_KEYS })
             "ai_prompt_pack" -> base.copy(promptAddition = p.promptAddition.trim())
             "sdui_screen" -> base.copy(sduiScreen = p.sduiScreen)
+            "recipe_pack" -> base.copy(recipes = p.recipes)
+            "recovery_pack" -> base.copy(recoveryFlows = p.recoveryFlows)
+            "home_card" -> base.copy(homeCards = p.homeCards)
+            "report_block" -> base.copy(reportBlocks = p.reportBlocks)
             else -> base
         }
     }
@@ -169,6 +180,43 @@ object PluginValidator {
                 require(p.sduiScreen != null) { "SDUI 屏幕插件缺少 sduiScreen 定义" }
                 val errs = SduiCatalog.validateScreen(p.sduiScreen!!)
                 require(errs.isEmpty()) { errs.first() }
+            }
+            "recipe_pack" -> {
+                require(p.recipes.size in 1..RecipePackEngine.MAX_RECIPES) { "食谱包需包含 1~${RecipePackEngine.MAX_RECIPES} 个食谱" }
+                val recipeIds = mutableSetOf<String>()
+                for (r in p.recipes) {
+                    require(recipeIds.add(r.id)) { "食谱包内存在重复食谱 ID「${r.id}」" }
+                    val errs = RecipePackEngine.validateRecipe(r)
+                    require(errs.isEmpty()) { errs.first() }
+                }
+            }
+            "home_card" -> {
+                require(p.homeCards.size in 1..6) { "首页卡片插件需包含 1~6 张卡片" }
+                val cardIds = mutableSetOf<String>()
+                for (c in p.homeCards) {
+                    require(cardIds.add(c.id)) { "首页卡片插件内存在重复卡片 ID「${c.id}」" }
+                    val errs = PluginCardsEngine.validateCard(c, report = false)
+                    require(errs.isEmpty()) { errs.first() }
+                }
+            }
+            "report_block" -> {
+                require(p.reportBlocks.size in 1..8) { "汇报块插件需包含 1~8 个聚合块" }
+                val blockIds = mutableSetOf<String>()
+                for (b in p.reportBlocks) {
+                    require(blockIds.add(b.id)) { "汇报块插件内存在重复块 ID「${b.id}」" }
+                    val errs = PluginCardsEngine.validateCard(b, report = true)
+                    require(errs.isEmpty()) { errs.first() }
+                }
+            }
+            "recovery_pack" -> {
+                require(p.recoveryFlows.size in 1..RecoveryPackEngine.MAX_FLOWS) { "恢复包需包含 1~${RecoveryPackEngine.MAX_FLOWS} 个拉伸/放松流程" }
+                val flowIds = mutableSetOf<String>()
+                for (f in p.recoveryFlows) {
+                    require(flowIds.add(f.id)) { "恢复包内存在重复流程 ID「${f.id}」" }
+                    val errs = RecoveryPackEngine.validateFlow(f)
+                    require(errs.isEmpty()) { errs.first() }
+                    require(f.redFlags.any { it.contains("就医") || it.contains("医生") }) { "恢复流程「${f.title}」的红旗提示必须包含就医/咨询医生指引" }
+                }
             }
             "poster_theme" -> {
                 for (k in REQUIRED_POSTER_KEYS) {
@@ -342,10 +390,21 @@ object PluginLifecycle {
      * - Existing plugin installed from store/detail: enabled=true (explicit user action) unless fillOnly=true.
      * - plan_pack / meal_preset_pack: NEVER deletes or overwrites existing plans/presets; NEVER adopts foreign IDs.
      */
-    fun install(currentIn: AppState, incoming: PluginPackage, fillOnly: Boolean = false, appVersionCode: Int = Int.MAX_VALUE): AppState {
+    fun install(
+        currentIn: AppState,
+        incoming: PluginPackage,
+        fillOnly: Boolean = false,
+        appVersionCode: Int = Int.MAX_VALUE,
+        revocations: List<com.personal.fitlog.model.PluginRevocationEntry> = currentIn.pluginRevocations
+    ): AppState {
         val current = ensureDefaultPluginsSeeded(currentIn)
         val clean = PluginValidator.normalizeForKind(incoming.copy(enabled = if (fillOnly) current.installedPlugins.firstOrNull { it.id == incoming.id }?.enabled ?: true else true))
         PluginValidator.validate(clean, appVersionCode)
+        // G4.3: market-revoked (block) versions can never be installed/updated or restored by rollback
+        val blockEntry = PluginRevocationPolicy.matchingEntry(clean.id, clean.version, revocations)
+        if (blockEntry != null && blockEntry.severity == "block") {
+            throw IllegalArgumentException("该插件版本已被吊销，无法安装/更新：${blockEntry.reason}")
+        }
 
         val oldPkg = current.installedPlugins.firstOrNull { it.id == clean.id }
         if (oldPkg == null && current.installedPlugins.size >= PluginValidator.MAX_INSTALLED_PLUGINS) {
@@ -415,10 +474,34 @@ object PluginLifecycle {
         val newPlugin = clean.copy(enabled = if (fillOnly) (oldPkg?.enabled ?: true) else true, importedRefIds = ownedRefs)
         val rest = current.installedPlugins.filterNot { it.id == clean.id }
         val newList = (listOf(newPlugin) + rest).distinctBy { it.id }.take(PluginValidator.MAX_INSTALLED_PLUGINS)
-        return current.copy(plans = plans, mealPresets = presets, installedPlugins = newList)
+        // G4.3: keep the previous package as a one-step rollback snapshot when an update changes version/content.
+        val prevSnapshot = oldPkg
+        val changed = prevSnapshot != null && !fillOnly &&
+            (prevSnapshot.version != clean.version || PluginEnvelopeValidator.packageSha256(prevSnapshot) != PluginEnvelopeValidator.packageSha256(clean))
+        val nextRollbacks = if (changed) {
+            val m = LinkedHashMap(current.pluginRollbacks)
+            m[clean.id] = prevSnapshot!!
+            while (m.size > 30) {
+                val drop = m.keys.firstOrNull { it != clean.id } ?: break
+                m.remove(drop)
+            }
+            m
+        } else current.pluginRollbacks
+        return current.copy(plans = plans, mealPresets = presets, installedPlugins = newList, pluginRollbacks = nextRollbacks)
+    }
+
+    /** G4.3: restores the previous package snapshot for [pluginId] (re-validated, rejects revoked targets). */
+    fun rollback(current: AppState, pluginId: String, appVersionCode: Int = Int.MAX_VALUE): AppState {
+        val prev = current.pluginRollbacks[pluginId] ?: throw IllegalArgumentException("没有可回滚的历史版本")
+        val block = PluginRevocationPolicy.matchingEntry(prev.id, prev.version, current.pluginRevocations)
+        if (block != null && block.severity == "block") throw IllegalArgumentException("回滚目标版本已被吊销：${block.reason}")
+        return install(current, prev, fillOnly = false, appVersionCode = appVersionCode, revocations = current.pluginRevocations)
     }
 
     fun setEnabled(current: AppState, pluginId: String, enabled: Boolean): AppState {
+        // G4.3: revoked (block) plugin versions cannot be re-enabled without uninstalling/rolling back
+        val target = current.installedPlugins.firstOrNull { it.id == pluginId }
+        if (enabled && target != null && PluginRevocationPolicy.isBlocked(target, current.pluginRevocations)) return current
         val nextSkin = if (!enabled && current.settings.themeSkin == "plugin:$pluginId") "cream" else current.settings.themeSkin
         return current.copy(
             installedPlugins = current.installedPlugins.map { if (it.id == pluginId) it.copy(enabled = enabled) else it },
@@ -439,6 +522,7 @@ object PluginLifecycle {
             installedPlugins = current.installedPlugins.filterNot { it.id == pluginId },
             plans = plans,
             mealPresets = presets,
+            pluginRollbacks = current.pluginRollbacks - pluginId,
             settings = if (current.settings.themeSkin == "plugin:$pluginId") current.settings.copy(themeSkin = "cream") else current.settings
         )
         return reconcilePlanPointers(next)

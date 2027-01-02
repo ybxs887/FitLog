@@ -65,6 +65,10 @@ object PluginReviewPolicy {
             "cycle_tracker" -> checks += "周期数据由宿主本地管控，第三方插件不可读取；AI 共享需用户显式开启且仅聚合阶段"
             "habit_tracker" -> checks += "习惯数据只存本机 AppState，不联网、不进入 AI 上下文"
             "interval_timer" -> checks += "纯本地计时器，不读写训练/饮食数据"
+            "recipe_pack" -> checks += "食谱含食材/步骤/估算宏量与过敏原提示；记入饮食需用户手动确认，热量为估算参考"
+            "recovery_pack" -> checks += "拉伸放松流程为引导卡片并附红旗症状就医提示；不替代医疗诊断，不自动写入训练/健康数据"
+            "home_card" -> checks += "首页卡片仅做本地只读聚合（步数/饮水/训练/习惯等），不写数据、不联网、不进入 AI 上下文；无数据自动隐藏"
+            "report_block" -> checks += "汇报聚合块仅读取本机近 7 天训练/饮食/体测/习惯聚合，不上传、不进入 AI 上下文、不展示原始敏感日期"
             else -> {}
         }
         if (pkg.envelope?.permissions?.isNotEmpty() == true) {

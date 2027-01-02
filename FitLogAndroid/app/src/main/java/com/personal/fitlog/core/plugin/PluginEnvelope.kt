@@ -43,6 +43,10 @@ object PluginEnvelopeValidator {
         "cycle_tracker" -> setOf("sdui.render")
         "habit_tracker" -> setOf("sdui.render")
         "interval_timer" -> setOf("tools.calc")
+        "recipe_pack" -> setOf("presets.write")
+        "recovery_pack" -> emptySet()
+        "home_card" -> emptySet()
+        "report_block" -> emptySet()
         "sdui_screen" -> setOf("sdui.render", "sdui.action.preview", "sdui.action.navigate", "tools.calc")
         else -> emptySet()
     }

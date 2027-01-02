@@ -335,7 +335,14 @@ object LogicV2 {
             breakfastPresetsSeeded = settings.breakfastPresetsSeeded || presetsClean.any { it.slotId == "breakfast" },
             themeSkin = if (activeThemeId.isNotEmpty() && cleanPlugins.any { it.id == activeThemeId && it.kind == "theme_pack" && it.enabled && seededNorm.settings.enabledPlugins[it.id] != false }) settings.themeSkin else if (activeThemeId.isNotEmpty()) "cream" else settings.themeSkin
         )
-        return seededNorm.copy(installedPlugins = cleanPlugins, settings = finalSettings, mealPresets = presetsClean)
+        val cleanRevocations = com.personal.fitlog.core.plugin.PluginRevocationPolicy.sanitizeEntries(sFinite.pluginRevocations)
+        val cleanRollbacks = com.personal.fitlog.core.plugin.PluginRevocationPolicy.sanitizeRollbacks(sFinite.pluginRollbacks, cleanPlugins)
+        val merged = seededNorm.copy(
+            installedPlugins = cleanPlugins, settings = finalSettings, mealPresets = presetsClean,
+            pluginRevocations = cleanRevocations, pluginRollbacks = cleanRollbacks,
+            pluginReports = com.personal.fitlog.core.plugin.PluginReportPolicy.sanitizeReports(sFinite.pluginReports)
+        )
+        return com.personal.fitlog.core.plugin.PluginRevocationPolicy.enforceRevocations(merged, cleanRevocations)
     }
 
     /** Pure finite-number sanitizer: guarantees no NaN/Infinity can ever enter AppState and break JSON serialization. */

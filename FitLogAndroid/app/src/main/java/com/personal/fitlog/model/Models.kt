@@ -355,6 +355,49 @@ data class ReminderConfig(
 )
 
 @Serializable
+data class RecipeIngredient(
+    val name: String = "",
+    val amount: String = ""
+)
+
+@Serializable
+data class RecipeSpec(
+    val id: String = "",
+    val name: String = "",
+    val slotId: String = "lunch", // breakfast | lunch | pre_workout | dinner | other
+    val servings: Int = 1, // total servings yielded by the listed macros
+    val kcal: Double = 0.0,
+    val proteinG: Double = 0.0,
+    val carbG: Double = 0.0,
+    val fatG: Double = 0.0,
+    val minutes: Int = 15,
+    val tags: List<String> = emptyList(),
+    val allergens: List<String> = emptyList(),
+    val ingredients: List<RecipeIngredient> = emptyList(),
+    val steps: List<String> = emptyList(),
+    val tips: String = ""
+)
+
+@Serializable
+data class RecoveryStep(
+    val exercise: String = "",
+    val durationSec: Int = 60,
+    val cue: String = "",
+    val side: String = "" // "" | "左" | "右" | "左右" | "双侧"
+)
+
+@Serializable
+data class RecoveryFlow(
+    val id: String = "",
+    val title: String = "",
+    val target: String = "", // 肩颈 | 下背 | 睡前 | 训练后 | 久坐 etc.
+    val minutes: Int = 8,
+    val steps: List<RecoveryStep> = emptyList(),
+    val redFlags: List<String> = emptyList(),
+    val note: String = ""
+)
+
+@Serializable
 data class HabitItem(
     val id: String = "",
     val name: String = "",
@@ -505,7 +548,12 @@ data class AppState(
     // V2.15.0 appended (G4): official Tier-1 cycle_tracker host-controlled local data (opt-in aggregate AI context only)
     val cycleTracker: CycleTrackerData = CycleTrackerData(),
     // V2.15.0 appended (G4.2): official Tier-1 habit_tracker local habit definitions + daily logs (no network)
-    val habitTracker: HabitTrackerData = HabitTrackerData()
+    val habitTracker: HabitTrackerData = HabitTrackerData(),
+    // V2.16.0 (G4.3): market-pushed plugin revocations (block/warn) and one previous package snapshot per plugin for rollback
+    val pluginRevocations: List<PluginRevocationEntry> = emptyList(),
+    val pluginRollbacks: Map<String, PluginPackage> = emptyMap(),
+    // V2.16.0 (G4.3): local-only plugin reports (complaints); never auto-uploaded, copyable for manual submission
+    val pluginReports: List<PluginReportEntry> = emptyList()
 )
 
 /** V2.14.0: persistent undo record for AI-authored plan changes (plans/draft/phase pointers). */
@@ -551,6 +599,69 @@ data class ToolResultSpec(
 )
 
 @Serializable
+data class PluginRevocationEntry(
+    val pluginId: String = "",
+    val versions: List<String> = emptyList(), // empty = all versions
+    val severity: String = "block", // block | warn
+    val reason: String = "",
+    val message: String = "",
+    val revokedAt: String = "",
+    val rollbackToVersion: String = ""
+)
+
+@Serializable
+data class PluginRevocationList(
+    val schema: String = "fitlog.plugin.revocations/v1",
+    val updatedAt: String = "",
+    val entries: List<PluginRevocationEntry> = emptyList()
+)
+
+@Serializable
+data class PluginSubmission(
+    val schema: String = "fitlog.plugin.submission/v1",
+    val submissionId: String = "",
+    val pluginId: String = "",
+    val name: String = "",
+    val version: String = "",
+    val kind: String = "",
+    val author: String = "",
+    val packageSha256: String = "",
+    val platforms: List<String> = listOf("android"),
+    val reviewLevel: String = "", // verified | manual_review | blocked
+    val reviewHeadline: String = "",
+    val checks: List<String> = emptyList(),
+    val warnings: List<String> = emptyList(),
+    val submittedAtMs: Long = 0L,
+    val packageJson: String = ""
+)
+
+@Serializable
+data class PluginReportEntry(
+    val id: String = "",
+    val pluginId: String = "",
+    val pluginName: String = "",
+    val version: String = "",
+    val kind: String = "",
+    val packageSha256: String = "",
+    val reason: String = "",
+    val detail: String = "",
+    val createdAtMs: Long = 0L,
+    val source: String = "local"
+)
+
+@Serializable
+data class PluginCardSpec(
+    val id: String = "",
+    val title: String = "",
+    val metric: String = "", // steps | water | workout_today | habit_today | cycle_phase | weight | bodyfat | protein_today | calories_today | weekly_sets | weekly_workouts | weight_trend | protein_days_7d | habit_week
+    val subtitle: String = "",
+    val unit: String = "",
+    val target: Double? = null,
+    val style: String = "standard", // standard | compact | progress
+    val note: String = ""
+)
+
+@Serializable
 data class PluginPackage(
     val id: String,
     val name: String,
@@ -574,5 +685,13 @@ data class PluginPackage(
     // V2.15.0 (G4.1): optional trust envelope (official ECDSA / source / hash / minAppVersion / permissions)
     val envelope: PluginEnvelope? = null,
     // V2.15.0 (G4.2): declarative SDUI screen (kind == "sdui_screen"); rendered by host-only component catalog
-    val sduiScreen: SduiScreen? = null
+    val sduiScreen: SduiScreen? = null,
+    // V2.15.0 (G4.2): official Tier-1 recipe_pack declarative recipes (estimated macros/allergens/ingredients/steps)
+    val recipes: List<RecipeSpec> = emptyList(),
+    // V2.15.0 (G4.2): official Tier-1 recovery_pack guided stretch/mobility flows (with red-flag safety notes)
+    val recoveryFlows: List<RecoveryFlow> = emptyList(),
+    // V2.15.0 (G4.2): official Tier-1 home_card declarative read-only home cards
+    val homeCards: List<PluginCardSpec> = emptyList(),
+    // V2.15.0 (G4.2): official Tier-1 report_block declarative read-only report blocks
+    val reportBlocks: List<PluginCardSpec> = emptyList()
 )

@@ -326,7 +326,7 @@ class FitRepository(private val context: Context) {
         val kind = pkg.kind
         var applyOk = false
         val res = runCatching {
-            val ok = update { current -> com.personal.fitlog.core.plugin.PluginLifecycle.install(current, pkg, fillOnly = fillOnly, appVersionCode = BuildConfig.VERSION_CODE) }
+            val ok = update { current -> com.personal.fitlog.core.plugin.PluginLifecycle.install(current, pkg, fillOnly = fillOnly, appVersionCode = BuildConfig.VERSION_CODE, revocations = current.pluginRevocations) }
             applyOk = ok
             if (!ok) throw IllegalStateException("当前处于数据保护模式，安装未执行")
         }
@@ -349,6 +349,41 @@ class FitRepository(private val context: Context) {
 
     fun uninstallPluginPackage(pluginId: String, removeImported: Boolean = false) = update { current ->
         com.personal.fitlog.core.plugin.PluginLifecycle.uninstall(current, pluginId, removeImported)
+    }
+
+    /** G4.3: replace the market revocation list (from market/revocations.json) and disable blocked installed versions. */
+    fun setPluginRevocations(entries: List<com.personal.fitlog.model.PluginRevocationEntry>): Boolean = update { current ->
+        com.personal.fitlog.core.plugin.PluginRevocationPolicy.enforceRevocations(current, entries)
+    }
+
+    /** G4.3: record a local-only plugin report/complaint (never auto-uploaded; copyable as text). */
+    fun reportPlugin(pkg: com.personal.fitlog.model.PluginPackage, reason: String, detail: String = ""): Result<String> {
+        return runCatching {
+            val entry = com.personal.fitlog.core.plugin.PluginReportPolicy.buildReport(pkg, pkg.version, reason, detail)
+            val ok = update { current ->
+                current.copy(pluginReports = com.personal.fitlog.core.plugin.PluginReportPolicy.sanitizeReports(listOf(entry) + current.pluginReports))
+            }
+            if (!ok) throw IllegalStateException("当前处于数据保护模式，举报未保存")
+            "已记录举报（仅本机保存，可在「举报记录」复制举报信息发送给维护者）"
+        }
+    }
+
+    fun clearPluginReports(): Boolean = update { current -> current.copy(pluginReports = emptyList()) }
+
+    /** G4.3: restore the previous package snapshot (one-step local rollback; rejects missing/revoked targets). */
+    fun rollbackPluginPackage(pluginId: String): Result<String> {
+        if (writeBlocked) return Result.failure(IllegalStateException("当前处于数据保护模式（本地文件读写已暂停），请先在「我的」恢复备份后再回滚插件"))
+        var msg = ""
+        return runCatching {
+            val ok = update { current ->
+                val prev = current.pluginRollbacks[pluginId] ?: throw IllegalArgumentException("没有可回滚的历史版本")
+                val next = com.personal.fitlog.core.plugin.PluginLifecycle.rollback(current, pluginId, BuildConfig.VERSION_CODE)
+                msg = "已回滚「${prev.name}」到 v${prev.version}"
+                next
+            }
+            if (!ok) throw IllegalStateException("当前处于数据保护模式，回滚未执行")
+            msg
+        }
     }
 
     fun setPluginEnabled(pluginId: String, enabled: Boolean) {

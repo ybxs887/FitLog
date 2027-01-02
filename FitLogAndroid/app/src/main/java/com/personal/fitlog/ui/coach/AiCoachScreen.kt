@@ -655,8 +655,8 @@ fun AiCoachScreen(
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 when {
-                                    state.settings.aiTrialMode -> "正在使用公共额度试用（默认开启）：提问会经作者服务器（ybxs887.cn）转发到 deepseek-flash，剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}；AI 私教与拍照识菜共用每设备 ¥0.50，不保存对话正文。额度用完或不想用可到「我的 → AI 接口」填写自己的 Key 并关闭试用。"
-                                    state.settings.aiKey.isBlank() -> "你已关闭公共试用且未填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（也能在本机生成课表，仍需你预览确认后才会加入「训练日」）；也可以到「我的 → AI 接口」重新开启公共额度或填自己的 Key。"
+                                    state.settings.aiTrialMode -> "正在使用公共额度试用（默认开启）：提问会经作者服务器（ybxs887.cn）转发到 deepseek-flash，剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}；AI 私教与拍照识菜共用每设备 ¥0.50，不保存对话正文。额度用完或不想用可到「我的 → AI 中心 → AI 接口与识菜设置」填写自己的 Key 并关闭试用。"
+                                    state.settings.aiKey.isBlank() -> "你已关闭公共试用且未填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（也能在本机生成课表，仍需你预览确认后才会加入「训练日」）；也可以到「我的 → AI 中心 → AI 接口与识菜设置」重新开启公共额度或填自己的 Key。"
                                     else -> "已连接你的主模型接口。第一次发送前会向你确认要发送的数据摘要；AI 新增、修改或替换课表都会先展示预览，等你点确认后才写入（应用后顶部可一键撤销，修改课表或开始训练后该撤销记录自动失效以防覆盖新改动）。本机用量：${AiUsageMath.shortSummary(state.settings)}（右上角「AI 接口」可看 tokens、按单价估算费用以及查询 DeepSeek 余额）。"
                                 },
                                 fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp

@@ -66,12 +66,17 @@ fun SettingsScreen(
     onOpenSettingsCenter: () -> Unit = {},
     onBackFromDetail: () -> Unit = {},
     onOpenAssessment: () -> Unit = {},
-    onOpenAiMemory: () -> Unit = {}
+    onOpenAiMemory: () -> Unit = {},
+    onOpenAiHub: () -> Unit = {},
+    onOpenOnboarding: () -> Unit = {}
 ) {
     val repo = app.repo
     val settings = state.settings
     val assessmentMissing = remember(state.userProfile, state.bodyScans) { AiTargetAdvisor.missingInputs(state) }
     val settingsAssessmentDone = assessmentMissing.isEmpty()
+    val aiCenterSummary = (if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}" else "主模型 ${settings.aiModel.ifBlank { "未命名" }}") +
+        " · 评估" + (if (settingsAssessmentDone) "已完善" else "还差 ${assessmentMissing.size} 项") +
+        " · 记忆 ${state.aiMemories.size} 条"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -257,11 +262,7 @@ fun SettingsScreen(
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
                     SettingsMenuRow("🎨", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
                     HubDivider()
-                    SettingsMenuRow("🧠", "AI 个人评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟问卷：目标 · 经验 · 场地 · 伤病 · 饮食偏好 · 作息 · 活动量 · 睡眠 · 饮食场景", if (settingsAssessmentDone) "已完善 ›" else "还差 ${assessmentMissing.size} 项 ›") { onOpenAssessment() }
-                    HubDivider()
-                    SettingsMenuRow("🗂️", "AI 记忆管理", "本地长期偏好与备注（乳糖不耐/器械/作息等），可查看/删除；只存本机", "${state.aiMemories.size} 条 ›") { onOpenAiMemory() }
-                    HubDivider()
-                    SettingsMenuRow("✨", "AI 与识菜", if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)} · 模型 deepseek-flash · 无需自己的 Key" else "主模型 ${settings.aiModel.ifBlank { "未命名" }} · ${if (settings.aiKey.isBlank()) "Key 仅存本机" else AiUsageMath.shortSummary(settings)}", if (settings.aiTrialMode) "公共额度 ›" else "消耗/设置 ›") { settingsSection = "ai" }
+                    SettingsMenuRow("🧠", "AI 中心", aiCenterSummary, "进入 ›") { onOpenAiHub() }
                     HubDivider()
                     SettingsMenuRow("⌚", "健康与手表", if (hcOk) "Health Connect 可用 · 已授权 ${grantedSet.size}/${app.healthHelper.allPermissions.size} · 多品牌与硬件计步" else "Health Connect 不可用 · 支持手动填写与硬件计步", "管理 ›") { settingsSection = "health" }
                     HubDivider()
@@ -832,7 +833,9 @@ fun SettingsScreen(
             onOpenAiCoach = onOpenAiCoach, onOpenAcademy = onOpenAcademy,
             onOpenAiConfig = { showAiConfig = true },
             onOpenAssessment = onOpenAssessment,
-            onOpenAiMemory = onOpenAiMemory
+            onOpenAiMemory = onOpenAiMemory,
+            onOpenAiHub = onOpenAiHub,
+            onOpenOnboarding = onOpenOnboarding
         )
     }
 
@@ -1599,7 +1602,9 @@ private fun SettingsHubView(
     onOpenAcademy: () -> Unit,
     onOpenAiConfig: () -> Unit = {},
     onOpenAssessment: () -> Unit = {},
-    onOpenAiMemory: () -> Unit = {}
+    onOpenAiMemory: () -> Unit = {},
+    onOpenAiHub: () -> Unit = {},
+    onOpenOnboarding: () -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
@@ -1611,7 +1616,7 @@ private fun SettingsHubView(
     ) {
         Column {
             Text("我的", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-            Text("个人档案 · 常用入口 · 设置中心", fontSize = 12.sp, color = palette.onSurfaceVariant)
+            Text("个人档案 · AI 中心 · 常用入口 · 设置中心", fontSize = 12.sp, color = palette.onSurfaceVariant)
         }
 
         SectionCard(contentPadding = PaddingValues(16.dp)) {
@@ -1650,14 +1655,12 @@ private fun SettingsHubView(
                     Text("›", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = palette.accent)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("内含：外观皮肤 · AI 评估与接口 · 健康 · 提醒 · 备份 · 知识中心 · 插件", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
+                Text("内含：外观皮肤 · AI 中心 · 健康 · 提醒 · 备份 · 知识中心 · 插件 · 新手引导", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
             }
         }
 
         SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-            HubRow("AI 个人评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟完善目标、经验、场地、伤病、饮食、作息、活动量与睡眠画像", if (settingsAssessmentDone) "已完善 ›" else "还差 ${assessmentMissing.size} 项 ›", onOpenAssessment)
-            HubDivider()
-            HubRow("AI 记忆管理", "本地长期偏好与备注（乳糖不耐/器械/作息等），可查看/删除；只存本机", "${state.aiMemories.size} 条 ›", onOpenAiMemory)
+            HubRow("AI 中心", "AI 私教对话 · 接口与识菜设置 · 个人评估 · 长期记忆（统一入口）", "进入 ›", onOpenAiHub)
             HubDivider()
             HubRow("身体数据与体测", "体重、体脂、围度与趋势记录", "查看 ›", onOpenBody)
             HubDivider()
@@ -1665,11 +1668,9 @@ private fun SettingsHubView(
             HubDivider()
             HubRow("工具箱", "计算器、挂片器与实用小工具", "进入 ›", onOpenToolbox)
             HubDivider()
-            HubRow("AI 接口与拍照识菜设置", "主模型 / 看图通道 / 百度识菜 Key 配置", "设置 ›", onOpenAiConfig)
-            HubDivider()
-            HubRow("AI 私教助手", "对话、课表建议（先预览再确认）与训练复盘", "对话 ›", onOpenAiCoach)
-            HubDivider()
             HubRow("健身知识中心", "${com.personal.fitlog.ui.train.AcademyContent.LESSONS.size} 节系统课程 + 专业知识库 + 教程笔记", "进入 ›", onOpenAcademy)
+            HubDivider()
+            HubRow("新手引导", "重新查看新手引导 / 基础资料 / 作息节律说明（不会清空训练、饮食、课表与 AI 设置）", "查看 ›", onOpenOnboarding)
         }
 
         Text("FitLog v${com.personal.fitlog.BuildConfig.VERSION_NAME} · 训练与体测记录默认保存在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -1714,7 +1715,7 @@ private fun assessmentSummaryText(p: com.personal.fitlog.model.UserProfile): Str
 }.joinToString(" · ")
 
 @Composable
-private fun HubRow(title: String, sub: String, right: String, onClick: () -> Unit) {
+internal fun HubRow(title: String, sub: String, right: String, onClick: () -> Unit) {
     val palette = LocalFitPalette.current
     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onClick() }.padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
@@ -1726,4 +1727,4 @@ private fun HubRow(title: String, sub: String, right: String, onClick: () -> Uni
 }
 
 @Composable
-private fun HubDivider() = HorizontalDivider(color = LocalFitPalette.current.outline.copy(alpha = 0.45f), thickness = 0.5.dp)
+internal fun HubDivider() = HorizontalDivider(color = LocalFitPalette.current.outline.copy(alpha = 0.45f), thickness = 0.5.dp)

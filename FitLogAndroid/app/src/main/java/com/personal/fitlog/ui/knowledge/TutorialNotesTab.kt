@@ -90,7 +90,7 @@ fun TutorialNotesTab(state: AppState, app: FitApplication, context: Context, aiC
                     PrimaryButton(onClick = {
                         if (rawTutorial.trim().length < 10) { toast("请先粘贴至少 10 个字以上的教程内容"); return@PrimaryButton }
                         val sNow = state.settings
-                        if (!sNow.aiTrialMode && sNow.aiKey.isBlank()) { toast("公共试用已关闭且未配置 API Key，请点左侧「本地整理保存」或到「我的 → AI 接口」配置"); return@PrimaryButton }
+                        if (!sNow.aiTrialMode && sNow.aiKey.isBlank()) { toast("公共试用已关闭且未配置 API Key，请点左侧「本地整理保存」或到「我的 → AI 中心 → AI 接口与识菜设置」配置"); return@PrimaryButton }
                         busy = true
                         val source = rawTutorial.take(8000)
                         val sysPrompt = "你是健身动作与训练教程整理助手。把用户粘贴的公开教程文字提炼成结构化要点，严格分四小节输出：1) 适用人群；2) 核心要领（3~5点）；3) 常见错误与避坑；4) 安全禁忌与不适合人群。总字数控制在 350 字内，简体中文，忠于原文，不编造原文没有的危险负重参数。"

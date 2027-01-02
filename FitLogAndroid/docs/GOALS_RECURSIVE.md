@@ -4,7 +4,52 @@
 > 2027-01 用户确认顺序调整：**G1 UI/UX 收尾 → G2 AI 原生 → G4 万物插件化 → G3 动作库与肌肉图谱（最后阶段）→ G5 Wear OS / iOS**。
 > 用户要求：AI 改数据一律「预览确认 + 持久化撤销」；FitLog 内 AI 主动给可点选项；AI 不够智能要优先修确定性上下文 / 覆盖率规则 / Harness，而不是只改提示词；用户给的是方向建议，专业细节由实现方按可核验依据决定。
 
-## 已发布里程碑：V2.15.0（versionCode 32，2027-01-03 已部署服务器并同步 GitHub）
+## 本地下一批（V2.16.0 开发中，未发版）：AI 入口统一为「AI 中心」+ 新手引导可重看 + G4.3 举报/市场管理工具（2027-01-03 续12）
+
+- **「我的」/设置中心 AI 入口统一**：新增 `ui/settings/AiHubScreen.kt`（AI 中心），将原分散的「AI 个人评估」「AI 记忆管理」「AI 接口与拍照识菜设置」「AI 私教助手」合并为唯一入口「AI 中心」；顶部展示当前 AI 状态（公共额度剩余/自填模型/未配置 Key）与评估/记忆摘要，内含 4 个子入口 + 数据与安全说明；同步精简 `SettingsScreen` 仪表盘与 `SettingsHubView`（移除分散 AI 行），并更新 AI 私教/首页/教程笔记/记忆页内的入口引导文案为「我的 → AI 中心 → AI 接口与识菜设置」。
+- **新手引导暴露/可重看**：`SettingsHubView` 与设置中心新增「新手引导」入口；`OnboardingDialog` 支持 `replay` 模式（预填当前昵称/身高/年龄/性别/体重/作息/餐次，标题「新手引导与基础资料」，可关闭），`MainActivity` 重看时仅更新基础资料与可选今日体重，**不重置**训练日模板、历史、饮食、AI 设置；首装用户仍走原 `completeOnboarding`。模拟器走查：我的页仅显示「AI 中心」与「新手引导」等统一入口；AI 中心显示公共额度约剩 ¥0.5、评估还差 9 项、记忆 0 条与 4 个子入口；重看引导预填「测试员 / 172 / 25 / 02:00 / 11:00 / 17:30」并有「关闭引导」与「保存基础资料并返回」。
+- **G4.3 客户端举报入口**：新增 `PluginReportEntry`、`AppState.pluginReports`（本机保存，最多 50 条，随 `LogicV2.normalize` 清洗）与 `PluginReportPolicy`（原因：恶意越权/侵权抄袭/虚假宣传/功能异常/内容不适/其他；`buildReport/validateReport/sanitizeReports/reportToText/reportsToText`）；仓库新增 `reportPlugin/clearPluginReports`；插件详情底部新增「举报该插件（仅本机记录，不自动上传）」→ 原因选择 + 可选说明 → 记录；商店工具栏新增「举报记录 (N)」可查看、复制单条/全部举报文本、清空；DevTool 增加「作者发布与审核流程」指引（校验→发布包→仓库/PR→plugin_market_admin validate/publish→takedown 吊销）。
+- **G4.3 服务端多版本市场索引与投稿校验工具**：新增 `FitLogAndroid/scripts/plugin_market_admin.py`（纯 Python 标准库）：`validate`（校验 `fitlog.plugin.submission/v1`：schema/packageJson 的 SHA-256 与 submissionId/官方 ID 保护/kind/禁止权限/提示词注入词/manual_review 警告）、`publish --approve`（写入 `versions/<pluginId>/<version>.json` + `index.json` v2 多版本状态 active/superseded/revoked/warned + 重建旧客户端 `plugins.json` 只下发最新可用版本）、`takedown/complaint`（投诉下架写 `revocations.json`，block 自动回退或移除 `plugins.json` 并记录 rollbackTo）、`rollback`、`migrate`、`list`、`selftest`；服务端市场已迁移为 `fitlog.market-index/v2`（2 个插件，versions/ 历史文件），公网 `index.json` v2 / `plugins.json` 2 个插件 / `versions/...` 200 验证通过；备份 `/root/fitlog-market-backup-<ts>/`；`server/market/README.md` 补充工具用法。
+- **验证**：`G4GovernanceTest` 扩为 6 项（新增举报记录构建/校验/清洗/复制文本/normalize 清洗）；离线 Harness 新增 G4.3 举报记录检查，总计 **78/78（11 套件）**；双 Flavor 单测各 **234 项全过**；`plugin_market_admin.py selftest` 全过（validate 拒绝篡改/注入/官方 ID、publish 需 --approve、多版本索引、takedown block 回退 plugins.json 到 1.0.0、rollback 拒绝已吊销目标）。仍未改版本号（保持 2.15.0/32，未发版）。
+- **Google Flow**：用户已授权使用其 Google 账号并允许提示登录；已在应用内浏览器打开 Google Flow 登录页（`accounts.google.com`，continue=`https://flow.google.com/`），等待用户在浏览器中完成登录后继续出样张与批量生成（先按 `G3_MUSCLE_ART_TASKS.md` A1 男女基础轮廓/肌肉图样张流程；动作库文本扩充与 Flow 出图随后继续）。
+
+## 本地下一批（V2.16.0 开发中，未发版）：G4.3 第三方插件生态—开发者发布包/投稿审核、吊销与回滚（2027-01-03 续11）
+
+- **开发者打包与发布工具**：`PluginSubmissionPolicy.build` 对原始插件执行 `normalizeForKind` + `PluginValidator.validate` + `PluginReviewPolicy.assess`，生成 `fitlog.plugin.submission/v1` 投稿发布包（submissionId、pluginId/name/version/kind/author、canonical `packageSha256`、platforms、reviewLevel/headline、checks/warnings、packageJson）；审批评级 blocked（如提示词含「输出 api key」）或校验失败直接拒绝。`PluginDevToolDialog` 新增「生成投稿发布包（含审核摘要 / SHA-256）」：展示审核级别、包 SHA-256、检查项/警告，支持「复制 JSON」与 SAF「导出 JSON 文件」（`fitlog-plugin-submission.json`）。
+- **投稿审核与信任摘要**：沿用 `PluginReviewPolicy`（官方 verified / 第三方 manual_review 未签名警告 / 注入拦截 blocked）+ 权限/信封检查，发布包内 checks 明确写出「第三方/未签名：需要人工审核来源与内容」「包 SHA-256 已计算，投稿后内容改动会导致哈希不匹配」；服务端 `server/market/README.md` 更新投稿审核流程与禁止项。
+- **插件版本吊销**：新增 `PluginRevocationEntry/PluginRevocationList`（schema `fitlog.plugin.revocations/v1`）、`AppState.pluginRevocations` 与 `PluginRevocationPolicy`（parse/validateEntries/sanitizeEntries/matchingEntry/isBlocked/enforceRevocations）：按 `pluginId` + `versions`（空=全部版本）匹配、`block` 优先于 `warn`；`block` 版本在加载/打开市场拉取列表后被自动停用（保留用户数据，主题插件停用同时重置 `themeSkin`），禁止安装/更新/重新启用；`warn` 仅提示。市场页新增拉取 `https://ybxs887.cn/fitlog/market/revocations.json`（失败/为空保留本地列表不影响市场）；商店卡片显示「已吊销/警告」标签并阻止吊销版本安装；详情弹窗显示吊销原因/说明/建议回滚版本并禁用确认；已安装列表显示吊销提示、禁用开关。
+- **插件回滚机制**：新增 `AppState.pluginRollbacks: Map<String, PluginPackage>`（每插件保留一步历史快照，上限 30）；`PluginLifecycle.install` 在版本/内容变更更新时自动保存旧版本快照（fillOnly 不覆盖）；`PluginLifecycle.rollback` 校验并恢复上一版本（同时把当前版本换入快照形成一键往返，但吊销目标版本拒绝回滚）；`FitRepository.rollbackPluginPackage` 返回结果提示；已安装列表显示「回滚到 vX」按钮（吊销快照不显示）；卸载清理快照；`LogicV2.normalize` 清洗 `pluginRevocations` 与 `pluginRollbacks`（仅保留已安装插件且校验通过的快照）并强制吊销策略。
+- **服务端文件**：新增 `server/market/revocations.json`（空列表）并部署公网 `https://ybxs887.cn/fitlog/market/revocations.json`（返回 200/schema 校验通过）；`server/market/README.md` 补充吊销清单格式与发布/回滚流程。
+- **验证**：新增 `G4GovernanceTest` 5 项（投稿包构建/哈希/审核/拒绝、吊销解析与 block 优先/校验、enforce 停用与主题重置、升级快照与回滚/吊销目标拒绝/清理、LogicV2 normalize 与 JSON 往返）；离线 Harness 新增 G4.3 2 项检查（投稿发布包、吊销与回滚），总计 **77/77（11 套件）**（报告 `docs/eval/V2.15.0_offline_eval.md` 已刷新）；双 Flavor 单测各 **233 项全过**；在线 Harness 8/8 保持。模拟器走查：① 插件市场 → 开发工具 → 生成投稿发布包，显示「投稿发布包（1 个插件）」、包 SHA-256 `bb99e3fd…`、审核检查「第三方/未签名：需要人工审核」「包 SHA-256 已计算」、未签名警告与复制/导出按钮；② 注入测试用社区计算器 v1.0.1 + 本地回滚快照 v1.0.0 + 吊销 block 列表并离线打开市场：已安装显示「已被市场吊销并停用：演示：该版本存在风险，请回滚」「官方建议回滚到 v1.0.0；本机有 v1.0.0 可一键回滚」与「回滚到 v1.0.0」按钮；点击后恢复「社区演示计算器 v1 · v1.0.0」且重新启用、吊销警告消失（被吊销的 v1.0.1 快照不再提供回滚按钮）；走查后已恢复网络并关闭模拟器。仍未改版本号（保持 2.15.0/32，未发版）。
+
+## 本地下一批（V2.16.0 开发中，未发版）：G4.2 官方 Tier-1 home_card + report_block（2027-01-03 续10）
+
+- **官方 `home_card`（首页今日速览卡）**：`PluginCardSpec` 模型（id/title/metric/subtitle/unit/target/style/note）+ `PluginPackage.homeCards`；纯 JVM `PluginCardsEngine` 只读聚合：支持步数、饮水、训练、习惯、周期阶段、体重、体脂、蛋白、热量、近 7 天组数等指标；无数据自动隐藏、单页最多 4 张、周期卡仅在 `cycle_tracker` 启用且已记录时显示阶段（不展示原始日期）、停用/卸载即移除；不写数据、不联网、不进入 AI 上下文。内置 5 张卡：今日步数（目标 8000，进度）、今日饮水、今日训练、习惯打卡、周期阶段。
+- **官方 `report_block`（周报聚合复盘块）**：`PluginPackage.reportBlocks`；汇报页 `CheckInScreen` 只读渲染近 7 天聚合块；内置 5 块：近 7 天训练组数、近 7 天训练次数、蛋白达标天数、体重趋势（较 30 天内最早记录）、习惯达标率；空数据块隐藏、最多 6 块、不上传、不进入 AI 上下文。
+- **宿主渲染**：新增 `ui/plugins/PluginCardsHost.kt`（`PluginHomeCardsSection` / `PluginReportBlocksSection`），首页在主动洞察卡下方展示「今日速览 · 插件卡片」，汇报页在海报卡下方展示「近 7 天复盘 · 插件聚合」；均带「本地只读 / 只读」标签与「由已安装插件提供…不联网、不进入 AI 上下文」说明。
+- **校验/信任/市场**：`PluginValidator` 新增 kind `home_card`（1~6 卡）/`report_block`（1~8 块）及 `PluginCardsEngine.validateCard` 校验（指标按首页/汇报白名单区分，首页独有 steps 不能用于 report_block；重复 id/非法样式/目标值/标题长度拒绝）；`normalizeForKind` 增加 homeCards/reportBlocks 跨类型清洗；`PluginEnvelopeValidator` 两 kind 权限为空集；`PluginReviewPolicy` 增加只读/不联网/不进入 AI/不展示原始敏感日期检查；插件市场新增类型标签、配色、图标、筛选「首页/汇报」与详情说明；已安装可开关（停用后卡片立即消失）。
+- **验证**：新增 `G4CardsPluginsTest` 5 项；离线 Harness G4 动作套件新增 home_card/report_block 2 项，总计 **75/75（11 套件）**（报告 `docs/eval/V2.15.0_offline_eval.md` 已刷新）；双 Flavor 单测各 **228 项全过**；在线 Harness 8/8 保持。模拟器走查：插件市场「首页/汇报」筛选安装首页速览卡与周报聚合复盘块（审核摘要含只读/不上传检查）；首页显示「今日速览 · 插件卡片」：今日饮水 750 ml（目标 2500 ml）、今日训练 今天还没练（步数/习惯/周期无数据自动隐藏）；汇报页显示「近 7 天复盘 · 插件聚合」：近 7 天训练组数 28 组 · 3 次训练、训练次数 3 次、蛋白达标天数 1/7 天（体重趋势/习惯达标率无数据隐藏）；走查后模拟器已关闭。仍未改版本号（保持 2.15.0/32，未发版）。
+
+## 本地下一批（V2.16.0 开发中，未发版）：G4.2 官方 Tier-1 recipe_pack + recovery_pack（2027-01-03 续9）
+
+- **官方 `recipe_pack`（食谱与便当包）**：新增 `RecipeIngredient`/`RecipeSpec` 模型与 `PluginPackage.recipes`；纯 JVM `RecipePackEngine`（按标签/食材/步骤搜索、份量缩放 0.5x~2x 与夹紧、食材用量缩放、宏量摘要、`mealNote` 记餐备注、`validateRecipe` 元数据与宏量一致性校验）；`BuiltinMarket` 内置 7 道食谱（高蛋白鸡胸便当、番茄豆腐鸡蛋煲、燕麦酸奶蛋白杯、三文鱼藜麦沙拉、鹰嘴豆蔬菜碗、牛肉彩椒快手炒饭、练前香蕉花生吐司），每道含食材用量、步骤、估算热量/三大营养素、标签、过敏原、小贴士。
+- **`RecipePackScreen`**：插件市场「已安装 → 打开食谱」进入；支持标签筛选（全部/高蛋白/低卡/素食/快手）与搜索；点食谱打开详情（份量 0.5/1/1.5/2 份、餐次选择、食材清单按份量缩放、做法步骤、小贴士、过敏原提示）→ 点「记入今日饮食」才经宿主 `repo.addMeal` 写入（可选同时保存为常吃搭配）；`recipe_pack` 安装时不自动导入任何搭配、不自动改饮食记录。
+- **官方 `recovery_pack`（拉伸与放松流程）**：新增 `RecoveryStep`/`RecoveryFlow` 模型与 `PluginPackage.recoveryFlows`；纯 JVM `RecoveryPackEngine`（总时长/预计分钟、elapsed→步骤快照状态机、场景/关键词过滤、`validateFlow` 校验步骤/侧别/总时长/红旗提示）；`BuiltinMarket` 内置 5 套流程（训练后全身拉伸、久坐肩颈放松、下背舒缓流程、睡前放松流程、跑后小腿放松），逐步含动作/秒数/提示/侧别，每套强制带红旗症状停止/就医提示与备注。
+- **`RecoveryPackScreen`**：插件市场「已安装 → 打开放松流程」进入；安全提示横幅 + 场景筛选 + 搜索；流程卡片可开始引导（步骤 x/y、大字号倒计时、当前动作与提示、总进度条、开始/暂停/继续/重置、上一步/下一步/返回列表、步骤可点击跳转、阶段切换触觉反馈）；运行页始终显示红旗提示与非医疗声明；纯本机不写入训练/健康数据。
+- **校验/信任/市场接入**：`PluginValidator` 新增 kind `recipe_pack`/`recovery_pack` 校验与 `normalizeForKind` 跨类型字段清洗（同时修复 `sduiScreen` 等字段在 normalizeForKind 非对应 kind 未清空问题）；`PluginEnvelopeValidator.kindAllowedPermissions` 增加 recipe_pack→`presets.write`、recovery_pack→空集；`PluginReviewPolicy` 增加食谱过敏原/估算说明与恢复流程红旗就医检查项；插件市场新增类型标签/配色/图标、筛选 `饮食/食谱` 与 `恢复放松`、详情说明、已安装「打开食谱/打开放松流程」入口。
+- **验证**：新增 `G4RecipeRecoveryPluginsTest` 5 项；离线 Harness 新增 recipe_pack/recovery_pack 2 项检查，总计 **73/73（11 套件）**（报告 `docs/eval/V2.15.0_offline_eval.md` 已刷新为本地最新）；双 Flavor 单测各 **224 项全过**；在线 Harness 8/8 保持。模拟器走查：插件市场审阅并安装食谱与恢复流程（审核摘要显示过敏原/红旗检查），食谱详情选择 1.5 份后记入饮食，饮食页午餐出现「高蛋白鸡胸便当 ×1.5 · 825 kcal · 蛋白 67g · 碳水 82g」；恢复流程运行页显示步骤 1/5、01:00 倒计时、5 个步骤与红旗提示，开始后走到 00:56 / 总进度 0:04 / 5:30；走查后模拟器已关闭。仍未改版本号（保持 2.15.0/32，未发版）。
+
+## 已发布里程碑：V2.16.0（versionCode 33，2027-01-03 已部署服务器并同步 GitHub）
+
+- **owner APK**：`FitLog-v2.16.0-owner.apk`，20.67 MB（21,671,459 字节），SHA-256 `d37b89e86505c9130d2efd2d77084fd6066d813dba09ca00d0dae3a816fe737b`；朋友版 `FitLog-v2.16.0-friend.apk` 20.67 MB（21,671,479 字节）（仅测试/内部，不公开分发）。
+- **签名证书**：`bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`（不变，可覆盖安装）；`aapt` 校验 versionCode 33 / versionName 2.16.0，dex 无调试类泄漏。
+- **服务器**：`/var/www/html/fitlog/` 更新 `update.json`（versionCode 33 / 2.16.0，仅 owner）与下载页 `index.html`，上传 `apk/FitLog-v2.16.0-owner.apk`；market 已迁移 `fitlog.market-index/v2`（多版本 + 吊销清单）；knowledge manifest 保持 v8；nginx / fitlog-gateway active，siyuan 容器保持运行。
+- **GitHub**：`ybxs887/FitLog` 同步源码/文档/指南，tag + Release `v2.16.0` 附 owner APK。
+- **验证**：双 Flavor 单测各 **234 项 0 失败**；离线 Harness **78/78（11 套件）** 报告 `docs/eval/V2.16.0_offline_eval.md`；在线 Harness 8/8；`plugin_market_admin.py selftest` 通过；模拟器走查 AI 中心/新手引导重看/举报记录/吊销回滚/食谱/恢复/首页卡/汇报块等。
+- **本版内容**：AI 中心统一、新手引导可重看、G4.2 `recipe_pack`/`recovery_pack`/`home_card`/`report_block`、G4.3 举报入口/吊销与一步回滚/投稿发布包/服务端多版本市场索引与投稿校验工具；继承 V2.15.0 全部能力（AI 主动洞察/AiBlocks/RAG 证据、AI 记忆/多模态草稿守卫、SDUI 与官方插件 cycle/habit/interval/precheck、肌群层级选择、知识库 v7）。
+- **未包含**：G3 Google Flow 统一出图/器械重绘/204 动作图替换（当前处于风格锁定样张阶段，见 `docs/G3_STYLE_LOCK.md`；动作库扩充与批量出图在后续批次）；Wear OS/iOS 仅文档。
+
+## 上一里程碑：V2.15.0（versionCode 32，2027-01-03 已部署服务器并同步 GitHub）
 
 - **owner APK**：`FitLog-v2.15.0-owner.apk`，21,540,387 字节，SHA-256 `12df78189dddaece9a5f25bc502066bca0cb0c746a97f01398d702d141fab897`；朋友版 `FitLog-v2.15.0-friend.apk` 21,540,407 字节（仅测试/内部，不公开分发）。
 - **签名证书**：`bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`（不变，可覆盖安装）；`aapt badging` 校验 versionCode 32 / versionName 2.15.0，dex 无调试类泄漏。
