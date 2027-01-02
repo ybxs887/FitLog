@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.30.1 · versionCode 50）
+# FitLog Android 工程说明（V2.31.0 · versionCode 51）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 

@@ -22,6 +22,14 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.31.0（versionCode 51，2027-01-02 已发布）：饮水动画回归 + 一键达标 + 插件底部按钮避让系统导航栏 + 移除固化纠偏清单（按反馈）
+
+- **饮水动画回归**：V2.30.x G1.3 半高化时删掉了纯 Canvas 水杯，只留静态水滴图标；本版恢复 `WaterCupCanvas`（水位渐变、波浪流动、+250/+500 时的下落水滴与涟漪），`levelAnim`/`wavePhase`/`dropProgress` 三个 Animatable 接回饮水卡，水位随饮水平滑上升。
+- **饮水「一键达标」**：未达标时显示「一键达标 · 补 X ml」，点按补到今日目标（含肌酸上调目标），带底部可撤销 snackbar；达标后隐藏按钮并显示「已达标」。保留 −250 / +一杯 250ml / +500。
+- **修复练前状态自检 / 经期跟踪等插件全屏页底部被系统导航栏遮挡**：`PluginScreenHost` 的 edge-to-edge Dialog 内 Compose `WindowInsets.navigationBars` 与 dialog 自身 `getRootWindowInsets` 在模拟器/部分机型上返回 0，导致固定底部保存栏压在 3 键导航栏后面；改为优先读取宿主 Activity 窗口的真实 navigationBars inset（横屏导航栏在侧边时不加底部）、其次 dialog inset、最后资源兜底，并对内容 Box 统一 `padding(bottom = inset)`。实测经期与周期、练前状态自检滚动到底后保存按钮均完整位于 126px 系统三键导航栏上方。
+- **移除固化多年的「阶段纠偏清单」**：删除 `HistoryReviewScreen` 中 baseline 专用的「新手科普 · 阶段纠偏清单」写死清单卡片与 `SeedData.FIXES`；复盘页只保留基于本机真实数据的「你的数据洞察」，并新增「问 AI 教练 · 个性化阶段纠偏」入口（按近 28 天训练/饮食/体测记录生成调整方案）。
+- 测试：双 Flavor 单测各 277 项 0 失败；owner 22,276,087 字节 sha256 `5740b5b1f57073f81d85a43d46f21346882896cffd6ed50f4054bab70dbf3be8`，friend 22,292,495 字节 sha256 `ad7b862fa6e485dd217f2f2176447373f713124c09fcd60a75db3912b706c9cc`；update.json 51/2.31.0；下载页更新文案（饮水动画/一键达标/个性化复盘/插件底部避让）与图片（替换 34-cycle-tracker.jpg，新增 40/41/42），公网逐图校验；备份 `/root/fitlog-backup-20270102-191535/`；GitHub tag `v2.31.0` + Release。
+
 ## V2.30.1（versionCode 50，2027-01-02 已发布）：动作库 / 肌肉地图入口显眼修正（按反馈）
 
 - 用户反馈 V2.30.0 合并后找肌肉地图不方便、入口控件不明显：在 `TrainScreen` 动作库顶部固定显眼的 `SegmentedControl("动作列表" | "肌肉地图 · 按肌群找")`，不再把肌肉地图入口放在列表内的小卡片里；肌肉地图页顶部提示「点选人体肌肉或下方肌群列表…随时可点上方动作列表切回」；肌肉地图体验与紧凑列表头部（本次已有 X 个动作 + 加入：仅本次/同步模板）保留。

@@ -251,7 +251,6 @@ class LogicV2Test {
                 assertFalse("课表动作名不应再用斜杠拼接多动作：${e.name}", e.name.contains("/"))
             }
         }
-        assertTrue(SeedData.FIXES.none { it.third.contains("缺钾") || it.third.contains("强烈推荐") })
     }
 
     @Test

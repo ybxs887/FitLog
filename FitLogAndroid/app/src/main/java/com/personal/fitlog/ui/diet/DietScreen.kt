@@ -432,15 +432,31 @@ fun DietScreen(
         }
 
 
-        // G1.3: 饮水卡半高化（去掉大杯子画布与重复说明行，保留 +250/+500 一步记录）
+        // V2.31: hydration card — restore animated water cup/droplet (removed in G1.3 compaction) + one-tap "一键达标" target fill.
         item(key = "compact_water_creatine") {
+            var dropTrigger by remember { mutableIntStateOf(0) }
+            val targetLevel = summary.waterPct.coerceIn(0f, 1.15f)
+            val levelAnim = remember { Animatable(targetLevel) }
+            val wavePhase = remember { Animatable(0f) }
+            val dropProgress = remember { Animatable(1f) }
+            LaunchedEffect(summary.waterMl, summary.waterTargetMl) {
+                levelAnim.animateTo(targetLevel, animationSpec = tween(680, easing = FastOutSlowInEasing))
+                wavePhase.animateTo(wavePhase.value + 2f, animationSpec = tween(1100, easing = LinearEasing))
+            }
+            LaunchedEffect(dropTrigger) {
+                if (dropTrigger > 0) {
+                    dropProgress.snapTo(0f)
+                    dropProgress.animateTo(1f, animationSpec = tween(620, easing = LinearEasing))
+                }
+            }
             SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(color = Color(0xFF0EA5E9).copy(alpha = 0.16f), shape = RoundedCornerShape(12.dp), modifier = Modifier.size(38.dp)) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = Color(0xFF0284C7), modifier = Modifier.size(22.dp))
-                        }
-                    }
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    WaterCupCanvas(
+                        levelFraction = levelAnim.value,
+                        wavePhase = wavePhase.value,
+                        dropProgress = dropProgress.value,
+                        modifier = Modifier.size(width = 54.dp, height = 66.dp)
+                    )
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("今日饮水", fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
@@ -450,11 +466,11 @@ fun DietScreen(
                             )
                         }
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("${summary.waterMl}", fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color(0xFF0284C7))
+                            Text("${summary.waterMl}", fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color(0xFF0284C7))
                             Text(" / ${summary.waterTargetMl} ml" + if (day.creatine) " · 含肌酸上调" else "", fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1)
                         }
                         Spacer(Modifier.height(5.dp))
-                        RoundedProgressBar(pct = summary.waterPct, color = Color(0xFF38BDF8), height = 5.dp)
+                        RoundedProgressBar(pct = summary.waterPct, color = Color(0xFF38BDF8), height = 6.dp)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -463,20 +479,44 @@ fun DietScreen(
                         onClick = { repo.addWater(todayStr, -250) },
                         enabled = summary.waterMl > 0,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        modifier = Modifier.weight(0.85f).height(40.dp)
+                        modifier = Modifier.weight(0.8f).height(40.dp)
                     ) { Text("−250", fontSize = 12.sp) }
                     Button(
-                        onClick = { repo.addWater(todayStr, 250) },
-                        modifier = Modifier.weight(1.35f).height(40.dp),
+                        onClick = { repo.addWater(todayStr, 250); dropTrigger += 1 },
+                        modifier = Modifier.weight(1.3f).height(40.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7), contentColor = Color.White),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                     ) { Text("+一杯 250ml", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
                     TonalButton(
-                        onClick = { repo.addWater(todayStr, 500) },
+                        onClick = { repo.addWater(todayStr, 500); dropTrigger += 1 },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        modifier = Modifier.weight(0.85f).height(40.dp)
+                        modifier = Modifier.weight(0.8f).height(40.dp)
                     ) { Text("+500", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                }
+                if (summary.waterMl < summary.waterTargetMl) {
+                    val remain = summary.waterTargetMl - summary.waterMl
+                    Spacer(Modifier.height(6.dp))
+                    TonalButton(
+                        onClick = {
+                            // V2.31: one-tap reach daily water target (uses the effective target incl. creatine bump); undo via snackbar.
+                            repo.addWater(todayStr, remain)
+                            dropTrigger += 1
+                            actionSnack?.invoke(SnackActionRequest(
+                                message = "饮水已一键达标：${summary.waterTargetMl} ml",
+                                actionLabel = "撤销",
+                                onAction = { repo.addWater(todayStr, -remain) }
+                            ))
+                        },
+                        containerColor = Color(0xFF0EA5E9).copy(alpha = 0.14f),
+                        contentColor = Color(0xFF0369A1),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        modifier = Modifier.fillMaxWidth().height(38.dp)
+                    ) {
+                        Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = Color(0xFF0284C7), modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("一键达标 · 补 $remain ml", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    }
                 }
             }
         }

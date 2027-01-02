@@ -1,6 +1,7 @@
 # FitLog 动作库画风研究：6 种 Nano Banana 风格候选与专业度评估（2027-01-02）
 
-> 状态：**待用户判断风格与专业度**。动作库出图/替换保持暂停，App 资源未改动；所有候选图仅在 `art_staging/action_style_review/`。交互式评审页：`art_staging/action_style_review/index.html`。
+> 状态：**第一轮 A–F 已作为历史参考；用户反馈 Style A 与竞品过近，第二轮（G–L）见 `ACTION_ART_STYLE_ROUND2_2027-01.md`，当前待用户判断。**
+> 原状态：**待用户判断风格与专业度**。动作库出图/替换保持暂停，App 资源未改动；所有候选图仅在 `art_staging/action_style_review/`。交互式评审页：`art_staging/action_style_review/index.html`。
 > 生成工具：Google Flow · **Nano Banana 3**（16:9 2K，x2 候选/次）。统一对照动作：`0294 哑铃弯举` 顶峰收缩（站立、肘贴身、前臂弯举至肩、掌心朝肩）；Style A 额外生成起始帧与 `0577 坐姿器械推胸` 验证稳定性。
 
 ## 1. 研究方法

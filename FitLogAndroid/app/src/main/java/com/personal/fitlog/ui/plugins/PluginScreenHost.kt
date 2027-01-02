@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBars
@@ -20,6 +21,17 @@ import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.ViewCompat
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -96,10 +108,50 @@ fun PluginScreenHost(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
-            // V2.25: full-screen plugin UIs run in an edge-to-edge Dialog; pad the bottom navigation-bar inset here so
-            // the last card / save button is never clipped (especially 3-button navigation and gesture bars).
+            // V2.31: Compose's WindowInsets.navigationBars can report 0 inside an edge-to-edge Dialog, which left the
+            // fixed bottom save bars (练前状态自检 / 经期跟踪 等) hidden behind the system 3-button navigation bar.
+            // Read the real bottom inset straight from the dialog window's root insets (without replacing the
+            // ComposeView's own insets listener) and pad the content box so every full-screen plugin page keeps its
+            // last button fully above the system navigation bar / gesture area.
+            val dialogView = LocalView.current
+            val context = LocalContext.current
+            val density = LocalDensity.current
+            var navBottomPx by remember { mutableIntStateOf(0) }
+            DisposableEffect(dialogView) {
+                fun readNavBottomPx(): Int {
+                    // 1) The host Activity window (edge-to-edge, reports real system bar insets).
+                    // 2) The dialog window itself (may report 0 on some devices / API levels).
+                    // 3) Resource fallback only when no window reports any navigation bar inset at all.
+                    var c: android.content.Context? = context
+                    var activity: android.app.Activity? = null
+                    while (c is android.content.ContextWrapper) {
+                        if (c is android.app.Activity) { activity = c; break }
+                        c = c.baseContext
+                    }
+                    val actInsets = activity?.window?.decorView?.let {
+                        ViewCompat.getRootWindowInsets(it)?.getInsets(WindowInsetsCompat.Type.navigationBars())
+                    }
+                    if (actInsets != null && actInsets.bottom > 0) return actInsets.bottom
+                    if (actInsets != null && (actInsets.left > 0 || actInsets.right > 0)) return 0
+                    val dlg = ViewCompat.getRootWindowInsets(dialogView)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+                    if (dlg > 0) return dlg
+                    val res = context.resources
+                    val id = res.getIdentifier("navigation_bar_height", "dimen", "android")
+                    return if (id != 0) res.getDimensionPixelSize(id) else 0
+                }
+                fun refresh() {
+                    val px = readNavBottomPx()
+                    if (px != navBottomPx) navBottomPx = px
+                }
+                val layoutListener = android.view.View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> refresh() }
+                dialogView.addOnLayoutChangeListener(layoutListener)
+                dialogView.post { refresh() }
+                onDispose { dialogView.removeOnLayoutChangeListener(layoutListener) }
+            }
+            val composeNavBottom = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
+            val bottomInsetDp = maxOf(with(density) { navBottomPx.toDp() }, composeNavBottom)
             Box(
-                modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+                modifier = Modifier.fillMaxSize().padding(bottom = bottomInsetDp),
                 contentAlignment = androidx.compose.ui.Alignment.TopCenter
             ) {
             // V2.26: cap plugin page width so landscape/tablet layouts do not stretch forms across the whole screen.

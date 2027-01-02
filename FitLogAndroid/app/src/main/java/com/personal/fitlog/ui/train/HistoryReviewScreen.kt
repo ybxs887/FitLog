@@ -56,7 +56,6 @@ fun HistoryReviewView(
     var deleteTarget by remember { mutableStateOf<String?>(null) }
     var saveTemplateFor by remember { mutableStateOf<com.personal.fitlog.model.WorkoutSession?>(null) }
     var showBackfillDialog by remember { mutableStateOf(false) }
-    var showFixes by rememberSaveable { mutableStateOf(false) }
     var detailRecordLib by remember { mutableStateOf<LibraryExercise?>(null) }
     val library = remember(state.customExercises) { app.repo.allLibrary() }
     fun libForRecord(libId: String, name: String): LibraryExercise? =
@@ -412,6 +411,17 @@ fun HistoryReviewView(
                     }
                 }
 
+                // V2.31: fixed 「新手科普 · 阶段纠偏清单」removed (stale generic checklist); replaced by a personalized
+                // AI-coach entry that uses the user's own recent training / nutrition / body records.
+                Spacer(Modifier.height(6.dp))
+                TonalButton(
+                    onClick = { onAskCoach("请基于我近 28 天的训练、饮食与体测记录，做一次个性化阶段纠偏：指出最需要改的 2~3 点，并给出接下来 2 周的具体调整方案。") },
+                    modifier = Modifier.fillMaxWidth().height(40.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text("问 AI 教练 · 个性化阶段纠偏 ›", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                }
+
                 // V2.13.0: 近 14 天训练部位分布（原独立「肌群平衡」卡合并至此，避免与上方推拉洞察重复）
                 if (balance.values.any { it > 0 }) {
                     Spacer(Modifier.height(10.dp))
@@ -438,49 +448,6 @@ fun HistoryReviewView(
             }
         }
 
-        if (state.seededBaseline) {
-            item {
-                SectionCard {
-                    val doneCount = SeedData.FIXES.count { it.first in state.fixesDone }
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showFixes = !showFixes },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("新手科普 · 阶段纠偏清单", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                            Text("早期基线阶段的通用行动原则，非实时数据洞察（点开查看）", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        TagPill("$doneCount/${SeedData.FIXES.size}", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
-                        Icon(
-                            if (showFixes) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = if (showFixes) "收起纠偏清单" else "展开纠偏清单",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    if (showFixes) {
-                        Spacer(Modifier.height(6.dp))
-                        SeedData.FIXES.forEach { (id, title, body) ->
-                            val checked = id in state.fixesDone
-                            Surface(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).clickable { repo.toggleFix(id) },
-                                color = if (checked) LocalFitPalette.current.accentSoft else MaterialTheme.colorScheme.surfaceVariant,
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
-                                    Checkbox(checked = checked, onCheckedChange = { repo.toggleFix(id) }, modifier = Modifier.size(22.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Column {
-                                        Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (checked) LocalFitPalette.current.accentSoftText else MaterialTheme.colorScheme.onSurface)
-                                        Text(body, fontSize = 11.5.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     detailRecordLib?.let { lib ->

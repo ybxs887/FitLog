@@ -1115,6 +1115,6 @@ object AiOfflineEval {
             results += build()
         }
 
-        return AiEvalFramework.Report("FitLog V2.30.1 AI 离线可靠性评测报告（Harness）", results)
+        return AiEvalFramework.Report("FitLog V2.31.0 AI 离线可靠性评测报告（Harness）", results)
     }
 }
