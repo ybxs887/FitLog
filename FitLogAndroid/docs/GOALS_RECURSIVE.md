@@ -15,6 +15,22 @@
 - **动作库暂停**：不替换 0294/其他动作图；`art_staging/v2_*` 与 `v2_review_0294_pair.png` 仅作画风候选，等待用户确认再决定是否批量。
 - **发布**：versionCode 35 / 2.17.0；owner/friend APK、`安装与使用说明-V2.17.0.md`、服务器部署与 GitHub tag/Release 见下方已发布里程碑（部署后回填）。
 
+## 动作库画风研究（2027-01-02，待用户判断，未入包）
+
+- 用户要求：进一步优化动作库风格，多方参考，多发参考图和 prompt 给 Nano Banana 生成多种风格，深度研究最佳风格后交付判断风格与专业度；并补充要求动作库参考图多找不同风格。
+- 产出：6 种风格同题对照（统一动作 0294 哑铃弯举峰值；Style A 追加起始帧与 0577 坐姿器械推胸）——A 3D 灰白解剖灰模 + 橙红高亮（综合 4.8 首推）、B 极简线稿 + 珊瑚高亮（4.1）、C 2.5D 运动男孩 + 珊瑚高亮（4.5）、D 暗色科技 3D（4.4）、E 扁平粗描边信息图（4.3）、F 风格化 3D 动画角色（4.4）。参考：本地竞对（训记/练练/体序/魔训）+ 现有动作库 + Bing 图片检索 30 张缩略图（`action_style_review/references_web.json`）；参考图喂入：C/F 用 v2 start、D 用 Style A v2、A 起始帧用 Style A v2。竞对/网页图仅作分析不入包。
+- 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
+- 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
+
+## 已发布里程碑：V2.18.0（versionCode 36，2027-01-02 已部署服务器并同步 GitHub）
+
+- **owner APK**：`FitLog-v2.18.0-owner.apk`，20.97 MB（21,993,547 字节），SHA-256 `f282093f6d0ec7bc4b14030adc2d870c6f91798d170f3f7fbf91828971f53fec`；朋友版 21,993,567 字节，SHA-256 `1f50bb94cf4288a666d2e5d1b41c4d65c985c8368fc1b1038f73eb30d6a157b6`。
+- **经期与周期跟踪插件 UI/动画**：重写 `ui/plugins/CycleTrackerScreen.kt`——动态周期环（`animateFloatAsState` 进度 + `rememberInfiniteTransition` 呼吸标记）、四阶段时间轴（彩色分段 + 今日标记动画）、阶段配色/颜色过渡、阶段小建议、下次经期预测、历史开始日与 AI 共享开关；隐私文案精简；`BuiltinMarket` 与 `PluginMarketScreen` 描述更新为「动态周期环、阶段时间轴、下次经期预测…」。
+- **下载兼介绍页改版**：删除「六个理由」大卡片（首屏 6 标签变可点击快捷入口）；卡片改紧凑化（padding 12–14px、无大阴影、小图标），记录/恢复/AI/饮食/训练使用 `.feat-list` 紧凑信息行；截图表按真实比例（9:19.5 / 900:1677 / 900:1758）不裁切；移除带遮罩/Toast/浮层的截图（30-onboarding、23-coach-float、18-coach-added、08-rename、11-rest-timer、12-finish、25-plugin-detail）；识菜 3 图裁去变暗背景；海报使用用户提供的 `04-poster.jpg` 实机图；新增 `34-cycle-tracker.jpg` 经期插件实机图；插件板块列出 8 个官方重要工具（经期与周期跟踪、习惯打卡、间歇计时、练前自检、食谱便当、拉伸放松、首页速览卡、周报聚合块）；图片点击放大（含海报/经期图）已实现。
+- **验证**：双 Flavor 单测各 237 项 0 失败；离线 Harness 78/78 `docs/eval/V2.18.0_offline_eval.md`；模拟器走查：插件市场安装经期与周期跟踪 → 打开周期记录，输入 2026-12-20 后周期环显示「周期第 14 天 · 排卵期（估算）」、四阶段时间轴与阶段建议，保存成功并截取 `34-cycle-tracker.jpg`。
+- **服务器**：备份 `/root/fitlog-backup-20270102-132021/`；上传 `apk/FitLog-v2.18.0-owner.apk`、`update.json`（36 / 2.18.0）、`index.html`（47,656 字节）、`04-poster.jpg`、`34-cycle-tracker.jpg`、`21-ai-meal*.jpg`；公网验证 update 36/2.18.0/21993547、APK HEAD 200、页面 200 含 v2.18.0 链接与经期图、无开发术语/开合跳。
+- **GitHub**：tag `v2.18.0` + Release 附 owner APK。
+
 ## 已发布里程碑：V2.17.0（versionCode 35，2027-01-02 已部署服务器并同步 GitHub）
 
 - **owner APK**：`FitLog-v2.17.0-owner.apk`，20.97 MB（21,993,543 字节），SHA-256 `5e10e3c4c1f9a1d72f91a0710091025c80abc0ed209fc60d4a60a7869c69a7b4`；朋友版 `FitLog-v2.17.0-friend.apk` 21,993,563 字节，SHA-256 `79ad2e023b433332e4833bedf3a4086677b74829df9c16506793b3e57c1badbf`（仅测试/内部，不公开分发）。

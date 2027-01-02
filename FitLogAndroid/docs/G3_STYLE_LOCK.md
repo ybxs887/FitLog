@@ -71,3 +71,15 @@ Flat 2D vector medical fitness illustration style anchor: full body [male/female
   - 备选 `v2_0294_peak_v2.jpg`、`v2_0294_start_v2.jpg`；方形压缩预览 `art_staging/v2_review_0294_pair.png`。
 - **动作正确性核对（v2 样张自查）**：① 双帧同角色/同视角/同器械 ② 起始手臂伸直、峰值肘贴身前臂弯举至肩 ③ 站姿双臂反握/掌心向前（示意画法，见下） ④ 器械为六角哑铃且双帧一致 ⑤ 主动肌二头肌有珊瑚红高亮、无多余高亮块 ⑥ 比例正常、无多余肢体，脊柱中立 ⑦ 浅暖灰底、无文字/水印/logo ⑧ 元数据待用户确认画风后再写入 `imageSource=google_flow_nano_banana3`、`imagePromptVersion=g3-style-v2-muscle-highlight`、`imageReviewed=true`。**风险备注**：哑铃握法以水平握把示意，生成模型对「掌心朝前 vs 对握」的区分不稳定，确认画风后需针对握法再做一轮约束/抽检。
 - **暂停范围**：动作库/肌肉图批量出图、动作图替换、`0294` 入库；动作数据修正（如青蛙趴拉伸按次数、休息 0 秒、卡片分化）不属于动作图画风范围，已在 V2.17.0 正常修复。
+
+## 7. 多风格研究与评审交付（2027-01-02）
+
+- 按用户要求继续优化动作库画风：补充多方参考（本地竞对截图：训记/练练健身/体序/魔训 + 现有动作库实拍 + Bing 图片检索 30 张风格缩略图，存 `art_staging/refq2_* / refq3_* / refq4_*` 与 `action_style_review/references_web.json`），并用 Nano Banana 3 生成 **6 种风格**同题对照（统一动作：哑铃弯举 0294 峰值；Style A 额外生成起始帧与 0577 坐姿器械推胸）：
+  - **Style A** 3D 灰白解剖灰模 + 橙红目标肌高亮（白底）— 综合 4.8，**首推**
+  - **Style B** 极简黑白线稿 + 珊瑚红局部肌肉（白底）— 4.1，极简备选（第二张漂移成 3D，风格稳定性弱）
+  - **Style C** 现代 2.5D 运动男孩 + 珊瑚红高亮（浅暖灰底）— 4.5，品牌备选
+  - **Style D** 暗色科技 3D 石墨灰模 + 霓虹珊瑚发光（深黑底）— 4.4，仅深色模式/头图
+  - **Style E** 扁平信息图/粗描边编辑插画 + 纯色珊瑚高亮 — 4.3，缩略图备选
+  - **Style F** 风格化 3D 动画角色（Pixar-like）+ 珊瑚高亮 — 4.4，与 C 同源，角色 IP 备选
+- 参考图喂图：C/F 用 `v2_0294_start_v1.jpg`；D 用 `style_A_3d_red_v2.jpg`；A 起始帧用 `style_A_3d_red_v2.jpg`。竞对/网页参考图带版权水印，仅作分析，不上传为素材、不入包。
+- 交付：`art_staging/action_style_review/index.html`（交互评审页）、`candidates_board.png`、`reference_board.png`；完整研究报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md`。**当前动作库仍不改资源 / 不发版，等待用户对风格与专业度做判断。**

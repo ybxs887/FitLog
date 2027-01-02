@@ -615,8 +615,7 @@ fun PluginMarketScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     if (p.kind == "cycle_tracker") {
-                        Text("官方 Tier-1 功能插件：本地记录经期开始日与周期长度，显示周期第几天、阶段估算与下次经期预测。数据只保存在本机 AppState，由宿主管控，第三方插件无法读取；AI 共享默认关闭，开启后仅发送周期第几天/阶段/周期长度聚合信息。安装后在「已安装」点「打开周期记录」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
-                        Spacer(Modifier.height(8.dp))
+                        Text("官方 Tier-1 功能插件：专属周期界面带动态周期环、四阶段时间轴、阶段小建议与下次经期预测；可记录历史开始日与平均周期/经期天数。数据只保存在本机，由 FitLog 宿主统一管控，第三方插件无法读取；AI 共享默认关闭，开启后仅发送周期第几天/阶段/周期长度聚合信息。安装后在「已安装」点「打开周期记录」进入。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
                     }
 
                     if (p.kind == "habit_tracker") {
