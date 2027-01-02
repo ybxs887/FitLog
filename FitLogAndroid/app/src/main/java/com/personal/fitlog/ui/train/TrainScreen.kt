@@ -176,17 +176,21 @@ fun TrainScreen(
                 val palette = LocalFitPalette.current
                 val addedCount = state.draft?.exercises?.size ?: 0
                 val hasTemplateForAdds = state.draft?.planId?.let { pid -> state.plans.any { it.id == pid } } ?: false
+                // V2.30.1: fixed, obvious switch for the muscle map (user feedback: the merged single-page entry card was not discoverable).
+                SegmentedControl(
+                    options = listOf("list" to "动作列表", "muscle" to "肌肉地图 · 按肌群找"),
+                    selectedKey = if (exploreMode) "muscle" else "list",
+                    onSelect = { exploreMode = (it == "muscle"); if (!exploreMode) explorerMuscleTarget = null },
+                    modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 4.dp)
+                )
                 val libraryHeaderContent: @Composable () -> Unit = {
                     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                         if (exploreMode) {
-                            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    "‹ 返回动作库列表", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
-                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { exploreMode = false }.padding(horizontal = 6.dp, vertical = 8.dp)
-                                )
-                                Spacer(Modifier.weight(1f))
-                                Text("点选肌群 · 按肌群组课", fontSize = 11.sp, color = palette.onSurfaceVariant)
-                            }
+                            Text(
+                                "点选人体肌肉或下方肌群列表，按肌群直接组一节课；随时可点上方「动作列表」切回",
+                                fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                            )
                         } else {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Surface(
@@ -264,24 +268,7 @@ fun TrainScreen(
                             },
                             onExploreMuscle = { slug -> explorerMuscleTarget = slug; exploreMode = true },
                             headerContent = libraryHeaderContent,
-                            muscleMapEntry = {
-                                // 肌群入口：不用切换二级 Tab 就能打开人体肌肉地图；下方仍保留胸/背/肩/腿等快捷筛选 chips
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp))
-                                        .clickable { explorerMuscleTarget = null; exploreMode = true },
-                                    color = palette.accentSoft, shape = RoundedCornerShape(14.dp)
-                                ) {
-                                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.FitnessCenter, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(9.dp))
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text("按肌群找动作 · 人体肌肉地图", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
-                                            Text("点选胸 / 背 / 肩 / 腿 / 臀等肌群，按肌群直接组一节课", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        }
-                                        Text("打开 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
-                                    }
-                                }
-                            }
+                            muscleMapEntry = null
                         )
                     }
                 }

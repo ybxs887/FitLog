@@ -22,6 +22,11 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.30.1（versionCode 50，2027-01-02 已发布）：动作库 / 肌肉地图入口显眼修正（按反馈）
+
+- 用户反馈 V2.30.0 合并后找肌肉地图不方便、入口控件不明显：在 `TrainScreen` 动作库顶部固定显眼的 `SegmentedControl("动作列表" | "肌肉地图 · 按肌群找")`，不再把肌肉地图入口放在列表内的小卡片里；肌肉地图页顶部提示「点选人体肌肉或下方肌群列表…随时可点上方动作列表切回」；肌肉地图体验与紧凑列表头部（本次已有 X 个动作 + 加入：仅本次/同步模板）保留。
+- 测试：双 Flavor 单测各 277 项 0 失败；owner 22,276,091 字节 sha256 `7e9b0f638b13241cb4c3d68f37ac4755a443427074a236ec4cd530db30a05666`，friend 22,276,111 字节 sha256 `a2dc3ce65e823d971ae251e3069271033bbaf7fca4606b00d87c8513ab1dcf60`；公网 update.json 50/2.30.1、APK HEAD 200；下载页替换 15-exercise-library.jpg 与 14-muscle-map.jpg 并更新文案；备份 `/root/fitlog-backup-20270102-173701/`；GitHub tag `v2.30.1` + Release。
+
 ## V2.30.0（versionCode 49，2027-01-02 已发布）：知识库 v11 大扩充 + 模糊搜索升级 + 动作库与肌肉地图合并 + 月历格子修复 + 服务端 AI 每日 ¥50 硬上限
 
 - **知识库扩充（随包 v11 1430 条全部 reviewed / 服务端 v12 签名 3,403,175 字节 sha256 `b5d081f8dd08f2d8954e2c85d5d72c6722db775f72f8e5c7700ce36f1a697026`）**：
