@@ -64,8 +64,8 @@ object FitPalettes {
             id = "cream", label = "极简白墨", desc = "干净浅灰底 · 墨黑主按钮",
             isDark = false,
             background = Color(0xFFF5F6F8), surface = Color(0xFFFFFFFF), surfaceAlt = Color(0xFFF1F3F6),
-            onSurface = Color(0xFF17191F), onSurfaceVariant = Color(0xFF7A8090), outline = Color(0xFFE8EBF0),
-            accent = Color(0xFF10B981), accentText = Color(0xFFFFFFFF), accentSoft = Color(0xFFE8F8F1), accentSoftText = Color(0xFF059669),
+            onSurface = Color(0xFF17191F), onSurfaceVariant = Color(0xFF5F6675), outline = Color(0xFFE8EBF0),
+            accent = Color(0xFF10B981), accentText = Color(0xFFFFFFFF), accentSoft = Color(0xFFE8F8F1), accentSoftText = Color(0xFF047857),
             heroBg = Color(0xFF17191F), heroSoft = Color(0xFF2A2D36), buttonBg = Color(0xFF181B22), buttonText = Color(0xFFFFFFFF)
         ),
         FitPalette(

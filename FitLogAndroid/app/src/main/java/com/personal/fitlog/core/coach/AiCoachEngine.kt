@@ -652,7 +652,59 @@ object AiCoachEngine {
                 .put("exercises", pl.exercises.joinToString("、") { "${it.name}(${it.sets}组)" }.take(120)))
         }
         root.put("currentPlans", plansArr)
+
+        // 6.5) V2.19.0: deterministic personalized diet advice (profile goals/meal rhythm/preferences/allergens/recent intake)
+        runCatching {
+            val da = com.personal.fitlog.core.DietCoachEngine.recommend(state, today, com.personal.fitlog.core.knowledge.KnowledgePackRepo.pack)
+            val meals = JSONArray()
+            da.mealPlan.forEach { m ->
+                meals.put(JSONObject().put("slot", m.slotLabel).put("kcal", m.targetKcal).put("proteinG", m.targetProteinG)
+                    .put("items", m.items.joinToString(" + ")).put("tip", m.tip))
+            }
+            root.put("dietCoach", JSONObject()
+                .put("headline", da.headline)
+                .put("goalLabel", da.goalLabel)
+                .put("isTrainingDay", da.isTrainingDay)
+                .put("targetKcal", da.targetKcal)
+                .put("targetProteinG", da.targetProteinG)
+                .put("targetCarbG", da.targetCarbG)
+                .put("targetFatG", da.targetFatG)
+                .put("hydrationMl", da.hydrationMl)
+                .put("fiberNote", da.fiberNote)
+                .put("snackTip", da.snackTip)
+                .put("mealPlan", meals)
+                .put("cautions", JSONArray(da.cautions.take(5)))
+                .put("basis", JSONArray(da.basis.take(6)))
+                .put("ragIds", JSONArray(da.ragIds)))
+        }
         return root.toString()
+    }
+
+    /**
+     * V2.19.0: enrich RAG query with profile fields for plan/diet questions so retrieval recalls relevant
+     * beginner plans / diet evidence, while keeping short general questions unchanged.
+     */
+    fun buildRagQuery(state: AppState, question: String): String {
+        val q = question.trim()
+        if (q.isBlank()) return q
+        val p = state.userProfile
+        val out = mutableListOf(q)
+        val planLike = Regex("计划|课表|分化|训练|新手|入门|增肌|减脂|塑形|居家|宿舍|哑铃|徒手|自重|健身房|力量|跑步|有氧").containsMatchIn(q)
+        val dietLike = Regex("吃|饮食|营养|餐|蛋白|热量|碳水|脂肪|食谱|外卖|食堂|乳糖|素食|补剂|肌酸|喝水").containsMatchIn(q)
+        if (planLike) {
+            if (p.trainingLevel.isNotBlank()) out += p.trainingLevel
+            if (p.trainingPlace.isNotBlank()) out += p.trainingPlace
+            val goals = if (p.goalTypes.isNotEmpty()) p.goalTypes else p.goalType.split("、", "+", ",", "，").map { it.trim() }
+            goals.filter { it.isNotBlank() }.forEach { out += it }
+            if (p.weeklyDays in 2..6) out += "每周${p.weeklyDays}练"
+        }
+        if (dietLike) {
+            if (p.dietPreference.isNotBlank()) out += p.dietPreference.take(20)
+            if (p.dietContext.isNotBlank()) out += p.dietContext.take(20)
+            val goals = if (p.goalTypes.isNotEmpty()) p.goalTypes else p.goalType.split("、", "+", ",", "，").map { it.trim() }
+            goals.filter { it.isNotBlank() }.take(2).forEach { out += it }
+        }
+        return out.joinToString(" ").take(160)
     }
 
     /** Builds a prompt suffix combining skill prompt, crowd knowledge and library catalog. */

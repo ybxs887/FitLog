@@ -231,3 +231,18 @@ AI 回复可以先有自然语言，末尾给 ` ```json ` 块（`extractJsonObje
 | 返回非 JSON 或「JSON 解析失败」 | 中转模型在 JSON 外又包了说明文字/代码块，或回复被截断；V2.3.1 识菜先走 `MealJsonRepair` 四层容错自动补全/抢救，仍失败则自动压缩重试 1 次，界面只显示简短中文原因，绝不甩英文 `org.json` 异常或原始 JSON（识菜默认 `maxTokens=4096`，网关 400 报 `max_tokens` 自动降 3000 重发） |
 | 私教回复被截断 / 补全后 `changes` 为空 | `parseAndValidate` 用 `coachJsonCompletionCandidates` 本地补全后仍走严格校验；原回复含非空 `changes` 却只补出空壳会被拒并进入修复轮/错误气泡「↻ 重试刚才的问题」；Skill v2.1 限制最多 1 change / 4 套课表/短 summary 防截断 |
 | 模型名不存在 | 检查「模型名」框是否填了服务商真实型号（默认占位 `deepseek-chat` 只是出厂示例，用户改成自定义型号后原样使用） |
+
+---
+
+## V2.19.0 增量（2027-01-02）：知识库 v8 + 向量化 RAG + 新手计划引导 + 专业个性化饮食
+
+1. **知识库 v8 / 服务端 v9**：新增 `训练计划` 主题 42 条（35+ 经典训练体系 + 5 条新手/减脂/增肌指南），详见 `KNOWLEDGE_SOURCE_REGISTRY.md`。
+2. **离线向量化混合 RAG（`core/knowledge/KnowledgePack.kt`）**：`KnowledgeSearch` 增加 384 维 hashed char n-gram 向量缓存与余弦混合评分，`vectorSearch()` 公开 API；原词项加权/模糊编辑距离保留；同义词扩充训练分化、器械、居家、常见饮食口语与错别字（如推啦腿→PPL/三分化）。`AiCoachScreen` 发送私教问题时用 `AiCoachEngine.buildRagQuery(state, question)` 按计划/饮食意图附加目标、水平、场地、周训练天数、饮食偏好等画像词，Top-6 注入并展示证据块。
+3. **AI 私教新手计划引导（`assets/ai_coach_skill.md`）**：要求先读取画像（目标/经验/每周天数/场地/伤病/节律）；缺失时 1~2 句说明假设 + 2~3 个可点选项，不把复杂计划直接甩给新手；从 RAG 优先选用经典新手计划（全身三练/推拉腿 3 天/Starting Strength/StrongLifts 5x5/GZCLP/上下肢四分段/徒手推荐/居家哑铃/减脂有氧等）；明确写为什么选这套、怎么加重、什么时候减载；用 `add_plans` 只给 1~4 套真实动作库 libId 的课表。
+4. **专业个性化饮食引擎（`core/DietCoachEngine.kt`，纯 JVM）**：
+   - 输入：`AiTargetAdvisor` 目标热量/蛋白、训练日/休息日判断、体重/BMR/TDEE、饮食偏好/场景/过敏/作息餐次/晚間习惯、近 7 天饮食记录（仅记录日平均）；
+   - 输出：`headline`、目标 kcal/蛋白/碳水/脂肪、按实际 `mealCount` 与 `mealSlots` 分配的分餐样例（乳糖不耐避开牛奶/酸奶并改分离乳清/植物蛋白、素食/纯素避开动物蛋白并提醒 B12/铁/钙、海鲜/蛋/豆/牛猪忌口替换、食堂外卖建议、预算友好）、饮水 ml、纤维 25~30g、晚间加餐建议、注意事项（热量不低于 BMR、记录不足 3 天不判断摄入达标等）、依据与 RAG 命中条目 id。
+   - `buildPromptContext()` 生成 `dietCoach` 摘要；`AiCoachEngine.buildContextSummary` 注入结构化 `dietCoach` 对象（目标、训练/休息日、分餐样例、注意事项、ragIds），供在线模型结合世界知识给出专业且贴合用户的回答；`offlineAnswer()` 供离线私教/无 Key 场景给具体饮食建议与知识库引用。
+   - `ai_coach_skill.md` 新增「专业饮食建议」规则：任何饮食问题必须参考 `dietCoach` + 画像 + 节律 + 近 7 天记录，给 1 天/训练日休息日样例餐（按餐次、每餐蛋白 25~35g 或两餐制加量）、乳糖不耐/素食/外卖替换、减脂/增肌/身体重组热量原则、平台期检查顺序与红线。
+   - **DietScreen 新增「🥗 AI 饮食建议」卡片**：展示训练日/休息日目标、分餐摘要，可展开看每餐食材与份量、饮水/纤维/注意事项，并可「问 AI 私教」带问题进入 AI 私教（MainActivity 通过 `onOpenAiCoachPrompt` 预填 prompt）。
+5. **测试**：新增 `V2190AiUpgradeTest`（知识 v8 计划 + 模糊/向量检索；减脂乳糖不耐+不吃海鲜分餐 2 餐、蛋白目标、避开牛奶海鲜、RAG 引用；纯素无动物性食材 + B12 提醒 + 训练日/休息日热量与饮水对比；AI 上下文含 `dietCoach`、`buildRagQuery` 注入画像、离线饮食回答含知识库引用）；`KnowledgePackTest` 新增向量混合模糊测试；`RagEvalHarness` 92 题全过；双 Flavor 单测各 243 项 0 失败。

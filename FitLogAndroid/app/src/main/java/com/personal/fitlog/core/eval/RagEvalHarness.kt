@@ -147,6 +147,21 @@ object RagEvalHarness {
         GoldenCase("skip_breakfast", "不吃早饭 可以吗 两餐", expectedAnyIds = listOf("kb2_breakfast_myth"), k = 5),
         GoldenCase("vegan_protein", "只吃素 怎么补蛋白 B12", expectedAnyIds = listOf("kb2_vegetarian_protein", "kb2_b12_vegan"), k = 5),
         GoldenCase("doms_en", "DOMS 延迟性酸痛 乳酸", expectedAnyIds = listOf("kb2_doms"), k = 5),
-        GoldenCase("creatine_typo", "creatine 肌酸 安全", expectedAnyIds = listOf("su_creatine", "kb2_supplement_safety"), k = 5)
+        GoldenCase("creatine_typo", "creatine 肌酸 安全", expectedAnyIds = listOf("su_creatine", "kb2_supplement_safety"), k = 5),
+        // V2.19.0 plan knowledge + newbie fuzzy retrieval
+        GoldenCase("plan_5x5", "新手 5x5 计划 怎么练", expectedAnyIds = listOf("plan_stronglifts_5x5", "plan_beginner_choice_guide"), k = 5),
+        GoldenCase("plan_ppl", "推拉腿三分化一周几练", expectedAnyIds = listOf("plan_ppl_3day", "plan_ppl_6day", "plan_split_choice_guide"), k = 5),
+        GoldenCase("plan_ppl_typo", "推啦腿 三分化 怎么安排", expectedAnyIds = listOf("plan_ppl_3day", "plan_ppl_6day", "plan_split_choice_guide", "plan_beginner_choice_guide"), k = 5),
+        GoldenCase("plan_upper_lower", "上下肢四分化计划", expectedAnyIds = listOf("plan_upper_lower_4day", "plan_phul", "plan_jeff_nippard_upper_lower"), k = 5),
+        GoldenCase("plan_bro_split", "五分化兄弟分化怎么练", expectedAnyIds = listOf("plan_bro_split", "plan_split_choice_guide"), k = 5),
+        GoldenCase("plan_home_dumbbell", "宿舍只有一对哑铃怎么练", expectedAnyIds = listOf("plan_home_dumbbell", "kb2_home_dumbbell_minimal"), k = 5),
+        GoldenCase("plan_bodyweight", "居家徒手无器械新手计划", expectedAnyIds = listOf("plan_bwf_recommended", "plan_hybrid_calisthenics"), k = 5),
+        GoldenCase("plan_wendler", "5/3/1 Wendler 周期力量计划", expectedAnyIds = listOf("plan_wendler_531", "plan_wendler_bbb"), k = 5),
+        GoldenCase("plan_phul_phat", "PHUL PHAT 力量增肌区别", expectedAnyIds = listOf("plan_phul", "plan_phat"), k = 5),
+        GoldenCase("plan_tabata", "Tabata 间歇几分钟", expectedAnyIds = listOf("plan_tabata"), k = 5),
+        GoldenCase("plan_5k", "零基础跑步 5公里 计划", expectedAnyIds = listOf("plan_couch_to_5k"), k = 5),
+        GoldenCase("plan_cut", "减脂期力量和有氧怎么安排", expectedAnyIds = listOf("plan_cut_training_guide"), k = 5),
+        GoldenCase("plan_bulk", "增肌期怎么吃怎么练", expectedAnyIds = listOf("plan_bulk_training_guide"), k = 5),
+        GoldenCase("plan_choose", "新手每周练三天选什么分化", expectedAnyIds = listOf("plan_beginner_choice_guide", "plan_split_choice_guide", "plan_full_body_3day"), k = 6)
     )
 }

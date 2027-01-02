@@ -601,7 +601,8 @@ class MainActivity : ComponentActivity() {
                                             onRequestHcPermissions = { requestHcPermissions() },
                                             toast = toast,
                                             onOpenAiMeal = { showGlobalAiMeal = true },
-                                            onOpenAiConfig = { tab = 4; aiConfigRequestNonce += 1 }
+                                            onOpenAiConfig = { tab = 4; aiConfigRequestNonce += 1 },
+                                            onOpenAiCoachPrompt = { prompt -> coachDraftPrompt = prompt; overlayStack = overlayStack + "aiCoach" }
                                         )
                                         3 -> CheckInScreen(state = state, app = app, toast = toast)
                                         4 -> SettingsScreen(
@@ -648,7 +649,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                         val onFullCoachPage = overlayStack.lastOrNull() == "aiCoach"
-                        if (state.settings.coachBubbleEnabled && !coachFloatOpen && !onFullCoachPage && state.onboardingDone) {
+                        if (state.settings.coachBubbleEnabled && !coachFloatOpen && !onFullCoachPage && state.onboardingDone && overlayStack.isEmpty()) {
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                                 val maxH = maxHeight
                                 val yOff = (maxH * coachBubbleYFrac - 26.dp).coerceIn(8.dp, (maxH - 62.dp).coerceAtLeast(8.dp))

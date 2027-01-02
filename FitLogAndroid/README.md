@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.18.0 · versionCode 36）
+# FitLog Android 工程说明（V2.19.0 · versionCode 37）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -17,6 +17,16 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.19.0 最新增量模块速查（知识库 v8 + 向量化模糊 RAG + 新手计划引导 + 专业 AI 饮食 + 问题反馈；`versionCode = 37`）
+- 知识库：随包 `knowledge_pack.json` 升级 v8（1,395 条 / 11 主题），新增「训练计划」42 条（Starting Strength、StrongLifts 5x5、GZCLP、PPL 6/3 天、PHUL、PHAT、5/3/1、上下肢四分化、徒手 RR、居家哑铃、Tabata、Couch to 5K、Smolov、Sheiko 等原创摘要 + 风险/禁忌 + 5 条新手/减脂/增肌指南）；服务端签名包 v9（1,396 条）已上线，客户端可在知识中心检查更新获取。
+- 向量化混合 RAG（`core/knowledge/KnowledgePack.kt`）：384 维 hashed char n-gram 离线向量（无需联网/模型）+ BM25/中文 2 字滑窗/同义词/编辑距离/余弦融合，`vectorSearch()` 可独立调用；同义词扩充推拉腿/PPL/三分化/上下肢/居家/宿舍/5x5/531/Tabata/外卖等；`AiCoachEngine.buildRagQuery(state, question)` 自动带入目标/水平/场地/周天数/饮食偏好，Top-6 证据注入；`RagEvalHarness` golden 扩至 92 题全过。
+- AI 私教新手引导（`assets/ai_coach_skill.md`）：先读画像并在缺信息时给 1~2 个可点假设；按周天数/场地/目标从 RAG 选成熟入门计划并解释加重/减载；`add_plans` 只给 1~4 套真实 libId 课表，仍走预览→确认→持久撤销。
+- 专业个性化饮食（`core/DietCoachEngine.kt`）：按目标热量/蛋白、训练日/休息日、BMR/TDEE、`mealCount`/`mealSlots`、饮食偏好/乳糖不耐/牛奶过敏/素食/纯素/忌口、食堂外卖/预算、近 7 天完整记录日算出分餐样例、饮水、纤维、注意事项与 RAG 引用；蛋白源按饮食模式×过敏原白名单筛选并累计补足每餐蛋白；画像不全时标记 `profileComplete=false` 并在 UI 明示为参考估算；部分餐记录不触发「蛋白不足」判断。`AiCoachEngine.buildContextSummary` 注入 `dietCoach` JSON；`DietScreen` 新增「🥗 AI 饮食建议」卡片（可展开分餐、一键问 AI 私教预填问题，MainActivity `onOpenAiCoachPrompt`）。
+- 问题反馈接口（V2.19.0 新增）：服务端 `server/ai-gateway/gateway.py` 新增 `POST /v1/feedback`（SQLite `feedback` 表、`install_id` 哈希、每设备每日 8 条 / 每日 500 条限流、内容 2~2000 字、可选联系方式，CORS 支持网页表单）；App 新增 `data/FeedbackClient.kt` + `ui/settings/FeedbackDialog.kt`，入口在「我的 → 问题反馈」与「设置中心 → 问题反馈」，只发送用户填写文字/可选联系方式/版本号/设备型号/页面与随机安装标识，不附带 API Key、训练、饮食、健康、经期或照片；下载页新增「问题反馈」板块与网页表单，可直接提交给作者。
+- 体验修复（第三方评审 P0 快修）：AI 私教首屏/快捷提问/安全说明去掉开发术语（`update_plans`/`targetPlanIdx`/`deepseek-flash`/`ybxs887.cn` 等）；顶栏「配 Key」→「连接 AI」；首页首屏顺序改为「今日训练 → 热力图 → 手表数据 → 饮食/身体」，移除重复的 AI 横幅；悬浮 AI 把手只在主 Tab 显示（进入编辑/插件等二级页不遮挡）；极简白墨主题正文辅助色 `#7A8090 → #5F6675`、强调文字 `#059669 → #047857` 提升对比度；饮食 AI 卡片在画像不完整时给出参考估算提示。
+- 测试：新增 `V2190AiUpgradeTest` 5 项（知识 v8 向量模糊、减脂乳糖+海鲜分餐、纯素/休息日 vs 训练日、AI 上下文/RAG 查询/离线饮食、饮食安全矩阵含蛋奶素/纯素无乳糖字样/大豆+鸡蛋+牛奶+海鲜过敏/画像不全）；`KnowledgePackTest` 8 项、`RagEvalHarnessTest` 2 项（92 题）全过；双 Flavor 单测各 243 项 0 失败。
+- 发布：owner/friend 见 `../安装与使用说明-V2.19.0.md` 与 `../server/DEPLOYED.md`；下载页 `https://ybxs887.cn/fitlog/`；反馈网关已部署 `/ai-gateway/v1/feedback`（备份 `/root/fitlog-gateway-backup-20270102-feedback/`）。
 
 ## V2.18.0 最新增量模块速查（经期跟踪插件 UI/动画 + 插件市场官方工具 + 下载页现代化；`versionCode = 36`）
 - 经期与周期跟踪插件（`ui/plugins/CycleTrackerScreen.kt`）：动态周期环（进度动画 + 今日标记呼吸光晕）、四阶段时间轴（分段色条 + 标记动画）、阶段小建议、下次经期预测、历史记录、AI 共享开关；数据仅存本机，默认不共享 AI；`BuiltinMarket` / `PluginMarketScreen` 描述更新。

@@ -87,3 +87,15 @@
 4. APK 体积预算：知识库 JSON 建议 ≤5MB（压缩前）；若超预算，可将食物/动作大表拆为独立签名扩展包按需下载，随包保留核心 1000+ 条。
 5. 不引入：未授权教材/付费数据库正文、版权不明图片、AGPL 代码/内容的混合分发（wger 等仅作事实核对，不复制其文本库）。
 
+## V2.19.0 知识库 v8 / 服务端 v9（2027-01-02，训练计划 + 向量化混合检索）
+
+- 随包知识库升级为 **v8：1,395 条 / 11 主题**（原 1,353 条 + 新增 `训练计划` 主题 42 条），大小 2,371,105 字节，sha256 `e2b59c234ade1e6c141c2a92bfd16f2c8014c2bc2894717dc4e01c1d3f4ad6cb`。
+- 新增 42 条训练计划/指南（全部原创摘要 + 来源与风险标注，不复制版权原文），覆盖：
+  - 新手线性力量：Starting Strength、StrongLifts 5x5、Greyskull LP、Ivysaur 4-4-8、GZCLP、Texas Method、Madcow 5x5、Candito Linear；
+  - 增肌分化：Reddit PPL 6 天、推拉腿 6 天/3 天、PHUL、PHAT、Wendler 5/3/1、5/3/1 BBB、nSuns 5/3/1 LP、Arnold Blueprint、Arnold Golden Six、五分化/Bro Split、上下肢四分化、Jeff Nippard 基础上下肢、三练全身、推拉两分化；
+  - 居家/徒手/有氧/女性：r/bodyweightfitness Recommended Routine、Hybrid Calisthenics、居家哑铃全身三练、弹力带全身三练、固定器械新手三练、7 分钟科学健身、Tabata、Simple & Sinister 壶铃、Couch to 5K、女性塑形臀腿全身三练；
+  - 进阶/特殊：Smolov 深蹲专项、Sheiko 力量举、DC Training、Mike Mentzer Heavy Duty（均标 medium/high 风险与禁忌）；
+  - 指南：新手选计划指南、第一周重量/RIR 指南、一周天数选分化指南、减脂期训练安排、增肌期训练与饮食。
+- **离线向量化混合检索**（`KnowledgeSearch`）：在原有 BM25 词项 + 中文 2 字滑窗 + 同义词 + 编辑距离基础上，新增 384 维 hashed char n-gram 离线向量（标题 3.2 / 关键词 3.2 / 主题 2.0 / 摘要 1.8 / keyPoints 1.5 / 正文 1.0 / 来源 0.7，L2 归一化）；`search()` 融合词项分 + 向量余弦（vector-only 阈值 0.42）；`vectorSearch()` 可单独返回余弦 Top-K。新增计划/口语/错别字同义词（推拉腿/PPL/三分化/上下肢/四分化/五分化/新手/居家/宿舍/5x5/531/Tabata/跑步/经期/饮食/外卖等）。
+- **RagEvalHarness** golden 集扩展 15 条计划/新手/模糊题（共 92 题），`RagEvalHarnessTest` 全过：Recall@K=1、MRR≥0.8、引用完整性=1；`KnowledgePackTest` 新增向量/模糊计划召回测试。
+- **服务端签名包 v9**：`publish_knowledge_pack.py` 重新签名生成 1,396 条（随包 v8 + 1 条动态热身模板），大小 2,775,475 字节，sha256 `b8751d8d299c1b1e546b889f189f34a8af2c6d5cd9e8219f16a4e61f0a96365c`，已部署 `https://ybxs887.cn/fitlog/knowledge/`（备份 `/root/fitlog-knowledge-backup-20270102-134742/`），ECDSA P-256 签名校验通过；V2.18.0+ 客户端可在知识中心检查更新获取。旧服务端备份 `/root/fitlog-knowledge-backup-20270102-095809/` 为历史记录。

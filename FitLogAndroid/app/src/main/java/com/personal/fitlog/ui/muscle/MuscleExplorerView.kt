@@ -79,12 +79,16 @@ fun MuscleExplorerView(
     }
 
     // Per-node action counts using G3 matchScore (direct fine tags first, legacy-slot fallback), coarse group/region = union.
-    val taxCounts = remember(all, catalog, taxonomy) {
-        val counts = HashMap<String, Int>()
-        if (catalog != null && taxonomy != null) {
-            for (n in taxonomy.nodes) counts[n.id] = all.count { ex -> taxonomy.matchScore(ex, catalog, n.id, all) > 0 }
-        }
-        counts
+    // V2.19.0: computed off the main thread (produceState + Dispatchers.Default) so opening the muscle map never
+    // blocks the first frame; cached taxonomy indexes make the full 86-node pass fast.
+    val taxCounts by produceState<Map<String, Int>>(emptyMap(), all, catalog, taxonomy) {
+        val c = catalog
+        val tx = taxonomy
+        value = if (c != null && tx != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val counts = HashMap<String, Int>(tx.nodes.size)
+            for (n in tx.nodes) counts[n.id] = all.count { ex -> tx.matchScore(ex, c, n.id, all) > 0 }
+            counts
+        } else emptyMap()
     }
 
     val targetedEx: List<Pair<LibraryExercise, Boolean>> = remember(all, selectedTerm, catalog, taxonomy) {

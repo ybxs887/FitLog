@@ -6,9 +6,9 @@ import kotlin.math.ln
 import kotlin.math.min
 
 /**
- * 随包知识库（v7：1353 条 / 10 主题，含开源动作库与 73 条带引用专业条目）与离线 RAG 检索：
+ * 随包知识库（v8：1395 条 / 11 主题，新增 42 条经典训练计划与新手/饮食指南）与离线 RAG 检索：
  * - 数据：原创/引用科普与课程 + 开源动作库 897 条 + 肌肉百科 + 食物热量（随包 v7 共 1353 条）
- * - 检索：BM25 风格加权 + 中文 2 字滑窗 + 同义词/口语扩展 + 编辑距离模糊匹配 + 问题句式清洗
+ * - 检索：BM25 风格加权 + 中文 2 字滑窗 + 同义词/口语扩展 + 编辑距离模糊匹配 + 离线向量化语义相似度（char n-gram hashing 向量，无需联网/模型）+ 问题句式清洗
  * - 离线 RAG：ragAnswer() 返回 Top 命中与综合要点；在线 AI 提问注入 Top-5 片段，离线也能模糊搜索。
  * 纯 JVM 可测；不联网、不读取用户私有数据。资源：assets/knowledge_pack.json + knowledge_pack.sha256。
  */
@@ -135,7 +135,37 @@ object KnowledgeSearch {
         "划船" to listOf("row"), "下拉" to listOf("pulldown"), "引体" to listOf("引体向上"),
         "推举" to listOf("肩推", "press"), "鸡蛋" to listOf("蛋"), "鸡胸" to listOf("鸡胸肉"),
         "米饭" to listOf("大米"), "牛奶" to listOf("奶"), "感冒" to listOf("发烧", "生病"),
-        "拉肚子" to listOf("腹泻"), "抽筋" to listOf("痉挛"), "鼠标手" to listOf("腕管", "小臂", "前臂")
+        "拉肚子" to listOf("腹泻"), "抽筋" to listOf("痉挛"), "鼠标手" to listOf("腕管", "小臂", "前臂"),
+        // V2.19.0: training plans, newbie & diet colloquial query expansion
+        "新手" to listOf("入门", "零基础", "小白", "刚开始", "beginner"),
+        "入门" to listOf("新手", "零基础", "刚开始"),
+        "计划" to listOf("训练计划", "课表", "方案", "模板", "routine", "program"),
+        "课表" to listOf("计划", "训练计划", "方案"),
+        "推拉腿" to listOf("ppl", "三分化", "push pull legs", "推拉腿分化"),
+        "三分化" to listOf("推拉腿", "ppl", "三分化训练"),
+        "上下肢" to listOf("upper lower", "四分化", "上下分化"),
+        "四分化" to listOf("上下肢", "upper lower"),
+        "五分化" to listOf("bro split", "兄弟分化", "单部位", "五分化训练"),
+        "bro split" to listOf("五分化", "兄弟分化"),
+        "居家" to listOf("家庭", "宿舍", "徒手", "自重", "home"),
+        "徒手" to listOf("自重", "无器械", "居家", "bodyweight", "calisthenics"),
+        "减脂" to listOf("减重", "减肥", "瘦", "刷脂", "热量缺口", "减脂计划"),
+        "减肥" to listOf("减脂", "减重", "刷脂"),
+        "增肌" to listOf("肌肉增长", "增重", "肌肥大", "增肌计划"),
+        "分化" to listOf("split", "训练分化", "三分化", "四分化", "五分化"),
+        "5x5" to listOf("stronglifts", "力量", "新手", "线性加重"),
+        "stronglifts" to listOf("5x5", "新手", "线性"),
+        "531" to listOf("5/3/1", "wendler", "周期力量"),
+        "5/3/1" to listOf("531", "wendler", "周期力量"),
+        "tabata" to listOf("hiit", "间歇", "4分钟"),
+        "hiit" to listOf("间歇", "tabata", "高强度间歇"),
+        "跑步" to listOf("慢跑", "快走", "有氧", "5k", "couch to 5k"),
+        "经期" to listOf("月经", "周期", "生理期"),
+        "月经" to listOf("经期", "周期", "生理期"),
+        "饮食" to listOf("营养", "吃", "餐", "食谱", "diet"),
+        "外卖" to listOf("食堂", "点餐", "外食"),
+        "宿舍" to listOf("居家", "宿舍党", "徒手", "哑铃"),
+        "力量" to listOf("力量训练", "杠铃", "深蹲", "卧推", "硬拉")
     )
 
     fun topics(pack: KnowledgePack): List<String> =
@@ -227,6 +257,88 @@ object KnowledgeSearch {
         return out.entries.map { it.key to it.value }
     }
 
+    // ===== V2.19.0 offline vectorization (hashing char n-gram embeddings) =====
+    private const val VEC_DIM = 384
+    private val ASCII_WORD = Regex("[a-z0-9]{2,}")
+    private val CJK_RUN = Regex("[\\u4e00-\\u9fff]+")
+    private val docVectorsCache = java.util.WeakHashMap<KnowledgePack, Array<DoubleArray>>()
+
+    private fun addVectorFeatures(vec: DoubleArray, text: String, weight: Double) {
+        val s = text.lowercase()
+        if (s.isBlank()) return
+        val tf = HashMap<String, Int>()
+        fun bump(f: String) { tf[f] = (tf[f] ?: 0) + 1 }
+        ASCII_WORD.findAll(s).forEach { m -> bump("w:" + m.value) }
+        CJK_RUN.findAll(s).forEach { m ->
+            val run = m.value
+            for (i in run.indices) {
+                // char bigrams/trigrams carry semantics; unigram char hashing was too noisy for unrelated queries
+                if (i + 1 < run.length) bump("b:" + run.substring(i, i + 2))
+                if (i + 2 < run.length) bump("t:" + run.substring(i, i + 3))
+            }
+        }
+        // latin + chinese char-level mixed bigrams (e.g. "5x5新手", "tabata间歇")
+        val compact = s.replace(Regex("\\s+"), "")
+        for (i in 0 until compact.length - 1) bump("x:" + compact.substring(i, i + 2))
+        for ((f, c) in tf) {
+            val idx = (f.hashCode() and 0x7fffffff) % VEC_DIM
+            vec[idx] += weight * (1.0 + ln(c.toDouble()))
+        }
+    }
+
+    private fun normalizeVec(v: DoubleArray): DoubleArray {
+        var n = 0.0
+        for (x in v) n += x * x
+        if (n > 0.0) { val inv = 1.0 / kotlin.math.sqrt(n); for (i in v.indices) v[i] *= inv }
+        return v
+    }
+
+    private fun buildDocVector(e: KnowledgeEntry): DoubleArray {
+        val v = DoubleArray(VEC_DIM)
+        addVectorFeatures(v, e.title, 3.2)
+        addVectorFeatures(v, e.keywords.joinToString(" "), 3.2)
+        addVectorFeatures(v, e.topic + " " + e.module + " " + e.subtopic, 2.0)
+        addVectorFeatures(v, e.summary, 1.8)
+        addVectorFeatures(v, e.keyPoints.joinToString(" "), 1.5)
+        addVectorFeatures(v, e.content, 1.0)
+        addVectorFeatures(v, e.sources.joinToString(" ") { it.org + " " + it.title }, 0.7)
+        return normalizeVec(v)
+    }
+
+    private fun docVectors(pack: KnowledgePack): Array<DoubleArray> =
+        synchronized(docVectorsCache) { docVectorsCache.getOrPut(pack) { Array(pack.entries.size) { i -> buildDocVector(pack.entries[i]) } } }
+
+    private fun buildQueryVector(normQuery: String, terms: List<Pair<String, Double>>): DoubleArray {
+        val v = DoubleArray(VEC_DIM)
+        addVectorFeatures(v, normQuery, 2.0)
+        for ((term, factor) in terms) addVectorFeatures(v, term, 1.3 * factor)
+        return normalizeVec(v)
+    }
+
+    private fun cosine(a: DoubleArray, b: DoubleArray): Double {
+        var dot = 0.0
+        for (i in 0 until VEC_DIM) dot += a[i] * b[i]
+        return dot.coerceIn(-1.0, 1.0)
+    }
+
+    /** Pure offline vector search: hashed char n-gram embeddings + cosine similarity (component of hybrid search). */
+    fun vectorSearch(pack: KnowledgePack, query: String, topic: String = "ALL", limit: Int = 10): List<KnowledgeHit> {
+        val rawQ = query.trim().lowercase()
+        if (rawQ.isEmpty() || limit <= 0 || pack.entries.isEmpty()) return emptyList()
+        val norm = normalizeQuery(rawQ).ifBlank { rawQ }
+        val terms = buildExpandedTerms(norm)
+        if (terms.isEmpty()) return emptyList()
+        val qv = buildQueryVector(norm, terms)
+        val vecs = docVectors(pack)
+        val out = mutableListOf<KnowledgeHit>()
+        pack.entries.forEachIndexed { idx, e ->
+            if (topic != "ALL" && e.topic != topic) return@forEachIndexed
+            val sim = cosine(qv, vecs.getOrElse(idx) { DoubleArray(VEC_DIM) })
+            if (sim >= 0.12) out.add(KnowledgeHit(e, sim, listOf("vector")))
+        }
+        return out.sortedWith(compareByDescending<KnowledgeHit> { it.score }.thenBy { it.entry.id }).take(limit)
+    }
+
     fun search(pack: KnowledgePack, query: String, topic: String = "ALL", limit: Int = 10): List<KnowledgeHit> {
         val rawQ = query.trim().lowercase()
         if (rawQ.isEmpty()) return browse(pack, topic, limit)
@@ -246,6 +358,8 @@ object KnowledgeSearch {
         }
         val hits = mutableListOf<KnowledgeHit>()
         val fuzzyCandidates = terms.filter { (t, _) -> t.length >= 3 && (df[t] ?: 0) == 0 }.map { it.first }
+        val qv = buildQueryVector(norm, terms)
+        val docVecs = docVectors(pack)
         for ((idx, e) in candidates) {
             val title = e.title.lowercase()
             val kw = e.keywords.joinToString(" ").lowercase()
@@ -288,9 +402,17 @@ object KnowledgeSearch {
                     }
                 }
             }
+            // V2.19.0 hybrid semantic vector component: fuzzy/paraphrase/typo recall without network
+            val sim = cosine(qv, docVecs.getOrElse(idx) { DoubleArray(VEC_DIM) })
+            if (score > 0.0) {
+                score += sim * 9.0
+            } else if (sim >= 0.42) {
+                score = sim * 20.0
+                matched.add("语义")
+            }
             if (score > 0.0) {
                 val coverage = if (weightSum > 0) matchedWeight / weightSum else 0.0
-                val finalScore = score * (0.55 + 0.45 * coverage.coerceIn(0.0, 1.0))
+                val finalScore = score * (0.55 + 0.45 * coverage.coerceIn(0.0, 1.0)) + sim * 2.0
                 if (finalScore >= 0.8) hits.add(KnowledgeHit(e, finalScore, matched.take(6)))
             }
         }

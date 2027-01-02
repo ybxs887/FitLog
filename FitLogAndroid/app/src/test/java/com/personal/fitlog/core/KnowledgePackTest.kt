@@ -15,8 +15,8 @@ class KnowledgePackTest {
         val actual = KnowledgeSearch.sha256Hex(packRaw.toByteArray(Charsets.UTF_8))
         assertEquals(shaFile, actual)
         assertTrue(pack.entries.size >= 1350)
-        assertEquals(7, pack.version)
-        val expectedTopics = listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则", "动作库", "肌肉百科", "学院课程", "食物热量")
+        assertEquals(8, pack.version)
+        val expectedTopics = listOf("拉伸放松", "动作要领", "营养", "补剂", "伤病预防", "训练原则", "动作库", "肌肉百科", "学院课程", "食物热量", "训练计划")
         assertEquals(expectedTopics, KnowledgeSearch.topics(pack))
         assertTrue(pack.entries.all { it.id.isNotBlank() && it.title.isNotBlank() && it.content.isNotBlank() && it.keywords.isNotEmpty() })
         assertEquals(pack.entries.size, pack.entries.map { it.id }.distinct().size)
@@ -30,6 +30,7 @@ class KnowledgePackTest {
         assertTrue(pack.entries.count { it.id.startsWith("fedb_") } >= 800)
         assertTrue(pack.entries.count { it.id.startsWith("kb2_") } >= 65)
         assertTrue(pack.entries.count { it.id.startsWith("kb2_") && it.reviewStatus == "reviewed" && it.sources.isNotEmpty() } >= 15)
+        assertTrue(pack.entries.count { it.id.startsWith("plan_") && it.topic == "训练计划" } >= 40)
     }
 
     @Test fun offlineRag_synonymsFuzzyAndStructuredQueries() {
@@ -104,6 +105,19 @@ class KnowledgePackTest {
         val supp = KnowledgeSearch.search(pack, "肌酸", topic = "补剂", limit = 10)
         assertTrue(supp.isNotEmpty() && supp.all { it.entry.topic == "补剂" })
         assertTrue(KnowledgeSearch.search(pack, "肌酸", topic = "拉伸放松", limit = 10).isEmpty())
+    }
+
+    @Test fun vectorHybridSearch_fuzzyPlanAndNewbieQueries() {
+        // 同义词 + 模糊/错别字 容错可召回经典计划
+        val sl = KnowledgeSearch.search(pack, "新手 5x5 计划 怎么练", limit = 5)
+        assertTrue("5x5 plan hits: " + sl.map { it.entry.id }, sl.any { it.entry.id == "plan_stronglifts_5x5" || it.entry.id == "plan_beginner_choice_guide" })
+        val pushleg = KnowledgeSearch.search(pack, "推啦腿 三分化 一周几练", limit = 5)
+        assertTrue("fuzzy ppl hits: " + pushleg.map { it.entry.id }, pushleg.any { it.entry.id.startsWith("plan_ppl") || it.entry.id == "plan_split_choice_guide" || it.entry.id == "plan_beginner_choice_guide" })
+        val home = KnowledgeSearch.search(pack, "宿舍只有哑铃怎么练", limit = 5)
+        assertTrue("home dumbbell hits: " + home.map { it.entry.id }, home.any { it.entry.id == "plan_home_dumbbell" || it.entry.id == "kb2_home_dumbbell_minimal" || it.entry.id == "plan_resistance_band" })
+        val vec = KnowledgeSearch.vectorSearch(pack, "新手想增肌一周三练选什么计划", limit = 5)
+        assertTrue("vector search should return plan/beginner entries: " + vec.map { it.entry.id }, vec.any { it.entry.id.startsWith("plan_") || it.entry.id == "kb2_training_volume_intensity" || it.entry.id.startsWith("tr_") })
+        assertTrue(KnowledgeSearch.vectorSearch(pack, "量子纠缠火箭发动机", limit = 5).all { it.score < 0.44 })
     }
 
     @Test fun blankQueryBrowsesTopic_andQueryTermsHandleChineseBigrams() {

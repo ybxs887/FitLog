@@ -72,7 +72,7 @@ private fun aiApplyKey(msgTimeMs: Long, chIdx: Int, ch: AiCoachEngine.CoachChang
 
 private fun aiQuotaButtonLabel(s: com.personal.fitlog.model.AppSettings): String = when {
     s.aiTrialMode -> "公共额度 · ¥${Engine.formatNum(s.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}"
-    s.aiKey.isBlank() -> "配 Key"
+    s.aiKey.isBlank() -> "连接 AI"
     s.aiUsageCalls > 0 -> if (AiUsageMath.hasPricing(s.aiPriceInputYuanPerM, s.aiPriceOutputYuanPerM)) {
         "自填 · 已用 ¥${AiUsageMath.formatYuan(AiUsageMath.costYuan(s.aiUsagePromptTokens, s.aiUsageCompletionTokens, s.aiPriceInputYuanPerM, s.aiPriceOutputYuanPerM))}"
     } else {
@@ -202,21 +202,30 @@ fun AiCoachScreen(
     fun runOfflineAdvice(question: String) {
         runCatching { KnowledgePackRepo.ensureLoaded(context) }
         val offBase = AiCoachEngine.offlineProposal(repo.state.value, lib, question)
-        val rag = if (question.isNotBlank() && offBase.changes.isEmpty()) KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, question, limit = 5) } else null
+        val rag = if (question.isNotBlank() && offBase.changes.isEmpty()) KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, AiCoachEngine.buildRagQuery(repo.state.value, question), limit = 6) } else null
         val off = if (rag != null && rag.hits.isNotEmpty()) {
             val withKb = offBase.copy(analysis = offBase.analysis + "\n\n【离线知识库 RAG 检索（本地模糊匹配）】\n" + rag.summaryLines.joinToString("\n") { "• $it" })
             val tips = listOf("知识库参考：" + rag.hits.take(2).joinToString("、") { it.entry.title }) + offBase.nutritionTips
             withKb.copy(nutritionTips = tips.distinct().take(4))
         } else offBase
+        val dietAns = if (com.personal.fitlog.core.DietCoachEngine.isDietQuestion(question) && off.changes.isEmpty()) {
+            runCatching { com.personal.fitlog.core.DietCoachEngine.offlineAnswer(repo.state.value, question, KnowledgePackRepo.pack) }.getOrNull()
+        } else null
+        val offFinal = if (dietAns != null) {
+            off.copy(
+                analysis = off.analysis + "\n\n【个性化饮食建议（本地画像 + 近期记录计算）】\n" + dietAns.take(1100),
+                nutritionTips = (listOf("饮食目标：" + dietAns.lineSequence().firstOrNull().orEmpty().take(50)) + off.nutritionTips).distinct().take(4)
+            )
+        } else off
         // V2.14.0: offline plans also require explicit confirm (no auto-write); persistent undo after apply.
-        val hasAdd = off.changes.any { it.type == "add_plans" }
+        val hasAdd = offFinal.changes.any { it.type == "add_plans" }
         val offlineBlocks = if (rag != null && rag.hits.isNotEmpty()) listOf(
             AiBlock.evidence(
                 rag.hits.take(4).map { h -> "[${h.entry.id}] ${h.entry.title} · ${h.entry.evidenceLevel.ifBlank { h.entry.topic }} · ${h.entry.source.take(60)}" },
                 title = "知识库引用（离线 RAG）", modelLabel = "离线 RAG · 本机规则"
             )
         ) else emptyList()
-        addMsg(CoachUiMsg(role = "coach", proposal = off, isOffline = true, blocks = offlineBlocks))
+        addMsg(CoachUiMsg(role = "coach", proposal = offFinal, isOffline = true, blocks = offlineBlocks))
         toast(
             if (hasAdd) "已生成本地课表建议：请预览后点「确认加入」（不会自动写入，可一键撤销）"
             else "已用本机离线规则引擎给出速评（未消耗任何 API 额度）"
@@ -285,7 +294,7 @@ fun AiCoachScreen(
                     val ctx = AiCoachEngine.buildContextSummary(repo.state.value, MuscleCatalogRepo.catalog)
                     val libBase = AiCoachEngine.buildExerciseCatalogPrompt(lib)
                     // V2.4.3: 端上离线 RAG 检索 Top-5（模糊/同义词/问题清洗）注入上下文（仅公共知识库，不上传用户私有数据）
-                    val kpRag = KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, question, limit = 5) }
+                    val kpRag = KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, AiCoachEngine.buildRagQuery(repo.state.value, question), limit = 6) }
                     val kpHits = kpRag?.hits ?: emptyList()
                     ragEvidenceRef.set(kpHits.take(5).map { h ->
                         "[${h.entry.id}] ${h.entry.title} · ${h.entry.evidenceLevel.ifBlank { h.entry.topic }} · ${h.entry.source.take(60)}"
@@ -655,9 +664,9 @@ fun AiCoachScreen(
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 when {
-                                    state.settings.aiTrialMode -> "正在使用公共额度试用（默认开启）：提问会经作者服务器（ybxs887.cn）转发到 deepseek-flash，剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}；AI 私教与拍照识菜共用每设备 ¥0.50，不保存对话正文。额度用完或不想用可到「我的 → AI 中心 → AI 接口与识菜设置」填写自己的 Key 并关闭试用。"
-                                    state.settings.aiKey.isBlank() -> "你已关闭公共试用且未填主模型 API Key，可以先点下面任意卡片体验「本机离线规则私教速评」（也能在本机生成课表，仍需你预览确认后才会加入「训练日」）；也可以到「我的 → AI 中心 → AI 接口与识菜设置」重新开启公共额度或填自己的 Key。"
-                                    else -> "已连接你的主模型接口。第一次发送前会向你确认要发送的数据摘要；AI 新增、修改或替换课表都会先展示预览，等你点确认后才写入（应用后顶部可一键撤销，修改课表或开始训练后该撤销记录自动失效以防覆盖新改动）。本机用量：${AiUsageMath.shortSummary(state.settings)}（右上角「AI 接口」可看 tokens、按单价估算费用以及查询 DeepSeek 余额）。"
+                                    state.settings.aiTrialMode -> "正在使用免费公共额度：提问会经作者服务器转发给 AI 模型（剩余约 ¥${Engine.formatNum(state.settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}；AI 私教与拍照识菜共用每设备 ¥0.50，不保存对话正文）。想用自己的模型可到「我的 → AI 中心 → AI 接口设置」切换。"
+                                    state.settings.aiKey.isBlank() -> "当前未连接 AI 模型，可以先点下面任意卡片体验离线规则私教（也能在本机生成课表，仍需你预览确认后才会加入训练日）；也可以到「我的 → AI 中心 → AI 接口设置」开启免费公共额度或填写自己的 Key。"
+                                    else -> "已连接你的 AI 模型。第一次发送前会向你确认要发送的数据摘要；AI 新增、修改或替换课表都会先展示预览，等你点确认后才写入（应用后顶部可一键撤销，修改课表或开始训练后该撤销记录自动失效以防覆盖新改动）。本机用量：${AiUsageMath.shortSummary(state.settings)}。"
                                 },
                                 fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp
                             )
@@ -667,7 +676,7 @@ fun AiCoachScreen(
                                 Triple("📊 复盘我近4周训练", "请复盘我近28天的训练频率、推拉平衡、容量趋势与恢复情况，指出最需要改进的一点。只给分析和建议，不要改课表。", "只分析不改动"),
                                 Triple("🍱 分析我的饮食与蛋白", "请结合我的体重、体脂目标与近7天饮食记录均值，评估热量和蛋白质吃得够不够，给出接地气的吃法建议。不要改课表。", "只看饮食营养"),
                                 Triple("🛌 今天该练还是休息？", "请根据我最近练了哪些部位与训练量，判断今天适合练什么或该休息恢复，如果适合练就建议这节课怎么安排。", "恢复评估"),
-                                Triple("🛠 帮我修改现有课表", "请根据我的数据帮我精准修改现有某一套课表（例如调整推拉比、替换某个动作或改组数重量）。如果很明确改哪一套请用 update_plans（填 targetPlanId，plans 只放修改后那一套完整课表），不要动其它课表；如果不确定该改哪套，先用文字给建议问我、changes 给 []。", "只改指定那一套 · 先预览再确认")
+                                Triple("🛠 帮我修改现有课表", "请根据我的数据帮我调整现有某一套课表（例如调整推拉比、替换某个动作或改组数重量），说明改动理由，不要动其它课表；如果不确定该改哪套，先问我。", "先预览再确认")
                             )
                             quicks.forEach { (title, prompt, tag) ->
                                 Surface(
@@ -685,7 +694,7 @@ fun AiCoachScreen(
                     }
                     item(key = "coach_safety_info") {
                         Surface(color = palette.surfaceAlt.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text("安全边界：AI 的所有课表建议都要先通过本地封闭类型校验（动作必须来自内置动作库、组次重量有硬上限、必须给出理由）；新增、修改、替换课表都不会自动写入，必须先预览并由你确认；应用后顶部会保留「一键撤销」（持久保存，重启仍可撤销）。知识库与系统课程已移至「我的 → 健身知识中心」。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp, modifier = Modifier.padding(12.dp))
+                            Text("安全说明：AI 给出的课表会先通过安全校验（动作必须来自内置动作库、组次重量有上限）；新增、修改、替换课表都不会自动写入，必须先预览并由你确认，应用后还可「一键撤销」。知识库与系统课程在「我的 → 健身知识中心」。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp, modifier = Modifier.padding(12.dp))
                         }
                     }
                 }

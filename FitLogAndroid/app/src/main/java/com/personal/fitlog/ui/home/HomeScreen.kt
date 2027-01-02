@@ -204,11 +204,6 @@ fun HomeScreen(
             }
         }
 
-        // 2. GitHub Contribution Heatmap right on Home (requested!)
-        item {
-            GitHubContributionCard(state, app = app, toast = toast)
-        }
-
         // 3. Training Hero Card (white button on dark hero, with mini body muscle preview)
         item(key = "training_hero") {
             val libList = remember(state.customExercises) { app.repo.allLibrary() }
@@ -300,6 +295,11 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        // 2. GitHub Contribution Heatmap (moved after today's training so the primary action stays above the fold)
+        item {
+            GitHubContributionCard(state, app = app, toast = toast)
         }
 
         // 3.5 今日手表 / Health Connect 数据（步数、活动、睡眠、心率等保存到当日数据并供 AI 分析）
@@ -413,23 +413,7 @@ fun HomeScreen(
                         }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).bounceClick { onOpenAiCoach() },
-                    color = palette.accentSoft, shape = RoundedCornerShape(14.dp)
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(palette.surface), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(19.dp))
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("AI 私教 · 定制课表与训练复盘", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
-                            Text("读懂你的训练与饮食数据，定计划先预览、确认才生效", fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Text("›", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
-                    }
-                }
+                Spacer(Modifier.height(2.dp))
             }
         }
 

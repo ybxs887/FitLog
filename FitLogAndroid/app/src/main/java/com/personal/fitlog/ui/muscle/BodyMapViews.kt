@@ -162,6 +162,8 @@ fun InteractiveBodyMap(
     }
     val cols = levelColors()
     val selNames = selectedSlugs.mapNotNull { s -> MuscleCatalogRepo.catalog?.muscleBySlug?.get(s)?.name ?: s }.joinToString("、")
+    // Keep the latest click lambda without restarting pointerInput on every parent recomposition (selection change, etc.).
+    val currentOnClick = rememberUpdatedState(onMuscleClick)
 
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("front" to "正面（点击肌肉查看动作）", "back" to "背面（点击肌肉查看动作）").forEach { (side, label) ->
@@ -173,7 +175,7 @@ fun InteractiveBodyMap(
             ) {
                 Canvas(
                     modifier = Modifier.fillMaxSize().then(
-                        if (onMuscleClick != null) Modifier.pointerInput(view, vp, onMuscleClick) {
+                        if (onMuscleClick != null) Modifier.pointerInput(view, vp) {
                             detectTapGestures { pos ->
                                 val vw = view.vb[2]; val vh = view.vb[3]; val vx = view.vb[0]; val vy = view.vb[1]
                                 val sc = minOf(size.width / vw, size.height / vh)
@@ -183,7 +185,7 @@ fun InteractiveBodyMap(
                                 val by = ((pos.y - dy) / sc + vy).toInt()
                                 for ((slug, region) in vp.muscleRegions) {
                                     if (region.contains(bx, by)) {
-                                        onMuscleClick(slug)
+                                        currentOnClick.value?.invoke(slug)
                                         break
                                     }
                                 }

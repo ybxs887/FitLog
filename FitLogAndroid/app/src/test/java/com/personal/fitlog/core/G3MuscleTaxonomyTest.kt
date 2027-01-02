@@ -208,4 +208,42 @@ class G3MuscleTaxonomyTest {
 
     private fun MuscleSessionBuilder.BuiltSession.allMainSlugsIn(allowed: List<String>): Boolean =
         picks.all { p -> p.mainSlugs.all { it in allowed } }
+
+    /**
+     * V2.19.0 perf regression guard for the "tap muscle map freezes" bug:
+     *  - all-node counts (86 taxonomy nodes x library) used to trigger millions of directTagMatch checks
+     *    because direct coverage rescanned the whole library for every (exercise x leaf) pair.
+     *  - with cached descendants / legacy slugs / direct-coverage index, both the initial counts and a
+     *    single selection (matchScore across the library) must finish well under a second on the JVM.
+     */
+    @Test
+    fun taxonomy_matchingIsIndexed_fastCountsAndFastSelection() {
+        // warm-up + JIT
+        taxonomy.matchScore(library.first(), catalog, "chest", library)
+        val tCounts0 = System.nanoTime()
+        val counts = HashMap<String, Int>()
+        for (n in taxonomy.nodes) counts[n.id] = library.count { ex -> taxonomy.matchScore(ex, catalog, n.id, library) > 0 }
+        val countsMs = (System.nanoTime() - tCounts0) / 1_000_000
+        assertTrue("all-node counts took ${countsMs}ms (expected < 1500ms)", countsMs < 1500)
+        assertTrue("chest count should be positive", (counts["chest"] ?: 0) > 0)
+        assertTrue("region count must be >= any child group count", (counts["chest"] ?: 0) >= (counts["group_chest_pec_major"] ?: 0))
+
+        val tSel0 = System.nanoTime()
+        var hits = 0
+        for (i in 0 until 20) {
+            hits = library.count { ex -> taxonomy.matchScore(ex, catalog, "chest", library) > 0 }
+            library.count { ex -> taxonomy.matchScore(ex, catalog, "group_chest_pec_major", library) > 0 }
+            library.count { ex -> taxonomy.matchScore(ex, catalog, "pec_major_clavicular", library) > 0 }
+        }
+        val selMs = (System.nanoTime() - tSel0) / 1_000_000
+        assertTrue("20 selection rounds took ${selMs}ms (expected < 1500ms)", selMs < 1500)
+        assertEquals(counts["chest"], hits)
+
+        // matching must stay correct after the coverage cache is built for another (equal but distinct) library instance
+        val otherList = library.toList()
+        assertEquals(counts["chest"], otherList.count { ex -> taxonomy.matchScore(ex, catalog, "chest", otherList) > 0 })
+        // cached collections must not leak mutable state to callers
+        assertTrue(taxonomy.legacySlugsOf("chest").toSet() == setOf("chest", "serratus"))
+        assertTrue(taxonomy.childrenOf("chest").all { it.parentId == "chest" })
+    }
 }

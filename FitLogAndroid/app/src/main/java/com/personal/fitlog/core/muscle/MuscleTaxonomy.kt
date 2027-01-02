@@ -39,28 +39,55 @@ data class MuscleTaxonomyData(
     }
 
     val byId: Map<String, MuscleTaxonomyNode> = nodes.associateBy { it.id }
-    val regions: List<MuscleTaxonomyNode> get() = nodes.filter { it.level == LEVEL_REGION }
-    val groups: List<MuscleTaxonomyNode> get() = nodes.filter { it.level == LEVEL_GROUP }
-    val muscles: List<MuscleTaxonomyNode> get() = nodes.filter { it.level == LEVEL_MUSCLE }
+    // V2.19.0 perf: these are computed once instead of re-filtering all nodes on every getter call.
+    val regions: List<MuscleTaxonomyNode> = nodes.filter { it.level == LEVEL_REGION }
+    val groups: List<MuscleTaxonomyNode> = nodes.filter { it.level == LEVEL_GROUP }
+    val muscles: List<MuscleTaxonomyNode> = nodes.filter { it.level == LEVEL_MUSCLE }
 
-    fun childrenOf(id: String): List<MuscleTaxonomyNode> = nodes.filter { it.parentId == id }
+    private val childrenByParent: Map<String, List<MuscleTaxonomyNode>> by lazy { nodes.groupBy { it.parentId } }
+    private val descendantsCache = java.util.concurrent.ConcurrentHashMap<String, List<MuscleTaxonomyNode>>()
+    private val leavesCache = java.util.concurrent.ConcurrentHashMap<String, List<MuscleTaxonomyNode>>()
+    private val legacySlugsCache = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
 
-    /** All descendants in document order (children before grandchildren), cycle-safe. */
-    fun descendantsOf(id: String): List<MuscleTaxonomyNode> {
+    // Direct-tag coverage cached per library identity: previously hasDirectCoverage() rescanned the whole
+    // 200+ exercise library for every (exercise x leaf) pair, turning one muscle-map tap into millions of checks.
+    @Volatile private var coverageLibrary: List<LibraryExercise>? = null
+    @Volatile private var coverageIds: Set<String> = emptySet()
+
+    fun childrenOf(id: String): List<MuscleTaxonomyNode> = childrenByParent[id].orEmpty()
+
+    /** All descendants (breadth-first, document order within each level), cycle-safe; cached per node. */
+    fun descendantsOf(id: String): List<MuscleTaxonomyNode> = descendantsCache.getOrPut(id) {
         val out = ArrayList<MuscleTaxonomyNode>()
         val visited = hashSetOf(id)
         val queue = ArrayDeque<String>()
         queue.add(id)
         while (queue.isNotEmpty()) {
             val cur = queue.removeFirst()
-            for (n in nodes) {
-                if (n.parentId == cur && visited.add(n.id)) {
+            for (n in childrenByParent[cur].orEmpty()) {
+                if (visited.add(n.id)) {
                     out.add(n)
                     queue.add(n.id)
                 }
             }
         }
-        return out
+        out
+    }
+
+    /** Descendant muscle-level leaves of a node (cached). */
+    private fun leavesOf(id: String): List<MuscleTaxonomyNode> = leavesCache.getOrPut(id) {
+        descendantsOf(id).filter { it.level == LEVEL_MUSCLE }
+    }
+
+    private fun directCoverage(library: List<LibraryExercise>): Set<String> {
+        if (coverageLibrary === library) return coverageIds
+        val ids = HashSet<String>()
+        for (n in muscles) {
+            if (library.any { directTagMatch(n, it) }) ids.add(n.id)
+        }
+        coverageLibrary = library
+        coverageIds = ids
+        return ids
     }
 
     /** Root region -> ... -> node. Returns empty list for unknown id; stops on cycle. */
@@ -77,12 +104,12 @@ data class MuscleTaxonomyData(
     }
 
     /** Legacy 21-slug set represented by a node (its own + all descendants' legacySlugs), deduped in canonical order. */
-    fun legacySlugsOf(id: String): List<String> {
-        val node = byId[id] ?: return emptyList()
+    fun legacySlugsOf(id: String): List<String> = legacySlugsCache.getOrPut(id) {
+        val node = byId[id] ?: return@getOrPut emptyList()
         val out = LinkedHashSet<String>()
         out.addAll(node.legacySlugs)
         for (d in descendantsOf(id)) out.addAll(d.legacySlugs)
-        return out.toList()
+        out.toList()
     }
 
     /** Expand selection terms ("tax:<id>", legacy slug, "group:<legacyGroup>") into legacy slugs (taxonomy terms only). */
@@ -161,7 +188,7 @@ data class MuscleTaxonomyData(
     fun hasDirectCoverage(nodeId: String, library: List<LibraryExercise>): Boolean {
         val n = byId[nodeId] ?: return false
         if (n.level != LEVEL_MUSCLE) return false
-        return library.any { directTagMatch(n, it) }
+        return nodeId in directCoverage(library)
     }
 
     /**
@@ -176,17 +203,24 @@ data class MuscleTaxonomyData(
         if (node.level != LEVEL_MUSCLE) {
             // Group/region match is exactly the union of its descendant leaves (no extra legacy fallback):
             // e.g. 胸小肌 group = 2 tagged stretches, not all 33 chest exercises.
-            val leaves = descendantsOf(nodeId).filter { it.level == LEVEL_MUSCLE }
+            val leaves = leavesOf(nodeId)
             var best = 0
-            for (d in leaves) best = maxOf(best, matchScore(ex, catalog, d.id, library))
+            for (d in leaves) {
+                val s = leafScore(ex, catalog, d, library)
+                if (s > best) { best = s; if (best == 2) break }
+            }
             if (best > 0) return best
             if (leaves.isNotEmpty()) return 0
             val w = catalog.infoForExercise(ex).weights
             return if (legacySlugsOf(nodeId).any { (w[it] ?: 0f) > 0f }) 1 else 0
         }
-        if (directTagMatch(node, ex)) return 2
-        if (hasDirectCoverage(nodeId, library)) return 0
+        return leafScore(ex, catalog, node, library)
+    }
+
+    private fun leafScore(ex: LibraryExercise, catalog: MuscleCatalogData, leaf: MuscleTaxonomyNode, library: List<LibraryExercise>): Int {
+        if (directTagMatch(leaf, ex)) return 2
+        if (leaf.id in directCoverage(library)) return 0
         val w = catalog.infoForExercise(ex).weights
-        return if (legacySlugsOf(nodeId).any { (w[it] ?: 0f) > 0f }) 1 else 0
+        return if (legacySlugsOf(leaf.id).any { (w[it] ?: 0f) > 0f }) 1 else 0
     }
 }

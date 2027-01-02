@@ -145,7 +145,8 @@ fun DietScreen(
     onRequestHcPermissions: () -> Unit,
     toast: (String) -> Unit,
     onOpenAiMeal: (() -> Unit)? = null,
-    onOpenAiConfig: () -> Unit = {}
+    onOpenAiConfig: () -> Unit = {},
+    onOpenAiCoachPrompt: ((String) -> Unit)? = null
 ) {
     val palette = LocalFitPalette.current
     val repo = app.repo
@@ -164,6 +165,7 @@ fun DietScreen(
     var editPreset by remember { mutableStateOf<MealPreset?>(null) }
     var showAiMeal by remember { mutableStateOf(false) }
     var showWatchDialog by remember { mutableStateOf(false) }
+    var showAiDietDetail by remember { mutableStateOf(false) }
     var showHealthHub by remember { mutableStateOf(false) }
     var hcGrantedLabels by remember { mutableStateOf<List<String>>(emptyList()) }
     var hcMissingLabels by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -326,6 +328,59 @@ fun DietScreen(
                 }
             }
         }
+
+        // V2.19.0: personalized AI diet recommendation (profile goals, preferences, allergens, meal rhythm, recent logs, RAG)
+        item(key = "ai_diet_coach") {
+            val advice = remember(state, todayStr) {
+                runCatching { com.personal.fitlog.core.DietCoachEngine.recommend(state, LocalDate.parse(todayStr), com.personal.fitlog.core.knowledge.KnowledgePackRepo.pack) }.getOrNull()
+            }
+            if (advice != null) {
+                SectionCard(contentPadding = PaddingValues(14.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("🥗 AI 饮食建议", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                            Surface(color = if (advice.isTrainingDay) palette.accentSoft else palette.surfaceAlt, shape = RoundedCornerShape(99.dp)) {
+                                Text(if (advice.isTrainingDay) "训练日" else "休息日", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = if (advice.isTrainingDay) palette.accentSoftText else palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+                            }
+                        }
+                        if (!advice.profileComplete) {
+                            Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    "资料还不完整，以下为按已填信息给出的参考估算；先到「我的 → AI 中心 → AI 个人评估」补全后会更准确。",
+                                    fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                )
+                            }
+                        }
+                        Text(if (advice.profileComplete) advice.headline else "参考估算 · ${advice.headline}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, lineHeight = 18.sp)
+                        Text(advice.mealPlan.joinToString(" · ") { "${it.slotLabel} ${it.targetKcal}kcal/${it.targetProteinG}g蛋白" }, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                        if (showAiDietDetail) {
+                            HorizontalDivider(color = palette.outline.copy(alpha = 0.5f))
+                            advice.mealPlan.forEach { m ->
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("${m.slotLabel} · ${m.targetKcal} kcal · 蛋白约 ${m.targetProteinG}g", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                                    Text(m.items.joinToString(" + "), fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                                    if (m.tip.isNotBlank()) Text("提示：${m.tip}", fontSize = 10.5.sp, color = palette.accentSoftText, lineHeight = 15.sp)
+                                }
+                            }
+                            Text("饮水约 ${advice.hydrationMl}ml · ${advice.fiberNote}", fontSize = 10.8.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp)
+                            advice.cautions.take(2).forEach { c -> Text("· $c", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            TonalButton(onClick = { showAiDietDetail = !showAiDietDetail }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
+                                Text(if (showAiDietDetail) "收起建议" else "查看分餐建议", fontSize = 12.sp)
+                            }
+                            TonalButton(onClick = {
+                                val prompt = "根据我的目标、饮食偏好、作息和最近记录，帮我安排今天的饮食并给具体份量；如果缺关键信息先问我"
+                                if (onOpenAiCoachPrompt != null) onOpenAiCoachPrompt(prompt) else toast("可在 AI 私教中询问饮食建议")
+                            }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
+                                Text("问 AI 私教", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
 
         // G1.3: 饮水卡半高化（去掉大杯子画布与重复说明行，保留 +250/+500 一步记录）
         item(key = "compact_water_creatine") {

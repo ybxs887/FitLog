@@ -86,6 +86,7 @@ fun SettingsScreen(
 
     var showProfileEdit by remember { mutableStateOf(false) }
     var showAiConfig by remember { mutableStateOf(false) }
+    var showFeedback by remember { mutableStateOf(false) }
     val aiNoncePrefs = remember { context.getSharedPreferences("fitlog_ui_prefs", android.content.Context.MODE_PRIVATE) }
     LaunchedEffect(aiConfigRequestNonce) {
         val lastDone = aiNoncePrefs.getInt("ai_config_handled_nonce", 0)
@@ -273,6 +274,8 @@ fun SettingsScreen(
                     SettingsMenuRow("🧩", "插件与扩展", "插件市场 · 工具箱 · 功能模块开关 · 插件说明", "已装 ${state.installedPlugins.size} ›") { settingsSection = "plugins" }
                     HubDivider()
                     SettingsMenuRow("📚", "健身知识中心", "系统课程 · 专业知识库 · 教程笔记", "进入 ›") { onOpenAcademy() }
+                    HubDivider()
+                    SettingsMenuRow("💬", "问题反馈", "Bug / 建议 / 内容纠错，直接发送给作者（可匿名）", "去反馈 ›") { showFeedback = true }
                 }
             }
         } else {
@@ -835,7 +838,8 @@ fun SettingsScreen(
             onOpenAssessment = onOpenAssessment,
             onOpenAiMemory = onOpenAiMemory,
             onOpenAiHub = onOpenAiHub,
-            onOpenOnboarding = onOpenOnboarding
+            onOpenOnboarding = onOpenOnboarding,
+            onOpenFeedback = { showFeedback = true }
         )
     }
 
@@ -858,6 +862,16 @@ fun SettingsScreen(
             showAiConfig = false
             toast("AI 与识菜配置已保存，立即生效！")
         })
+    }
+
+    if (showFeedback) {
+        FeedbackDialog(
+            state = state,
+            app = app,
+            appVersion = com.personal.fitlog.BuildConfig.VERSION_NAME,
+            onDismiss = { showFeedback = false },
+            toast = toast
+        )
     }
 
     if (showGoals) {
@@ -1604,7 +1618,8 @@ private fun SettingsHubView(
     onOpenAssessment: () -> Unit = {},
     onOpenAiMemory: () -> Unit = {},
     onOpenAiHub: () -> Unit = {},
-    onOpenOnboarding: () -> Unit = {}
+    onOpenOnboarding: () -> Unit = {},
+    onOpenFeedback: () -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
@@ -1671,6 +1686,8 @@ private fun SettingsHubView(
             HubRow("健身知识中心", "${com.personal.fitlog.ui.train.AcademyContent.LESSONS.size} 节系统课程 + 专业知识库 + 教程笔记", "进入 ›", onOpenAcademy)
             HubDivider()
             HubRow("新手引导", "重新查看新手引导 / 基础资料 / 作息节律说明（不会清空训练、饮食、课表与 AI 设置）", "查看 ›", onOpenOnboarding)
+            HubDivider()
+            HubRow("问题反馈", "遇到问题或有新功能想法？直接提交给作者（可匿名，不需要加微信）", "去反馈 ›", onOpenFeedback)
         }
 
         Text("FitLog v${com.personal.fitlog.BuildConfig.VERSION_NAME} · 训练与体测记录默认保存在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
