@@ -29,6 +29,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import kotlin.math.sin
+import kotlin.math.roundToInt
 import kotlin.math.PI
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
@@ -164,6 +165,7 @@ fun DietScreen(
     var showMealEdit by remember { mutableStateOf<Pair<Boolean, MealSlot?>?>(null) }
     var editPreset by remember { mutableStateOf<MealPreset?>(null) }
     var showAiMeal by remember { mutableStateOf(false) }
+    var showKcalDetail by remember { mutableStateOf(false) }
     var showWatchDialog by remember { mutableStateOf(false) }
     var showAiDietDetail by remember { mutableStateOf(false) }
     var showHealthHub by remember { mutableStateOf(false) }
@@ -290,11 +292,52 @@ fun DietScreen(
                         }
                         CalorieRing(pct = summary.kcalPct, over = summary.remainingKcal < 0, modifier = Modifier.size(84.dp))
                     }
-                    Spacer(Modifier.height(6.dp))
+                    // V2.27: 热量状态词 + 训练日/休息日目标区间 + 可折叠的消耗口径（学魔训「区间＋状态＋口径」）
+                    val trainT = settings.trainDayTargetKcal.coerceIn(1200, 3500)
+                    val restT = settings.restDayTargetKcal.coerceIn(1200, 3500)
+                    val effIsTrain = (if (day.mode == "auto") (if (hasWorkoutToday) "train" else "rest") else day.mode) == "train"
+                    val statusText = when {
+                        summary.consumedKcal == 0 -> "今天还没记餐"
+                        summary.remainingKcal < 0 -> "已超出 ${-summary.remainingKcal} kcal"
+                        summary.remainingKcal <= 100 -> "已基本达标"
+                        else -> "还差 ${summary.remainingKcal} kcal 达标"
+                    }
+                    val over = summary.remainingKcal < 0
+                    Spacer(Modifier.height(8.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = if (over) FitRed.copy(alpha = 0.12f) else palette.accentSoft, shape = RoundedCornerShape(99.dp)) {
+                            Text(statusText, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = if (over) FitRed else palette.accentSoftText, modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp), maxLines = 1)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            if (showKcalDetail) "热量口径 ▴" else "热量口径 ▾",
+                            fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { showKcalDetail = !showKcalDetail }.padding(horizontal = 6.dp, vertical = 4.dp)
+                        )
+                    }
+                    if (showKcalDetail) {
+                        Spacer(Modifier.height(6.dp))
+                        Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("目标区间：训练日 $trainT kcal · 休息日 $restT kcal（今天按${if (effIsTrain) "训练日" else "休息日"}预设）", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurface, lineHeight = 16.sp)
+                                Text("基础代谢 BMR：约 ${bmr.roundToInt()} kcal（按体测/画像估算）", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                val actLine = when (summary.activeSource) {
+                                    "manual" -> "活动消耗：手动填写 ${summary.activeKcal?.roundToInt() ?: 0} kcal（按全天活动估算计入目标）"
+                                    "health" -> "活动消耗：Health Connect 记录 ${summary.activeKcal?.roundToInt() ?: 0} kcal（仅超出日常基线的部分小幅计入目标，避免重复叠加）"
+                                    "sensor_steps" -> "活动消耗：硬件计步估算 ${summary.activeKcal?.roundToInt() ?: 0} kcal（小幅计入目标）"
+                                    else -> "活动消耗：未接入健康数据或计步，目标按训练日/休息日预设执行，不额外叠加运动消耗"
+                                }
+                                Text(actLine, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("食物热效应 TEF：约 ${(summary.consumedKcal * 0.10).roundToInt()} kcal（按已吃热量的 10% 粗略估算，仅作科普参考）", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("保底规则：目标不会低于基础代谢 BMR；不同手表/手机的活动消耗口径不同，请以 7 天趋势为准。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
                     FitProgressBar("蛋白质", "${Engine.formatNum(summary.proteinG, 1)} / ${summary.proteinTargetG} g", summary.proteinPct, palette.accent)
                     FitProgressBar("碳水", "${summary.carbG.toInt()} g（估）", (summary.carbG / (summary.carbTargetG().coerceAtLeast(1))).toFloat().coerceIn(0f, 1.2f), FitBlue)
                     FitProgressBar("脂肪", "${summary.fatG.toInt()} g（估）", (summary.fatG / (summary.fatTargetG().coerceAtLeast(1))).toFloat().coerceIn(0f, 1.2f), Color(0xFFF59E0B))
-                    Text(Engine.nutritionTargetSourceHint(summary.activeSource), fontSize = 11.sp, color = palette.onSurfaceVariant.copy(alpha = 0.8f), lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                    if (!showKcalDetail) Text(Engine.nutritionTargetSourceHint(summary.activeSource), fontSize = 11.sp, color = palette.onSurfaceVariant.copy(alpha = 0.8f), lineHeight = 14.sp, modifier = Modifier.padding(top = 6.dp))
 
                     Spacer(Modifier.height(10.dp))
                     if (day.meals.isEmpty()) {

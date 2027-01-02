@@ -57,6 +57,7 @@ fun CheckInScreen(
     toast: (String) -> Unit
 ) {
     val repo = app.repo
+    val palette = LocalFitPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -69,12 +70,22 @@ fun CheckInScreen(
     var posterJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var showPosterDialog by remember { mutableStateOf(false) }
     var posterTitle by remember { mutableStateOf("打卡海报") }
+    var recoveryDetail by remember { mutableStateOf<com.personal.fitlog.core.RecoveryGroup?>(null) }
+    val libById = remember(state.customExercises) { app.repo.allLibrary().associateBy { it.id } }
+    val recoveryGroups = remember(state.history, libById) { com.personal.fitlog.core.RecoveryEngine.evaluate(state.history, libById) }
     var posterShareText by remember { mutableStateOf("") }
 
     // Auto-open poster right after a successful publish
     var justPublished by remember { mutableStateOf<CheckInItem?>(null) }
 
     val today = LocalDate.now()
+    val hasWeekData = remember(state.history, state.nutritionDays, state.checkIns, today) {
+        val ws = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        val wsStr = ws.toString(); val weStr = ws.plusDays(6).toString()
+        state.history.any { it.date in wsStr..weStr } ||
+            state.nutritionDays.values.any { it.date in wsStr..weStr && it.meals.isNotEmpty() } ||
+            state.checkIns.any { it.date in wsStr..weStr }
+    }
     // V2.15.0 (G4.2): read-only weekly aggregate report blocks contributed by enabled official report_block plugins
     val pluginReportBlocks = remember(state, today) { com.personal.fitlog.core.plugin.PluginCardsEngine.reportBlocks(state, today) }
     val streak = LogicV2.computeStreak(state, today)
@@ -213,38 +224,40 @@ fun CheckInScreen(
                             modifier = Modifier.weight(1f).height(46.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) { Text("+ 发打卡", fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
-                        TonalButton(onClick = { generateWeeklyPoster() }, modifier = Modifier.weight(1.15f).height(46.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
+                        TonalButton(onClick = { generateWeeklyPoster() }, enabled = hasWeekData, modifier = Modifier.weight(1.15f).height(46.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
                             Text("生成本周海报", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
+                    }
+                    if (!hasWeekData) {
+                        Text("本周还没有训练、饮食或打卡记录，先记录一条即可生成周报海报", fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp))
                     }
                     Spacer(Modifier.height(12.dp))
                     val allPosterThemes = PosterRenderer.themesFor(state.installedPlugins)
                     val selectedTheme = allPosterThemes.firstOrNull { it.id == posterThemeId } ?: allPosterThemes.first()
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("海报配色", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("海报配色", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
                         Spacer(Modifier.width(8.dp))
                         HorizontalChipRow(modifier = Modifier.weight(1f)) {
                             allPosterThemes.forEach { th ->
                                 val sel = th.id == selectedTheme.id
-                                Box(
-                                    modifier = Modifier.size(42.dp).clip(CircleShape).semantics { contentDescription = "海报主题_" + th.label }.clickable {
-                                            repo.updateSettings { it.copy(posterThemeId = th.id) }
-                                        },
-                                    contentAlignment = Alignment.Center
+                                Surface(
+                                    modifier = Modifier.clip(RoundedCornerShape(99.dp))
+                                        .semantics { contentDescription = "海报主题_" + th.label }
+                                        .clickable { repo.updateSettings { it.copy(posterThemeId = th.id) } },
+                                    shape = RoundedCornerShape(99.dp),
+                                    color = if (sel) palette.accentSoft else palette.surfaceAlt,
+                                    border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) palette.accent else palette.outline)
                                 ) {
-                                    Box(
-                                        modifier = Modifier.size(if (sel) 34.dp else 30.dp)
-                                            .border(BorderStroke(if (sel) 2.5.dp else 1.dp, if (sel) LocalFitPalette.current.accentSoftText else LocalFitPalette.current.outline), CircleShape)
-                                            .padding(3.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(th.bgStart)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        if (sel) {
-                                            val bgC = Color(th.bgStart)
-                                            val checkCol = if (bgC.red * 0.3f + bgC.green * 0.59f + bgC.blue * 0.11f > 0.55f) Color(0xFF111827) else Color.White
-                                            Text("✓", fontSize = 13.sp, fontWeight = FontWeight.Black, color = checkCol)
-                                        }
+                                    Row(modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(Color(th.bgStart)).border(1.dp, palette.outline, CircleShape))
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(
+                                            th.label + if (sel) " ✓" else "",
+                                            fontSize = 11.5.sp,
+                                            fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                                            color = if (sel) palette.accentSoftText else palette.onSurface,
+                                            maxLines = 1
+                                        )
                                     }
                                 }
                             }
@@ -252,6 +265,32 @@ fun CheckInScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     TagPill("当前配色：${selectedTheme.label}", bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
+                }
+            }
+
+            // V2.27: 「部位恢复」估算卡（学训记 8.00.011 统计页；纯本机启发式，非医疗/生理指标）
+            item(key = "muscle_recovery") {
+                SectionCard(contentPadding = PaddingValues(14.dp)) {
+                    Column {
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("部位恢复（估算）", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                                Text("按最近一次训练估算：大肌群 48~72h、小肌群 24~48h；仅供参考，请结合睡眠与酸痛调整", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        recoveryGroups.chunked(2).forEachIndexed { rowIdx, pair ->
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pair.forEach { g ->
+                                    RecoveryGroupTile(g, Modifier.weight(1f)) { recoveryDetail = g }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                            if (rowIdx < (recoveryGroups.size - 1) / 2) Spacer(Modifier.height(6.dp))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text("点任意肌群查看上次训练时间与预计可训练时间；标记为「估算」是因为实际恢复还受睡眠、饮食、强度和个人差异影响。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                    }
                 }
             }
 
@@ -296,7 +335,34 @@ fun CheckInScreen(
                 item {
                     SectionCard {
                         if (state.checkIns.isEmpty()) {
-                            EmptyBoxHint("还没有发布过汇报打卡\n你仍可直接点上方「生成本周海报」汇总本周训练与饮食记录\n也可以点「+ 发打卡」写下第一条给教练的汇报")
+                            // V2.27: poster skeleton empty state instead of a plain text hint box
+                            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Surface(
+                                    color = palette.surfaceAlt.copy(alpha = 0.55f), shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, palette.outline), modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(modifier = Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(palette.accentSoft))
+                                            Spacer(Modifier.width(8.dp))
+                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Box(modifier = Modifier.fillMaxWidth(0.45f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(palette.outline))
+                                                Box(modifier = Modifier.fillMaxWidth(0.3f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(palette.outline.copy(alpha = 0.6f)))
+                                            }
+                                            Text("海报预览位", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            listOf(0.32f, 0.26f, 0.22f).forEach { f ->
+                                                Box(modifier = Modifier.weight(f).height(36.dp).clip(RoundedCornerShape(8.dp)).background(palette.outline.copy(alpha = 0.55f)))
+                                            }
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                Text("你的第一张汇报海报会出现在这里", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                                Spacer(Modifier.height(3.dp))
+                                Text("点「+ 发打卡」写下第一条给教练的汇报；或先记录训练/饮食后点「生成本周海报」", fontSize = 11.5.sp, color = palette.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 16.sp)
+                            }
                         } else {
                             Text("当前筛选条件下没有记录", fontSize = 12.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
                             TextButton(onClick = { filter = "all" }) { Text("查看全部记录 ›", fontSize = 12.sp, color = LocalFitPalette.current.accentSoftText) }
@@ -351,6 +417,28 @@ fun CheckInScreen(
         )
     }
 
+    recoveryDetail?.let { g ->
+        val dateFmt = DateTimeFormatter.ofPattern("M月d日 HH:mm")
+        AlertDialog(
+            onDismissRequest = { recoveryDetail = null },
+            shape = RoundedCornerShape(22.dp),
+            title = { Text("${g.label} · 恢复估算", fontSize = 17.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("当前状态：${com.personal.fitlog.core.RecoveryEngine.statusShort(g)}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                    Text("上次训练：${g.lastTrainedDate?.let { d -> runCatching { LocalDate.parse(d).format(DateTimeFormatter.ofPattern("M月d日")) }.getOrDefault(d) } ?: "近期没有记录"}" + (g.hoursSince?.let { "（约 ${it.toInt()} 小时前）" } ?: ""), fontSize = 12.5.sp, color = palette.onSurface)
+                    Text("建议恢复窗口：${g.windowMinH}~${g.windowMaxH} 小时（${if (g.windowMinH >= 48) "大肌群" else "小肌群"}）", fontSize = 12.5.sp, color = palette.onSurface)
+                    com.personal.fitlog.core.RecoveryEngine.readyAt(g)?.let { at ->
+                        Text("预计可训练时间：${at.format(dateFmt)} 之后", fontSize = 12.5.sp, color = palette.accentSoftText, fontWeight = FontWeight.SemiBold)
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text("说明：这是按训练部位与时间做的粗略估算，不是生理测量或医疗建议；如果仍明显酸痛、关节不适或睡眠不足，请继续休息或降低强度。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { recoveryDetail = null }) { Text("知道了", fontWeight = FontWeight.SemiBold, color = palette.accentSoftText) } }
+        )
+    }
+
     if (showPosterDialog) {
         PosterPreviewDialog(
             bitmap = posterBitmap,
@@ -360,6 +448,53 @@ fun CheckInScreen(
             onDismiss = { showPosterDialog = false; justPublished = null },
             toast = toast
         )
+    }
+}
+
+@Composable
+private fun RecoveryGroupTile(g: com.personal.fitlog.core.RecoveryGroup, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val palette = LocalFitPalette.current
+    val pillBg: Color
+    val pillFg: Color
+    val pillText: String
+    when (g.status) {
+        "recovering" -> {
+            pillBg = Color(0xFFF59E0B).copy(alpha = if (palette.isDark) 0.22f else 0.14f)
+            pillFg = if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFB45309)
+            pillText = "恢复中"
+        }
+        "ready" -> {
+            pillBg = palette.accentSoft
+            pillFg = palette.accentSoftText
+            pillText = "可训练"
+        }
+        else -> {
+            pillBg = palette.surface
+            pillFg = palette.onSurfaceVariant
+            pillText = "未练"
+        }
+    }
+    val dateShort = g.lastTrainedDate?.let { d -> runCatching { LocalDate.parse(d).format(DateTimeFormatter.ofPattern("M/d")) }.getOrDefault(d) }
+    val sub = when (g.status) {
+        "recovering" -> "上次 $dateShort · 还需约 ${g.remainingH} 小时"
+        "ready" -> "上次 $dateShort · 已恢复"
+        else -> "近期没有训练记录"
+    }
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() },
+        color = palette.surfaceAlt.copy(alpha = if (palette.isDark) 0.7f else 0.55f),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(g.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f), maxLines = 1)
+                Surface(color = pillBg, shape = RoundedCornerShape(99.dp)) {
+                    Text(pillText, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = pillFg, modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), maxLines = 1)
+                }
+            }
+            Spacer(Modifier.height(3.dp))
+            Text(sub, fontSize = 10.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

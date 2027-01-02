@@ -77,58 +77,68 @@ fun GitHubContributionCard(
             val weekActive = remember(state, today, compactScores) {
                 (0 until 7).count { i -> val d = weekMonday.plusDays(i.toLong()); !d.isAfter(today) && (compactScores[d.toString()] ?: 0) > 0 }
             }
-            val cell = 17.dp
             val gap = 3.dp
             val weekCount = 13
             Spacer(Modifier.height(4.dp))
-            Row(modifier = Modifier.padding(bottom = 2.dp)) {
-                Spacer(Modifier.width(20.dp))
-                for (w in 0 until weekCount) {
-                    val ws = startMonday.plusWeeks(w.toLong())
-                    val monthLabel = (0 until 7).firstNotNullOfOrNull { i ->
-                        val d = ws.plusDays(i.toLong())
-                        if (!d.isAfter(today) && d.dayOfMonth == 1) d.monthValue else null
-                    }
-                    Box(modifier = Modifier.width(cell)) {
-                        if (monthLabel != null) Text("${monthLabel}月", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
-                    }
-                    Spacer(Modifier.width(gap))
-                }
-            }
-            Row {
-                Column(modifier = Modifier.width(20.dp)) {
-                    for (r in 0 until 7) {
-                        Box(modifier = Modifier.height(cell + gap), contentAlignment = Alignment.CenterStart) {
-                            if (r == 0 || r == 2 || r == 4) Text(listOf("一", "二", "三", "四", "五", "六", "日")[r], fontSize = 10.sp, color = palette.onSurfaceVariant)
+            // V2.27: cells stretch to fill the card width (no blank strip on the right), and month labels are measured
+            // unbounded so "11月" is never clipped by a single 20dp column.
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val cell = ((maxWidth - 20.dp - gap * (weekCount - 1)) / weekCount).coerceIn(14.dp, 30.dp)
+                Column {
+                    Row(modifier = Modifier.padding(bottom = 2.dp)) {
+                        Spacer(Modifier.width(20.dp))
+                        for (w in 0 until weekCount) {
+                            val ws = startMonday.plusWeeks(w.toLong())
+                            val monthLabel = (0 until 7).firstNotNullOfOrNull { i ->
+                                val d = ws.plusDays(i.toLong())
+                                if (!d.isAfter(today) && d.dayOfMonth == 1) d.monthValue else null
+                            }
+                            Box(modifier = Modifier.width(cell)) {
+                                if (monthLabel != null) {
+                                    Box(modifier = Modifier.wrapContentSize(align = Alignment.TopStart, unbounded = true)) {
+                                        Text("${monthLabel}月", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                    }
+                                }
+                            }
+                            if (w < weekCount - 1) Spacer(Modifier.width(gap))
                         }
                     }
-                }
-                for (w in 0 until weekCount) {
-                    val ws = startMonday.plusWeeks(w.toLong())
-                    Column(modifier = Modifier.width(cell)) {
-                        for (r in 0 until 7) {
-                            val date = ws.plusDays(r.toLong())
-                            val ds = date.toString()
-                            val future = date.isAfter(today)
-                            val sc = compactScores[ds] ?: 0
-                            val level = when { future || sc == 0 -> 0; sc < 10 -> 1; sc < 25 -> 2; sc < 45 -> 3; else -> 4 }
-                            val isSel = selectedDate == ds && !future
-                            val isToday = ds == today.toString()
-                            Box(
-                                modifier = Modifier.padding(bottom = gap).size(cell).clip(RoundedCornerShape(4.dp))
-                                    .background(if (future) Color.Transparent else colors[level])
-                                    .then(
-                                        when {
-                                            isSel -> Modifier.border(1.5.dp, palette.onSurface, RoundedCornerShape(4.dp))
-                                            isToday -> Modifier.border(1.5.dp, palette.accent, RoundedCornerShape(4.dp))
-                                            else -> Modifier
-                                        }
+                    Row {
+                        Column(modifier = Modifier.width(20.dp)) {
+                            for (r in 0 until 7) {
+                                Box(modifier = Modifier.height(cell + gap), contentAlignment = Alignment.CenterStart) {
+                                    if (r == 0 || r == 2 || r == 4) Text(listOf("一", "二", "三", "四", "五", "六", "日")[r], fontSize = 10.sp, color = palette.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        for (w in 0 until weekCount) {
+                            val ws = startMonday.plusWeeks(w.toLong())
+                            Column(modifier = Modifier.width(cell)) {
+                                for (r in 0 until 7) {
+                                    val date = ws.plusDays(r.toLong())
+                                    val ds = date.toString()
+                                    val future = date.isAfter(today)
+                                    val sc = compactScores[ds] ?: 0
+                                    val level = when { future || sc == 0 -> 0; sc < 10 -> 1; sc < 25 -> 2; sc < 45 -> 3; else -> 4 }
+                                    val isSel = selectedDate == ds && !future
+                                    val isToday = ds == today.toString()
+                                    Box(
+                                        modifier = Modifier.padding(bottom = gap).size(cell).clip(RoundedCornerShape(5.dp))
+                                            .background(if (future) Color.Transparent else colors[level])
+                                            .then(
+                                                when {
+                                                    isSel -> Modifier.border(1.5.dp, palette.onSurface, RoundedCornerShape(5.dp))
+                                                    isToday -> Modifier.border(1.5.dp, palette.accent, RoundedCornerShape(5.dp))
+                                                    else -> Modifier
+                                                }
+                                            )
+                                            .clickable(enabled = !future) { selectedDate = ds; dayDialogDate = ds }
                                     )
-                                    .clickable(enabled = !future) { selectedDate = ds; dayDialogDate = ds }
-                            )
+                                }
+                            }
+                            if (w < weekCount - 1) Spacer(Modifier.width(gap))
                         }
                     }
-                    if (w < weekCount - 1) Spacer(Modifier.width(gap))
                 }
             }
             // V2.26: the old default 7-day strip is fused into the heatmap as a zoomed-in "本周" row — no click/switch needed.

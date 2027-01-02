@@ -26,6 +26,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import kotlin.math.roundToInt
 
 val FitGreen = Color(0xFF10B981)
 val FitGreenDark = Color(0xFF059669)
@@ -138,29 +139,56 @@ object FitPalettes {
         return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 
+    private fun colorToHex(c: Color): String = String.format(
+        java.util.Locale.US, "#%02X%02X%02X",
+        (c.red * 255f).roundToInt().coerceIn(0, 255),
+        (c.green * 255f).roundToInt().coerceIn(0, 255),
+        (c.blue * 255f).roundToInt().coerceIn(0, 255)
+    )
+
+    private fun paletteHex(p: FitPalette): Map<String, String> = mapOf(
+        "background" to colorToHex(p.background), "surface" to colorToHex(p.surface), "surfaceAlt" to colorToHex(p.surfaceAlt),
+        "onSurface" to colorToHex(p.onSurface), "onSurfaceVariant" to colorToHex(p.onSurfaceVariant), "outline" to colorToHex(p.outline),
+        "accent" to colorToHex(p.accent), "accentText" to colorToHex(p.accentText), "accentSoft" to colorToHex(p.accentSoft),
+        "accentSoftText" to colorToHex(p.accentSoftText), "heroBg" to colorToHex(p.heroBg), "heroSoft" to colorToHex(p.heroSoft),
+        "buttonBg" to colorToHex(p.buttonBg), "buttonText" to colorToHex(p.buttonText)
+    )
+
+    /** V2.27: whitelist + contrast fallback applied before a plugin theme is turned into a FitPalette. */
+    fun sanitizePluginTheme(theme: com.personal.fitlog.model.PluginPackage): com.personal.fitlog.core.plugin.ThemeSanitizeResult {
+        val raw = theme.themeColors
+        val rawBg = raw["background"]?.takeIf { com.personal.fitlog.core.plugin.PluginThemeSanitizer.isHexColor(it) } ?: "#F5F6F8"
+        val isDark = com.personal.fitlog.core.plugin.PluginThemeSanitizer.luminance(rawBg) < 0.25
+        val base = get(if (isDark) "dark" else "cream")
+        return com.personal.fitlog.core.plugin.PluginThemeSanitizer.sanitize(raw, paletteHex(base))
+    }
+
     fun fromPluginTheme(theme: com.personal.fitlog.model.PluginPackage): FitPalette {
-        val c = theme.themeColors
-        val bgHex = c["background"] ?: "#F5F6F8"
-        val isDark = luminanceOf(bgHex) < 0.25
+        val raw = theme.themeColors
+        val rawBg = raw["background"]?.takeIf { com.personal.fitlog.core.plugin.PluginThemeSanitizer.isHexColor(it) } ?: "#F5F6F8"
+        val isDark = com.personal.fitlog.core.plugin.PluginThemeSanitizer.luminance(rawBg) < 0.25
+        val base = get(if (isDark) "dark" else "cream")
+        // V2.27: runtime safety net — malformed or low-contrast tokens fall back to the curated base palette.
+        val m = sanitizePluginTheme(theme).colors
         return FitPalette(
             id = "plugin:" + theme.id,
             label = theme.name.take(8),
             desc = theme.summary.take(14).ifBlank { "插件主题皮肤" },
             isDark = isDark,
-            background = parseHexSafe(bgHex, Color(0xFFF5F6F8)),
-            surface = parseHexSafe(c["surface"] ?: "", Color.White),
-            surfaceAlt = parseHexSafe(c["surfaceAlt"] ?: "", Color(0xFFF1F3F6)),
-            onSurface = parseHexSafe(c["onSurface"] ?: "", Color(0xFF17191F)),
-            onSurfaceVariant = parseHexSafe(c["onSurfaceVariant"] ?: "", Color(0xFF6B7280)),
-            outline = parseHexSafe(c["outline"] ?: "", Color(0xFFE5E7EB)),
-            accent = parseHexSafe(c["accent"] ?: "", Color(0xFF10B981)),
-            accentText = parseHexSafe(c["accentText"] ?: "", Color.White),
-            accentSoft = parseHexSafe(c["accentSoft"] ?: "", Color(0xFFE8F8F1)),
-            accentSoftText = parseHexSafe(c["accentSoftText"] ?: "", Color(0xFF059669)),
-            heroBg = parseHexSafe(c["heroBg"] ?: "", Color(0xFF17191F)),
-            heroSoft = parseHexSafe(c["heroSoft"] ?: "", Color(0xFF2A2D36)),
-            buttonBg = parseHexSafe(c["buttonBg"] ?: "", Color(0xFF181B22)),
-            buttonText = parseHexSafe(c["buttonText"] ?: "", Color.White)
+            background = parseHexSafe(m["background"] ?: "", base.background),
+            surface = parseHexSafe(m["surface"] ?: "", base.surface),
+            surfaceAlt = parseHexSafe(m["surfaceAlt"] ?: "", base.surfaceAlt),
+            onSurface = parseHexSafe(m["onSurface"] ?: "", base.onSurface),
+            onSurfaceVariant = parseHexSafe(m["onSurfaceVariant"] ?: "", base.onSurfaceVariant),
+            outline = parseHexSafe(m["outline"] ?: "", base.outline),
+            accent = parseHexSafe(m["accent"] ?: "", base.accent),
+            accentText = parseHexSafe(m["accentText"] ?: "", base.accentText),
+            accentSoft = parseHexSafe(m["accentSoft"] ?: "", base.accentSoft),
+            accentSoftText = parseHexSafe(m["accentSoftText"] ?: "", base.accentSoftText),
+            heroBg = parseHexSafe(m["heroBg"] ?: "", base.heroBg),
+            heroSoft = parseHexSafe(m["heroSoft"] ?: "", base.heroSoft),
+            buttonBg = parseHexSafe(m["buttonBg"] ?: "", base.buttonBg),
+            buttonText = parseHexSafe(m["buttonText"] ?: "", base.buttonText)
         )
     }
 }

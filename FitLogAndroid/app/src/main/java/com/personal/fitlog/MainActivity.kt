@@ -686,8 +686,8 @@ class MainActivity : ComponentActivity() {
                         if (state.settings.coachBubbleEnabled && !coachFloatOpen && !onFullCoachPage && state.onboardingDone && overlayStack.isEmpty()) {
                             // V2.26: draggable AI button. Default sits at the bottom-right but ABOVE the bottom navigation bar
                             // (the V2.25 pinned FAB overlapped the nav bar and could not be moved). Dragging clamps inside the
-                            // safe area (status bar top .. nav bar top) and snaps to the nearest side edge when released. Default y=0.66 sits in the
-                            // blank right margin of the home heatmap card (verified on emulator) and stays draggable anywhere in the safe area.
+                            // safe area (status bar top .. nav bar top) and snaps to the nearest side edge when released. Default y=1 sits at the bottom-right just above
+                            // the bottom navigation bar (standard FAB position; draggable anywhere in the safe area).
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                                 val density = androidx.compose.ui.platform.LocalDensity.current
                                 val navBottomPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density)
@@ -701,7 +701,7 @@ class MainActivity : ComponentActivity() {
                                 val minY = with(density) { statusTopPx.toDp() + 8.dp }
                                 val maxY = (maxHeight - bottomBarReserve - bubbleSize).coerceAtLeast(minY)
                                 var bubbleX by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_x", 1f).coerceIn(0f, 1f)) }
-                                var bubbleY by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_y2", 0.66f).coerceIn(0f, 1f)) }
+                                var bubbleY by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_y2", 1f).coerceIn(0f, 1f)) }
                                 val xDp = minX + (maxX - minX) * bubbleX
                                 val yDp = minY + (maxY - minY) * bubbleY
                                 Surface(
