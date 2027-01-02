@@ -590,12 +590,23 @@ private fun WorkoutLoggerView(
                                     }
                                 }
                             }
-                            Surface(
-                                modifier = Modifier.heightIn(min = 36.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { restEditTarget = exIdx },
-                                color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                    Text("⏱ 休${ex.restSec}s ✎", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface)
+                            if (ex.restSec > 0) {
+                                Surface(
+                                    modifier = Modifier.heightIn(min = 36.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { restEditTarget = exIdx },
+                                    color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
+                                        Text("⏱ 休${ex.restSec}s ✎", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface)
+                                    }
+                                }
+                            } else {
+                                Surface(
+                                    modifier = Modifier.heightIn(min = 36.dp).wrapContentWidth().clip(RoundedCornerShape(8.dp)).clickable { restEditTarget = exIdx },
+                                    color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
+                                        Text("不设组间休息 ✎", fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant)
+                                    }
                                 }
                             }
                         }
@@ -917,15 +928,15 @@ private fun WorkoutLoggerView(
                 title = { Text("休息时间 · ${ex.name.take(14)}", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("当前 ${ex.restSec} 秒；可选常用值或输入 10~600 秒。设置为 0 不可用。", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 16.sp)
+                        Text(if (ex.restSec <= 0) "当前不设组间休息；可选常用值或输入 0~600 秒（0 = 不启动休息计时）。" else "当前 ${ex.restSec} 秒；可选常用值或输入 0~600 秒（0 = 不启动休息计时）。", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 16.sp)
                         HorizontalChipRow {
-                            listOf(30, 45, 60, 90, 120, 180).forEach { sec ->
-                                ChoiceChipSimple("${sec}s", restInput == sec.toString(), { restInput = sec.toString() })
+                            listOf(0, 10, 30, 45, 60, 90, 120, 180).forEach { sec ->
+                                ChoiceChipSimple(if (sec == 0) "不休息" else "${sec}s", restInput == sec.toString(), { restInput = sec.toString() })
                             }
                         }
                         SoftTextField(
                             value = restInput, onValueChange = { v -> restInput = v.filter { it.isDigit() }.take(3) },
-                            label = { Text("休息秒数（10~600）") }, singleLine = true,
+                            label = { Text("休息秒数（0~600，0=不休息）") }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth()
                         )
                         if (currentPlan != null) {
@@ -939,11 +950,11 @@ private fun WorkoutLoggerView(
                 confirmButton = {
                     PrimaryButton(onClick = {
                         val v = restInput.toIntOrNull()
-                        if (v == null || v !in 10..600) {
-                            toast("请输入 10~600 之间的休息秒数")
+                        if (v == null || v !in 0..600) {
+                            toast("请输入 0~600 之间的休息秒数（0=不休息）")
                         } else {
                             repo.updateDraftRestSec(exIdx, v, applyToTemplate = syncTemplate && currentPlan != null)
-                            toast("已设置休息 ${v}s" + if (syncTemplate && currentPlan != null) "（已同步模板）" else "")
+                            toast((if (v == 0) "已设为不设组间休息" else "已设置休息 ${v}s") + if (syncTemplate && currentPlan != null) "（已同步模板）" else "")
                             restEditTarget = null
                         }
                     }, shape = RoundedCornerShape(10.dp)) { Text("保存", fontSize = 12.5.sp) }
@@ -1527,8 +1538,12 @@ private fun ActiveWorkoutSessionView(
                                 Text("套上次数据", fontSize = 11.sp, color = palette.onSurface)
                             }
                         }
-                        TonalButton(onClick = { onStartTimer(ex.restSec, "${ex.name} · ${Engine.restNextSetHint(ex)}") }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)) {
-                            Text("计时 休${ex.restSec}s", fontSize = 11.sp, color = palette.onSurface)
+                        if (ex.restSec > 0) {
+                            TonalButton(onClick = { onStartTimer(ex.restSec, "${ex.name} · ${Engine.restNextSetHint(ex)}") }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)) {
+                                Text("计时 休${ex.restSec}s", fontSize = 11.sp, color = palette.onSurface)
+                            }
+                        } else {
+                            Text("不设组间休息", fontSize = 11.sp, color = palette.onSurfaceVariant)
                         }
                         if (lastRec != null) {
                             TonalButton(onClick = { showLastDetail = !showLastDetail }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)) {
@@ -1921,13 +1936,16 @@ private fun ActiveWorkoutSessionView(
 }
 
 
+private fun isStretchDraft(ex: DraftExercise): Boolean =
+    ex.pattern == "mobility" || ex.name.contains("拉伸") || ex.name.contains("伸展") || ex.name.contains("热身") || ex.name.contains("猫式")
+
 private fun col1Label(ex: DraftExercise): String {
     val mt = Engine.metricTypeOf(ex)
     return when (mt) {
         "cardio_dist_time" -> "时长(分)"
         "duration_sec" -> if (ex.isBodyweight) "方式" else "负重kg"
         "assist_reps" -> "辅助kg"
-        "bodyweight_reps" -> if (ex.perSide) "负重/只" else "负重(可0)"
+        "bodyweight_reps" -> if (isStretchDraft(ex)) "自重" else if (ex.perSide) "负重/只" else "负重(可0)"
         else -> if (ex.perSide) "每只 kg" else "重量 kg"
     }
 }
@@ -2011,8 +2029,11 @@ private fun CardioSetDialog(
     }
 }
 
-private fun rirExerciseSupported(ex: DraftExercise): Boolean =
-    Engine.metricTypeOf(ex) in listOf("weight_reps", "bodyweight_reps", "assist_reps")
+private fun rirExerciseSupported(ex: DraftExercise): Boolean {
+    if (isStretchDraft(ex)) return false
+    if (listOf("开合跳", "波比", "高抬腿", "登山跑", "深蹲跳", "HIIT", "间歇").any { ex.name.contains(it, ignoreCase = true) }) return false
+    return Engine.metricTypeOf(ex) in listOf("weight_reps", "bodyweight_reps", "assist_reps")
+}
 
 @Composable
 private fun RirCell(rir: Int?, enabled: Boolean, rowBg: Color, onClick: () -> Unit) {

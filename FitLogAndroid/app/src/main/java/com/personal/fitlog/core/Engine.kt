@@ -429,7 +429,7 @@ object Engine {
                     maxReps = if (isDur) secVal else maxReps.coerceIn(minReps.coerceIn(1, 200), 300),
                     weightKg = kg.coerceAtLeast(0.0),
                     stepKg = step.coerceAtLeast(0.0),
-                    restSec = rest.coerceIn(15, 600),
+                    restSec = rest.coerceIn(0, 600),
                     isDuration = isDur,
                     isBodyweight = e.bool("isBodyweight") ?: (kg == 0.0),
                     pattern = e.str("pattern") ?: guessPattern(en),
@@ -459,6 +459,11 @@ object Engine {
     val METRIC_TYPES = setOf("weight_reps", "bodyweight_reps", "assist_reps", "duration_sec", "cardio_dist_time")
 
     fun inferMetricType(name: String, pattern: String, isDuration: Boolean, isBodyweight: Boolean): String {
+        // HIIT bodyweight drills (jumping jacks / burpees / high knees / mountain climbers / squat jumps) are sets of work + rest,
+        // never "cardio minutes + km". Old plans without metricType stay consistent with the HIIT editor card.
+        if (Regex("开合跳|波比|高抬腿|登山跑|深蹲跳").containsMatchIn(name)) {
+            return if (isDuration) "duration_sec" else "bodyweight_reps"
+        }
         val cardioHit = Regex("跑步机|跑步|快走|慢跑|爬坡|单车|椭圆|划船机|爬楼机|登山踏步机|踏步机|滑雪机|爬楼梯|楼梯台阶").containsMatchIn(name)
         if (isDuration) {
             if (pattern == "cardio" || cardioHit) return "cardio_dist_time"

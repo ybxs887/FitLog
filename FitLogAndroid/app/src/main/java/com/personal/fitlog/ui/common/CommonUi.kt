@@ -531,6 +531,7 @@ fun ExerciseDemoView(
             if (customMediaUri.isNullOrBlank()) {
                 if (lib != null && lib.img0.isNotBlank() && !showSchematic) Text(
                     when {
+                        lib.imageSource == "google_flow_nano_banana3" -> "FitLog 原创动作示意 · 细节以文字要领为准"
                         lib.imageKind == "ref" -> "同类动作实拍参考 · 细节以文字要领为准"
                         else -> "参考示范图（个人自用素材）"
                     },

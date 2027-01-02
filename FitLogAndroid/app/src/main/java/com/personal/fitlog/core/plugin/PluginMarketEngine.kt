@@ -317,7 +317,7 @@ object PluginValidator {
                     maxReps = e.maxReps.coerceIn(mn, 600),
                     weightKg = if (e.weightKg.isFinite()) e.weightKg.coerceIn(0.0, 500.0) else 0.0,
                     stepKg = if (e.stepKg.isFinite()) e.stepKg.coerceIn(0.0, 50.0) else 2.5,
-                    restSec = e.restSec.coerceIn(15, 600)
+                    restSec = e.restSec.coerceIn(0, 600)
                 )
             }
         )
@@ -444,7 +444,7 @@ object PluginLifecycle {
                             maxReps = e.maxReps.coerceIn(mn, 600),
                             weightKg = e.weightKg.coerceIn(0.0, 500.0),
                             stepKg = e.stepKg.coerceIn(0.0, 50.0),
-                            restSec = e.restSec.coerceIn(15, 600)
+                            restSec = e.restSec.coerceIn(0, 600)
                         )
                     }
                 )

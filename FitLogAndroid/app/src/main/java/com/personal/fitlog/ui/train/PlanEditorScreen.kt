@@ -304,16 +304,25 @@ fun PlanEditorScreen(
                 val isExpanded = e.id in expandedIds
                 val lib = libraryById[e.libId]
                 val mtEdit = Engine.metricTypeOf(e)
-                val cardio = CardioMetricCatalog.profileFor(e, lib)
-                val summaryLine = if (cardio != null) {
-                    CardioMetricCatalog.summaryLine(e, cardio)
-                } else {
-                    val summaryReps = when (mtEdit) {
-                        "duration_sec" -> "${e.minReps}秒"
-                        else -> if (e.minReps == e.maxReps) "${e.minReps}次" else "${e.minReps}-${e.maxReps}次"
+                val isHiit = lib?.trainingType == "hiit"
+                val isStretchLike = !isHiit && (
+                    lib?.trainingType == "stretch" || e.pattern == "mobility" ||
+                        Engine.isStretchExercise(e.name, e.pattern) ||
+                        lib?.category?.contains("拉伸") == true || lib?.category?.contains("热身") == true
+                    )
+                val cardio = if (isHiit || isStretchLike) null else CardioMetricCatalog.profileFor(e, lib)
+                val summaryLine = when {
+                    cardio != null -> CardioMetricCatalog.summaryLine(e, cardio)
+                    isHiit -> "${e.sets}轮 × ${if (e.isDuration) "${e.minReps}秒" else "${e.minReps}${if (e.perSide) "次/侧" else "次"}"} · 休${e.restSec}s"
+                    isStretchLike -> "${e.sets}组 × ${if (e.isDuration) "${e.minReps}秒" else "${e.minReps}${if (e.perSide) "次/侧" else "次"}"} · 休${e.restSec}s"
+                    else -> {
+                        val summaryReps = when (mtEdit) {
+                            "duration_sec" -> "${e.minReps}秒"
+                            else -> if (e.minReps == e.maxReps) "${e.minReps}次" else "${e.minReps}-${e.maxReps}次"
+                        }
+                        val summaryKg = if (mtEdit in setOf("weight_reps", "assist_reps") && e.weightKg > 0.0) " · ${if (mtEdit == "assist_reps") "辅助" else ""}${Engine.formatNum(e.weightKg, 1)}kg" else ""
+                        "${e.sets}组 × $summaryReps$summaryKg · 休${e.restSec}s"
                     }
-                    val summaryKg = if (mtEdit in setOf("weight_reps", "assist_reps") && e.weightKg > 0.0) " · ${if (mtEdit == "assist_reps") "辅助" else ""}${Engine.formatNum(e.weightKg, 1)}kg" else ""
-                    "${e.sets}组 × $summaryReps$summaryKg · 休${e.restSec}s"
                 }
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -327,14 +336,7 @@ fun PlanEditorScreen(
                                     Text(summaryLine, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
-                            IconButton(
-                                onClick = { if (idx > 0) { val tmp = exs[idx - 1]; exs[idx - 1] = exs[idx]; exs[idx] = tmp } },
-                                enabled = idx > 0, modifier = Modifier.size(40.dp)
-                            ) { Text("↑", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (idx > 0) palette.onSurface else palette.onSurfaceVariant.copy(alpha = 0.3f)) }
-                            IconButton(
-                                onClick = { if (idx < exs.lastIndex) { val tmp = exs[idx + 1]; exs[idx + 1] = exs[idx]; exs[idx] = tmp } },
-                                enabled = idx < exs.lastIndex, modifier = Modifier.size(40.dp)
-                            ) { Text("↓", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (idx < exs.lastIndex) palette.onSurface else palette.onSurfaceVariant.copy(alpha = 0.3f)) }
+                            // 排序入口收进下方独立操作行（置顶/上移/下移/置底），避免顶部图标拥挤、误触删除
                             IconButton(
                                 onClick = { expandedIds = if (isExpanded) expandedIds - e.id else expandedIds + e.id },
                                 modifier = Modifier.size(40.dp)
@@ -351,6 +353,38 @@ fun PlanEditorScreen(
                                 },
                                 modifier = Modifier.size(40.dp)
                             ) { Icon(Icons.Default.DeleteOutline, contentDescription = "删除该动作", tint = FitRed, modifier = Modifier.size(19.dp)) }
+                        }
+
+                        if (exs.size > 1) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = 1.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OrderActionChip("置顶", enabled = idx > 0, onClick = {
+                                    if (idx > 0) {
+                                        val moved = exs.removeAt(idx)
+                                        exs.add(0, moved)
+                                    }
+                                })
+                                OrderActionChip("上移", enabled = idx > 0, onClick = {
+                                    if (idx > 0) {
+                                        val tmp = exs[idx - 1]; exs[idx - 1] = exs[idx]; exs[idx] = tmp
+                                    }
+                                })
+                                Spacer(Modifier.weight(1f))
+                                OrderActionChip("下移", enabled = idx < exs.lastIndex, onClick = {
+                                    if (idx < exs.lastIndex) {
+                                        val tmp = exs[idx + 1]; exs[idx + 1] = exs[idx]; exs[idx] = tmp
+                                    }
+                                })
+                                OrderActionChip("置底", enabled = idx < exs.lastIndex, onClick = {
+                                    if (idx < exs.lastIndex) {
+                                        val moved = exs.removeAt(idx)
+                                        exs.add(moved)
+                                    }
+                                })
+                            }
                         }
 
                         if (isExpanded) {
@@ -461,13 +495,99 @@ fun PlanEditorScreen(
                                         }
                                     }
                                 }
+                            } else if (isHiit) {
+                                // ===== HIIT card: rounds x work (seconds/reps) + rest, no weight/volume =====
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    IntField(label = "轮数", onValidityChange = { ok -> if (ok) invalidKeys.remove("轮数") else invalidKeys["轮数"] = true }, external = e.sets, minVal = 1, maxVal = 30, modifier = Modifier.weight(1f)) { newVal ->
+                                        exs[idx] = exs[idx].copy(sets = newVal)
+                                    }
+                                    IntField(label = "组间休息(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("组间休息(秒)") else invalidKeys["组间休息(秒)"] = true }, external = e.restSec, minVal = 0, maxVal = 600, modifier = Modifier.weight(1.25f)) { newVal ->
+                                        exs[idx] = exs[idx].copy(restSec = newVal)
+                                    }
+                                    if (e.isDuration) {
+                                        IntField(label = "每组时长(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("每组时长(秒)") else invalidKeys["每组时长(秒)"] = true }, external = e.minReps, minVal = 5, maxVal = 900, modifier = Modifier.weight(1.15f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(minReps = newVal, maxReps = newVal, isDuration = true, metricType = "duration_sec", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                        }
+                                    } else {
+                                        IntField(label = "每组次数", onValidityChange = { ok -> if (ok) invalidKeys.remove("每组次数") else invalidKeys["每组次数"] = true }, external = e.minReps, minVal = 1, maxVal = 300, modifier = Modifier.weight(1.15f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(minReps = newVal, maxReps = newVal, isDuration = false, metricType = "bodyweight_reps", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                        }
+                                    }
+                                }
+                                HorizontalChipRow {
+                                    listOf(15, 30, 45, 60, 90).forEach { sec ->
+                                        val selected = e.restSec == sec
+                                        TonalButton(
+                                            onClick = { exs[idx] = exs[idx].copy(restSec = sec) },
+                                            containerColor = if (selected) palette.buttonBg else palette.surfaceAlt,
+                                            contentColor = if (selected) palette.buttonText else palette.onSurfaceVariant,
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
+                                        ) { Text("休${sec}s", fontSize = 11.sp) }
+                                    }
+                                }
+                                HorizontalChipRow {
+                                    ChoiceChipSimple("按秒计时", e.isDuration, {
+                                        val v = if (e.isDuration) e.minReps else if (e.minReps in 10..900) e.minReps else 30
+                                        exs[idx] = e.copy(minReps = v, maxReps = v, isDuration = true, metricType = "duration_sec", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                    })
+                                    ChoiceChipSimple("按次数", !e.isDuration, {
+                                        val v = if (!e.isDuration) e.minReps else 12
+                                        exs[idx] = e.copy(minReps = v, maxReps = v, isDuration = false, metricType = "bodyweight_reps", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                    })
+                                }
+                                Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Text("HIIT 卡片：按轮数 × 每组时长或次数记录，不计重量与容量；组间休息可设为 0 秒。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(10.dp))
+                                }
+                            } else if (isStretchLike) {
+                                // ===== Stretch / mobility card: reps or hold seconds, optional rest (0 allowed), no weight/volume =====
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    IntField(label = "组数", onValidityChange = { ok -> if (ok) invalidKeys.remove("组数") else invalidKeys["组数"] = true }, external = e.sets, minVal = 1, maxVal = 10, modifier = Modifier.weight(1f)) { newVal ->
+                                        exs[idx] = exs[idx].copy(sets = newVal)
+                                    }
+                                    IntField(label = "休息(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("休息(秒)") else invalidKeys["休息(秒)"] = true }, external = e.restSec, minVal = 0, maxVal = 600, modifier = Modifier.weight(1.2f)) { newVal ->
+                                        exs[idx] = exs[idx].copy(restSec = newVal)
+                                    }
+                                    if (e.isDuration) {
+                                        IntField(label = "保持(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("保持(秒)") else invalidKeys["保持(秒)"] = true }, external = e.minReps, minVal = 5, maxVal = 600, modifier = Modifier.weight(1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(minReps = newVal, maxReps = newVal, isDuration = true, metricType = "duration_sec", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                        }
+                                    } else {
+                                        IntField(label = if (e.perSide) "每侧次数" else "次数", onValidityChange = { ok -> if (ok) invalidKeys.remove(if (e.perSide) "每侧次数" else "次数") else invalidKeys[if (e.perSide) "每侧次数" else "次数"] = true }, external = e.minReps, minVal = 1, maxVal = 100, modifier = Modifier.weight(1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(minReps = newVal, maxReps = newVal, isDuration = false, metricType = "bodyweight_reps", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                        }
+                                    }
+                                }
+                                HorizontalChipRow {
+                                    listOf(0, 10, 30, 60).forEach { sec ->
+                                        val selected = e.restSec == sec
+                                        TonalButton(
+                                            onClick = { exs[idx] = exs[idx].copy(restSec = sec) },
+                                            containerColor = if (selected) palette.buttonBg else palette.surfaceAlt,
+                                            contentColor = if (selected) palette.buttonText else palette.onSurfaceVariant,
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
+                                        ) { Text(if (sec == 0) "不休息" else "休${sec}s", fontSize = 11.sp) }
+                                    }
+                                }
+                                HorizontalChipRow {
+                                    ChoiceChipSimple("按次数", !e.isDuration, {
+                                        val v = if (!e.isDuration) e.minReps.coerceIn(1, 100) else 8
+                                        exs[idx] = e.copy(minReps = v, maxReps = v, isDuration = false, metricType = "bodyweight_reps", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                    })
+                                    ChoiceChipSimple("保持时长", e.isDuration, {
+                                        val v = if (e.isDuration) e.minReps.takeIf { it in 5..600 } ?: 30 else 30
+                                        exs[idx] = e.copy(minReps = v, maxReps = v, isDuration = true, metricType = "duration_sec", isBodyweight = true, weightKg = 0.0, stepKg = 0.0)
+                                    })
+                                }
+                                Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Text(if (e.perSide) "拉伸/热身卡片：按每侧次数或保持时长记录，不填重量、不计容量；休息可设为 0 秒。" else "拉伸/热身卡片：按次数或保持时长记录，不填重量、不计容量；休息可设为 0 秒。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(10.dp))
+                                }
                             } else {
-                                // ===== Strength / stretch fields =====
+                                // ===== Strength fields =====
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     IntField(label = "组数", onValidityChange = { ok -> if (ok) invalidKeys.remove("组数") else invalidKeys["组数"] = true }, external = e.sets, minVal = 1, maxVal = 30, modifier = Modifier.weight(1f)) { newVal ->
                                         exs[idx] = exs[idx].copy(sets = newVal)
                                     }
-                                    IntField(label = "休息(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("休息(秒)") else invalidKeys["休息(秒)"] = true }, external = e.restSec, minVal = 10, maxVal = 600, modifier = Modifier.weight(1.2f)) { newVal ->
+                                    IntField(label = "休息(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("休息(秒)") else invalidKeys["休息(秒)"] = true }, external = e.restSec, minVal = 0, maxVal = 600, modifier = Modifier.weight(1.2f)) { newVal ->
                                         exs[idx] = exs[idx].copy(restSec = newVal)
                                     }
                                     if (e.isDuration) {
@@ -606,6 +726,25 @@ private fun IntField(label: String, external: Int, minVal: Int, maxVal: Int, mod
             }
         )
         if (!isIntOk) Text("请输入 ${minVal}~${maxVal}", fontSize = 10.sp, color = FitRed, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
+    }
+}
+
+
+/** 训练日动作编辑：一键置顶 / 上移 / 下移 / 置底 的轻量排序胶囊。 */
+@Composable
+private fun OrderActionChip(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val palette = LocalFitPalette.current
+    val bg = if (enabled) palette.accentSoft else palette.surfaceAlt
+    val fg = if (enabled) palette.accentSoftText else palette.onSurfaceVariant.copy(alpha = 0.45f)
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(bg)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = fg)
     }
 }
 

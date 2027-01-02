@@ -305,6 +305,10 @@ class MainActivity : ComponentActivity() {
                 }
 
                 fun startTimer(seconds: Int, label: String) {
+                    if (seconds <= 0) {
+                        toast("该动作不设组间休息")
+                        return
+                    }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         val granted = ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                         if (!granted && !navPrefs.getBoolean("notif_perm_asked", false)) {

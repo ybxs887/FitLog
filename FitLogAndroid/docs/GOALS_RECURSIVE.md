@@ -4,6 +4,27 @@
 > 2027-01 用户确认顺序调整：**G1 UI/UX 收尾 → G2 AI 原生 → G4 万物插件化 → G3 动作库与肌肉图谱（最后阶段）→ G5 Wear OS / iOS**。
 > 用户要求：AI 改数据一律「预览确认 + 持久化撤销」；FitLog 内 AI 主动给可点选项；AI 不够智能要优先修确定性上下文 / 覆盖率规则 / Harness，而不是只改提示词；用户给的是方向建议，专业细节由实现方按可核验依据决定。
 
+## 本地下一批（V2.17.0 已发版）：动作卡片分化/置顶置底/休息 0 秒/海报品牌标/下载页改版/UIUX 评审（2027-01-02 续1）
+
+- **用户评审与新增要求**：下载页海报仍为旧深色图且介绍啰嗦 → 重写下载页、换新亮色海报实机图与 3 张用户提供识菜流程图；UI/UX 需现代化、易用、AI 原生 → 输出 `docs/UI_UX_REVIEW_2027-01.md` 并精简 AI 中心/识菜文案；编辑训练日动作支持一键置顶/置底；青蛙趴拉伸应按次数、伟大的拉伸不应强制 >10s 休息、不同动作要有不同卡片；动作库画风无肌肉高亮不好看 → 暂停动作库出图（v2 候选见 `G3_STYLE_LOCK.md` §6，仅 staging 未入包）。
+- **动作卡片分化**：`PlanEditorScreen` 四类卡片（力量/拉伸热身/HIIT/有氧），拉伸次数或保持秒数 + 休息 0 起 + 无重量/容量；HIIT 轮数×时长/次数+休息；`planExerciseFromLibrary` 类型默认值（拉伸 2 组、热身 6 次/静态 10 次或 30s，WGS 每侧；HIIT 不归一化为 cardio）。`TrainScreen` 休息 0 显示「不设组间休息」、`startTimer(<=0)` 不启动计时；拉伸不显示 RIR、第一列「自重」。
+- **数据与休息修复**：`6292 青蛙趴拉伸` `isDuration=false`（步骤/贴士/SeedData 文案改为每侧 8~10 次）；`4633 伟大的拉伸` `restSec=0`；休息区间全链路 0~600s（`FitRepository.updateDraftRestSec`/导入/换动作、`Engine` AI 计划、`AiCoachEngine`、`CoachOfflinePlanner`、`PlanTemplateMerger`、`PluginMarketEngine`、`MuscleCore`），`TrainScreen` 休息弹窗支持 0（显示「不休息」）。
+- **排序 UX**：动作卡内独立操作行 `OrderActionChip`：置顶/上移/下移/置底，禁用置灰；顶部保留展开与删除。
+- **海报与下载页**：`PosterRenderer.drawHeader` 改为新品牌标（珊瑚渐变 + F + 对勾）；`server/web/index.html` 重写为 22KB 内简洁图文页（去掉 chunkId/RAG/SDUI/JSON/AST/ECDSA/单事务/哈希/快照等开发词，保留校验区 SHA-256），使用 3 张新识菜图 `21-ai-meal-pick/21-ai-meal/21-ai-meal-edit.jpg`，移除 `16-exercise-detail.jpg`（开合跳无示意图）；新增 `docs/UI_UX_REVIEW_2027-01.md`。
+- **验证**：双 Flavor 单测各 237 项 0 失败；离线 Harness 11 套件 78 项 `docs/eval/V2.17.0_offline_eval.md`；模拟器走查待补（新亮色海报截图 + 训练日卡片/排序 + 0 秒休息）。
+- **动作库暂停**：不替换 0294/其他动作图；`art_staging/v2_*` 与 `v2_review_0294_pair.png` 仅作画风候选，等待用户确认再决定是否批量。
+- **发布**：versionCode 35 / 2.17.0；owner/friend APK、`安装与使用说明-V2.17.0.md`、服务器部署与 GitHub tag/Release 见下方已发布里程碑（部署后回填）。
+
+## 已发布里程碑：V2.17.0（versionCode 35，2027-01-02 已部署服务器并同步 GitHub）
+
+- **owner APK**：`FitLog-v2.17.0-owner.apk`，20.98 MB（21,993,543 字节），SHA-256 `5e10e3c4c1f9a1d72f91a0710091025c80abc0ed209fc60d4a60a7869c69a7b4`；朋友版 `FitLog-v2.17.0-friend.apk` 21,993,563 字节，SHA-256 `79ad2e023b433332e4833bedf3a4086677b74829df9c16506793b3e57c1badbf`（仅测试/内部，不公开分发）。
+- **签名证书**：`bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`（不变，可覆盖安装）；`aapt` 校验 versionCode 35 / versionName 2.17.0，dex 无调试类泄漏。
+- **本版内容**：动作卡片按类型分化（力量 / 拉伸热身 / HIIT / 有氧）；青蛙趴拉伸改按次数（每侧 8~10 次），伟大的拉伸默认休息 0 秒；全链路休息支持 0~600 秒且 0 秒不启动计时；训练日编辑一键置顶/上移/下移/置底；训练执行卡休息 0 显示「不设组间休息」、拉伸不显示 RIR；周报海报品牌标更新为新 F+对勾图标；UI/UX 评审 `docs/UI_UX_REVIEW_2027-01.md` 落地；AI 中心/识菜文案精简去内部术语；下载页重写为简洁图文页并使用新亮色海报实机图与 3 张新识菜流程图、移除无示意图的开合跳截图。
+- **验证**：双 Flavor 单测各 **237 项 0 失败**（新增 `V2170FeatureTest` 3 项）；离线 Harness 11 套件 **78/78**，报告 `docs/eval/V2.17.0_offline_eval.md`；模拟器走查：亮色海报实机（顶部新品牌标）、训练日编辑 4 动作置顶/上移/下移/置底（哑铃平板卧推一键置底成功）、动作库加入「伟大的拉伸」显示 `2组 × 6次/侧 · 休0s`、拉伸卡片字段为「组数 / 休息(秒) / 每侧次数」+ 不休息/休10s/休30s/休60s + 按次数/保持时长切换 + 卡片提示，`+ 从动作库添加` 筛选「拉伸热身」显示 WGS「休 0s」。
+- **服务器**：备份 `/root/fitlog-backup-20270102-123851/`；已上传 `apk/FitLog-v2.17.0-owner.apk`、`update.json`（35 / 2.17.0）、`index.html`、`product-images/{04-poster,21-ai-meal,21-ai-meal-pick,21-ai-meal-edit}.jpg`；公网验证 update.json 200（34→35 / 2.17.0 / 21993543 / sha 5e10e3c4c1c9…）、APK HEAD 200 Content-Length 21,993,543、下载页 200 30,789 bytes 无占位符无「开合跳」/开发术语、4 张新图 200。
+- **GitHub**：tag v2.17.0 + Release 附 owner APK；源码/文档/`安装与使用说明-V2.17.0.md` 同步。
+- **动作库**：暂停入包；`art_staging/v2_0294_start_v1.jpg` / `v2_0294_peak_v1.jpg` 仅作 v2 画风候选（现代 2.5D + 珊瑚红二头肌高亮），等待用户确认后另行处理。
+
 ## 已发布里程碑：V2.16.1（versionCode 34，2027-01-02 已部署服务器并同步 GitHub）
 
 - **owner APK**：`FitLog-v2.16.1-owner.apk`，20.96 MB（21,976,799 字节），SHA-256 `e73c16d4b9c977eb253164f51e45663cbc9bc06f922d83b73818589bbcecee73`；朋友版 `FitLog-v2.16.1-friend.apk` 21,976,819 字节，SHA-256 `c683f55d9a8c08d89f51a2690ca029e5bd1359d3b71cff08452b1589ee21f339`（仅测试/内部，不公开分发）。

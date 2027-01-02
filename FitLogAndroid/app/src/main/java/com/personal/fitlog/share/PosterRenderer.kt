@@ -188,16 +188,27 @@ object PosterRenderer {
 
     private fun drawHeader(canvas: Canvas?, theme: PosterTheme, titleBrand: String, dateText: String, badgeText: String) {
         if (canvas != null) {
-            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = theme.accent }
-            canvas.drawRoundRect(64f, 60f, 92f, 92f, 6f, 6f, p)
-            canvas.drawRoundRect(112f, 52f, 142f, 100f, 6f, 6f, p)
-            canvas.drawRect(90f, 71f, 114f, 81f, p)
-            canvas.drawRect(140f, 71f, 164f, 81f, p)
-            canvas.drawRoundRect(162f, 52f, 192f, 100f, 6f, 6f, p)
-            canvas.drawRoundRect(192f, 60f, 220f, 92f, 6f, 6f, p)
+            // V2.16.1 brand mark: coral gradient rounded square + cream ribbon F + check-in tick (matches new app icon)
+            val logoTile = RectF(52f, 34f, 116f, 98f)
+            val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(52f, 34f, 116f, 98f, Color.parseColor("#FE2343"), Color.parseColor("#FF7858"), Shader.TileMode.CLAMP)
+            }
+            canvas.drawRoundRect(logoTile, 16f, 16f, tilePaint)
+            val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 8f
+                strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+            }
+            val fRibbon = Path().apply {
+                moveTo(68f, 85f); lineTo(68f, 55f); lineTo(88f, 55f)
+                moveTo(68f, 69f); lineTo(83f, 69f)
+            }
+            canvas.drawPath(fRibbon, mark)
+            mark.strokeWidth = 6.5f
+            val tick = Path().apply { moveTo(84f, 80f); lineTo(90f, 86f); lineTo(103f, 73f) }
+            canvas.drawPath(tick, mark)
 
             val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = theme.primaryText; textSize = 34f; typeface = Typeface.create("sans-serif-black", Typeface.NORMAL) }
-            canvas.drawText(titleBrand, 238f, 88f, tp)
+            canvas.drawText(titleBrand, 130f, 82f, tp)
             val dp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = theme.subText; textSize = 28f; textAlign = Paint.Align.RIGHT }
             canvas.drawText(dateText, 1016f, 88f, dp)
         }

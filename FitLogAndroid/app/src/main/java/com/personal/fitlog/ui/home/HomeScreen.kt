@@ -761,8 +761,8 @@ Column(modifier = Modifier.fillMaxSize()) {
                 // Fixed header
                 Row(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("✨ 智能识菜 & 营养分析", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = palette.onSurface)
-                        Text("选识别方式 → 拍照或描述 → 核对数值后确认入账", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                        Text("✨ 智能识菜", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = palette.onSurface)
+                        Text("选方式 → 拍照或描述 → 核对数值 → 确认入账", fontSize = 11.sp, color = palette.onSurfaceVariant)
                     }
                     IconButton(onClick = onDismiss) { Text("✕", fontSize = 17.sp, color = palette.onSurfaceVariant) }
                 }
@@ -774,7 +774,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                         Spacer(Modifier.height(10.dp))
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                if (panelBusy) "正在重新分析中…" else "✓ 分析完成（数值可直接改，底部一键入账）",
+                                if (panelBusy) "正在重新分析中…" else "✓ 分析完成 · 数值可直接修改",
                                 fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText,
                                 modifier = Modifier.weight(1f)
                             )

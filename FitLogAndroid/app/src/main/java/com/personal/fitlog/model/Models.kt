@@ -25,7 +25,11 @@ data class LibraryExercise(
     val img1: String = "",
     val trainingType: String = "strength", // strength | cardio | hiit | stretch
     val defaultWeightKg: Double = 5.0,
-    val imageKind: String = "exact" // exact | ref (similar reference) | schematic (original diagram)
+    val imageKind: String = "exact", // exact | ref (similar reference) | schematic (original diagram)
+    val imageSource: String = "", // open_dataset | google_flow_nano_banana3 | manual
+    val imagePromptVersion: String = "",
+    val imageReviewed: Boolean = false,
+    val imageReviewedAt: String = ""
 )
 
 @Serializable

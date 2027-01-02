@@ -60,7 +60,7 @@ object PlanTemplateMerger {
             maxReps = draft.maxReps.coerceAtLeast(draft.minReps.coerceAtLeast(1)),
             weightKg = firstWorkingKg,
             stepKg = draft.stepKg.takeIf { it > 0.0 } ?: 2.5,
-            restSec = draft.restSec.coerceAtLeast(15),
+            restSec = draft.restSec.coerceAtLeast(0),
             isDuration = draft.isDuration,
             isBodyweight = draft.isBodyweight || firstWorkingKg <= 0.0,
             pattern = draft.pattern,

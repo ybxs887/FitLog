@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.16.1 · versionCode 34）
+# FitLog Android 工程说明（V2.17.0 · versionCode 35）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,7 +18,16 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
 
-## V2.16.1 最新增量模块速查（海报默认亮色 + 动作详情视频教学前移 + 专属 App 图标；`versionCode = 34`）
+## V2.17.0 最新增量模块速查（动作卡片分化 + 一键置顶/置底 + 休息 0 秒 + 海报品牌标更新；`versionCode = 35`）
+- 动作卡片分化（`PlanEditorScreen`）：力量 / 拉伸热身 / HIIT / 有氧 4 种编辑卡片；拉伸热身按次数或保持秒数、无重量/容量；HIIT 按轮数 × 时长/次数 + 休息；有氧继续使用专属字段。
+- 数据修正：`6292 青蛙趴拉伸` 改为按次数（每侧 8~10 次），`4633 伟大的拉伸` `restSec=0`；`planExerciseFromLibrary` 对拉伸/HIIT 不再归一化为有氧，设置类型专属默认值；全链路休息区间放宽为 0~600 秒（`FitRepository` / `Engine` / AI 计划 / 模板合并 / 插件归一化 / 组课），0 秒不启动休息计时。
+- 训练日编辑排序 UX：动作卡内新增 **置顶 / 上移 / 下移 / 置底** 胶囊；顶部只留展开与删除；`TrainScreen` 休息 0 秒显示「不设组间休息」，拉伸不显示 RIR、第一列改「自重」。
+- 海报：`PosterRenderer.drawHeader` 更新为新品牌标（珊瑚渐变方块 + 奶白 F + 对勾），默认亮色「奶油暖白」；`server/web/index.html` 重写为简洁美观图文页，换新亮色海报实机截图与 3 张识菜流程图，去除开发术语与无示意图的开合跳截图。
+- AI 中心与识菜：`AiHubScreen` / `FoodAiAnalyzerPanel` / `SmartAiMealDialog` 文案精简去内部术语，更 AI 原生。
+- 评审文档：`docs/UI_UX_REVIEW_2027-01.md`；动作库出图暂停，v2 画风候选记录在 `docs/G3_STYLE_LOCK.md` §6（仅 staging，未入包）。
+- 测试：双 Flavor 单测各 237 项全过；离线 Harness 11 套件 78 项（`docs/eval/V2.17.0_offline_eval.md`）。
+
+## V2.16.1 增量模块速查（海报默认亮色 + 动作详情视频教学前移 + 专属 App 图标；`versionCode = 34`）
 - 海报默认亮色：`share/PosterRenderer.kt` 的 `THEMES` 首项改为 `cream_light`（奶油暖白），默认海报不再落到深色「暗夜荧光」；仍可切换清新薄荷/暗夜荧光/深海蓝调与插件海报皮肤。
 - 动作详情：`ui/train/ExerciseDetailDialog.kt` 将真人视频教学跳转（小红书/B站/复制搜索词/官方示范 + 私藏教程链接）从进步曲线之后前移至演示图与标签下方。
 - 新 App 图标：Nano Banana（Flow）生成的珊瑚红渐变 + 奶白 F 缎带 + 打卡对勾；自适应图标（渐变背景 + 全密度 foreground PNG）与 legacy 圆角/圆形 mipmap 全密度就位，详见 `docs/APP_ICON.md`。

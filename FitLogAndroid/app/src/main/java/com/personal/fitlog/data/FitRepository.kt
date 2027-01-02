@@ -512,7 +512,7 @@ class FitRepository(private val context: Context) {
 
     /** V2.10.1: configure rest seconds on the current draft exercise; optionally sync it into the training-day template. */
     fun updateDraftRestSec(exIdx: Int, restSec: Int, applyToTemplate: Boolean = false) {
-        val sec = restSec.coerceIn(10, 600)
+        val sec = restSec.coerceIn(0, 600)
         update { s ->
             val d = s.draft ?: return@update s
             val ex = d.exercises.getOrNull(exIdx) ?: return@update s
@@ -728,7 +728,7 @@ class FitRepository(private val context: Context) {
             id = "pe_" + System.currentTimeMillis(),
             name = name, libId = "", sets = sets.coerceAtLeast(1), minReps = minReps.coerceAtLeast(1),
             maxReps = maxOf(minReps, maxReps).coerceAtLeast(1), weightKg = kg.coerceAtLeast(0.0),
-            stepKg = step.coerceAtLeast(0.0), restSec = rest.coerceAtLeast(15), isDuration = isDuration,
+            stepKg = step.coerceAtLeast(0.0), restSec = rest.coerceAtLeast(0), isDuration = isDuration,
             isBodyweight = kg == 0.0, pattern = Engine.guessPattern(name)
         )
         update { s -> appendPe(s, pe, alsoSaveToTemplate = alsoSaveToTemplate) }
@@ -739,7 +739,7 @@ class FitRepository(private val context: Context) {
             id = "pe_" + System.currentTimeMillis(),
             name = name, libId = "", sets = sets.coerceAtLeast(1), minReps = minReps.coerceAtLeast(1),
             maxReps = maxOf(minReps, maxReps).coerceAtLeast(1), weightKg = kg.coerceAtLeast(0.0),
-            stepKg = step.coerceAtLeast(0.0), restSec = rest.coerceAtLeast(15), isDuration = isDuration,
+            stepKg = step.coerceAtLeast(0.0), restSec = rest.coerceAtLeast(0), isDuration = isDuration,
             isBodyweight = kg == 0.0, pattern = Engine.guessPattern(name)
         )
         update { s -> appendPe(s, pe, alsoSaveToTemplate = true) }
@@ -1483,7 +1483,7 @@ class FitRepository(private val context: Context) {
             val isBw = targetKg <= 0.0
             val targetMinR = if (lib.isDuration) 30 else if (ex.minReps in 6..20 && !ex.isDuration) ex.minReps else 12
             val targetMaxR = if (lib.isDuration) 45 else maxOf(targetMinR, minOf(ex.maxReps, targetMinR + 5))
-            val targetRest = lib.restSec.coerceIn(30, 180)
+            val targetRest = lib.restSec.coerceIn(0, 600)
             val newEx = ex.copy(
                 planExId = ex.planExId + "_sw" + (100..999).random(),
                 name = lib.name, libId = lib.id, pattern = lib.pattern,

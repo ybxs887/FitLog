@@ -366,7 +366,7 @@ object MuscleSessionBuilder {
             val bw = ex.defaultWeightKg <= 0.0 || ex.isDuration
             val repsLo = if (compound && !bw) 8 else if (bw) 10 else 12
             val repsHi = if (compound && !bw) 10 else if (bw) 12 else 15
-            val rest = if (compound && !bw) 120 else (ex.restSec.coerceIn(45, 120)).let { if (compound) max(it, 90) else minOf(it, 90) }
+            val rest = if (compound && !bw) 120 else (ex.restSec.coerceIn(0, 120)).let { if (compound) max(it, 90) else minOf(it, 90) }
             SessionPick(ex, 3, repsLo, repsHi, ex.defaultWeightKg.coerceIn(0.0, 200.0), rest, false, emptyList(), compound, "")
         }
     }

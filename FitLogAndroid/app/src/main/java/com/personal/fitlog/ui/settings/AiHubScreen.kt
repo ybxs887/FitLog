@@ -46,9 +46,9 @@ fun AiHubScreen(
         else -> "未配置在线 Key · 可先用离线规则私教"
     }
     val modeSub = when {
-        s.aiTrialMode -> "公共额度由 AI 私教与拍照识菜共用（deepseek-flash，支持看图），无需自己申请 Key；也可在接口设置中关闭试用并填写自己的 Key。"
-        s.aiKey.isNotBlank() -> "Key 仅保存在本机；${AiUsageMath.shortSummary(s)}。所有 AI 写入都需预览确认，应用后可一键撤销。"
-        else -> "没有 Key 也能使用离线规则私教（本地排课/复盘）；需要更强模型时再在接口设置中配置 OpenAI 兼容接口。"
+        s.aiTrialMode -> "公共额度可直接用 AI 私教和拍照识菜，无需申请 Key；也可以换成自己的模型 Key。"
+        s.aiKey.isNotBlank() -> "Key 只保存在本机；${AiUsageMath.shortSummary(s)}。AI 写入前会先给你预览，确认后才保存，并可撤销。"
+        else -> "没有 Key 也能用离线规则私教排课与复盘；需要更强模型时再配置即可。"
     }
     val assessmentSummary = if (assessmentDone) "画像与节律已完善" else "还差 ${missing.size} 项：目标 / 经验 / 场地 / 伤病 / 饮食偏好 / 作息 / 活动量与睡眠"
     val aiStyleCount = state.installedPlugins.count { it.kind == "ai_prompt_pack" && it.enabled }
@@ -58,7 +58,7 @@ fun AiHubScreen(
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.onSurface) }
             Column(modifier = Modifier.weight(1f)) {
                 Text("AI 中心", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                Text("私教 · 接口与识菜 · 个人评估 · 长期记忆统一入口", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
+                Text("一个入口，搞定私教、识菜、评估与记忆", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
             }
         }
         Column(
@@ -78,29 +78,29 @@ fun AiHubScreen(
 
             SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
                 HubRow(
-                    "AI 私教助手",
-                    "对话、课表建议（先预览再确认、可一键撤销）、训练复盘与 RAG 知识引用",
+                    "💬 AI 私教助手",
+                    "对话、课表调整（先预览再确认，可撤销）、训练复盘与知识问答",
                     "进入 ›",
                     onOpenAiCoach
                 )
                 HubDivider()
                 HubRow(
-                    "AI 接口与识菜设置",
-                    "公共额度 / 主模型 Key / 看图通道 / 百度识菜 / 自填 API 用量与余额查询",
+                    "🔌 AI 接口与识菜设置",
+                    "公共额度、自己的 Key、看图与识菜方式",
                     "设置 ›",
                     onOpenAiConfig
                 )
                 HubDivider()
                 HubRow(
-                    "AI 个人评估",
-                    if (assessmentDone) "目标、训练经验、场地、伤病、饮食偏好与作息节律画像（已完善）" else "2 分钟完善画像：$assessmentSummary",
+                    "🧬 AI 个人评估",
+                    if (assessmentDone) "目标、经验、场地、伤病、饮食与作息画像（已完善）" else "2 分钟完善画像：$assessmentSummary",
                     if (assessmentDone) "已完善 ›" else "去完善 ›",
                     onOpenAssessment
                 )
                 HubDivider()
                 HubRow(
-                    "AI 记忆管理",
-                    "本地长期偏好与备注（如乳糖不耐、只有哑铃、通常凌晨睡）；按白名单带入上下文，可随时删除",
+                    "🧠 AI 记忆管理",
+                    "本地长期偏好与备注（如乳糖不耐、只有哑铃），只在本机，可随时删除",
                     "${state.aiMemories.size} 条 ›",
                     onOpenAiMemory
                 )
@@ -109,9 +109,9 @@ fun AiHubScreen(
             SectionCard(contentPadding = PaddingValues(14.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("数据与安全说明", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                    Text("• AI 新增/修改/替换课表、插件写入都走「预览 → 确认 → 单事务 → 持久撤销」，不会静默改你的数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                    Text("• 只发送白名单上下文、知识片段与你的输入；周期数据默认不共享给 AI，开启后也只发送周期日/阶段聚合，不含原始日期；API Key 只存本机。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                    Text("• 知识库回答带 [chunkId] 引用与证据等级；AI 结果仅作健身参考，不替代医疗诊断。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("• AI 修改课表或写入数据前会先展示预览，确认后才保存，并支持一键撤销。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("• 只发送完成当前任务所需的数据；周期数据默认不共享；API Key 只存本机。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("• 回答会标注知识来源与证据等级；AI 结果仅作健身参考，不替代医疗诊断。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                 }
             }
         }

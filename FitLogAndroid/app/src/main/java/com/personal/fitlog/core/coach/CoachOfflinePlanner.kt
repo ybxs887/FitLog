@@ -133,7 +133,7 @@ object CoachOfflinePlanner {
                 id = "pe_${nowMs}_${l.id}",
                 name = l.name, libId = l.id, sets = sets, minReps = mn, maxReps = mx,
                 weightKg = kg, stepKg = if (kg <= 3.5) 1.0 else 2.5,
-                restSec = l.restSec.coerceIn(45, 150),
+                restSec = l.restSec.coerceIn(0, 150),
                 isDuration = false, isBodyweight = kg <= 0.0 && mt != "weight_reps",
                 pattern = l.pattern, notes = "参考重量先轻试，留2~3次余力", metricType = mt
             )

@@ -38,24 +38,46 @@ import com.personal.fitlog.ui.common.SafeDialogFrame
 /** Converts a LibraryExercise into a ready-to-use PlanExercise (shared by row button, detail dialog, custom-create). */
 fun planExerciseFromLibrary(lib: LibraryExercise): PlanExercise {
     val w = lib.defaultWeightKg.coerceAtLeast(0.0)
-    val isBw = w <= 0.0 || lib.isDuration || lib.equipment.contains("徒手") || lib.equipment.contains("弹力带")
+    val isStretchLike = lib.trainingType == "stretch" || lib.pattern == "mobility"
+    val isHiit = lib.trainingType == "hiit"
+    val isBw = w <= 0.0 || lib.isDuration || lib.equipment.contains("徒手") || lib.equipment.contains("弹力带") || isStretchLike || isHiit
+    val defaultSets = if (isStretchLike) 2 else 3
+    val (defaultMin, defaultMax) = when {
+        isStretchLike && lib.isDuration -> 30 to 30
+        isStretchLike -> (if (lib.category.contains("热身")) 6 else 10).let { it to it }
+        isHiit && lib.isDuration -> 30 to 30
+        isHiit -> 12 to 12
+        lib.isDuration -> 30 to 45
+        else -> 12 to 15
+    }
+    val stretchPerSide = isStretchLike && (lib.name.contains("伟大的拉伸") || lib.category.contains("动态"))
     val base = PlanExercise(
         id = "lib_${lib.id}_${System.currentTimeMillis()}_${(100..999).random()}",
         name = lib.name, libId = lib.id,
-        sets = 3,
-        minReps = if (lib.isDuration) 30 else 12,
-        maxReps = if (lib.isDuration) 45 else 15,
+        sets = defaultSets,
+        minReps = defaultMin,
+        maxReps = defaultMax,
         weightKg = if (isBw) 0.0 else w,
-        stepKg = if (w <= 3.5) 1.0 else 2.5,
-        restSec = lib.restSec,
+        stepKg = if (isBw) 0.0 else if (w <= 3.5) 1.0 else 2.5,
+        restSec = lib.restSec.coerceIn(0, 600),
         isDuration = lib.isDuration,
         isBodyweight = isBw,
         pattern = lib.pattern,
-        perSide = lib.equipment.contains("哑铃") && !lib.name.contains("高脚杯") && !lib.name.contains("仰卧上拉")
+        perSide = if (stretchPerSide) true else lib.equipment.contains("哑铃") && !lib.name.contains("高脚杯") && !lib.name.contains("仰卧上拉"),
+        metricType = com.personal.fitlog.core.Engine.inferMetricType(lib.name, lib.pattern, lib.isDuration, isBw)
     )
+    if (isHiit || isStretchLike) {
+        // HIIT / 拉伸：不进入有氧分+km 归一化；按秒计时或按次记录，无重量、无容量
+        return base.copy(
+            metricType = if (lib.isDuration) "duration_sec" else "bodyweight_reps",
+            targetMinutes = 0, targetDistanceKm = 0.0,
+            isDuration = lib.isDuration, isBodyweight = true, weightKg = 0.0, stepKg = 0.0
+        )
+    }
     // V2.14.0: cardio rows get modality-specific defaults (treadmill speed/incline, rower distance, etc.)
     return com.personal.fitlog.core.CardioMetricCatalog.normalizePlanExercise(base, lib)
 }
+
 
 @Composable
 fun ExerciseDetailDialog(

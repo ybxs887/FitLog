@@ -237,7 +237,7 @@ object AiCoachEngine {
                         val mx = maxOf(mnDef, mxDef)
                         val kg = if (mt in setOf("cardio_dist_time", "duration_sec") && lib.trainingType != "strength") 0.0
                         else eo.optDouble("weightKg", lib.defaultWeightKg).let { if (it.isFinite()) it.coerceIn(0.0, 300.0) else 0.0 }
-                        val rest = eo.optInt("restSec", lib.restSec).coerceIn(15, 300)
+                        val rest = eo.optInt("restSec", lib.restSec).coerceIn(0, 600)
                         peList.add(
                             PlanExercise(
                                 id = "${type}_${nowMs}_${i}_${pIdx}_e$eIdx",
