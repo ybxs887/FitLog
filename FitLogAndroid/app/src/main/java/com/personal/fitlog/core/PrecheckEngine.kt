@@ -14,6 +14,12 @@ data class PrecheckResult(
 )
 
 object PrecheckEngine {
+    /**
+     * V2.31.1 fix: the UI lists the best option first (chip index 0 = best: ≥7h / 无 / 充足), while scoring and the
+     * stored [PrecheckLog] use the ascending convention 0 = worst .. 2 = best. Convert UI chip index -> score value.
+     */
+    fun fromUiChoice(uiIndex: Int): Int = 2 - uiIndex.coerceIn(0, 2)
+
     const val LEVEL_GOOD = "good"
     const val LEVEL_MODERATE = "moderate"
     const val LEVEL_LOW = "low"

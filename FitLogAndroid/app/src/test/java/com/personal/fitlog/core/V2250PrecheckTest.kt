@@ -17,6 +17,20 @@ class V2250PrecheckTest {
     }
 
     @Test
+    fun uiChipIndexMapping_bestFirstChips_scoreTen_andWorstChips_scoreZero() {
+        // V2.31.1 regression: UI chips list the best option first (≥7h / 无 / 充足 / 无不适); picking all best must be 10.
+        val bestUi = PrecheckEngine.evaluate(PrecheckEngine.fromUiChoice(0), PrecheckEngine.fromUiChoice(0), PrecheckEngine.fromUiChoice(0))
+        assertEquals(PrecheckEngine.LEVEL_GOOD, bestUi.level)
+        assertEquals(10, bestUi.score)
+        val worstUi = PrecheckEngine.evaluate(PrecheckEngine.fromUiChoice(2), PrecheckEngine.fromUiChoice(2), PrecheckEngine.fromUiChoice(2))
+        assertEquals(PrecheckEngine.LEVEL_LOW, worstUi.level)
+        assertEquals(0, worstUi.score)
+        assertEquals(2, PrecheckEngine.fromUiChoice(0))
+        assertEquals(1, PrecheckEngine.fromUiChoice(1))
+        assertEquals(0, PrecheckEngine.fromUiChoice(2))
+    }
+
+    @Test
     fun moderateState_reducesVolume_andMenstrualHeavyBlocksGoodLevel() {
         val r = PrecheckEngine.evaluate(sleep = 1, soreness = 1, energy = 2)
         assertEquals(PrecheckEngine.LEVEL_MODERATE, r.level)

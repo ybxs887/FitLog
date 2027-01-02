@@ -52,9 +52,13 @@ fun PreWorkoutCheckScreen(
     var menstrualSel by rememberSaveable { mutableStateOf(0) }
     val cycleEnabled = remember(state.installedPlugins) { state.installedPlugins.any { it.id == "cycle_tracker" && it.enabled } }
     val todaySaved = remember(state.precheckLogs) { state.precheckLogs.firstOrNull { it.date == todayStr } }
+    // V2.31.1 fix: chips are ordered best-first (index 0 = ≥7h / 无 / 充足) but PrecheckEngine expects 0 = worst, 2 = best.
+    val sleepScore = PrecheckEngine.fromUiChoice(sleepSel)
+    val soreScore = PrecheckEngine.fromUiChoice(soreSel)
+    val energyScore = PrecheckEngine.fromUiChoice(energySel)
     val result: PrecheckResult? = remember(sleepSel, soreSel, energySel, discomfortSel, menstrualSel) {
         if (sleepSel < 0 || soreSel < 0 || energySel < 0) null
-        else PrecheckEngine.evaluate(sleepSel, soreSel, energySel, discomfortSel, if (cycleEnabled) menstrualSel else 0)
+        else PrecheckEngine.evaluate(sleepScore, soreScore, energyScore, discomfortSel, if (cycleEnabled) menstrualSel else 0)
     }
 
     Column(modifier = Modifier.fillMaxSize().background(palette.background)) {
@@ -187,8 +191,8 @@ fun PreWorkoutCheckScreen(
 
         // fixed bottom save bar (never hidden behind the navigation bar)
         val canSave = result != null
-        val alreadySame = todaySaved != null && result != null && sleepSel == todaySaved.sleep && soreSel == todaySaved.soreness &&
-            energySel == todaySaved.energy && discomfortSel == todaySaved.discomfort && menstrualSel == todaySaved.menstrual
+        val alreadySame = todaySaved != null && result != null && sleepScore == todaySaved.sleep && soreScore == todaySaved.soreness &&
+            energyScore == todaySaved.energy && discomfortSel == todaySaved.discomfort && menstrualSel == todaySaved.menstrual
         Surface(color = palette.surface, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (todaySaved != null) {
@@ -198,7 +202,7 @@ fun PreWorkoutCheckScreen(
                     onClick = {
                         val r = result ?: return@PrimaryButton
                         val log = PrecheckLog(
-                            date = todayStr, sleep = sleepSel, soreness = soreSel, energy = energySel,
+                            date = todayStr, sleep = sleepScore, soreness = soreScore, energy = energyScore,
                             discomfort = discomfortSel, menstrual = if (cycleEnabled) menstrualSel else 0,
                             score = r.score, level = r.level, savedAtMs = System.currentTimeMillis()
                         )

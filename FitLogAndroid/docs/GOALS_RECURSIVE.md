@@ -22,6 +22,13 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.31.1（versionCode 52，2027-01-02 已发布）：AI 回答知识库引用默认折叠 + 练前状态自检评分方向修复（按反馈）
+
+- 用户反馈：AI 回答里的知识库引用别全部展开，默认折叠方便翻动。
+- 修改：`ui/common/AiBlocks.kt` 的 `AiEvidenceBlock`（AI 私教回复中的「知识库引用（离线 RAG）」卡片）改为默认折叠——只显示标题、条数（N 条）与来源类型 + 「展开 ▾」，点卡片切换展开/收起（`rememberSaveable` 记忆）；已折叠的「依据与参考 / 依据与补充」保持原有默认折叠逻辑。
+- **修复练前状态自检评分方向搞反**（用户反馈全选好结果得 0 分）：`PreWorkoutCheckScreen` 选项按「好→差」排列（index 0 = ≥7h / 无 / 充足），但 `PrecheckEngine.evaluate` 与 `PrecheckLog` 约定 0=最差、2=最好，直接传 UI index 导致全好=0 分；新增 `PrecheckEngine.fromUiChoice(uiIndex)=2-uiIndex` 并在评分、已保存判断、写入 `PrecheckLog` 三处统一换算，历史「最近自检」显示同步正确；新增 `V2250PrecheckTest.uiChipIndexMapping_bestFirstChips_scoreTen_andWorstChips_scoreZero` 回归测试。
+- 测试：双 Flavor 单测各 278 项 0 失败；owner 22,292,471 字节 sha256 `e3997b79bf12f85cdbc13146d967675ddf1a5a06ddd0aab56aedaa39480e8155`，friend 22,292,491 字节 sha256 `f6550c8e3502eb349029db92c52cb6bbbef32563c779625ec2050bed6f961e28`；update.json 52/2.31.1；下载页 AI 板块文案补充「知识库引用默认折叠」；备份 `/root/fitlog-backup-20270102-192942/`；GitHub tag `v2.31.1` + Release。
+
 ## V2.31.0（versionCode 51，2027-01-02 已发布）：饮水动画回归 + 一键达标 + 插件底部按钮避让系统导航栏 + 移除固化纠偏清单（按反馈）
 
 - **饮水动画回归**：V2.30.x G1.3 半高化时删掉了纯 Canvas 水杯，只留静态水滴图标；本版恢复 `WaterCupCanvas`（水位渐变、波浪流动、+250/+500 时的下落水滴与涟漪），`levelAnim`/`wavePhase`/`dropProgress` 三个 Animatable 接回饮水卡，水位随饮水平滑上升。

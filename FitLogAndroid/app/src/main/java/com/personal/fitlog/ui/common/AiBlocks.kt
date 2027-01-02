@@ -1,5 +1,6 @@
 package com.personal.fitlog.ui.common
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -9,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -115,10 +117,38 @@ private fun AiInsightBlockCard(
 @Composable
 private fun AiEvidenceBlock(block: AiBlock, modifier: Modifier = Modifier) {
     val palette = LocalFitPalette.current
+    // V2.32: knowledge-base citations are folded by default (tap header to expand) so AI answers stay easy to scroll.
+    var expanded by rememberSaveable(block.id, block.evidence.size) { mutableStateOf(false) }
     Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(block.title.ifBlank { "依据" } + " · " + block.modelLabel, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
-            block.evidence.forEach { line -> Text("• $line", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp) }
+        Column(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .clickable(enabled = block.evidence.isNotEmpty()) { expanded = !expanded }
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        block.title.ifBlank { "依据" } + (if (block.evidence.isNotEmpty()) " · ${block.evidence.size} 条" else ""),
+                        fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText
+                    )
+                    if (block.modelLabel.isNotBlank()) {
+                        Text(block.modelLabel, fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                    }
+                }
+                if (block.evidence.isNotEmpty()) {
+                    Text(
+                        if (expanded) "收起 ▴" else "展开 ▾",
+                        fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText
+                    )
+                }
+            }
+            if (expanded) {
+                Spacer(Modifier.height(2.dp))
+                block.evidence.forEach { line ->
+                    Text("• $line", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                }
+            }
         }
     }
 }
