@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.activity.compose.BackHandler
 import com.personal.fitlog.FitApplication
 import com.personal.fitlog.core.CycleSummary
 import com.personal.fitlog.core.CycleTrackerEngine
@@ -41,7 +42,9 @@ import com.personal.fitlog.model.AppState
 import com.personal.fitlog.model.CycleTrackerData
 import com.personal.fitlog.ui.common.*
 import com.personal.fitlog.ui.theme.*
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -50,6 +53,7 @@ import kotlin.math.sin
  * forecast, local history and opt-in aggregate AI sharing.
  * Host-controlled sensitive data: local only, never readable by third-party plugins.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CycleTrackerScreen(
     state: AppState,
@@ -66,11 +70,17 @@ fun CycleTrackerScreen(
     var share by rememberSaveable { mutableStateOf(saved.sharePhaseWithAi) }
     var history by remember { mutableStateOf(saved.history) }
     var err by remember { mutableStateOf("") }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showLeaveConfirm by remember { mutableStateOf(false) }
     val today = LocalDate.now()
+    val savedClean = remember(saved) { CycleTrackerEngine.sanitize(saved) }
     val localData = remember(lastStart, cycleLen, periodLen, share, history) {
         CycleTrackerEngine.sanitize(CycleTrackerData(lastStart, periodLen, cycleLen, share, history))
     }
     val summary = remember(localData, today.toString()) { CycleTrackerEngine.summarize(localData, today) }
+    val dirty = localData != savedClean
+    // Unsaved edits: confirm before discarding (manual date picker / cycle length changes are easy to lose).
+    BackHandler(enabled = dirty) { showLeaveConfirm = true }
 
     // Animations: ring progress, phase color crossfade, marker pulse
     val ringTarget = summary?.let { (it.cycleDay.toFloat() / it.cycleLengthDays.coerceAtLeast(1)).coerceIn(0f, 1f) } ?: 0f
@@ -88,7 +98,7 @@ fun CycleTrackerScreen(
             modifier = Modifier.fillMaxWidth().background(palette.surface).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.onSurface) }
+            IconButton(onClick = { if (dirty) showLeaveConfirm = true else onBack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.onSurface) }
             Column(modifier = Modifier.weight(1f)) {
                 Text("经期与周期", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                 Text("官方插件 · 本机私密 · 阶段估算仅供参考", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -121,19 +131,37 @@ fun CycleTrackerScreen(
                 item(key = "cycle_timeline") {
                     CycleTimelineCard(summary = summary, progress = ringProgress, phaseColor = phaseColor, pulse = pulse, palette = palette)
                 }
+                item(key = "cycle_basis") {
+                    val warnBg = if (summary.isIrregular) Color(0xFFFFF4E5) else palette.surfaceAlt
+                    val warnFg = if (summary.isIrregular) Color(0xFF8A3B00) else palette.onSurfaceVariant
+                    Surface(color = warnBg, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                when {
+                                    summary.isIrregular -> "预测依据 · 周期偏不规律（仅参考）"
+                                    summary.predictedFromHistory -> "预测依据 · 按你的历史周期计算"
+                                    else -> "预测依据 · 按设置周期估算"
+                                },
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (summary.isIrregular) warnFg else palette.onSurface
+                            )
+                            Text(summary.note, fontSize = 11.5.sp, color = warnFg, lineHeight = 17.sp)
+                        }
+                    }
+                }
             }
             item(key = "cycle_input") {
                 SectionCard(contentPadding = PaddingValues(14.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("记录与调整", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                         Text("最近一次经期开始日", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             SoftTextField(value = lastStart, onValueChange = { lastStart = it.take(10); err = "" }, label = { Text("YYYY-MM-DD") }, singleLine = true, modifier = Modifier.weight(1f))
                             TonalButton(onClick = {
                                 val s = today.toString()
                                 lastStart = s; err = ""
                                 history = (listOf(s) + history).distinct().take(24)
-                            }, modifier = Modifier.height(44.dp)) { Text("设为今天", fontSize = 12.sp) }
+                            }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("今天", fontSize = 12.sp) }
+                            TonalButton(onClick = { showDatePicker = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("选日期", fontSize = 12.sp) }
                         }
                         Text("平均周期长度", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
                         HorizontalChipRow {
@@ -199,8 +227,9 @@ fun CycleTrackerScreen(
                 Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("🔒 隐私与安全", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                        Text("• 数据只保存在本机，由 FitLog 宿主统一管控，第三方插件无法读取。", fontSize = 10.8.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp)
-                        Text("• 仅作训练强度与恢复参考，不用于诊断、避孕或医疗决策；异常出血、停经或持续疼痛请就医。", fontSize = 10.8.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp)
+                        Text("• 数据只保存在本机，由 FitLog 统一管控，第三方插件无法读取；AI 共享默认关闭，开启后也只发送周期天数/阶段/平均周期长度。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                        Text("• 周期与排卵期均为估算，不用于诊断、避孕或医疗决策；异常出血、停经、经期过长或持续疼痛请及时就医。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
+                        Text("• 避孕请使用可靠的医学避孕方式（如避孕套、短效避孕药、宫内节育器等），不要依赖日历推算；本插件不提供紧急避孕或用药建议。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp)
                     }
                 }
             }
@@ -223,6 +252,65 @@ fun CycleTrackerScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+
+    if (showDatePicker) {
+        val todayUtcEnd = today.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val initMillis = CycleTrackerEngine.parseDate(lastStart)?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+            ?.coerceAtMost(today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+            ?: today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val dpState = rememberDatePickerState(
+            initialSelectedDateMillis = initMillis,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis < todayUtcEnd
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    dpState.selectedDateMillis?.let { ms ->
+                        val d = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
+                        if (!d.isAfter(today)) { lastStart = d.toString(); err = "" }
+                    }
+                    showDatePicker = false
+                }) { Text("确定", fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("取消", fontSize = 13.sp) } }
+        ) {
+            DatePicker(
+                state = dpState,
+                title = { Text("选择最近一次经期开始日", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 16.dp, top = 12.dp)) },
+                showModeToggle = false
+            )
+        }
+    }
+
+    if (showLeaveConfirm) {
+        val canSaveNow = CycleTrackerEngine.parseDate(localData.lastPeriodStart)?.let { !it.isAfter(today) } == true
+        AlertDialog(
+            onDismissRequest = { showLeaveConfirm = false },
+            title = { Text("还有未保存的修改", fontWeight = FontWeight.Bold) },
+            text = { Text("你修改了经期开始日、周期长度或 AI 共享设置；直接返回会丢弃这些修改。", fontSize = 12.5.sp, lineHeight = 18.sp) },
+            confirmButton = {
+                PrimaryButton(onClick = {
+                    if (!canSaveNow) { showLeaveConfirm = false; err = "日期无效，请先修正"; return@PrimaryButton }
+                    val clean = CycleTrackerEngine.sanitize(localData)
+                    repo.update { it.copy(cycleTracker = clean) }
+                    lastStart = clean.lastPeriodStart
+                    history = clean.history
+                    showLeaveConfirm = false
+                    toast("已保存周期记录到本机（仅本地保存）")
+                    onBack()
+                }, shape = RoundedCornerShape(12.dp)) { Text("保存并返回", fontSize = 12.5.sp) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { showLeaveConfirm = false }) { Text("继续编辑", fontSize = 12.5.sp) }
+                    TextButton(onClick = { showLeaveConfirm = false; onBack() }) { Text("放弃修改", fontSize = 12.5.sp, color = FitRed) }
+                }
+            }
+        )
     }
 }
 
@@ -318,7 +406,12 @@ private fun CycleHeroCard(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("预计下次经期：${summary.nextPeriodDate}（按 ${summary.cycleLengthDays} 天周期估算）", fontSize = 10.5.sp, color = sub, textAlign = TextAlign.Center)
+                val basis = when {
+                    summary.isIrregular -> "按历史平均 ${summary.cycleLengthDays} 天估算，波动约 ${summary.cycleVariabilityDays} 天 · 仅供参考"
+                    summary.predictedFromHistory -> "按近 ${summary.cyclesUsed} 个周期平均 ${summary.cycleLengthDays} 天估算"
+                    else -> "按设置 ${summary.cycleLengthDays} 天估算 · 记录更多周期后更准"
+                }
+                Text("预计下次经期：${summary.nextPeriodDate}（$basis）", fontSize = 11.sp, color = sub, textAlign = TextAlign.Center, lineHeight = 15.sp)
             }
         }
     }
@@ -335,10 +428,10 @@ private fun CycleTimelineCard(summary: CycleSummary, progress: Float, phaseColor
         targetValue = ((summary.cycleDay - 1).toFloat() / (cycleLen - 1).coerceAtLeast(1)).coerceIn(0f, 1f),
         animationSpec = tween(850, easing = FastOutSlowInEasing), label = "cycleTimelineMarker"
     )
-    val colPeriod = Color(0xFFF43F5E)
-    val colFollicular = Color(0xFF10B981)
-    val colOvulation = Color(0xFFF59E0B)
-    val colLuteal = Color(0xFF8B5CF6)
+    val colPeriod = Color(0xFFBE123C)
+    val colFollicular = Color(0xFF047857)
+    val colOvulation = Color(0xFFB45309)
+    val colLuteal = Color(0xFF6D28D9)
     SectionCard(contentPadding = PaddingValues(14.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -380,11 +473,11 @@ private fun CycleTimelineCard(summary: CycleSummary, progress: Float, phaseColor
 }
 
 private fun cyclePhaseColor(phase: String?): Color = when {
-    phase == null -> Color(0xFFF472B6)
-    phase.contains("月经") -> Color(0xFFF43F5E)
-    phase.contains("排卵") -> Color(0xFFF59E0B)
-    phase.contains("卵泡") -> Color(0xFF10B981)
-    else -> Color(0xFF8B5CF6)
+    phase == null -> Color(0xFFBE185D)
+    phase.contains("月经") -> Color(0xFFBE123C)
+    phase.contains("排卵") -> Color(0xFFB45309)
+    phase.contains("卵泡") -> Color(0xFF047857)
+    else -> Color(0xFF6D28D9)
 }
 
 private fun cyclePhaseEmoji(phase: String): String = when {

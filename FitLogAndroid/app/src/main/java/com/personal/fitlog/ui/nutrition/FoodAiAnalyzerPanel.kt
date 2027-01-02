@@ -47,6 +47,8 @@ fun FoodAiAnalyzerPanel(
     ensureTrialInstallId: () -> String = { state.settings.aiTrialInstallId },
     onTrialRemaining: (Double) -> Unit = {},
     onBaiduRemaining: (Int) -> Unit = {},
+    initialSlotId: String? = null,
+    onSlotChange: (String) -> Unit = {},
     onResult: (MealAnalysis, List<String>, String) -> Unit
 ) {
     val context = LocalContext.current
@@ -65,6 +67,37 @@ fun FoodAiAnalyzerPanel(
     var outcome by remember { mutableStateOf<SmartMealOutcome?>(null) }
     val promptPlugins = remember(state.installedPlugins) { state.installedPlugins.filter { it.kind == "ai_prompt_pack" && it.enabled } }
     var selectedPromptId by rememberSaveable { mutableStateOf("") }
+
+    // V2.20.x AI-native meal context: pick which meal this is (plain labels, no hardcoded clock times) and
+    // send today's earlier meals as text summaries so the model can judge this meal against the rest of the day.
+    val slotOptions = remember(settings.mealSlots) {
+        fun clean(raw: String) = raw.replace(Regex("^\\d{1,2}:\\d{2}\\s*"), "").trim()
+        val base = settings.mealSlots.map { it.id to clean(it.label).ifBlank { it.id } }
+        val withBreakfast = if (base.any { it.first == "breakfast" }) base else listOf("breakfast" to "早餐") + base
+        (withBreakfast + ("other" to "加餐")).distinctBy { it.first }
+    }
+    fun autoSlot(): String {
+        val h = java.time.LocalTime.now().hour
+        val want = when {
+            h in 4..10 -> "breakfast"
+            h in 11..14 -> "lunch"
+            h in 17..21 -> "dinner"
+            else -> "other"
+        }
+        return want.takeIf { w -> slotOptions.any { it.first == w } } ?: slotOptions.first().first
+    }
+    var selectedSlotId by rememberSaveable { mutableStateOf("") }
+    val fallbackSlotId = initialSlotId?.takeIf { id -> slotOptions.any { it.first == id } } ?: autoSlot()
+    val effectiveSlotId = selectedSlotId.takeIf { id -> slotOptions.any { it.first == id } } ?: fallbackSlotId
+    val effectiveSlotLabel = slotOptions.firstOrNull { it.first == effectiveSlotId }?.second ?: "加餐"
+    val todayStr = LocalDate.now().toString()
+    val priorMeals = remember(state.nutritionDays, todayStr, slotOptions) {
+        state.nutritionDays[todayStr]?.meals.orEmpty().filter { it.name.isNotBlank() }.map { m ->
+            val slot = slotOptions.firstOrNull { it.first == m.slotId }?.second ?: m.slotId
+            "- $slot：${m.name.take(40)}（约 ${m.kcal.roundToInt()} kcal / 蛋白 ${m.proteinG.roundToInt()}g）"
+        }
+    }
+    val priorMealsText = priorMeals.joinToString("\n")
 
     // Surface busy / status / error upward so a host dialog can show refine progress & errors even when input form is collapsed
     LaunchedEffect(busy, statusText, error) {
@@ -125,6 +158,8 @@ fun FoodAiAnalyzerPanel(
                 proTarget, desc, b64,
                 installId = trialInstallId,
                 promptAddition = promptPlugins.firstOrNull { it.id == effectivePromptId }?.promptAddition ?: "",
+                mealSlotLabel = effectiveSlotLabel,
+                priorMealsText = priorMealsText,
                 onStatus = { st -> statusText = st },
                 onTrialRemaining = { rem -> onTrialRemaining(rem) },
                 onBaiduRemaining = { rem -> onBaiduRemaining(rem) }
@@ -162,6 +197,36 @@ fun FoodAiAnalyzerPanel(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        Text("这餐是", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+        HorizontalChipRow(modifier = Modifier.padding(vertical = 6.dp)) {
+            slotOptions.forEach { (id, label) ->
+                ChoiceChipSimple(label, effectiveSlotId == id, {
+                    selectedSlotId = id
+                    onSlotChange(id)
+                    error = ""
+                })
+            }
+        }
+        if (priorMeals.isNotEmpty()) {
+            var showPrior by remember { mutableStateOf(false) }
+            Text(
+                "AI 会按「${effectiveSlotLabel}」分析，并带上今天此前 ${priorMeals.size} 条餐食的文字摘要一起参考（不重发此前照片，只统计这餐的热量）",
+                fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
+            )
+            Text(
+                if (showPrior) "收起今日已记录餐食摘要 ▴" else "查看将带上的今日餐食摘要（${priorMeals.size} 条）▾",
+                fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { showPrior = !showPrior }.padding(vertical = 6.dp)
+            )
+            if (showPrior) {
+                Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    Text(priorMeals.joinToString("\n"), fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(10.dp))
+                }
+            }
+        } else {
+            Text("AI 会按「${effectiveSlotLabel}」分析；今天此前还没有记录餐食，不会虚构已吃内容。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+        }
+        Spacer(Modifier.height(8.dp))
         Text("选择识别方式", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
         HorizontalChipRow(modifier = Modifier.padding(vertical = 6.dp)) {
             ChoiceChipSimple("百度识菜", mode == "baidu_plus_llm", { mode = "baidu_plus_llm" })
@@ -295,8 +360,8 @@ fun FoodAiAnalyzerPanel(
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            if (settings.aiTrialMode) "仅在你主动分析时上传照片或文字；公共额度服务不保存正文。"
-            else "照片或文字会发送到你配置的模型接口，用于本次营养估算。",
+            if (settings.aiTrialMode) "仅在你主动分析时上传本次照片/文字、所选餐次与今天已记录餐食的文字摘要（不重发此前照片）；公共额度服务不保存正文。"
+            else "本次照片/文字、所选餐次与今天已记录餐食的文字摘要会发送到你配置的模型接口，用于本次营养估算（不重发此前照片）。",
             fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
         )
 

@@ -22,6 +22,17 @@
 - 交付：`art_staging/action_style_review/index.html`（已用应用内浏览器打开）、`candidates_board.png`、`reference_board.png`；报告 `docs/ACTION_ART_STYLE_RESEARCH_2027-01.md` 与 `docs/G3_STYLE_LOCK.md` §7。App 动作库资源未改动、未发版。
 - 下载页补充：用户指出改版后图片与功能介绍不全、风格可优化 → 在 V2.17.0 页面基础上扩充为 15 个板块、43 个 img 标签（33 张产品截图，排除无示意图的 16-exercise-detail 与旧 22/31/32）、44,225 字节，新增首页/日常、记录与复盘、外观工具箱知识中心、恢复习惯周期健康、隐私、AI 课表查重/后缀等；已重新部署公网（44,799 字节，15 sections，43 imgs，无开合跳/开发术语）。
 
+## V2.21.0（versionCode 39，2027-01-02）：补齐上一轮评审待办 + AI 识菜餐次上下文 + 经期专业预测 + 离线私教画像化
+
+- **AI 识菜更原生**：餐次可选（早餐/午餐/晚餐/加餐，纯标签，不再写死 08:00 等时间；`SeedData` 默认标签与 `LogicV2.normalize` 清理旧标签），默认按时段预选并与入账餐次同步；`SmartFoodAnalyzer.analyze()` 新增 `mealSlotLabel`/`priorMealsText`，把当天已记录餐食的文字摘要（不含旧照片）带入 system prompt，要求只统计本次这餐、不重复计入既往、不得虚构；面板可展开查看将发送的摘要。
+- **经期更专业**：`CycleTrackerEngine` 用历史开始日间隔平均周期预测，输出参与周期数/波动天数/是否不规律；波动 ≥9 天或间隔越界时提示可靠性低、不建议避孕/重要安排并建议咨询医生；UI 预测依据卡、DatePicker（限今天及以前）、未保存离开确认、避孕/就医免责说明、阶段配色对比度（`#B45309` 等）；原有 2 日期测试兼容。
+- **离线私教画像化**：`CoachOfflinePlanner` 读取 `weeklyDays`/`trainingPlace`/`goalTypes`/`trainingLevel`/`injuryNote`：2 天全身、3 天新手全身/有基础 PPL、4 天四分化、≥5 天 PPL+全身 4 套轮换；徒手/居家避开器械；膝/腰/肩/腕伤病自动避开高风险动作并提示咨询；问题中的明确指令优先；`AiCoachEngine` 传 `state.userProfile`。
+- **UI/隐私/可访问性**：首页热力图默认近 7 天条 + 展开完整热力图、移除四宫格；AI 私教空态只留问候 + 3 个建议、证据面板对话后显示、9~10sp 小字提到 11sp；海报弹窗单一主按钮 + 提示移出图片 + 微信次级按钮去绿；AI 发送确认逐项列明字段与撤回方式；备份包提示改为「仍含个人与健康数据，请勿公开分享」；下载页灯箱 aria-modal/焦点循环/关闭还原；RAG 新增越界负例测试。
+- **测试**：新增 `V2201ProfileAndCycleTest` 6 项（画像排课、伤病约束、经期历史平均/不规律、餐次标签无时间、识菜上下文）+ RAG 负例 1 项；双 Flavor 单测各 **254 项 0 失败**；`assembleOwnerRelease`/`assembleFriendRelease` 成功。
+- **安装包**：owner 22,077,963 字节 sha256 `a99494f9e72db52bb97fc889eacbdae0f93fe4c5cfd445aa60401bd9fc39b941`；friend 22,077,983 字节 sha256 `f8b83e7e709c0137a7926d45068e45275ea35eaf938f4a2fd76ef67c495789ab`。
+- **发布（2027-01-02）**：公网 update.json 39/2.21.0/22,077,963/sha `a99494f9…`、APK HEAD 200、页面 61,341 字节；服务器备份 `/root/fitlog-backup-20270102-144131/`；GitHub tag `v2.21.0` + Release。
+- **剩余待办（V2.22 计划）**：全局小字号/触控热区全面批改、训练日编辑器简明/高级模式与训练页首屏组输入、emoji→Material 图标与硬编码色收敛、官网旧截图重拍（02/05/09/10）、设置页去重、Health Connect 睡眠去重/心率加权、AI 计划越界拒绝而非 clamp、插件吊销定期校验、知识库未审核内容清理；动作库插图等待用户确认画风。
+
 ## 已发布里程碑：V2.20.0（versionCode 38，2027-01-02 已部署服务器并同步 GitHub）
 
 - 插件入口升级（见 `docs/PLUGIN_IA_AND_ROADMAP_2027-01.md`）：`PluginEntries` + `PluginScreenHost`、工具箱「工具与插件」、我的页「已装功能插件」条与 MainActivity `plugin` overlay 路由、插件市场统一 host、安装 toast 提示；模拟器走查通过。

@@ -793,7 +793,7 @@ object AiCoachEngine {
 
         // When user asks to build a training plan and no API key is available, generate real library-backed plans locally (auto-added by UI)!
         if (CoachOfflinePlanner.isTrainingPlanRequest(question)) {
-            val built = CoachOfflinePlanner.buildPlansFromQuestion(question, library, nowMs)
+            val built = CoachOfflinePlanner.buildPlansFromQuestion(question, library, nowMs, state.userProfile)
             if (!built.isNullOrEmpty()) {
                 val batch = built.firstOrNull()?.batchTitle?.ifBlank { null } ?: "AI 定制"
                 val names = built.joinToString("、") { it.name }

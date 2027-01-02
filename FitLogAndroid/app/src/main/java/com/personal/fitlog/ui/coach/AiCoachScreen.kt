@@ -434,9 +434,20 @@ fun AiCoachScreen(
                         else "将从本机直接请求：$host",
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText
                     )
-                    Text("会发送的摘要数据（白名单字段）：", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text("• 身体基本参数：性别、年龄、身高、目标\n• 最近体测：日期、体重、体脂率、腰围、骨骼肌\n• 近 28 天最多 24 次训练摘要：课表名、时长、容量、部分主项重量次数\n• 近 7 天饮食热量/蛋白均值与目标\n• 现有课表的名称、动作与组次重量摘要（供你要求修改计划时定位）\n• 最近 4 条历史对话摘要（用于衔接上下文，非全部历史）\n• 你这次输入的问题文本", fontSize = 11.5.sp, color = palette.onSurface, lineHeight = 18.sp)
-                    Text("绝不发送：你的昵称、API Key、训练照片、打卡照片、提醒配置。Key 只用于 HTTPS 请求头发给接口方，本身不会写入提示词。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("会发送的数据（逐项列明，仅用于本次回答）：", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "• 个人画像与评估：性别、年龄、身高、目标、训练水平、每周可练天数、场地、活动量、睡眠质量、伤病/训练/饮食/作息备注等你填写的内容\n" +
+                        "• 体测：最近 8 次记录的体重、BMI、体脂率/量、腰围、骨骼肌、肌肉量、去脂体重、内脏脂肪、水分、无机盐、蛋白、BMR、腰臀比、健康评分、身体年龄\n" +
+                        "• 训练摘要：近 28 天最多 24 次（日期、课表名、时长、容量、组数、部分动作重量×次数），以及近 7/14/28 天频率统计\n" +
+                        "• 饮食：有记录日的热量与蛋白/碳水/脂肪、目标、完整记录天数（未记录日不按 0 计）\n" +
+                        "• 健康/手表数据（仅在你已同步时）：今日步数、睡眠时长、平均/最低/最高心率、HRV、血氧\n" +
+                        "• 经期阶段（仅当经期插件已启用且你手动开启共享）：周期第几天、阶段、平均周期长度；不含原始日期、历史或备注\n" +
+                        "• 你手动保存的 AI 长期记忆（标签 + 文本）\n" +
+                        "• 现有课表摘要、最近 4 条历史对话摘要（衔接上下文）、你本次输入的问题文本；如你主动附图，则包含该图片",
+                        fontSize = 11.sp, color = palette.onSurface, lineHeight = 17.5.sp
+                    )
+                    Text("绝不发送：昵称、API Key、训练/打卡照片、提醒配置。Key 只用于 HTTPS 请求头，不写入提示词。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("撤回方式：公共额度可在「我的 → AI 中心 → AI 接口与识菜设置」关闭或换成自己的 Key；经期共享可在经期插件内随时关闭；AI 记忆可在「AI 长期记忆」逐条删除；清除本机数据或卸载 App 会同时清除已记住的同意。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                 }
             },
             confirmButton = {
@@ -654,13 +665,17 @@ fun AiCoachScreen(
                     }
                 }
 
-                if (messages.isEmpty()) {
+                // V2.20.x: keep the first screen light — greeting + 3 suggested prompts; the evidence board appears only
+                // after a conversation has started so zero-data panels no longer dominate the empty state.
+                if (messages.isNotEmpty()) {
                     item(key = "coach_evidence_board") {
                         CoachEvidenceBoard(state = state)
                     }
+                }
+                if (messages.isEmpty()) {
                     item(key = "coach_welcome") {
                         SectionCard(contentPadding = PaddingValues(14.dp)) {
-                            Text("👋 我是你的 FitLog 私教", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                            Text("我是你的 FitLog 私教", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 when {
@@ -672,11 +687,9 @@ fun AiCoachScreen(
                             )
                             Spacer(Modifier.height(12.dp))
                             val quicks = listOf(
-                                Triple("✨ 给我定制专属课表", "根据我的人群特点、体测目标与最近训练，帮我制定一套可执行的定制训练计划（2~4套训练日模板），说明理由，不要删除我的历史。", "AI 私教会自动读取你的训练与体测摘要"),
-                                Triple("📊 复盘我近4周训练", "请复盘我近28天的训练频率、推拉平衡、容量趋势与恢复情况，指出最需要改进的一点。只给分析和建议，不要改课表。", "只分析不改动"),
-                                Triple("🍱 分析我的饮食与蛋白", "请结合我的体重、体脂目标与近7天饮食记录均值，评估热量和蛋白质吃得够不够，给出接地气的吃法建议。不要改课表。", "只看饮食营养"),
-                                Triple("🛌 今天该练还是休息？", "请根据我最近练了哪些部位与训练量，判断今天适合练什么或该休息恢复，如果适合练就建议这节课怎么安排。", "恢复评估"),
-                                Triple("🛠 帮我修改现有课表", "请根据我的数据帮我调整现有某一套课表（例如调整推拉比、替换某个动作或改组数重量），说明改动理由，不要动其它课表；如果不确定该改哪套，先问我。", "先预览再确认")
+                                Triple("定制我的训练计划", "根据我的人群特点、体测目标与最近训练，帮我制定一套可执行的定制训练计划（2~4套训练日模板），说明理由，不要删除我的历史。", "新手会按每周天数、场地与目标推荐经典计划；先预览再确认"),
+                                Triple("复盘我近 4 周训练", "请复盘我近28天的训练频率、推拉平衡、容量趋势与恢复情况，指出最需要改进的一点。只给分析和建议，不要改课表。", "只分析，不改动课表"),
+                                Triple("分析我的饮食与蛋白", "请结合我的体重、体脂目标与近7天饮食记录均值，评估热量和蛋白质吃得够不够，给出接地气的吃法建议。不要改课表。", "只看饮食营养")
                             )
                             quicks.forEach { (title, prompt, tag) ->
                                 Surface(
@@ -1068,11 +1081,11 @@ private fun CoachKpiTile(label: String, value: String, sub: String, modifier: Mo
     val palette = LocalFitPalette.current
     Surface(color = palette.buttonText.copy(alpha = 0.10f), shape = RoundedCornerShape(12.dp), modifier = modifier) {
         Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp)) {
-            Text(label, fontSize = 9.5.sp, color = palette.buttonText.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, fontSize = 11.sp, color = palette.buttonText.copy(alpha = 0.80f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             Text(value, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = palette.buttonText, maxLines = 1)
             Spacer(Modifier.height(2.dp))
-            Text(sub, fontSize = 9.sp, color = palette.buttonText.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, fontSize = 11.sp, color = palette.buttonText.copy(alpha = 0.82f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

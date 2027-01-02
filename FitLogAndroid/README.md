@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.20.0 · versionCode 38）
+# FitLog Android 工程说明（V2.21.0 · versionCode 39）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -18,6 +18,15 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.21.0 最新增量模块速查（AI 识菜餐次/前序文字上下文 + 经期历史平均/不规律提示 + 离线私教画像化 + UI/隐私修复；`versionCode = 39`）
+- **AI 识菜（`FoodAiAnalyzerPanel` / `SmartFoodAnalyzer`）**：面板顶部选择「这餐是」早餐/午餐/晚餐/加餐（`mealSlots` 清洗后的纯标签，`SeedData` 默认标签与 `LogicV2.normalize` 去除 `08:00` 等时间前缀），默认按时段预选并与保存餐次同步（`HomeScreen` `initialSlotId`/`onSlotChange`）；`analyze()` 新增 `mealSlotLabel`/`priorMealsText`，把当天已记录餐食的文字摘要（`buildMealContextBlock`，不含旧照片）追加到 system prompt，明确「只统计本次这餐、不重复计入既往」；面板可展开查看将发送的摘要。
+- **经期（`CycleTrackerEngine` / `CycleTrackerScreen`）**：有历史时按相邻开始日间隔的平均周期预测，输出 `cyclesUsed`/`cycleVariabilityDays`/`isIrregular`；波动 ≥9 天或间隔超出 21~45 天提示偏不规律、可靠性低、不建议避孕/重要安排并建议咨询妇科医生；`note` 区分历史平均/单周期/手动设置；UI 新增预测依据卡、DatePicker（限今天及以前）、未保存离开确认（保存并返回/继续编辑/放弃）、避孕与就医免责说明、阶段配色对比度提升（`#B45309` 等）。
+- **离线私教（`CoachOfflinePlanner`）**：`buildPlansFromQuestion(..., profile)` 与 `offlineBatchTitle(..., profile)` 读取 `weeklyDays`（2 天全身 / 3 天新手全身或有基础 PPL / 4 天四分化 / ≥5 天 PPL+全身轮换 4 套并提示减量）、`trainingPlace`（徒手/居家优先自重哑铃）、`goalTypes`（减脂/增肌）、`injuryNote`（膝/腰/肩/腕自动避开高风险动作并在 note 提醒咨询）；问题中的明确天数/分化仍优先；`AiCoachEngine` 调用处传入 `state.userProfile`。
+- **UI/UX 与隐私**：首页热力图默认近 7 天条 + 「展开完整热力图」、移除首页四宫格；AI 私教空态只留问候 + 3 个建议，证据面板仅在对话后显示，9~10sp 小字提升到 11sp；海报弹窗只留 1 个填充主按钮「保存高清海报到相册」，微信/更多分享改次级色且不用微信绿，放大提示移出图片下方；AI 发送确认逐项列明实际发送的数据（画像备注、8 次体测、28 天训练、饮食、健康/手表、经期阶段、AI 记忆、课表/对话摘要、问题与图片）和撤回方式；备份包提示改为「仍含个人与健康数据，请勿公开分享」；下载页灯箱 `role="dialog" aria-modal`、焦点管理、Tab 循环、关闭还原焦点。
+- **RAG 评测**：新增越界/无关问题负例测试（天气/写诗/股票/无关英文不得强于真实查询、无命中不得给引用）。
+- **测试**：新增 `V2201ProfileAndCycleTest` 6 项（画像化离线排课/伤病限制/经期历史平均与不规律/餐次标签无时间/识菜上下文）+ `RagEvalHarnessTest` 负例 1 项；双 Flavor 单测各 **254 项 0 失败**。
+- 发布信息（APK 大小/SHA-256、服务器备份与公网验证结果）见 `../安装与使用说明-V2.21.0.md` 与 `../server/DEPLOYED.md`。
 
 ## V2.20.0 最新增量模块速查（插件入口升级 + 训练历史周统计修复 + 问题反馈截图；`versionCode = 38`）
 - 插件入口升级（已发版）：`ui/plugins/PluginScreenHost.kt`（`PluginEntries` + `PluginScreenHost`）统一打开周期记录/习惯打卡/间歇计时/放松流程/食谱便当/SDUI；工具箱改为「工具与插件」（功能插件首屏 + 计算工具）；我的页「已装功能插件」直达条 + `MainActivity` 顶层 `plugin` overlay 路由；插件市场统一走 host；安装 toast 告知打开位置。

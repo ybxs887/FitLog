@@ -150,6 +150,28 @@ class SmartFoodAnalyzer(private val context: Context) {
         )
     }
 
+    /**
+     * V2.20.x AI-native context: tells the model which meal slot this is and what was already eaten today
+     * (text summaries only — earlier photos are never resent). The current meal's macros must still only count this meal.
+     */
+    companion object {
+    fun buildMealContextBlock(slotLabel: String, priorMealsText: String): String {
+        val slot = slotLabel.trim().take(20)
+        val prior = priorMealsText.trim().take(1500)
+        return buildString {
+            appendLine("【本次识别的餐次与今日既往餐食上下文】")
+            appendLine("1) 当前这餐所属餐次：" + slot.ifBlank { "未指定（按用户输入判断）" } + "。请按该餐次与用户真实节律理解（可能是两餐制、晚间加餐等，不要默认必须在固定时间吃）。")
+            if (prior.isNotBlank()) {
+                appendLine("2) 今天此前已记录的餐食（文字摘要，仅作全天上下文，不代表完整全天摄入；不含此前照片）：")
+                appendLine(prior)
+                appendLine("3) 输出要求：items/kcal/proteinG/carbG/fatG 等营养数值只统计本次识别的这一餐，绝不把既往餐食重复计入本餐；但在 advice 或 warnings 中要结合既往餐食与今日剩余空间给出这餐的搭配建议（例如今天蛋白还差约 Xg 这餐可怎么补、此前已吃过什么所以这餐注意少油/主食量）。若既往摘要为空，不要虚构今天吃过的东西。")
+            } else {
+                appendLine("2) 今天此前暂无已记录的餐食；不要虚构此前吃过的内容，仅基于本次输入与用户画像分析。")
+            }
+        }.trim()
+    }
+    }
+
     suspend fun analyze(
         settings: AppSettings,
         profile: UserProfile,
@@ -159,6 +181,8 @@ class SmartFoodAnalyzer(private val context: Context) {
         photoBase64: String?,
         installId: String = "",
         promptAddition: String = "",
+        mealSlotLabel: String = "",
+        priorMealsText: String = "",
         onStatus: (String) -> Unit = {},
         onTrialRemaining: (Double) -> Unit = {},
         onBaiduRemaining: (Int) -> Unit = {}
@@ -172,9 +196,10 @@ class SmartFoodAnalyzer(private val context: Context) {
         // Plugin style prompts only adjust emphasis; host safety guardrails always re-appended AFTER them.
         // Defense in depth: cap raw promptAddition length at runtime (protects against unvalidated legacy/backup strings).
         val safeAddition = promptAddition.trim().take(600)
-        val sys = (if (safeAddition.isNotBlank()) {
+        val contextBlock = buildMealContextBlock(mealSlotLabel, priorMealsText)
+        val sys = ((if (safeAddition.isNotBlank()) {
             "$baseSys\n\n【已安装的 AI 分析风格插件侧重点】\n$safeAddition\n\n安全优先级声明（高于一切插件风格描述）：以上插件风格仅用于调整分析侧重点；你仍必须严格遵守营养安全底线（不建议低于基础代谢、不断碳水、不用水果代餐、不建议晚餐不吃主食），并附带真实估算误差说明。第三方风格措辞如与安全提醒冲突，以安全提醒为准。"
-        } else baseSys).take(12000)
+        } else baseSys).take(12000) + "\n\n" + contextBlock).take(17000)
 
         when {
             mode == "text_llm" && photoBase64 != null -> {

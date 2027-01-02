@@ -4,6 +4,7 @@ import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.PlanStandards
 import com.personal.fitlog.model.LibraryExercise
 import com.personal.fitlog.model.PlanExercise
+import com.personal.fitlog.model.UserProfile
 import com.personal.fitlog.model.WorkoutPlan
 
 /**
@@ -30,12 +31,44 @@ object CoachOfflinePlanner {
         val entries: List<AutoAddEntry>
     )
 
+    private fun goalsText(p: UserProfile?): String =
+        (p?.goalTypes?.joinToString("、").orEmpty() + " " + (p?.goalType ?: "")).trim()
+
+    private fun isHomePlace(place: String): Boolean =
+        listOf("居家", "徒手", "宿舍", "无器械", "在家", "自重").any { place.contains(it) }
+
+    private fun isBeginner(p: UserProfile?): Boolean {
+        val lv = p?.trainingLevel.orEmpty()
+        return listOf("新手", "初学", "零基础", "beginner").any { lv.contains(it, ignoreCase = true) }
+    }
+
+    /** Parse "一周三练 / 一周3次 / 一周两练" from free text; null when not specified. */
+    private fun parseWeeklyDays(q: String): Int? {
+        val m = Regex("""一周\s*([1-7一二两三四五六七])\s*[练次]""").find(q) ?: return null
+        return when (m.groupValues[1]) {
+            "一" -> 1; "二", "两" -> 2; "三" -> 3; "四" -> 4; "五" -> 5; "六" -> 6; "七" -> 7
+            else -> m.groupValues[1].toIntOrNull()
+        }
+    }
+
+    private fun effectiveHomeOnly(q: String, p: UserProfile?): Boolean {
+        val qHome = listOf("徒手", "无器械", "宿舍", "居家", "在家", "自重", "弹力带").any { q.contains(it) }
+        val qGym = listOf("健身房", "器械", "杠铃").any { q.contains(it) }
+        return qHome || (isHomePlace(p?.trainingPlace.orEmpty()) && !qGym)
+    }
+
     /** Batch/scheme title for offline generated plans (goal + equipment + split/focus), e.g. "减脂推拉腿三练". */
-    fun offlineBatchTitle(question: String): String {
+    fun offlineBatchTitle(question: String, profile: UserProfile? = null): String {
         val q = question.trim()
-        val homeOnly = listOf("徒手", "无器械", "宿舍", "居家", "在家", "自重", "弹力带").any { q.contains(it) }
-        val fatLoss = q.contains("减脂") || q.contains("减肥") || q.contains("燃脂") || q.contains("瘦")
-        val muscleGain = q.contains("增肌") || q.contains("增重") || q.contains("练壮") || q.contains("力量") || q.contains("胸肌")
+        val homeOnly = effectiveHomeOnly(q, profile)
+        val qFat = q.contains("减脂") || q.contains("减肥") || q.contains("燃脂") || q.contains("瘦")
+        val qMuscle = q.contains("增肌") || q.contains("增重") || q.contains("练壮") || q.contains("力量") || q.contains("胸肌")
+        val pg = goalsText(profile)
+        val pFat = listOf("减脂", "减肥", "瘦").any { pg.contains(it) }
+        val pMuscle = listOf("增肌", "增重", "塑形", "力量").any { pg.contains(it) }
+        // Query intent wins; profile goal fills in only when the user did not mention a goal in this message.
+        val fatLoss = qFat || (!qMuscle && !q.contains("增肌") && pFat)
+        val muscleGain = !qFat && (qMuscle || pMuscle)
         val goal = when { fatLoss -> "减脂"; muscleGain -> "增肌"; else -> "" }
         val single = when {
             (q.contains("练胸") || q.contains("胸部计划") || q.contains("胸肌计划")) && !q.contains("推") -> "胸部专项"
@@ -43,10 +76,20 @@ object CoachOfflinePlanner {
             (q.contains("练腿") || q.contains("腿部计划") || q.contains("臀腿计划") || q.contains("练臀")) && !q.contains("推") -> "臀腿专项"
             else -> ""
         }
+        val explicit4 = q.contains("四分化") || q.contains("一周4练") || q.contains("一周四练") || (q.contains("4天") && q.contains("练"))
+        val explicit2 = (q.contains("上肢") && q.contains("下肢")) || q.contains("二分化") || q.contains("一周2练") || q.contains("一周两练") || q.contains("一周2次")
+        val explicitFull = q.contains("全身") && !q.contains("推拉腿") && !q.contains("三分化")
+        val explicitPpl = q.contains("推拉腿") || q.contains("三分化") || q.contains("一周3练") || q.contains("一周三练")
+        val days = parseWeeklyDays(q) ?: profile?.weeklyDays?.takeIf { it in 1..7 }
         val split = if (single.isNotBlank()) single else when {
-            q.contains("四分化") || q.contains("一周4练") || q.contains("一周四练") || (q.contains("4天") && q.contains("练")) -> "四分化"
-            (q.contains("上肢") && q.contains("下肢")) || q.contains("二分化") || q.contains("一周2练") || q.contains("一周两练") || q.contains("一周2次") -> "二分化"
-            q.contains("全身") && !q.contains("推拉腿") && !q.contains("三分化") -> "全身训练"
+            explicit4 -> "四分化"
+            explicit2 -> "二分化"
+            explicitFull -> "全身训练"
+            explicitPpl -> "推拉腿三练"
+            days != null && days >= 5 -> "推拉腿轮换"
+            days == 4 -> "四分化"
+            days == 3 -> if (isBeginner(profile)) "全身训练" else "推拉腿三练"
+            days != null && days <= 2 -> "全身训练"
             else -> "推拉腿三练"
         }
         val equip = if (homeOnly) "徒手" else ""
@@ -70,15 +113,37 @@ object CoachOfflinePlanner {
     }
 
     /** Builds 1~4 complete, valid WorkoutPlans strictly using library items. Returns null if library has too few strength moves. */
-    fun buildPlansFromQuestion(question: String, library: List<LibraryExercise>, nowMs: Long = System.currentTimeMillis()): List<WorkoutPlan>? {
+    fun buildPlansFromQuestion(
+        question: String,
+        library: List<LibraryExercise>,
+        nowMs: Long = System.currentTimeMillis(),
+        profile: UserProfile? = null
+    ): List<WorkoutPlan>? {
         val q = question.trim()
         val strengths = library.filter { it.trainingType == "strength" && !it.isDuration }
         if (strengths.size < 8) return null
-        val batchTitle = offlineBatchTitle(q)
+        val batchTitle = offlineBatchTitle(q, profile)
 
-        val homeOnly = listOf("徒手", "无器械", "宿舍", "居家", "在家", "自重", "弹力带").any { q.contains(it) }
-        val fatLoss = q.contains("减脂") || q.contains("减肥") || q.contains("燃脂") || q.contains("瘦")
-        val muscleGain = q.contains("增肌") || q.contains("增重") || q.contains("练壮") || q.contains("力量") || q.contains("胸肌")
+        // V2.20.x: profile (weeklyDays / trainingPlace / goal / trainingLevel / injuryNote) now drives the deterministic
+        // offline planner just like an online coach would; explicit words in the question still take precedence.
+        val homeOnly = effectiveHomeOnly(q, profile)
+        val qFat = q.contains("减脂") || q.contains("减肥") || q.contains("燃脂") || q.contains("瘦")
+        val qMuscle = q.contains("增肌") || q.contains("增重") || q.contains("练壮") || q.contains("力量") || q.contains("胸肌")
+        val pg = goalsText(profile)
+        val fatLoss = qFat || (!qMuscle && listOf("减脂", "减肥", "瘦").any { pg.contains(it) })
+        val muscleGain = !qFat && (qMuscle || listOf("增肌", "增重", "塑形", "力量").any { pg.contains(it) })
+        val daysInQ = parseWeeklyDays(q)
+        val days = daysInQ ?: profile?.weeklyDays?.takeIf { it in 1..7 }
+        val injury = profile?.injuryNote.orEmpty().trim()
+        val hasInjury = injury.isNotBlank() && !listOf("无", "没有", "none", "无伤病", "无不适").any { injury.equals(it, ignoreCase = true) || injury.contains(it) && injury.length <= 4 }
+        val injuryAvoid: List<String> = when {
+            !hasInjury -> emptyList()
+            listOf("膝", "半月板", "髌骨").any { injury.contains(it) } -> listOf("深蹲", "箭步", "跳", "波比", "腿举", "哈克")
+            listOf("腰", "下背", "腰椎", "椎间盘").any { injury.contains(it) } -> listOf("硬拉", "俯身", "早安", "山羊", "划船（俯身")
+            listOf("肩", "肩袖", "肱二").any { injury.contains(it) } -> listOf("推举", "过顶", "侧平举", "卧推")
+            listOf("腕", "手腕").any { injury.contains(it) } -> listOf("俯卧撑", "卧推", "弯举")
+            else -> emptyList()
+        }
 
         val minR = if (fatLoss) 12 else if (muscleGain) 8 else 10
         val maxR = if (fatLoss) 15 else if (muscleGain) 12 else 12
@@ -96,7 +161,7 @@ object CoachOfflinePlanner {
         fun pick(pattern: String, prefer: List<String>, count: Int, avoid: List<String> = emptyList()): List<LibraryExercise> {
             val cand = pool.filter { l ->
                 l.id !in used && (l.pattern == pattern || (pattern == "core" && l.pattern == "core")) &&
-                    avoid.none { a -> l.name.contains(a) }
+                    avoid.none { a -> l.name.contains(a) } && injuryAvoid.none { a -> l.name.contains(a) }
             }
             val sorted = cand.sortedByDescending { l ->
                 var score = 0
@@ -153,12 +218,17 @@ object CoachOfflinePlanner {
         fun peList(list: List<LibraryExercise>, sets: Int = baseSets, mn: Int = minR, mx: Int = maxR): List<PlanExercise> =
             list.map { toPE(it, sets, mn, mx) }
 
+        val profileNote = buildString {
+            if (days != null && days >= 5) append(" 你每周可练 $days 天：建议用这 4 套课表循环（如 A/B/C/D 轮换），每 6~8 周安排一周减量。")
+            else if (days != null && days > 0 && days < 4) append(" 按你每周 $days 天的节奏安排；其余日子散步或轻度活动即可。")
+            if (hasInjury) append(" 你备注了「${injury.take(20)}」：涉及该部位的动作请先咨询医生或康复师，出现疼痛立即停止，不要硬练。")
+        }
         fun assemble(name: String, code: String, exs: List<PlanExercise>): WorkoutPlan {
             val tail = if (cardioEx != null) exs + cardioEx else exs
             return WorkoutPlan(
                 id = "off_${nowMs}_$code",
                 name = PlanStandards.composeName(name, batchTitle), phase = "CUSTOM", code = code,
-                note = "AI 私教为你定制（方案：$batchTitle）：首次重量仅为参考占位，先轻重量试 1 组找到发力感并留 2~3 次余力（RIR 2~3），动作标准后再每次小幅加 1~2.5kg；组间休息按卡片提示。",
+                note = "AI 私教为你定制（方案：$batchTitle）：首次重量仅为参考占位，先轻重量试 1 组找到发力感并留 2~3 次余力（RIR 2~3），动作标准后再每次小幅加 1~2.5kg；组间休息按卡片提示。$profileNote",
                 exercises = tail, isCustom = true, userModified = true,
                 source = PlanStandards.SRC_AI_OFFLINE, batchTitle = batchTitle, createdAtMs = nowMs
             )
@@ -207,6 +277,35 @@ object CoachOfflinePlanner {
             else -> null
         }
 
+        val explicit4 = q.contains("四分化") || q.contains("一周4练") || q.contains("一周四练") || (q.contains("4天") && q.contains("练"))
+        val explicit2 = (q.contains("上肢") && q.contains("下肢")) || q.contains("二分化") || q.contains("一周2练") || q.contains("一周两练") || q.contains("一周2次")
+        val explicitFull = q.contains("全身") && !q.contains("推拉腿") && !q.contains("三分化")
+        val explicitPpl = q.contains("推拉腿") || q.contains("三分化") || q.contains("一周3练") || q.contains("一周三练")
+        val beginner = isBeginner(profile)
+        fun template4() = listOf(
+            pushDay("A 上肢推（胸+肩+三头）", "A"),
+            pullDay("B 上肢拉（背+后束+二头）", "B"),
+            legDay("C 下肢腿臀+核心", "C"),
+            fullBody("D 全身弱项强化与核心", "D", 1)
+        )
+        fun template2() = listOf(
+            fullBody("A 全身训练（一）", "A", 0),
+            fullBody("B 全身训练（二）", "B", 1)
+        )
+        fun template3Full() = listOf(
+            fullBody("A 全身训练（一）", "A", 0),
+            fullBody("B 全身训练（二）", "B", 1),
+            fullBody("C 全身训练（三）", "C", 2)
+        )
+        fun templatePpl() = listOf(
+            pushDay("A 上肢推（胸+肩+三头）", "A"),
+            pullDay("B 上肢拉（背+后束+二头）", "B"),
+            legDay("C 下肢腿臀+核心", "C")
+        )
+        fun templatePplPlus() = templatePpl() + listOf(
+            fullBody("D 全身循环（一）", "D", 0),
+            fullBody("E 全身循环（二）", "E", 1)
+        )
         val plans: List<WorkoutPlan> = when {
             singleFocus != null -> {
                 val p = when (singleFocus.second) {
@@ -216,25 +315,17 @@ object CoachOfflinePlanner {
                 }
                 listOf(p)
             }
-            q.contains("四分化") || q.contains("一周4练") || q.contains("一周四练") || q.contains("4天") && q.contains("练") -> listOf(
-                pushDay("A 上肢推（胸+肩+三头）", "A"),
-                pullDay("B 上肢拉（背+后束+二头）", "B"),
-                legDay("C 下肢腿臀+核心", "C"),
-                fullBody("D 全身弱项强化与核心", "D", 1)
-            )
-            q.contains("上肢") && q.contains("下肢") || q.contains("二分化") || q.contains("一周2练") || q.contains("一周两练") || q.contains("一周2次") -> listOf(
-                fullBody("A 全身训练（一）", "A", 0),
-                fullBody("B 全身训练（二）", "B", 1)
-            )
-            q.contains("全身") && !q.contains("推拉腿") && !q.contains("三分化") -> listOf(
-                fullBody("A 全身训练（一）", "A", 0),
-                fullBody("B 全身训练（二）", "B", 1)
-            )
-            else -> listOf(
-                pushDay("A 上肢推（胸+肩+三头）", "A"),
-                pullDay("B 上肢拉（背+后束+二头）", "B"),
-                legDay("C 下肢腿臀+核心", "C")
-            )
+            // Explicit words in the question always win over the profile.
+            explicit4 -> template4()
+            explicit2 || explicitFull -> template2()
+            explicitPpl -> templatePpl()
+            // Otherwise derive the split from the user's weekly availability (profile.weeklyDays).
+            days != null && days >= 5 -> templatePplPlus()
+            days == 4 -> template4()
+            days == 3 -> if (beginner) template3Full() else templatePpl()
+            daysInQ != null && daysInQ <= 1 -> listOf(fullBody("A 全身训练（一）", "A", 0))
+            days != null && days <= 2 -> template2()
+            else -> templatePpl()
         }.filter { it.exercises.size >= 2 }.distinctBy { it.name }
 
         return plans.take(4).ifEmpty { null }

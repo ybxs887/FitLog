@@ -240,8 +240,15 @@ object LogicV2 {
         val seeded = sFinite.seededBaseline || legacyAuthor
         val settings = sFinite.settings.let { st ->
             val rawSlots = if (st.mealSlots.isEmpty()) SeedData.defaultMealSlots() else st.mealSlots
-            val slots = if (rawSlots.any { it.id == "breakfast" }) rawSlots
-                else listOf(SeedData.defaultMealSlots().first { it.id == "breakfast" }) + rawSlots
+            // V2.20.x: meal-slot labels are plain names ("早餐"/"午餐"…) — strip legacy hardcoded clock prefixes like "08:00 ".
+            val timePrefix = Regex("^\\d{1,2}:\\d{2}\\s*")
+            fun plainSlotLabel(slot: com.personal.fitlog.model.MealSlot): com.personal.fitlog.model.MealSlot {
+                val clean = slot.label.replace(timePrefix, "").trim()
+                return if (clean.isNotBlank() && clean != slot.label) slot.copy(label = clean) else slot
+            }
+            val rawSlotsPlain = rawSlots.map { plainSlotLabel(it) }
+            val slots = if (rawSlotsPlain.any { it.id == "breakfast" }) rawSlotsPlain
+                else listOf(plainSlotLabel(SeedData.defaultMealSlots().first { it.id == "breakfast" })) + rawSlotsPlain
             val rawSkin = if (st.themeSkin == "cream" && st.darkTheme == "dark") "dark" else st.themeSkin
             val skin = if (rawSkin.startsWith("plugin:")) "cream" else rawSkin // validated against enabled plugins below
             val trialMigrated = if (!st.aiTrialMode && !st.aiTrialExplicitOff && st.aiKey.isBlank() && sFinite.lastAppVersionCode < 20) {

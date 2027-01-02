@@ -1,5 +1,6 @@
 package com.personal.fitlog.ui.common
 
+import androidx.compose.ui.text.style.TextAlign
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -403,15 +404,11 @@ Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize()
                             )
-                            Text(
-                                "点击放大 / 双指缩放",
-                                color = Color.White.copy(alpha = 0.92f), fontSize = 10.5.sp,
-                                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
-                                    .clip(RoundedCornerShape(50)).background(Color(0x99000000)).padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
                         }
                     }
                 }
+                // Zoom hint moved OUTSIDE the poster image so it never covers the poster signature/watermark.
+                Text("点海报可放大查看（双指缩放）", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), textAlign = TextAlign.Center)
 
                 // Fixed bottom actions (never pushed off-screen)
                 Spacer(Modifier.height(10.dp))
@@ -430,13 +427,14 @@ Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                     enabled = !loading && !saving && bitmap != null,
                     modifier = Modifier.fillMaxWidth().height(46.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText)
-                ) { Text(if (saving) "正在保存..." else "💾 保存高清海报到相册", fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(if (saving) "正在保存..." else "保存高清海报到相册", fontSize = 14.sp, fontWeight = FontWeight.Bold) }
 
                 Spacer(Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
+                    val lp = LocalFitPalette.current
+                    TonalButton(
                         onClick = {
-                            if (bitmap == null) return@Button
+                            if (bitmap == null) return@TonalButton
                             // WeChat ignores EXTRA_TEXT on image share -> copy caption to clipboard
                             if (shareTextContent.isNotBlank()) {
                                 val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
@@ -447,9 +445,9 @@ Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                             toast(if (wechatInstalled && shareTextContent.isNotBlank()) "配文已复制到剪贴板，发图后长按输入框粘贴即可" else "正在打开分享面板…")
                         },
                         enabled = !loading && !saving && bitmap != null,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF07C160), contentColor = Color.White),
+                        containerColor = lp.accentSoft, contentColor = lp.accentSoftText,
                         modifier = Modifier.weight(1.3f).height(46.dp)
-                    ) { Text(if (wechatInstalled) "💬 发微信" else "分享海报", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text(if (wechatInstalled) "分享到微信" else "分享海报", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                     TonalButton(
                         onClick = {
                             if (bitmap == null) return@TonalButton

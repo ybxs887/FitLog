@@ -388,35 +388,6 @@ fun HomeScreen(
             }
         }
 
-        // 5. Quick feature grid: Toolbox / Plugin Market / Academy / AI Food
-        item {
-            SectionCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                    val items = listOf(
-                        Triple("工具箱", Icons.Default.Build, onOpenToolbox),
-                        Triple("插件市场", Icons.Default.Extension, onOpenMarket),
-                        Triple("知识中心", Icons.Default.School, onOpenAcademy),
-                        Triple("AI 识菜", Icons.Default.AutoAwesome, onOpenAiMeal)
-                    )
-                    items.forEach { (label, icon, action) ->
-                        Column(
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).bounceClick { action() }.padding(vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Surface(modifier = Modifier.size(42.dp), shape = RoundedCornerShape(13.dp), color = palette.accentSoft) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(icon, contentDescription = label, tint = palette.accentSoftText, modifier = Modifier.size(22.dp))
-                                }
-                            }
-                            Spacer(Modifier.height(6.dp))
-                            Text(label, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurface)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(2.dp))
-            }
-        }
-
     }
 
     confirmPhaseTarget?.let { nextPhase ->
@@ -792,7 +763,9 @@ Column(modifier = Modifier.fillMaxSize()) {
                             onOpenAiConfig = { onDismiss(); onOpenAiConfig() },
                             ensureTrialInstallId = ensureTrialInstallId,
                             onTrialRemaining = onTrialRemaining,
-                            onBaiduRemaining = onBaiduRemaining
+                            onBaiduRemaining = onBaiduRemaining,
+                            initialSlotId = slotId,
+                            onSlotChange = { slotId = it }
                         ) { analysis, photos, engineLabel ->
                             lastResult = analysis
                             lastPhotos = photos
@@ -876,7 +849,7 @@ Column(modifier = Modifier.fillMaxSize()) {
                         Spacer(Modifier.height(10.dp))
                         Text("记入到哪个餐次？", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                         HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
-                            slots.forEach { s -> ChoiceChipSimple(s.label.replace(Regex("^\\d{2}:\\d{2}\\s*"), ""), slotId == s.id, { slotId = s.id }) }
+                            slots.forEach { s -> ChoiceChipSimple(s.label.replace(Regex("^\\d{1,2}:\\d{2}\\s*"), ""), slotId == s.id, { slotId = s.id }) }
                         }
                         Spacer(Modifier.height(10.dp))
                     } else {

@@ -31,57 +31,103 @@ fun GitHubContributionCard(
     val palette = LocalFitPalette.current
     val activeDays = remember(state.history, state.checkIns, state.nutritionDays) { LogicV2.activeDates(state).size }
     var mode by rememberSaveable { mutableStateOf("all") }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     var dayDialogDate by remember { mutableStateOf<String?>(null) }
     var selectedDate by remember { mutableStateOf(LocalDate.now().toString()) }
 
     // V2.10.0: distinguish heatmap modes by color — 综合活跃 green / 训练数据 blue / 饮食打卡 amber-orange
     val accentColor = when (mode) {
         "train" -> Color(0xFF3B82F6)
-        "diet" -> Color(0xFFF59E0B)
+        "diet" -> Color(0xFFB45309)
         else -> palette.accent
     }
     val colors = heatColors(palette, accentColor)
 
     SectionCard(modifier = modifier, contentPadding = PaddingValues(14.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("坚持打卡热力图", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-            Text("累计活跃 $activeDays 天", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
-        }
-        Spacer(Modifier.height(8.dp))
-        SegmentedControl(
-            options = listOf("all" to "综合活跃", "train" to "训练数据", "diet" to "饮食打卡"),
-            selectedKey = mode, onSelect = { mode = it }
-        )
-        Spacer(Modifier.height(8.dp))
-
-        // Easy-to-tap last 7 days chips (no need to hit tiny 14dp squares to inspect a date)
-        HorizontalChipRow {
-            for (i in 0..6) {
-                val d = LocalDate.now().minusDays(i.toLong())
-                val label = when (i) { 0 -> "今天"; 1 -> "昨天"; else -> "${d.monthValue}/${d.dayOfMonth}" }
-                ChoiceChipSimple(label, false, { selectedDate = d.toString(); dayDialogDate = d.toString() })
+            Column(modifier = Modifier.weight(1f)) {
+                Text(if (expanded) "坚持打卡热力图" else "近 7 天打卡", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                Text("累计活跃 $activeDays 天", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
+            }
+            TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)) {
+                Text(if (expanded) "收起 ▴" else "展开完整热力图 ▾", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
             }
         }
-        Spacer(Modifier.height(6.dp))
 
-        ContributionHeatmapCanvas(state = state, mode = mode, colors = colors, selectedDate = selectedDate, onSelectDate = { ds ->
-            selectedDate = ds
-            dayDialogDate = ds
-        })
-        Spacer(Modifier.height(8.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when (mode) { "train" -> "按训练组数着色 · 点格子看明细/补记" ; "diet" -> "按记餐顿数着色 · 点格子看明细/补记" ; else -> "训练/记餐/打卡点亮 · 点格子看详情" },
-                fontSize = 10.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f)
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("少", fontSize = 10.sp, color = palette.onSurfaceVariant)
-                Spacer(Modifier.width(4.dp))
-                colors.forEach { c ->
-                    Box(modifier = Modifier.size(11.dp).padding(1.dp).clip(RoundedCornerShape(2.dp)).background(c))
-                    Spacer(Modifier.width(2.dp))
+        if (!expanded) {
+            // Default compact view: one glancable 7-day strip (the full 6-month grid lives behind "展开完整热力图").
+            val today = LocalDate.now()
+            val days = remember(today) { (6 downTo 0).map { today.minusDays(it.toLong()) } }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                days.forEach { d ->
+                    val ds = d.toString()
+                    val sets = state.history.filter { it.date == ds }.sumOf { it.totalSets }
+                    val meals = state.nutritionDays[ds]?.meals?.size ?: 0
+                    val ci = state.checkIns.count { it.date == ds }
+                    val active = sets > 0 || meals > 0 || ci > 0
+                    val level = when { sets >= 12 || meals >= 3 -> 4; sets >= 6 || meals >= 2 || (sets > 0 && meals > 0) -> 3; active -> 2; else -> 0 }
+                    Column(
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(10.dp))
+                            .clickable { selectedDate = ds; dayDialogDate = ds },
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+                    ) {
+                        Box(
+                            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(colors[level]),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (active) Text(
+                                when { sets > 0 -> "练"; meals > 0 -> "餐"; else -> "卡" },
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                color = if (level >= 3) Color.White else palette.onSurface
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            if (d == today) "今天" else "周" + "一二三四五六日"[d.dayOfWeek.value - 1],
+                            fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1
+                        )
+                    }
                 }
-                Text("多", fontSize = 10.sp, color = palette.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(4.dp))
+            Text("点任意一天看明细 / 补记；完整年度热力图与筛选在「展开完整热力图」里", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+        } else {
+            Spacer(Modifier.height(8.dp))
+            SegmentedControl(
+                options = listOf("all" to "综合活跃", "train" to "训练数据", "diet" to "饮食打卡"),
+                selectedKey = mode, onSelect = { mode = it }
+            )
+            Spacer(Modifier.height(8.dp))
+
+            // Easy-to-tap last 7 days chips (no need to hit tiny 14dp squares to inspect a date)
+            HorizontalChipRow {
+                for (i in 0..6) {
+                    val d = LocalDate.now().minusDays(i.toLong())
+                    val label = when (i) { 0 -> "今天"; 1 -> "昨天"; else -> "${d.monthValue}/${d.dayOfMonth}" }
+                    ChoiceChipSimple(label, false, { selectedDate = d.toString(); dayDialogDate = d.toString() })
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+
+            ContributionHeatmapCanvas(state = state, mode = mode, colors = colors, selectedDate = selectedDate, onSelectDate = { ds ->
+                selectedDate = ds
+                dayDialogDate = ds
+            })
+            Spacer(Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when (mode) { "train" -> "按训练组数着色 · 点格子看明细/补记" ; "diet" -> "按记餐顿数着色 · 点格子看明细/补记" ; else -> "训练/记餐/打卡点亮 · 点格子看详情" },
+                    fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f)
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("少", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                    Spacer(Modifier.width(4.dp))
+                    colors.forEach { c ->
+                        Box(modifier = Modifier.size(11.dp).padding(1.dp).clip(RoundedCornerShape(2.dp)).background(c))
+                        Spacer(Modifier.width(2.dp))
+                    }
+                    Text("多", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                }
             }
         }
 
@@ -106,8 +152,8 @@ fun GitHubContributionCard(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { dayDialogDate = selectedDate }
         ) {
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(summaryText, fontSize = 11.sp, color = palette.onSurface, modifier = Modifier.weight(1f), lineHeight = 16.sp, maxLines = 2)
-                Text("查看/修改 ›", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+                Text(summaryText, fontSize = 11.5.sp, color = palette.onSurface, modifier = Modifier.weight(1f), lineHeight = 16.sp, maxLines = 2)
+                Text("查看/修改 ›", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
             }
         }
     }

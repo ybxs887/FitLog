@@ -2,6 +2,7 @@ package com.personal.fitlog.eval
 
 import com.personal.fitlog.core.eval.RagEvalHarness
 import com.personal.fitlog.core.knowledge.KnowledgePack
+import com.personal.fitlog.core.knowledge.KnowledgeSearch
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -53,4 +54,34 @@ class RagEvalHarnessTest {
             assertTrue("${e.id} missing riskLevel", e.riskLevel.isNotBlank())
         }
     }
+
+    /**
+     * V2.20.x: negative / out-of-domain guard. Irrelevant questions must not produce confident knowledge hits
+     * that outscore a genuine in-domain question (prevents hallucinated "sources" for weather/stocks/etc.).
+     */
+    @Test
+    fun outOfDomainQueries_doNotOutscoreRelevantQuery_orProduceConfidentHits() {
+        val relevant = KnowledgeSearch.search(pack, "新手一周三练怎么安排", limit = 5)
+        val relevantTop = relevant.firstOrNull()?.score ?: 0.0
+        assertTrue("relevant query should have hits", relevantTop > 0.0)
+        val ood = listOf(
+            "今天天气怎么样适合去海边吗",
+            "帮我写一首关于月亮的诗",
+            "推荐几支股票基金",
+            "zzzz qqqq weather forecast tomorrow",
+            "how to fix a car engine"
+        )
+        for (q in ood) {
+            val hits = KnowledgeSearch.search(pack, q, limit = 5)
+            val top = hits.firstOrNull()?.score ?: 0.0
+            assertTrue(
+                "out-of-domain query should stay weak: q=$q top=$top relevantTop=$relevantTop hits=${hits.map { it.entry.id to it.score }}",
+                top < relevantTop * 0.75
+            )
+            // ragAnswer must not cite anything when search finds nothing
+            val ans = KnowledgeSearch.ragAnswer(pack, q, limit = 5)
+            if (hits.isEmpty()) assertTrue("no hits -> no citations", ans.hits.isEmpty())
+        }
+    }
+
 }

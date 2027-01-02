@@ -74,7 +74,7 @@ object BackupManager {
             zos.write(jsonText.toByteArray(Charsets.UTF_8))
             zos.closeEntry()
             zos.putNextEntry(ZipEntry("manifest.txt"))
-            val keyNote = if (includeKeys) "WARNING: This archive INCLUDES the owner's API keys — do not share publicly!\n" else "API keys excluded for privacy by default (safe to share)\n"
+            val keyNote = if (includeKeys) "WARNING: This archive INCLUDES API keys — do not share publicly!\n" else "API keys excluded by default, but this archive still contains personal training, diet, body, health, cycle/AI data and photos — keep it private, do NOT share publicly.\n"
             zos.write("FitLog Backup v2 | photos=${photos.size}\nFormat: data.json (AppState) + photos/<filename>\n$keyNote".toByteArray(Charsets.UTF_8))
             zos.closeEntry()
             val seen = mutableSetOf<String>()
@@ -103,7 +103,7 @@ object BackupManager {
             zos.putNextEntry(ZipEntry("data.json"))
             zos.write(jsonText.toByteArray(Charsets.UTF_8))
             zos.closeEntry()
-            val keyNote = if (includeKeys) "WARNING: This archive INCLUDES API keys — do not share publicly!\n" else "API keys excluded for privacy by default (safe to share)\n"
+            val keyNote = if (includeKeys) "WARNING: This archive INCLUDES API keys — do not share publicly!\n" else "API keys excluded by default, but this archive still contains personal training, diet, body, health, cycle/AI data and photos — keep it private, do NOT share publicly.\n"
             zos.putNextEntry(ZipEntry("manifest.txt"))
             zos.write("FitLog Backup v2 | Format: data.json + photos/<filename>\n$keyNote".toByteArray(Charsets.UTF_8))
             zos.closeEntry()
