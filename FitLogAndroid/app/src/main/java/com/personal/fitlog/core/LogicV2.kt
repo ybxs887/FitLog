@@ -392,7 +392,12 @@ object LogicV2 {
         val presets = s.mealPresets.map { p -> p.copy(kcal = d0(p.kcal), proteinG = d0(p.proteinG), carbG = d0(p.carbG), fatG = d0(p.fatG)) }
         val profile = s.userProfile.copy(heightCm = d0(s.userProfile.heightCm).coerceIn(100.0, 240.0))
         val settings = s.settings.copy(sleepTargetH = d0(s.settings.sleepTargetH).coerceIn(3.0, 14.0))
-        return s.copy(plans = plans, draft = draft, history = history, nutritionDays = nut, bodyScans = scans, healthDaily = health, checkIns = checks, mealPresets = presets, userProfile = profile, settings = settings)
+        val memories = s.aiMemories
+            .map { it.copy(text = it.text.trim().take(100), tag = it.tag.trim().take(16)) }
+            .filter { it.text.isNotBlank() && it.id.isNotBlank() }
+            .distinctBy { it.id }
+            .take(30)
+        return s.copy(plans = plans, draft = draft, history = history, nutritionDays = nut, bodyScans = scans, healthDaily = health, checkIns = checks, mealPresets = presets, userProfile = profile, settings = settings, aiMemories = memories, cycleTracker = CycleTrackerEngine.sanitize(s.cycleTracker), habitTracker = HabitTrackerEngine.sanitize(s.habitTracker))
     }
 
     /** Detect new estimated-1RM personal records broken in the current draft compared to past history. */

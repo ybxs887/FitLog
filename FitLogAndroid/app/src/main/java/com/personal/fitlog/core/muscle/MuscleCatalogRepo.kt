@@ -14,12 +14,14 @@ object MuscleCatalogRepo {
         private set
     @Volatile var bodyMap: Map<String, Map<String, BodyViewGeom>>? = null
         private set
+    @Volatile var taxonomy: MuscleTaxonomyData? = null
+        private set
 
     private val _readyVersion = MutableStateFlow(0)
     val readyVersion: StateFlow<Int> = _readyVersion.asStateFlow()
 
     suspend fun ensureLoaded(context: Context) {
-        if (catalog != null && bodyMap != null) return
+        if (catalog != null && bodyMap != null && taxonomy != null) return
         mutex.withLock {
             if (catalog == null) {
                 val cText = context.applicationContext.assets.open("muscle_catalog.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -28,6 +30,10 @@ object MuscleCatalogRepo {
             if (bodyMap == null) {
                 val bText = context.applicationContext.assets.open("body_map.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
                 bodyMap = MuscleJsonParser.parseBodyMap(bText)
+            }
+            if (taxonomy == null) {
+                val tText = context.applicationContext.assets.open("muscle_taxonomy.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                taxonomy = MuscleJsonParser.parseTaxonomy(tText)
             }
             _readyVersion.value = _readyVersion.value + 1
         }

@@ -175,6 +175,27 @@ fun HomeScreen(
             }
         }
 
+        // V2.15.0 (G2.2 AI-2): local-rules proactive insight card — max 1 per page, collapsible, offline
+        item(key = "ai_proactive_home") {
+            val insight = remember(state, today) {
+                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
+                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_HOME, today
+                )
+            }
+            if (insight != null) {
+                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
+                    when (act.actionType) {
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_DIET -> onOpenDiet()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_TRAIN,
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_REVIEW -> onOpenTrain()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_COACH -> onOpenAiCoach()
+                        else -> Unit
+                    }
+                })
+            }
+        }
+
         // 2. GitHub Contribution Heatmap right on Home (requested!)
         item {
             GitHubContributionCard(state, app = app, toast = toast)
@@ -692,6 +713,18 @@ fun SmartAiMealDialog(
     val resultBringRequester = remember { BringIntoViewRequester() }
     val scrollState = rememberScrollState()
 
+    // V2.15.0 (AI-3): unified multimodal draft guard — recognition result becomes an editable draft; only valid + explicit confirm writes
+    val mealDraft = com.personal.fitlog.core.ai.MealDraft(
+        name = eName.trim().ifBlank { lastResult?.name ?: "AI 记录餐食" },
+        kcal = eKcal.toDoubleOrNull() ?: 0.0,
+        proteinG = ePro.toDoubleOrNull() ?: 0.0,
+        carbG = eCarb.toDoubleOrNull() ?: 0.0,
+        fatG = eFat.toDoubleOrNull() ?: 0.0,
+        slotId = slotId,
+        source = if (lastResult == null) "manual" else "ai_vision"
+    )
+    val mealDraftErrors = remember(mealDraft) { com.personal.fitlog.core.ai.MultimodalDraftGuard.validateMealDraft(mealDraft) }
+
     LaunchedEffect(lastResult) {
         val r = lastResult ?: return@LaunchedEffect
         eName = r.name
@@ -838,6 +871,16 @@ Column(modifier = Modifier.fillMaxSize()) {
                             SoftTextField(value = eCarb, onValueChange = { eCarb = it.filter { c -> c.isDigit() || c == '.' }.take(6) }, label = { Text("碳水 g") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                             SoftTextField(value = eFat, onValueChange = { eFat = it.filter { c -> c.isDigit() || c == '.' }.take(6) }, label = { Text("脂肪 g") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                         }
+                        Spacer(Modifier.height(8.dp))
+                        com.personal.fitlog.ui.common.AiBlockView(
+                            block = com.personal.fitlog.core.ai.MultimodalDraftGuard.mealDraftBlock(
+                                mealDraft, slotLabel = slots.firstOrNull { it.id == slotId }?.label.orEmpty()
+                            )
+                        )
+                        if (mealDraftErrors.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text("草稿需修正：${mealDraftErrors.first()}", fontSize = 11.5.sp, color = FitRed, lineHeight = 16.sp)
+                        }
                         Spacer(Modifier.height(10.dp))
                         Text("记入到哪个餐次？", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                         HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
@@ -859,13 +902,14 @@ Column(modifier = Modifier.fillMaxSize()) {
                             TonalButton(onClick = onDismiss, modifier = Modifier.weight(0.7f).height(46.dp)) { Text("取消", fontSize = 13.sp) }
                             PrimaryButton(
                                 onClick = {
-                                    val k = eKcal.toDoubleOrNull()
-                                    if (k != null && k.isFinite() && k > 0 && k < 8000) {
+                                    // V2.15.0: only valid drafts + explicit button tap (userConfirmed=true) can write
+                                    if (com.personal.fitlog.core.ai.MultimodalDraftGuard.canWriteMeal(mealDraft, userConfirmed = true)) {
+                                        val clean = com.personal.fitlog.core.ai.MultimodalDraftGuard.sanitizeMealDraft(mealDraft)
                                         val aiDetail = lastResult?.toMealAiDetail(lastEngineLabel.ifBlank { "AI 营养分析" })
-                                        onSaved(eName.trim().ifBlank { "AI 记录餐食" }, slotId, k, ePro.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0, eCarb.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0, eFat.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0, lastPhotos, aiDetail)
+                                        onSaved(clean.name, clean.slotId, clean.kcal, clean.proteinG, clean.carbG, clean.fatG, lastPhotos, aiDetail)
                                     }
                                 },
-                                enabled = (eKcal.toDoubleOrNull() ?: 0.0).let { it.isFinite() && it > 0 && it < 8000 },
+                                enabled = mealDraftErrors.isEmpty(),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1.6f).height(46.dp)
                             ) { Text("确认记入今日账本", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }

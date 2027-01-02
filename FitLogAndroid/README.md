@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.14.0 · versionCode 31）
+# FitLog Android 工程说明（V2.15.0 · versionCode 32）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -17,6 +17,14 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.15.0 最新增量模块速查（AI 主动洞察/记忆 + 插件信任与 SDUI + 官方 Tier-1 插件 + 肌群层级选择 + 知识库 v7；`versionCode = 32`）
+- AI-2：`ProactiveInsightEngine` + `model/AiBlocks.kt`（insight_card/evidence/plan_diff/meal_draft）接入首页/训练/饮食/汇报；AI 私教 RAG 证据块 `AiBlockView` 与本地「有用/不准确」反馈（`SavedCoachMsg.blocks/feedback/feedbackAtMs`）。
+- AI-3：`AppState.aiMemories` + `AiMemoryScreen`；`AiCoachEngine.buildRagContext` 带 `[chunkId]` 引用；`MultimodalDraftGuard` 接入 `SmartAiMealDialog` 与 `BodyScanEntryDialog` 保存路径。
+- G4：`PluginEnvelope`/`PluginEnvelopeValidator`（ECDSA 信封、来源、权限、包哈希、官方 ID 保护）；`SduiCatalog`/`SduiSchema`/`SduiActionBridge`/`SduiScreenView`；`PluginReviewPolicy` 第三方审核摘要；官方 Tier-1 `cycle_tracker`、`sdui_precheck`、`habit_tracker`、`interval_timer`（数据本地/默认不共享 AI，SDUI preview_* 走 FitCommandBus 确认+持久撤销）。
+- G3：`assets/muscle_taxonomy.json`（6 部位/23 肌群/57 细分束）+ `core/muscle/MuscleTaxonomy.kt` + `MuscleSessionBuilder` taxonomy 支持；`MuscleExplorerView` 粗/细粒度树形选择、搜索、清除与 matchScore 过滤；`muscle_art_manifest.json` + `MuscleArtManifest` 资源校验准备（Flow 出图仍待启用）。
+- 知识库 v7（内置 1,353 条 / 73 条带引用 kb2）与离线 Harness 11 套件 71 项（报告 `docs/eval/V2.15.0_offline_eval.md`）；在线 Harness 8/8；G5 Wear OS/iOS 文档 `docs/G5_WEAR_OS_ADAPTATION.md`、`docs/G5_IOS_ADAPTATION.md`。
+- 测试基线：双 Flavor 单测各 219 项全过；Harness 71/71；模拟器走查见 `docs/GOALS_RECURSIVE.md`。
 
 ## V2.14.0 最新增量模块速查（AI 可靠性 Harness + 预览确认写入 + 有氧单位 + 知识中心；`versionCode = 31`）
 - AI-1 核心：`core/coach/FitCommandBus.kt` 统一 `add_plans/update_plans/replace_plans` 预览→确认→单事务→持久化撤销（`AppState.lastAiUndo` / `appliedAiKeys`、`SavedCoachMsg.appliedChangeKeys`）；手动改课表/开始训练自动失效旧撤销；`CoachHistoryStore.clearAppliedKey`；幂等与并发单飞（`history.busy.compareAndSet`）、取消异常重抛与会话绑定；`CoachProposal.options` 可点选项（reply-only）。

@@ -501,6 +501,24 @@ private fun WorkoutLoggerView(
             }
         }
 
+        // V2.15.0 (G2.2 AI-2): proactive training insight card — max 1 per page, local rules/offline, collapsible
+        item(key = "ai_proactive_train") {
+            val insight = remember(state) {
+                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
+                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_TRAIN
+                )
+            }
+            if (insight != null) {
+                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
+                    when (act.actionType) {
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PICK_PLAN -> { showPlanPicker = true }
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
+                        else -> Unit
+                    }
+                })
+            }
+        }
+
         // Current draft exercises
         if (draft == null || draft.exercises.isEmpty()) {
             item(key = "empty_plan_quick_template") {

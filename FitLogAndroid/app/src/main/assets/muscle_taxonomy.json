@@ -1,0 +1,1195 @@
+{
+  "schema": "fitlog.muscle.taxonomy/v1",
+  "version": 1,
+  "updatedAt": "2027-01-03",
+  "reference": "Terminologia Anatomica (TA2) muscle names; OpenStax Anatomy & Physiology 2e (CC BY 4.0) grouping; Chinese common sport-anatomy names. Art boundaries pending Google Flow generation + review.",
+  "artStatus": "pending_google_flow_generation",
+  "nodes": [
+    {
+      "id": "chest",
+      "name": "胸部",
+      "latin": "",
+      "english": "Chest",
+      "level": "region",
+      "parentId": "",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "region_outline_male_female_front_back"
+    },
+    {
+      "id": "back",
+      "name": "背部",
+      "latin": "",
+      "english": "Back",
+      "level": "region",
+      "parentId": "",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "region_outline_male_female_front_back"
+    },
+    {
+      "id": "shoulders",
+      "name": "肩部",
+      "latin": "",
+      "english": "Shoulders",
+      "level": "region",
+      "parentId": "",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "region_outline_male_female_front_back"
+    },
+    {
+      "id": "arms",
+      "name": "手臂",
+      "latin": "",
+      "english": "Arms",
+      "level": "region",
+      "parentId": "",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "region_outline_male_female_front_back"
+    },
+    {
+      "id": "core",
+      "name": "核心",
+      "latin": "",
+      "english": "Core",
+      "level": "region",
+      "parentId": "",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "region_outline_male_female_front_back"
+    },
+    {
+      "id": "legs",
+      "name": "臀腿",
+      "latin": "",
+      "english": "Glutes & Legs",
+      "level": "region",
+      "parentId": "",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "region_outline_male_female_front_back"
+    },
+    {
+      "id": "group_chest_pec_major",
+      "name": "胸大肌",
+      "latin": "Musculus pectoralis major",
+      "english": "Pectoralis major",
+      "level": "group",
+      "parentId": "chest",
+      "legacySlugs": [
+        "chest"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "pec_major_clavicular",
+      "name": "胸大肌上束",
+      "latin": "Pars clavicularis musculi pectoralis majoris",
+      "english": "Clavicular head of pectoralis major",
+      "level": "muscle",
+      "parentId": "group_chest_pec_major",
+      "legacySlugs": [
+        "chest"
+      ],
+      "aliases": [
+        "上胸",
+        "锁骨部"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "pec_major_sternocostal",
+      "name": "胸大肌中束",
+      "latin": "Pars sternocostalis musculi pectoralis majoris",
+      "english": "Sternocostal head of pectoralis major",
+      "level": "muscle",
+      "parentId": "group_chest_pec_major",
+      "legacySlugs": [
+        "chest"
+      ],
+      "aliases": [
+        "胸中部",
+        "胸骨部"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "pec_major_abdominal",
+      "name": "胸大肌下束",
+      "latin": "Pars abdominalis musculi pectoralis majoris",
+      "english": "Abdominal head of pectoralis major",
+      "level": "muscle",
+      "parentId": "group_chest_pec_major",
+      "legacySlugs": [
+        "chest"
+      ],
+      "aliases": [
+        "下胸"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_chest_pec_minor",
+      "name": "胸小肌",
+      "latin": "Musculus pectoralis minor",
+      "english": "Pectoralis minor",
+      "level": "group",
+      "parentId": "chest",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "pectoralis_minor",
+      "name": "胸小肌",
+      "latin": "Musculus pectoralis minor",
+      "english": "Pectoralis minor",
+      "level": "muscle",
+      "parentId": "group_chest_pec_minor",
+      "legacySlugs": [
+        "chest"
+      ],
+      "aliases": [
+        "胸小肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_chest_serratus",
+      "name": "前锯肌",
+      "latin": "Musculus serratus anterior",
+      "english": "Serratus anterior",
+      "level": "group",
+      "parentId": "chest",
+      "legacySlugs": [
+        "serratus"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "serratus_anterior",
+      "name": "前锯肌",
+      "latin": "Musculus serratus anterior",
+      "english": "Serratus anterior",
+      "level": "muscle",
+      "parentId": "group_chest_serratus",
+      "legacySlugs": [
+        "serratus"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_back_lats",
+      "name": "背阔肌",
+      "latin": "Musculus latissimus dorsi",
+      "english": "Latissimus dorsi",
+      "level": "group",
+      "parentId": "back",
+      "legacySlugs": [
+        "lats"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "latissimus_dorsi",
+      "name": "背阔肌",
+      "latin": "Musculus latissimus dorsi",
+      "english": "Latissimus dorsi",
+      "level": "muscle",
+      "parentId": "group_back_lats",
+      "legacySlugs": [
+        "lats"
+      ],
+      "aliases": [
+        "背阔肌整体"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "teres_major",
+      "name": "大圆肌",
+      "latin": "Musculus teres major",
+      "english": "Teres major",
+      "level": "muscle",
+      "parentId": "group_back_lats",
+      "legacySlugs": [
+        "lats",
+        "upper-back"
+      ],
+      "aliases": [
+        "大圆肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_back_trapezius",
+      "name": "斜方肌",
+      "latin": "Musculus trapezius",
+      "english": "Trapezius",
+      "level": "group",
+      "parentId": "back",
+      "legacySlugs": [
+        "trapezius"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "trapezius_upper",
+      "name": "斜方肌上束",
+      "latin": "Pars descendens musculi trapezii",
+      "english": "Upper trapezius",
+      "level": "muscle",
+      "parentId": "group_back_trapezius",
+      "legacySlugs": [
+        "trapezius"
+      ],
+      "aliases": [
+        "上斜方肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "trapezius_middle",
+      "name": "斜方肌中束",
+      "latin": "Pars transversa musculi trapezii",
+      "english": "Middle trapezius",
+      "level": "muscle",
+      "parentId": "group_back_trapezius",
+      "legacySlugs": [
+        "trapezius",
+        "upper-back"
+      ],
+      "aliases": [
+        "中斜方肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "trapezius_lower",
+      "name": "斜方肌下束",
+      "latin": "Pars ascendens musculi trapezii",
+      "english": "Lower trapezius",
+      "level": "muscle",
+      "parentId": "group_back_trapezius",
+      "legacySlugs": [
+        "trapezius",
+        "upper-back"
+      ],
+      "aliases": [
+        "下斜方肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_back_scapular",
+      "name": "菱形肌与肩胛提肌",
+      "latin": "Musculi rhomboidei et levator scapulae",
+      "english": "Rhomboids & levator scapulae",
+      "level": "group",
+      "parentId": "back",
+      "legacySlugs": [
+        "upper-back"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "rhomboid_major",
+      "name": "菱形肌",
+      "latin": "Musculus rhomboideus major",
+      "english": "Rhomboid major",
+      "level": "muscle",
+      "parentId": "group_back_scapular",
+      "legacySlugs": [
+        "upper-back"
+      ],
+      "aliases": [
+        "大菱形肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "levator_scapulae",
+      "name": "肩胛提肌",
+      "latin": "Musculus levator scapulae",
+      "english": "Levator scapulae",
+      "level": "muscle",
+      "parentId": "group_back_scapular",
+      "legacySlugs": [
+        "upper-back"
+      ],
+      "aliases": [
+        "肩胛提肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_back_erectors",
+      "name": "下背竖脊肌群",
+      "latin": "Musculus erector spinae",
+      "english": "Erector spinae group",
+      "level": "group",
+      "parentId": "back",
+      "legacySlugs": [
+        "lower-back"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "erector_spinae",
+      "name": "竖脊肌",
+      "latin": "Musculus erector spinae",
+      "english": "Erector spinae",
+      "level": "muscle",
+      "parentId": "group_back_erectors",
+      "legacySlugs": [
+        "lower-back"
+      ],
+      "aliases": [
+        "下背整体"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "multifidus",
+      "name": "多裂肌",
+      "latin": "Musculus multifidus",
+      "english": "Multifidus",
+      "level": "muscle",
+      "parentId": "group_back_erectors",
+      "legacySlugs": [
+        "lower-back"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "quadratus_lumborum",
+      "name": "腰方肌",
+      "latin": "Musculus quadratus lumborum",
+      "english": "Quadratus lumborum",
+      "level": "muscle",
+      "parentId": "group_back_erectors",
+      "legacySlugs": [
+        "lower-back"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_shoulders_deltoid",
+      "name": "三角肌",
+      "latin": "Musculus deltoideus",
+      "english": "Deltoid",
+      "level": "group",
+      "parentId": "shoulders",
+      "legacySlugs": [
+        "front-delts",
+        "side-delts",
+        "rear-delts"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "deltoid_anterior",
+      "name": "三角肌前束",
+      "latin": "Pars clavicularis musculi deltoidei",
+      "english": "Anterior deltoid",
+      "level": "muscle",
+      "parentId": "group_shoulders_deltoid",
+      "legacySlugs": [
+        "front-delts"
+      ],
+      "aliases": [
+        "肩前束"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "deltoid_lateral",
+      "name": "三角肌中束",
+      "latin": "Pars acromialis musculi deltoidei",
+      "english": "Lateral deltoid",
+      "level": "muscle",
+      "parentId": "group_shoulders_deltoid",
+      "legacySlugs": [
+        "side-delts"
+      ],
+      "aliases": [
+        "肩中束"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "deltoid_posterior",
+      "name": "三角肌后束",
+      "latin": "Pars spinalis musculi deltoidei",
+      "english": "Posterior deltoid",
+      "level": "muscle",
+      "parentId": "group_shoulders_deltoid",
+      "legacySlugs": [
+        "rear-delts"
+      ],
+      "aliases": [
+        "肩后束"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_shoulders_rotator",
+      "name": "肩袖肌群",
+      "latin": "Musculi rotatores cuff",
+      "english": "Rotator cuff",
+      "level": "group",
+      "parentId": "shoulders",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "supraspinatus",
+      "name": "冈上肌",
+      "latin": "Musculus supraspinatus",
+      "english": "Supraspinatus",
+      "level": "muscle",
+      "parentId": "group_shoulders_rotator",
+      "legacySlugs": [],
+      "aliases": [
+        "肩袖"
+      ],
+      "artRequirement": "deep_not_rendered_requires_dedicated_art_review"
+    },
+    {
+      "id": "infraspinatus",
+      "name": "冈下肌",
+      "latin": "Musculus infraspinatus",
+      "english": "Infraspinatus",
+      "level": "muscle",
+      "parentId": "group_shoulders_rotator",
+      "legacySlugs": [],
+      "aliases": [
+        "肩袖"
+      ],
+      "artRequirement": "deep_not_rendered_requires_dedicated_art_review"
+    },
+    {
+      "id": "teres_minor",
+      "name": "小圆肌",
+      "latin": "Musculus teres minor",
+      "english": "Teres minor",
+      "level": "muscle",
+      "parentId": "group_shoulders_rotator",
+      "legacySlugs": [],
+      "aliases": [
+        "肩袖"
+      ],
+      "artRequirement": "deep_not_rendered_requires_dedicated_art_review"
+    },
+    {
+      "id": "subscapularis",
+      "name": "肩胛下肌",
+      "latin": "Musculus subscapularis",
+      "english": "Subscapularis",
+      "level": "muscle",
+      "parentId": "group_shoulders_rotator",
+      "legacySlugs": [],
+      "aliases": [
+        "肩袖"
+      ],
+      "artRequirement": "deep_not_rendered_requires_dedicated_art_review"
+    },
+    {
+      "id": "group_arms_biceps",
+      "name": "肱二头肌",
+      "latin": "Musculus biceps brachii",
+      "english": "Biceps brachii",
+      "level": "group",
+      "parentId": "arms",
+      "legacySlugs": [
+        "biceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "biceps_long",
+      "name": "肱二头肌长头",
+      "latin": "Caput longum musculi bicipitis brachii",
+      "english": "Long head of biceps brachii",
+      "level": "muscle",
+      "parentId": "group_arms_biceps",
+      "legacySlugs": [
+        "biceps"
+      ],
+      "aliases": [
+        "二头长头"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "biceps_short",
+      "name": "肱二头肌短头",
+      "latin": "Caput breve musculi bicipitis brachii",
+      "english": "Short head of biceps brachii",
+      "level": "muscle",
+      "parentId": "group_arms_biceps",
+      "legacySlugs": [
+        "biceps"
+      ],
+      "aliases": [
+        "二头短头"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_arms_brachialis",
+      "name": "肱肌",
+      "latin": "Musculus brachialis",
+      "english": "Brachialis",
+      "level": "group",
+      "parentId": "arms",
+      "legacySlugs": [
+        "biceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "brachialis",
+      "name": "肱肌",
+      "latin": "Musculus brachialis",
+      "english": "Brachialis",
+      "level": "muscle",
+      "parentId": "group_arms_brachialis",
+      "legacySlugs": [
+        "biceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_arms_triceps",
+      "name": "肱三头肌",
+      "latin": "Musculus triceps brachii",
+      "english": "Triceps brachii",
+      "level": "group",
+      "parentId": "arms",
+      "legacySlugs": [
+        "triceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "triceps_long",
+      "name": "肱三头肌长头",
+      "latin": "Caput longum musculi tricipitis brachii",
+      "english": "Long head of triceps brachii",
+      "level": "muscle",
+      "parentId": "group_arms_triceps",
+      "legacySlugs": [
+        "triceps"
+      ],
+      "aliases": [
+        "三头长头"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "triceps_lateral",
+      "name": "肱三头肌外侧头",
+      "latin": "Caput laterale musculi tricipitis brachii",
+      "english": "Lateral head of triceps brachii",
+      "level": "muscle",
+      "parentId": "group_arms_triceps",
+      "legacySlugs": [
+        "triceps"
+      ],
+      "aliases": [
+        "三头外侧头"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "triceps_medial",
+      "name": "肱三头肌内侧头",
+      "latin": "Caput mediale musculi tricipitis brachii",
+      "english": "Medial head of triceps brachii",
+      "level": "muscle",
+      "parentId": "group_arms_triceps",
+      "legacySlugs": [
+        "triceps"
+      ],
+      "aliases": [
+        "三头内侧头"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_arms_forearm",
+      "name": "前臂肌群",
+      "latin": "Musculi antebrachii",
+      "english": "Forearm muscles",
+      "level": "group",
+      "parentId": "arms",
+      "legacySlugs": [
+        "forearm"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "brachioradialis",
+      "name": "肱桡肌",
+      "latin": "Musculus brachioradialis",
+      "english": "Brachioradialis",
+      "level": "muscle",
+      "parentId": "group_arms_forearm",
+      "legacySlugs": [
+        "forearm"
+      ],
+      "aliases": [
+        "小臂桡侧"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "forearm_flexors",
+      "name": "前臂屈肌群",
+      "latin": "Musculi flexores antebrachii",
+      "english": "Forearm flexors",
+      "level": "muscle",
+      "parentId": "group_arms_forearm",
+      "legacySlugs": [
+        "forearm"
+      ],
+      "aliases": [
+        "小臂内侧"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "forearm_extensors",
+      "name": "前臂伸肌群",
+      "latin": "Musculi extensores antebrachii",
+      "english": "Forearm extensors",
+      "level": "muscle",
+      "parentId": "group_arms_forearm",
+      "legacySlugs": [
+        "forearm"
+      ],
+      "aliases": [
+        "小臂外侧"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_core_rectus",
+      "name": "腹直肌",
+      "latin": "Musculus rectus abdominis",
+      "english": "Rectus abdominis",
+      "level": "group",
+      "parentId": "core",
+      "legacySlugs": [
+        "abs"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "rectus_abdominis_upper",
+      "name": "腹直肌上部",
+      "latin": "Musculus rectus abdominis (pars superior)",
+      "english": "Upper rectus abdominis",
+      "level": "muscle",
+      "parentId": "group_core_rectus",
+      "legacySlugs": [
+        "abs"
+      ],
+      "aliases": [
+        "上腹",
+        "上腹肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "rectus_abdominis_lower",
+      "name": "腹直肌下部",
+      "latin": "Musculus rectus abdominis (pars inferior)",
+      "english": "Lower rectus abdominis",
+      "level": "muscle",
+      "parentId": "group_core_rectus",
+      "legacySlugs": [
+        "abs"
+      ],
+      "aliases": [
+        "下腹",
+        "下腹部"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_core_obliques",
+      "name": "腹斜肌",
+      "latin": "Musculi obliqui abdominis",
+      "english": "Abdominal obliques",
+      "level": "group",
+      "parentId": "core",
+      "legacySlugs": [
+        "obliques"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "external_oblique",
+      "name": "腹外斜肌",
+      "latin": "Musculus obliquus externus abdominis",
+      "english": "External oblique",
+      "level": "muscle",
+      "parentId": "group_core_obliques",
+      "legacySlugs": [
+        "obliques"
+      ],
+      "aliases": [
+        "侧腹"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "internal_oblique",
+      "name": "腹内斜肌",
+      "latin": "Musculus obliquus internus abdominis",
+      "english": "Internal oblique",
+      "level": "muscle",
+      "parentId": "group_core_obliques",
+      "legacySlugs": [
+        "obliques"
+      ],
+      "aliases": [
+        "侧腹深层"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_core_deep",
+      "name": "深层核心",
+      "latin": "Musculi profundi trunci",
+      "english": "Deep core",
+      "level": "group",
+      "parentId": "core",
+      "legacySlugs": [],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "transversus_abdominis",
+      "name": "腹横肌",
+      "latin": "Musculus transversus abdominis",
+      "english": "Transversus abdominis",
+      "level": "muscle",
+      "parentId": "group_core_deep",
+      "legacySlugs": [
+        "abs"
+      ],
+      "aliases": [
+        "深层核心"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "pelvic_floor",
+      "name": "盆底肌",
+      "latin": "Musculi diaphragmatis pelvis",
+      "english": "Pelvic floor muscles",
+      "level": "muscle",
+      "parentId": "group_core_deep",
+      "legacySlugs": [],
+      "aliases": [
+        "盆底"
+      ],
+      "artRequirement": "deep_not_rendered_requires_dedicated_art_review"
+    },
+    {
+      "id": "group_legs_glutes",
+      "name": "臀肌与髋外侧",
+      "latin": "Musculi glutei et tensor fasciae latae",
+      "english": "Gluteals & TFL",
+      "level": "group",
+      "parentId": "legs",
+      "legacySlugs": [
+        "gluteal"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "gluteus_maximus",
+      "name": "臀大肌",
+      "latin": "Musculus gluteus maximus",
+      "english": "Gluteus maximus",
+      "level": "muscle",
+      "parentId": "group_legs_glutes",
+      "legacySlugs": [
+        "gluteal"
+      ],
+      "aliases": [
+        "臀大肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "gluteus_medius",
+      "name": "臀中肌",
+      "latin": "Musculus gluteus medius",
+      "english": "Gluteus medius",
+      "level": "muscle",
+      "parentId": "group_legs_glutes",
+      "legacySlugs": [
+        "gluteal"
+      ],
+      "aliases": [
+        "臀中肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "gluteus_minimus",
+      "name": "臀小肌",
+      "latin": "Musculus gluteus minimus",
+      "english": "Gluteus minimus",
+      "level": "muscle",
+      "parentId": "group_legs_glutes",
+      "legacySlugs": [
+        "gluteal"
+      ],
+      "aliases": [
+        "臀小肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "tensor_fasciae_latae",
+      "name": "阔筋膜张肌",
+      "latin": "Musculus tensor fasciae latae",
+      "english": "Tensor fasciae latae",
+      "level": "muscle",
+      "parentId": "group_legs_glutes",
+      "legacySlugs": [
+        "gluteal"
+      ],
+      "aliases": [
+        "TFL",
+        "髂胫束"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_legs_hipflexors",
+      "name": "髋屈肌",
+      "latin": "Musculus iliopsoas",
+      "english": "Iliopsoas",
+      "level": "group",
+      "parentId": "legs",
+      "legacySlugs": [
+        "hip-flexors"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "iliopsoas",
+      "name": "髂腰肌",
+      "latin": "Musculus iliopsoas",
+      "english": "Iliopsoas",
+      "level": "muscle",
+      "parentId": "group_legs_hipflexors",
+      "legacySlugs": [
+        "hip-flexors"
+      ],
+      "aliases": [
+        "髋屈肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_legs_quads",
+      "name": "股四头肌",
+      "latin": "Musculus quadriceps femoris",
+      "english": "Quadriceps femoris",
+      "level": "group",
+      "parentId": "legs",
+      "legacySlugs": [
+        "quadriceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "rectus_femoris",
+      "name": "股直肌",
+      "latin": "Musculus rectus femoris",
+      "english": "Rectus femoris",
+      "level": "muscle",
+      "parentId": "group_legs_quads",
+      "legacySlugs": [
+        "quadriceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "vastus_lateralis",
+      "name": "股外侧肌",
+      "latin": "Musculus vastus lateralis",
+      "english": "Vastus lateralis",
+      "level": "muscle",
+      "parentId": "group_legs_quads",
+      "legacySlugs": [
+        "quadriceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "vastus_medialis",
+      "name": "股内侧肌",
+      "latin": "Musculus vastus medialis",
+      "english": "Vastus medialis",
+      "level": "muscle",
+      "parentId": "group_legs_quads",
+      "legacySlugs": [
+        "quadriceps"
+      ],
+      "aliases": [
+        "泪滴肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "vastus_intermedius",
+      "name": "股中间肌",
+      "latin": "Musculus vastus intermedius",
+      "english": "Vastus intermedius",
+      "level": "muscle",
+      "parentId": "group_legs_quads",
+      "legacySlugs": [
+        "quadriceps"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_legs_hamstrings",
+      "name": "腘绳肌",
+      "latin": "Musculi ischiocrurales",
+      "english": "Hamstrings",
+      "level": "group",
+      "parentId": "legs",
+      "legacySlugs": [
+        "hamstring"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "biceps_femoris",
+      "name": "股二头肌",
+      "latin": "Musculus biceps femoris",
+      "english": "Biceps femoris",
+      "level": "muscle",
+      "parentId": "group_legs_hamstrings",
+      "legacySlugs": [
+        "hamstring"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "semitendinosus",
+      "name": "半腱肌",
+      "latin": "Musculus semitendinosus",
+      "english": "Semitendinosus",
+      "level": "muscle",
+      "parentId": "group_legs_hamstrings",
+      "legacySlugs": [
+        "hamstring"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "semimembranosus",
+      "name": "半膜肌",
+      "latin": "Musculus semimembranosus",
+      "english": "Semimembranosus",
+      "level": "muscle",
+      "parentId": "group_legs_hamstrings",
+      "legacySlugs": [
+        "hamstring"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_legs_adductors",
+      "name": "内收肌群",
+      "latin": "Musculi adductores femoris",
+      "english": "Hip adductors",
+      "level": "group",
+      "parentId": "legs",
+      "legacySlugs": [
+        "adductors"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "adductor_longus",
+      "name": "内收长肌",
+      "latin": "Musculus adductor longus",
+      "english": "Adductor longus",
+      "level": "muscle",
+      "parentId": "group_legs_adductors",
+      "legacySlugs": [
+        "adductors"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "adductor_magnus",
+      "name": "大收肌",
+      "latin": "Musculus adductor magnus",
+      "english": "Adductor magnus",
+      "level": "muscle",
+      "parentId": "group_legs_adductors",
+      "legacySlugs": [
+        "adductors"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "gracilis",
+      "name": "股薄肌",
+      "latin": "Musculus gracilis",
+      "english": "Gracilis",
+      "level": "muscle",
+      "parentId": "group_legs_adductors",
+      "legacySlugs": [
+        "adductors"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_legs_calves",
+      "name": "小腿三头肌",
+      "latin": "Musculus triceps surae",
+      "english": "Triceps surae",
+      "level": "group",
+      "parentId": "legs",
+      "legacySlugs": [
+        "calves"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "gastrocnemius_medial",
+      "name": "腓肠肌内侧头",
+      "latin": "Caput mediale musculi gastrocnemii",
+      "english": "Medial gastrocnemius",
+      "level": "muscle",
+      "parentId": "group_legs_calves",
+      "legacySlugs": [
+        "calves"
+      ],
+      "aliases": [
+        "小腿内侧"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "gastrocnemius_lateral",
+      "name": "腓肠肌外侧头",
+      "latin": "Caput laterale musculi gastrocnemii",
+      "english": "Lateral gastrocnemius",
+      "level": "muscle",
+      "parentId": "group_legs_calves",
+      "legacySlugs": [
+        "calves"
+      ],
+      "aliases": [
+        "小腿外侧"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "soleus",
+      "name": "比目鱼肌",
+      "latin": "Musculus soleus",
+      "english": "Soleus",
+      "level": "muscle",
+      "parentId": "group_legs_calves",
+      "legacySlugs": [
+        "calves"
+      ],
+      "aliases": [
+        "小腿深层"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "group_legs_shin",
+      "name": "小腿前外侧肌群",
+      "latin": "Musculi cruris anterioris et lateralis",
+      "english": "Anterior/lateral leg",
+      "level": "group",
+      "parentId": "legs",
+      "legacySlugs": [
+        "tibialis"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "tibialis_anterior",
+      "name": "胫骨前肌",
+      "latin": "Musculus tibialis anterior",
+      "english": "Tibialis anterior",
+      "level": "muscle",
+      "parentId": "group_legs_shin",
+      "legacySlugs": [
+        "tibialis"
+      ],
+      "aliases": [],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    },
+    {
+      "id": "fibularis_longus",
+      "name": "腓骨长肌",
+      "latin": "Musculus fibularis longus",
+      "english": "Fibularis longus",
+      "level": "muscle",
+      "parentId": "group_legs_shin",
+      "legacySlugs": [
+        "tibialis"
+      ],
+      "aliases": [
+        "腓骨肌"
+      ],
+      "artRequirement": "pending_gender_outline_and_boundary_review"
+    }
+  ]
+}

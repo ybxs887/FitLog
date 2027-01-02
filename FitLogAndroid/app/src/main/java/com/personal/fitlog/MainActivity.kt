@@ -495,9 +495,25 @@ class MainActivity : ComponentActivity() {
                                             onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" },
                                             viewMode = "detail",
                                             onBackFromDetail = { overlayStack = overlayStack.dropLast(1) },
-                                            onOpenAssessment = { overlayStack = overlayStack + "assessment" }
+                                            onOpenAssessment = { overlayStack = overlayStack + "assessment" },
+                                            onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" }
                                         )
                                     }
+                                    "aiMemory" -> com.personal.fitlog.ui.settings.AiMemoryScreen(
+                                        state = state,
+                                        onBack = { overlayStack = overlayStack.dropLast(1) },
+                                        onAdd = { text, tag ->
+                                            repo.update { st ->
+                                                st.copy(aiMemories = (st.aiMemories + com.personal.fitlog.model.AiMemoryItem(
+                                                    id = "mem_${System.currentTimeMillis()}_${(100..999).random()}",
+                                                    text = text.trim().take(100), tag = tag.take(16),
+                                                    createdAtMs = System.currentTimeMillis()
+                                                )).takeLast(30))
+                                            }
+                                        },
+                                        onDelete = { id -> repo.update { st -> st.copy(aiMemories = st.aiMemories.filterNot { it.id == id }) } },
+                                        toast = toast
+                                    )
                                     "aiCoach" -> {
                                         com.personal.fitlog.ui.coach.AiCoachScreen(
                                             state = state, app = app,
@@ -585,7 +601,8 @@ class MainActivity : ComponentActivity() {
                                             viewMode = "hub",
                                             onOpenSettingsCenter = { overlayStack = overlayStack + "settingsCenter" },
                                             onOpenAiCoach = { overlayStack = overlayStack + "aiCoach" },
-                                            onOpenAssessment = { overlayStack = overlayStack + "assessment" }
+                                            onOpenAssessment = { overlayStack = overlayStack + "assessment" },
+                                            onOpenAiMemory = { overlayStack = overlayStack + "aiMemory" }
                                         )
                                     }
                                 }

@@ -48,16 +48,17 @@ fun SessionBuilderDialog(
     val palette = LocalFitPalette.current
     val repo = app.repo
     val catalog = MuscleCatalogRepo.catalog
+    val taxonomy = MuscleCatalogRepo.taxonomy
     val exercises = remember(state.customExercises) { repo.allLibrary() }
-    val termLabel = catalog?.termLabel(term) ?: term
+    val termLabel = catalog?.termLabel(term, taxonomy) ?: term
 
     var minutes by rememberSaveable { mutableIntStateOf(40) }
     var seed by rememberSaveable { mutableIntStateOf(1) }
     var swaps by remember { mutableStateOf<List<Pair<Int, Int>>>(emptyList()) }
 
-    val session = remember(state.history, term, minutes, seed, swaps, state.customExercises, catalog) {
+    val session = remember(state.history, term, minutes, seed, swaps, state.customExercises, catalog, taxonomy) {
         if (catalog == null) return@remember MuscleSessionBuilder.BuiltSession(emptyList(), 0, emptyList(), false, emptyList())
-        var s = MuscleSessionBuilder.buildSession(state, catalog, exercises, listOf(term), minutes, seed)
+        var s = MuscleSessionBuilder.buildSession(state, catalog, exercises, listOf(term), minutes, seed, taxonomy = taxonomy)
         for ((idx, sd) in swaps) {
             s = MuscleSessionBuilder.swapPick(state, catalog, exercises, s, idx, sd)
         }

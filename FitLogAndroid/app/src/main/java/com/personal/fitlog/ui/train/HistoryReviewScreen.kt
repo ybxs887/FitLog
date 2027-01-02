@@ -134,6 +134,29 @@ fun HistoryReviewView(
                 }
             }
         }
+        // V2.15.0 (G2.2 AI-2): weekly proactive review card — max 1 per page, local rules/offline, collapsible
+        item(key = "ai_proactive_review") {
+            val insight = remember(state) {
+                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
+                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_REVIEW
+                )
+            }
+            if (insight != null) {
+                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
+                    when (act.actionType) {
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_COACH -> onAskCoach(
+                            act.actionTarget.ifBlank { "请复盘我近 4 周训练与饮食记录，指出最值得改的一点。" }
+                        )
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_DIET -> onOpenDiet()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlans()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_TRAIN,
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_REVIEW -> onOpenToday()
+                        else -> Unit
+                    }
+                })
+            }
+        }
+
         if (state.seededBaseline) {
             item(key = "history_seed_filter") {
                 HorizontalChipRow {

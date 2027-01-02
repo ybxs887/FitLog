@@ -65,6 +65,10 @@ fun PluginMarketScreen(
     var removeImported by remember { mutableStateOf(false) }
     var showRepoDialog by remember { mutableStateOf(false) }
     var showDevTool by remember { mutableStateOf(false) }
+    var showCycleTracker by remember { mutableStateOf(false) }
+    var sduiPluginId by remember { mutableStateOf<String?>(null) }
+    var showHabitTracker by remember { mutableStateOf(false) }
+    var showIntervalTimer by remember { mutableStateOf(false) }
     var repoUrlInput by remember { mutableStateOf(state.settings.marketRepoUrl) }
     var remoteLoading by remember { mutableStateOf(false) }
     var remotePlugins by remember { mutableStateOf<List<PluginPackage>>(emptyList()) }
@@ -191,7 +195,7 @@ fun PluginMarketScreen(
 
     fun kindLabel(k: String) = when (k) {
         "calculator" -> "工具插件"; "plan_pack" -> "课表包"; "meal_preset_pack" -> "饮食包"
-        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; else -> "插件"
+        "poster_theme" -> "海报皮肤"; "ai_prompt_pack" -> "AI 风格"; "theme_pack" -> "界面主题"; "cycle_tracker" -> "经期周期"; "sdui_screen" -> "SDUI 功能页"; "habit_tracker" -> "习惯打卡"; "interval_timer" -> "间歇计时"; else -> "插件"
     }
 
     fun kindColor(k: String): Color = when (k) {
@@ -200,6 +204,10 @@ fun PluginMarketScreen(
         "meal_preset_pack" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
         "poster_theme" -> if (palette.isDark) Color(0xFFA78BFA) else Color(0xFF7C3AED)
         "ai_prompt_pack" -> if (palette.isDark) Color(0xFFF472B6) else Color(0xFFDB2777)
+        "cycle_tracker" -> if (palette.isDark) Color(0xFFF472B6) else Color(0xFFDB2777)
+        "sdui_screen" -> if (palette.isDark) Color(0xFF34D399) else Color(0xFF059669)
+        "habit_tracker" -> if (palette.isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+        "interval_timer" -> if (palette.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
         else -> palette.accent
     }
 
@@ -210,7 +218,24 @@ fun PluginMarketScreen(
         "poster_theme" -> Icons.Default.Palette
         "ai_prompt_pack" -> Icons.Default.AutoAwesome
         "theme_pack" -> Icons.Default.Palette
+        "cycle_tracker" -> Icons.Default.Favorite
+        "sdui_screen" -> Icons.Default.AutoAwesome
+        "habit_tracker" -> Icons.Default.CheckCircle
+        "interval_timer" -> Icons.Default.PlayArrow
         else -> Icons.Default.Extension
+    }
+
+    fun permLabel(perm: String): String = when (perm) {
+        "sdui.render" -> "渲染受限 SDUI 组件（文本/指标/选项/按钮）"
+        "sdui.action.preview" -> "发起写入预览（确认后才写入，可一键撤销）"
+        "sdui.action.navigate" -> "跳转到宿主已有页面（训练/饮食/计划等）"
+        "tools.calc" -> "使用安全公式计算器（AST 沙箱）"
+        "plans.write" -> "安装时导入课表包（不覆盖你的既有课表）"
+        "presets.write" -> "安装时导入常吃搭配（不覆盖既有预设）"
+        "poster.read" -> "读取海报配色设置（仅用于渲染）"
+        "theme.read" -> "读取/应用界面主题色"
+        "prompt.append" -> "向 AI 提示词追加风格说明（宿主仍强制安全底线）"
+        else -> perm
     }
 
     Column(modifier = Modifier.fillMaxSize().background(palette.background)) {
@@ -308,18 +333,18 @@ fun PluginMarketScreen(
                             Spacer(Modifier.width(8.dp))
                             if (inst == null) {
                                 TonalButton(
-                                    onClick = { repo.installPluginPackage(p).fold({ toast(it) }, { e -> toast("安装失败：${e.message}") }) },
+                                    onClick = { detailPkgId = p.id },
                                     containerColor = palette.accentSoft,
                                     contentColor = palette.accentSoftText,
                                     contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp)
-                                ) { Text("安装", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                ) { Text("查看并安装", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                             } else if (inst.version != p.version) {
                                 TonalButton(
-                                    onClick = { repo.installPluginPackage(p).fold({ toast("已更新到 v${p.version}（你修改过的课表保留）") }, { e -> toast("更新失败：${e.message}") }) },
+                                    onClick = { detailPkgId = p.id },
                                     containerColor = palette.accentSoft,
                                     contentColor = palette.accentSoftText,
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp)
-                                ) { Text("更新", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                ) { Text("查看更新", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                             } else {
                                 Text("已装 ✓", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
                             }
@@ -380,6 +405,38 @@ fun PluginMarketScreen(
                                 ) { Text("补齐缺失内容", fontSize = 12.sp, color = palette.accentSoftText) }
                                 Spacer(Modifier.width(8.dp))
                             }
+                            if (p.id == "cycle_tracker" && p.enabled) {
+                                TonalButton(
+                                    onClick = { showCycleTracker = true },
+                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                                ) { Text("打开周期记录", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            if (p.kind == "sdui_screen" && p.enabled) {
+                                TonalButton(
+                                    onClick = { sduiPluginId = p.id },
+                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                                ) { Text("打开", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            if (p.id == "habit_tracker" && p.enabled) {
+                                TonalButton(
+                                    onClick = { showHabitTracker = true },
+                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                                ) { Text("打开习惯打卡", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            if (p.id == "interval_timer" && p.enabled) {
+                                TonalButton(
+                                    onClick = { showIntervalTimer = true },
+                                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
+                                ) { Text("打开间歇计时", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                Spacer(Modifier.width(8.dp))
+                            }
                             TonalButton(
                                 onClick = { uninstallTargetId = p.id; removeImported = false },
                                 containerColor = FitRed.copy(alpha = 0.10f), contentColor = FitRed,
@@ -404,6 +461,12 @@ fun PluginMarketScreen(
     val detailPkg = detailPkgId?.let { id -> catalog.firstOrNull { it.id == id } }
     detailPkg?.let { p ->
         val inst = installedMap[p.id]
+        // V2.15.0 (G4): show trust envelope source / permissions / verification errors before install/update confirm
+        val trustCheck = remember(p) { runCatching { com.personal.fitlog.core.plugin.PluginEnvelopeValidator.evaluate(p, com.personal.fitlog.BuildConfig.VERSION_CODE) } }
+        val trust = trustCheck.getOrNull()
+        val trustErr = trustCheck.exceptionOrNull()?.message
+        // V2.15.0 (G4.3): third-party review summary (advisory content checks + manual confirm requirement)
+        val review = remember(p) { com.personal.fitlog.core.plugin.PluginReviewPolicy.assess(p, com.personal.fitlog.BuildConfig.VERSION_CODE) }
         AlertDialog(
             onDismissRequest = { detailPkgId = null },
             shape = RoundedCornerShape(24.dp),
@@ -413,8 +476,60 @@ fun PluginMarketScreen(
                     Text("${kindLabel(p.kind)} · ${p.author} · v${p.version}" + if (p.id in officialIds) " · 官方内置" else " · 自定义源", fontSize = 12.sp, color = palette.accentSoftText, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(8.dp))
                     Text(p.summary, fontSize = 13.sp, lineHeight = 19.sp, color = palette.onSurface)
+                    Spacer(Modifier.height(10.dp))
+                    Surface(color = if (trustErr != null) FitRed.copy(alpha = 0.10f) else palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(if (trustErr != null) "无法安装/更新" else "来源与权限（安装前确认）", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (trustErr != null) FitRed else palette.onSurface)
+                            if (trustErr != null) {
+                                Text(trustErr, fontSize = 11.5.sp, color = FitRed, lineHeight = 17.sp)
+                            } else if (trust != null) {
+                                val trustLabel = when (trust.level) {
+                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.OFFICIAL_SIGNED -> "官方签名已验证（ECDSA P-256）"
+                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.OFFICIAL_BUILTIN -> "FitLog 内置官方插件"
+                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.COMMUNITY_SIGNED_UNVERIFIED -> "社区签名（官方信任链无法验证）"
+                                    com.personal.fitlog.core.plugin.PluginEnvelopeValidator.TrustLevel.LOCAL_UNSIGNED -> "本地插件（未签名）"
+                                    else -> "未签名社区插件（请自行确认来源）"
+                                }
+                                Text("信任来源：$trustLabel", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = if (trust.verified) palette.accentSoftText else FitRed, lineHeight = 17.sp)
+                                Text("来源标识：${p.envelope?.source ?: "legacy/community"} · 声明权限：${p.envelope?.permissions?.takeIf { it.isNotEmpty() }?.joinToString("、") ?: "无额外权限"}", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                                p.envelope?.permissions?.forEach { perm -> Text("• ${permLabel(perm)}", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
+                                if ((p.envelope?.minAppVersionCode ?: 0) > 0) Text("最低宿主版本：versionCode ${p.envelope?.minAppVersionCode}", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                                trust.warnings.forEach { w -> Text("• $w", fontSize = 10.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
+                            }
+                            Text("插件仅以声明式数据/计算/受限 SDUI 运行：不执行外部代码、读不到 API Key、不能直接修改历史/训练数据；任何写入都必须走宿主预览确认+撤销。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Surface(color = if (review.level == "blocked") FitRed.copy(alpha = 0.10f) else palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("第三方插件审核摘要", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (review.level == "blocked") FitRed else palette.onSurface)
+                            Text(review.headline, fontSize = 11.sp, color = if (review.level == "verified") palette.accentSoftText else palette.onSurfaceVariant, lineHeight = 16.sp)
+                            review.checks.take(5).forEach { c -> Text("✓ $c", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp) }
+                            review.warnings.take(4).forEach { w -> Text("⚠ $w", fontSize = 10.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
+                            if (review.requiresManualConfirm && review.level != "blocked") {
+                                Text("安装前请自行确认来源可信；所有写入类动作必须经过预览确认，并保留一键撤销。", fontSize = 10.5.sp, color = palette.accentSoftText, lineHeight = 15.sp)
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(12.dp))
+                    if (p.kind == "cycle_tracker") {
+                        Text("官方 Tier-1 功能插件：本地记录经期开始日与周期长度，显示周期第几天、阶段估算与下次经期预测。数据只保存在本机 AppState，由宿主管控，第三方插件无法读取；AI 共享默认关闭，开启后仅发送周期第几天/阶段/周期长度聚合信息。安装后在「已安装」点「打开周期记录」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
 
+                    if (p.kind == "habit_tracker") {
+                        Text("官方 Tier-1 功能插件：本地每日小习惯打卡（喝水/咖啡因上限/补剂/拉伸等，最多 20 个自定义习惯与每日目标），支持最近 7 天达标统计。数据只存本机 AppState，不联网、不进入 AI 上下文、不随分享/海报导出。安装后在「已安装」点「打开习惯打卡」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (p.kind == "interval_timer") {
+                        Text("官方 Tier-1 功能插件：HIIT / 循环训练间歇计时器（准备、训练、休息、轮数可调），纯本机运行、不读写训练/饮食数据。安装后在「已安装」点「打开间歇计时」。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (p.kind == "sdui_screen") {
+                        val sc = p.sduiScreen
+                        Text("SDUI 功能页：${sc?.title ?: "未命名"} · ${sc?.components?.size ?: 0} 个白名单组件（只读文本/指标/选项/按钮）。写入类按钮只能是 preview_* 预览动作，必须再次确认并经 FitCommandBus 单事务写入，顶部可一键撤销。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp)
+                        Spacer(Modifier.height(8.dp))
+                    }
                     if (p.kind == "calculator") {
                         Text("包含计算功能：", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                         if (p.specialRenderer == "plates") Text("• 交互式可视化杠铃挂片演示与每边挂片方案", fontSize = 12.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
@@ -489,15 +604,17 @@ fun PluginMarketScreen(
                             repo.installPluginPackage(p).fold({ toast(it) }, { e -> toast("安装失败：${e.message}") })
                             detailPkgId = null
                         },
+                        enabled = trustErr == null && review.level != "blocked",
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("免费安装", fontWeight = FontWeight.SemiBold) }
+                    ) { Text("确认安装", fontWeight = FontWeight.SemiBold) }
                     inst.version != p.version -> PrimaryButton(
                         onClick = {
                             repo.installPluginPackage(p).fold({ toast("已更新到 v${p.version}") }, { e -> toast("更新失败：${e.message}") })
                             detailPkgId = null
                         },
+                        enabled = trustErr == null && review.level != "blocked",
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("更新到 v${p.version}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
+                    ) { Text("确认更新到 v${p.version}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                     else -> PrimaryButton(
                         onClick = { tab = "installed"; detailPkgId = null },
                         shape = RoundedCornerShape(12.dp)
@@ -649,5 +766,60 @@ fun PluginMarketScreen(
             },
             dismissButton = { TextButton(onClick = { showRepoDialog = false }, enabled = !remoteLoading) { Text("取消") } }
         )
+    }
+
+    // V2.15.0 (G4.2): official Tier-1 cycle_tracker full-screen local screen (host-controlled sensitive data)
+    if (showCycleTracker) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showCycleTracker = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
+                CycleTrackerScreen(state = state, app = app, onBack = { showCycleTracker = false }, toast = toast)
+            }
+        }
+    }
+
+    if (showHabitTracker) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showHabitTracker = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
+                HabitTrackerScreen(state = state, app = app, onBack = { showHabitTracker = false }, toast = toast)
+            }
+        }
+    }
+    if (showIntervalTimer) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showIntervalTimer = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
+                IntervalTimerScreen(onBack = { showIntervalTimer = false })
+            }
+        }
+    }
+
+    // V2.15.0 (G4.2): host-rendered SDUI plugin screen with preview-confirm + persistent undo
+    sduiPluginId?.let { pid ->
+        val plugin = catalog.firstOrNull { it.id == pid } ?: state.installedPlugins.firstOrNull { it.id == pid }
+        if (plugin != null && plugin.sduiScreen != null) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { sduiPluginId = null },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+            ) {
+                Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
+                    SduiScreenView(
+                        state = state, app = app, plugin = plugin,
+                        onBack = { sduiPluginId = null },
+                        toast = toast,
+                        onNavigate = { act -> toast("已关闭插件页：请从底部导航进入「${act.removePrefix("open_")}」对应页面") }
+                    )
+                }
+            }
+        } else {
+            LaunchedEffect(pid) { sduiPluginId = null; toast("该插件没有可渲染的 SDUI 屏幕") }
+        }
     }
 }

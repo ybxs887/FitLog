@@ -7,7 +7,7 @@
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?logo=kotlin&logoColor=white)
 ![Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)
-![Version](https://img.shields.io/badge/version-2.4.5%20(code%2016)-2EA043)
+![Version](https://img.shields.io/badge/version-2.15.0%20(code%2032)-2EA043)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue)
 ![Privacy](https://img.shields.io/badge/无广告-无社区-无会员-important)
 
@@ -44,6 +44,7 @@ FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录
 
 | 模块 | 能力 |
 |---|---|
+| V2.15.0 新能力 | AI 主动洞察卡 + RAG 证据/反馈 + AI 本地记忆 + 识菜/体测多模态草稿守卫；插件市场信任确认 + SDUI 屏幕 + preview_* 确认/撤销 + 官方练前自检/周期/习惯/间歇计时插件；肌肉图谱 6 部位/23 肌群/57 细分束粗/细选择与组课；内置知识库 v7 1353 条 |
 | 训练记录 | 组次/次数区间/重量、热身组、RIR 余力、有氧分钟+公里、组级休息计时器（±15/30s、通知镜像）、专注模式、完成总结、容量统计 |
 | 课表计划 | P1/P2/自定义分组、计划编辑器、示例模板、肌肉地图组课、自由训练/历史训练存模板、插件课表包 |
 | 计划规范化（v2.3.3） | `<方案> · <训练日>` 统一命名（≤30 字）、来源标签、方案/日期元信息、**内容感知查重**、同名不同内容自动 `（2）（3）`、卡片内快速改名、AI 消息 `changeIdx\|planIdx\|planId` 精确映射 |
@@ -98,13 +99,13 @@ FitLog 是一款**纯本地优先（Local-first）的原生 Android 健身记录
 ## 📥 下载与安装
 
 - **普通用户**：前往 [Releases](../../releases) 下载最新 APK（`FitLog-vX.Y.Z-owner.apk`）。
-- **当前版本**：V2.14.0（`versionName=2.14.0`，`versionCode=31`），Android 8.0（API 26）及以上。
-- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.14.0-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
+- **当前版本**：V2.15.0（`versionName=2.15.0`，`versionCode=32`），Android 8.0（API 26）及以上。
+- **安装方式**：手机浏览器打开官方下载页 `https://ybxs887.cn/fitlog/`，或把 APK 传到手机覆盖安装；也可 `adb install -r FitLog-v2.15.0-owner.apk`。V2.3.4 起支持 App 内检查更新（更早版本需手动覆盖一次）。
 - ⚠️ **覆盖安装不会丢失数据；请不要先卸载旧版**（卸载会清除本机数据）。
 - 安装包使用固定签名证书，证书 SHA-256：
   `bc4b85d2fbf31de51c43508c1cf6f274c1060d49f7b1497815790ea90f0a1a41`
 - 公开发布仅提供 owner 包（`com.personal.fitlog`），全新安装为干净状态 + 新手引导，不含作者个人数据与 Key。
-- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.14.0.md`](安装与使用说明-V2.14.0.md)（历史版本说明同目录保留）。
+- 详细安装步骤、各版本大小与 SHA-256 见 [`安装与使用说明-V2.15.0.md`](安装与使用说明-V2.15.0.md)（历史版本说明同目录保留）。
 
 ---
 

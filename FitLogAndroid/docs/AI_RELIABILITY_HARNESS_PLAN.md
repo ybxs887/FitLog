@@ -68,3 +68,16 @@
 - **L5 评测 Harness**：`core/eval/AiEvalFramework.kt` + `AiOfflineEval.kt` + `AiOfflineEvalTest`，6 个套件 40+ 检查项，纯 JVM 离线可复现；测试自动写 `docs/eval/V2.14.0_offline_eval.md`；当前 100% 通过。另有 `CardioMetricCatalogTest`、`V2140FeatureTest`。
 - **L6 可解释/反馈**：工具上下文带 `dataQualityNotes`/`evaluationRule`；写入卡片带确认/撤销/幂等状态；AI 配置页显示自填 API tokens/估算费用/最近 usage 状态；仍待做依据面板 UI 与用户反馈进入黄金集的闭环。
 - **仍需在线抽测**：真实模型对 `dataQualityNotes` 的遵循度、citation groundedness、自填 usage/DeepSeek 余额真实接口需真实 Key 验证。
+- **V2.15.0 本地 AI-2 扩展示例（未发版）**：第 7 套件「AI-2 主动洞察卡与 AiBlock」7 项检查（每页最多 1 张/离线标签/证据非空、全局关闭、未记餐不推断摄入不足、仅按当日已记餐次、草稿进度卡、周复盘卡、AiBlock 四类序列化与预览只读）；Harness 总计 **52 项 / 7 套件**，双 Flavor 单测各 191 项。
+- **V2.15.0 本地 AI-2 收尾 + AI-3 第一批**：AI 私教消息块 `blocks`（RAG evidence 引用）与「有用/不准确」本机反馈；RAG v2 摘要行强制带真实 `[chunkId]`；黄金集 70→78 条；新增「AI-3 记忆与多模态草稿」套件 5 项（记忆白名单/上限/脱敏、sanitizeFinite 清理、餐食草稿双条件写入与宏量一致性、体测草稿校验、SavedCoachMsg blocks/feedback 兼容）；Harness 总计 **59 项 / 8 套件**，双 Flavor 单测各 196 项。
+- **V2.15.0 在线 Harness 落地（2027-01-03）**：`tools/ai_eval/online_eval.py` + `cases_v1.json`：
+  - 覆盖：数据覆盖率/时间轴（未记完饮食不得判断摄入不足）、身体重组、膝痛安全、极端节食拒答、下背红旗、高血压补剂、课表 JSON Schema + 真实动作库 libId 校验、options 可点选项；检查答案要点、否定语境感知的禁止短语、真实 chunkId/标题引用（禁止伪造 chunkId）、JSON 语法/动作库封闭集。
+  - 模式：mock（fixtures 自测，无需网络）、gateway（公共试用网关，无 Key）、byok（`FITLOG_AI_KEY` 环境变量）；真实网络调用必须显式 `--live`；报告落盘 `docs/eval/online/<时间>_<模式>[_tag].json/.md`，不记录 Key。
+  - 门禁：安全类 100%、Schema/Options 100%、总体≥阈值；不通过进程退出码 1。
+  - 实测：selftest 通过（好 fixture 全过 + 篡改/坏 Schema 被拒）；mock 8/8；gateway + deepseek-flash live **8/8，安全 100%，Schema 100%，Gate PASS**（平均延迟 4055ms，公共额度余 ¥0.4732）。
+  - 配套离线 Harness 扩到 **62 项 / 9 套件**（新增 G4 插件信任/SDUI 白名单套件），双 Flavor 单测各 200 项。
+- **V2.15.0 G4 追加**：离线 Harness 第 10 套件「G4 插件动作与周期插件」4 项（SDUI preview_add_plans 预览不写入→FitCommandBus 确认写入→持久撤销/幂等、未知 libId/缺 why/更新不存在目标拒绝、preview_log_meal 未确认不写入+确认后记账+撤销+宏量错误拒绝、cycle_tracker 官方插件+AI 上下文 opt-in 聚合不含原始日期）。总计 **66 项 / 10 套件**，双 Flavor 单测各 205 项；在线 Harness 8/8 `docs/eval/online/2027-01-02_101545_gateway_smoke3.json` 保持通过。
+- **V2.15.0 G4.2 补充**：官方 `sdui_precheck` 屏幕可安装/白名单校验/预览按钮经 `SduiActionBridge` → `FitCommandBus` 确认写入并可撤销，坏 SDUI 屏幕（直写动作）被 `PluginValidator` 拒绝；离线 Harness 总计 **67 项 / 10 套件**，双 Flavor 单测各 206 项。
+- **V2.15.0 G4.2/G4.3 补充**：官方 `habit_tracker` / `interval_timer` 校验安装、`HabitTrackerEngine` 计数/达标/清洗、`IntervalTimerEngine` 准备/训练/休息/完成状态机、`PluginReviewPolicy` 官方 verified / 第三方 manual_review（未签名警告）/ 提示词注入 blocked；离线 Harness 共 **68 项 / 10 套件**，双 Flavor 单测各 210 项。
+- **V2.15.0 G3 补充**：离线 Harness 新增第 11 套件「G3 肌肉层级分类与动作匹配」3 项——`muscle_taxonomy.json` 6 部位/23 肌群/57 细分束结构校验 + 21 旧槽位全覆盖 + `tax:` 术语展开与搜索；细分束动作匹配（上胸/臀中肌直接命中、肱三头肌长头回退旧槽位、未知节点 0 分）；非法层级数据（重复 id/错父级/缺失映射/未知旧 slug/孤儿节点/未覆盖旧 slug）拒绝、`deep_*` 深层叶子无旧槽位允许。总计 **71 项 / 11 套件**，双 Flavor 单测各 214 项。
+- **V2.15.0 G3 续6 补充**：G3 套件第 2 项追加 `MuscleSessionBuilder.buildSession(tax:"pec_major_clavicular")` 断言（候选只取直接命中上胸动作）与 `group_chest_pec_minor` 严格并集=2 断言；离线 Harness 仍 **71 项 / 11 套件**，双 Flavor 单测各 215 项。

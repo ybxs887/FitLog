@@ -2,6 +2,8 @@ package com.personal.fitlog.core.coach
 
 import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.PlanStandards
+import com.personal.fitlog.core.ai.MealDraft
+import com.personal.fitlog.core.ai.MultimodalDraftGuard
 import com.personal.fitlog.model.*
 import java.time.LocalDate
 
@@ -222,12 +224,64 @@ object FitCommandBus {
     /** Export must not leak undo snapshots into backups (restore would strip anyway). */
     fun stripUndoForExport(state: AppState): AppState = state.copy(lastAiUndo = null, appliedAiKeys = emptyList())
 
+    data class MealApplyResult(
+        val applied: Boolean,
+        val alreadyApplied: Boolean = false,
+        val message: String = "",
+        val newState: AppState = AppState(),
+        val undo: AiUndoRecord? = null,
+        val mealId: String = ""
+    )
+
+    /**
+     * V2.15.0 (G4): single-transaction meal draft write for SDUI preview_log_meal / plugin actions.
+     * Requires a valid MealDraft (MultimodalDraftGuard) and records the same persistent undo slot; undo restores
+     * nutritionDays snapshot (plans/draft unaffected).
+     */
+    fun applyMeal(
+        state: AppState,
+        draftInput: MealDraft,
+        today: String,
+        applyKey: String,
+        label: String = "",
+        nowMs: Long = System.currentTimeMillis()
+    ): MealApplyResult {
+        val errors = MultimodalDraftGuard.validateMealDraft(draftInput)
+        if (errors.isNotEmpty()) return MealApplyResult(false, message = "餐食草稿校验失败：" + errors.first())
+        if (!MultimodalDraftGuard.canWriteMeal(draftInput, userConfirmed = true)) return MealApplyResult(false, message = "餐食草稿未确认")
+        if (applyKey.isNotBlank() && (state.lastAiUndo?.applyKey == applyKey || state.appliedAiKeys.contains(applyKey))) {
+            return MealApplyResult(false, alreadyApplied = true, message = "该餐食变更已经应用过，无需重复应用", newState = state, undo = state.lastAiUndo)
+        }
+        val d = MultimodalDraftGuard.sanitizeMealDraft(draftInput)
+        val day = state.nutritionDays[today] ?: DayNutrition(date = today, mode = "auto")
+        val mealId = "ai_meal_${nowMs}"
+        val item = MealItem(
+            id = mealId, slotId = d.slotId.ifBlank { "lunch" }, name = d.name,
+            kcal = d.kcal, proteinG = d.proteinG, carbG = d.carbG, fatG = d.fatG, timeMs = nowMs,
+            note = "经预览确认写入（${if (label.isBlank()) "AI/插件" else label.take(30)}）"
+        )
+        val newDays = state.nutritionDays + (today to day.copy(meals = day.meals + item))
+        val undo = AiUndoRecord(
+            id = "aiundo_meal_$nowMs", label = label.ifBlank { "写入餐食：${d.name}" }.take(80), applyKey = applyKey,
+            createdAtMs = nowMs, plans = state.plans, draft = state.draft,
+            selectedPlanId = state.selectedPlanId, activePhase = state.activePhase,
+            nutritionDays = state.nutritionDays
+        )
+        val finalState = state.copy(
+            nutritionDays = newDays,
+            lastAiUndo = undo,
+            appliedAiKeys = if (applyKey.isBlank()) state.appliedAiKeys else (state.appliedAiKeys + applyKey).takeLast(200)
+        )
+        return MealApplyResult(true, message = "已把「${d.name}」记入今日饮食账本（可一键撤销）", newState = finalState, undo = undo, mealId = mealId)
+    }
+
     /** Restores plans/draft/phase pointers from state.lastAiUndo and clears the undo slot. */
     fun undo(state: AppState): AppState? {
         val u = state.lastAiUndo ?: return null
         return state.copy(
             plans = u.plans, draft = u.draft,
             selectedPlanId = u.selectedPlanId, activePhase = u.activePhase,
+            nutritionDays = if (u.nutritionDays != null) u.nutritionDays else state.nutritionDays,
             lastAiUndo = null,
             // explicit undo re-opens the same card for re-apply; keep other keys so stale duplicate messages stay blocked
             appliedAiKeys = state.appliedAiKeys.filterNot { it == u.applyKey }

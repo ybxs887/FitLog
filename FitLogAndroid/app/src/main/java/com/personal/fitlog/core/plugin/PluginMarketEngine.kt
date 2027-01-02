@@ -7,7 +7,7 @@ import kotlin.math.min
 object PluginValidator {
     private val ID_RE = Regex("^[a-z0-9_]{2,40}$")
     private val COLOR_RE = Regex("^#[0-9A-Fa-f]{6}$")
-    private val VALID_KINDS = setOf("calculator", "plan_pack", "meal_preset_pack", "poster_theme", "ai_prompt_pack", "theme_pack")
+    private val VALID_KINDS = setOf("calculator", "plan_pack", "meal_preset_pack", "poster_theme", "ai_prompt_pack", "theme_pack", "cycle_tracker", "sdui_screen", "habit_tracker", "interval_timer")
     private val REQUIRED_THEME_KEYS = listOf("background", "surface", "surfaceAlt", "onSurface", "onSurfaceVariant", "outline", "accent", "accentText", "accentSoft", "accentSoftText", "heroBg", "heroSoft", "buttonBg", "buttonText")
     private val VALID_PATTERNS = setOf("push", "pull", "legs", "core", "cardio", "mobility")
     private val REQUIRED_POSTER_KEYS = listOf("bgStart", "bgEnd", "cardBg", "primaryText", "subText", "accent", "accentSoft", "accentSoftText", "pillBg", "pillText")
@@ -70,11 +70,12 @@ object PluginValidator {
             "poster_theme" -> base.copy(posterColors = p.posterColors.filterKeys { it in REQUIRED_POSTER_KEYS })
             "theme_pack" -> base.copy(themeColors = p.themeColors.filterKeys { it in REQUIRED_THEME_KEYS })
             "ai_prompt_pack" -> base.copy(promptAddition = p.promptAddition.trim())
+            "sdui_screen" -> base.copy(sduiScreen = p.sduiScreen)
             else -> base
         }
     }
 
-    fun validate(p: PluginPackage) {
+    fun validate(p: PluginPackage, appVersionCode: Int = Int.MAX_VALUE) {
         require(ID_RE.matches(p.id)) { "插件 ID 格式不合法（仅允许小写字母、数字、下划线，2~40 位）" }
         require(p.name.trim().isNotEmpty() && p.name.length <= 30) { "插件名称须为 1~30 个字符" }
         require(p.version.length <= 16) { "版本号过长" }
@@ -82,6 +83,8 @@ object PluginValidator {
         require(p.author.length <= 30) { "作者名称不能超过 30 字" }
         require(p.notes.size <= 10 && p.notes.all { it.length <= 200 }) { "备注条数或长度超出限制" }
         require(p.kind in VALID_KINDS) { "不支持的插件类型：${p.kind}" }
+        // V2.15.0 (G4.1): trust envelope / official ID protection / permissions / minAppVersion (legacy envelope-null packages still allowed unless official ID spoof)
+        PluginEnvelopeValidator.validate(p, appVersionCode)
 
         when (p.kind) {
             "calculator" -> {
@@ -161,6 +164,11 @@ object PluginValidator {
                         "饮食「${pr.name}」热量与三大营养素克数严重不匹配（宏量折算约 ${macroKcal.toInt()} kcal，标注 ${pr.kcal.toInt()} kcal）"
                     }
                 }
+            }
+            "sdui_screen" -> {
+                require(p.sduiScreen != null) { "SDUI 屏幕插件缺少 sduiScreen 定义" }
+                val errs = SduiCatalog.validateScreen(p.sduiScreen!!)
+                require(errs.isEmpty()) { errs.first() }
             }
             "poster_theme" -> {
                 for (k in REQUIRED_POSTER_KEYS) {
@@ -334,10 +342,10 @@ object PluginLifecycle {
      * - Existing plugin installed from store/detail: enabled=true (explicit user action) unless fillOnly=true.
      * - plan_pack / meal_preset_pack: NEVER deletes or overwrites existing plans/presets; NEVER adopts foreign IDs.
      */
-    fun install(currentIn: AppState, incoming: PluginPackage, fillOnly: Boolean = false): AppState {
+    fun install(currentIn: AppState, incoming: PluginPackage, fillOnly: Boolean = false, appVersionCode: Int = Int.MAX_VALUE): AppState {
         val current = ensureDefaultPluginsSeeded(currentIn)
         val clean = PluginValidator.normalizeForKind(incoming.copy(enabled = if (fillOnly) current.installedPlugins.firstOrNull { it.id == incoming.id }?.enabled ?: true else true))
-        PluginValidator.validate(clean)
+        PluginValidator.validate(clean, appVersionCode)
 
         val oldPkg = current.installedPlugins.firstOrNull { it.id == clean.id }
         if (oldPkg == null && current.installedPlugins.size >= PluginValidator.MAX_INSTALLED_PLUGINS) {

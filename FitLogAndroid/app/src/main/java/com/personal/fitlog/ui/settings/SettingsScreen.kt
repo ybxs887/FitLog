@@ -65,7 +65,8 @@ fun SettingsScreen(
     viewMode: String = "detail",
     onOpenSettingsCenter: () -> Unit = {},
     onBackFromDetail: () -> Unit = {},
-    onOpenAssessment: () -> Unit = {}
+    onOpenAssessment: () -> Unit = {},
+    onOpenAiMemory: () -> Unit = {}
 ) {
     val repo = app.repo
     val settings = state.settings
@@ -257,6 +258,8 @@ fun SettingsScreen(
                     SettingsMenuRow("🎨", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
                     HubDivider()
                     SettingsMenuRow("🧠", "AI 个人评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟问卷：目标 · 经验 · 场地 · 伤病 · 饮食偏好 · 作息 · 活动量 · 睡眠 · 饮食场景", if (settingsAssessmentDone) "已完善 ›" else "还差 ${assessmentMissing.size} 项 ›") { onOpenAssessment() }
+                    HubDivider()
+                    SettingsMenuRow("🗂️", "AI 记忆管理", "本地长期偏好与备注（乳糖不耐/器械/作息等），可查看/删除；只存本机", "${state.aiMemories.size} 条 ›") { onOpenAiMemory() }
                     HubDivider()
                     SettingsMenuRow("✨", "AI 与识菜", if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)} · 模型 deepseek-flash · 无需自己的 Key" else "主模型 ${settings.aiModel.ifBlank { "未命名" }} · ${if (settings.aiKey.isBlank()) "Key 仅存本机" else AiUsageMath.shortSummary(settings)}", if (settings.aiTrialMode) "公共额度 ›" else "消耗/设置 ›") { settingsSection = "ai" }
                     HubDivider()
@@ -828,7 +831,8 @@ fun SettingsScreen(
             onOpenBody = onOpenBody, onOpenToolbox = onOpenToolbox, onOpenMarket = onOpenMarket,
             onOpenAiCoach = onOpenAiCoach, onOpenAcademy = onOpenAcademy,
             onOpenAiConfig = { showAiConfig = true },
-            onOpenAssessment = onOpenAssessment
+            onOpenAssessment = onOpenAssessment,
+            onOpenAiMemory = onOpenAiMemory
         )
     }
 
@@ -1213,6 +1217,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
     var bSecret by remember { mutableStateOf(initial.baiduSecretKey) }
     var showKeys by remember { mutableStateOf(false) }
     var trialMode by remember { mutableStateOf(initial.aiTrialMode) }
+    var proactiveCards by remember { mutableStateOf(initial.aiProactiveCardsEnabled) }
     // V2.14.0: own-key usage / cost estimator + optional DeepSeek balance lookup
     val usageScope = rememberCoroutineScope()
     var inPrice by remember { mutableStateOf(if (initial.aiPriceInputYuanPerM > 0.0) initial.aiPriceInputYuanPerM.toString() else "") }
@@ -1239,7 +1244,8 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 aiPriceOutputYuanPerM = outPrice.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
                 aiOwnBalanceYuan = balanceYuan,
                 aiOwnBalanceCurrency = balanceCur,
-                aiOwnBalanceAtMs = balanceAt
+                aiOwnBalanceAtMs = balanceAt,
+                aiProactiveCardsEnabled = proactiveCards
             ))
         }
     ) {
@@ -1267,6 +1273,17 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                                 fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                // V2.15.0: local proactive insight cards switch (offline rules, max 1 per page)
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("显示本地主动洞察卡（离线规则）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("首页 / 训练 / 饮食 / 汇报每页最多 1 张，带依据与「本地规则」标签，可收起或关闭；关闭后所有页面不再显示。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                        }
+                        Switch(checked = proactiveCards, onCheckedChange = { proactiveCards = it })
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -1581,7 +1598,8 @@ private fun SettingsHubView(
     onOpenAiCoach: () -> Unit,
     onOpenAcademy: () -> Unit,
     onOpenAiConfig: () -> Unit = {},
-    onOpenAssessment: () -> Unit = {}
+    onOpenAssessment: () -> Unit = {},
+    onOpenAiMemory: () -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
@@ -1638,6 +1656,8 @@ private fun SettingsHubView(
 
         SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
             HubRow("AI 个人评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟完善目标、经验、场地、伤病、饮食、作息、活动量与睡眠画像", if (settingsAssessmentDone) "已完善 ›" else "还差 ${assessmentMissing.size} 项 ›", onOpenAssessment)
+            HubDivider()
+            HubRow("AI 记忆管理", "本地长期偏好与备注（乳糖不耐/器械/作息等），可查看/删除；只存本机", "${state.aiMemories.size} 条 ›", onOpenAiMemory)
             HubDivider()
             HubRow("身体数据与体测", "体重、体脂、围度与趋势记录", "查看 ›", onOpenBody)
             HubDivider()

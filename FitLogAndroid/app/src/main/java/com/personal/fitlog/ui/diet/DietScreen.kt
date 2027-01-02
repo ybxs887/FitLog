@@ -248,6 +248,29 @@ fun DietScreen(
             }
         }
 
+        // V2.15.0 (G2.2 AI-2): proactive diet insight card — max 1 per page, local rules/offline, collapsible
+        item(key = "ai_proactive_diet") {
+            val insight = remember(state, todayStr) {
+                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
+                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_DIET, LocalDate.parse(todayStr)
+                )
+            }
+            if (insight != null) {
+                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
+                    when (act.actionType) {
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_LOG_FIRST_MEAL -> showFirstMealChooser = true
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_LOG_MEAL -> {
+                            val slots = settings.mealSlots
+                            if (slots.isNotEmpty()) {
+                                showMealEdit = Pair(false, slots.firstOrNull { it.id == suggestedSlotId() } ?: slots.first())
+                            } else if (onOpenAiMeal != null) onOpenAiMeal() else showAiMeal = true
+                        }
+                        else -> Unit
+                    }
+                })
+            }
+        }
+
         if (settings.moduleNutrition) {
             item(key = "calorie_macro_card") {
                 SectionCard(contentPadding = PaddingValues(16.dp)) {

@@ -210,7 +210,13 @@ fun AiCoachScreen(
         } else offBase
         // V2.14.0: offline plans also require explicit confirm (no auto-write); persistent undo after apply.
         val hasAdd = off.changes.any { it.type == "add_plans" }
-        addMsg(CoachUiMsg(role = "coach", proposal = off, isOffline = true))
+        val offlineBlocks = if (rag != null && rag.hits.isNotEmpty()) listOf(
+            AiBlock.evidence(
+                rag.hits.take(4).map { h -> "[${h.entry.id}] ${h.entry.title} · ${h.entry.evidenceLevel.ifBlank { h.entry.topic }} · ${h.entry.source.take(60)}" },
+                title = "知识库引用（离线 RAG）", modelLabel = "离线 RAG · 本机规则"
+            )
+        ) else emptyList()
+        addMsg(CoachUiMsg(role = "coach", proposal = off, isOffline = true, blocks = offlineBlocks))
         toast(
             if (hasAdd) "已生成本地课表建议：请预览后点「确认加入」（不会自动写入，可一键撤销）"
             else "已用本机离线规则引擎给出速评（未消耗任何 API 额度）"
@@ -270,6 +276,8 @@ fun AiCoachScreen(
         addMsg(CoachUiMsg(role = "user", text = question))
         history.stage.value = 0
         history.repairing.value = false
+        // V2.15.0: capture RAG citations for this turn so the coach bubble renders an evidence AiBlock (explainability L6).
+        val ragEvidenceRef = java.util.concurrent.atomic.AtomicReference<List<String>>(emptyList())
         scope.launch {
             try {
                 // Stage 0 -> 1: build local summary off main thread
@@ -279,6 +287,9 @@ fun AiCoachScreen(
                     // V2.4.3: 端上离线 RAG 检索 Top-5（模糊/同义词/问题清洗）注入上下文（仅公共知识库，不上传用户私有数据）
                     val kpRag = KnowledgePackRepo.pack?.let { pk -> KnowledgeSearch.ragAnswer(pk, question, limit = 5) }
                     val kpHits = kpRag?.hits ?: emptyList()
+                    ragEvidenceRef.set(kpHits.take(5).map { h ->
+                        "[${h.entry.id}] ${h.entry.title} · ${h.entry.evidenceLevel.ifBlank { h.entry.topic }} · ${h.entry.source.take(60)}"
+                    })
                     val kpBlock = AiCoachEngine.buildRagContext(kpHits)
                     val libPrompt = libBase + kpBlock
                     val sys = AiCoachEngine.buildSystemPrompt(skillText)
@@ -314,7 +325,14 @@ fun AiCoachScreen(
                 // V2.14.0: never auto-apply model changes; show preview card and wait for explicit confirmation button.
                 // Bind result to the session that asked the question; never leak into a newly switched session.
                 if (history.currentSessionId() == startSid) {
-                    addMsg(CoachUiMsg(role = "coach", proposal = result))
+                    val evLines = ragEvidenceRef.get()
+                    val evidenceBlocks = if (evLines.isNotEmpty()) listOf(
+                        AiBlock.evidence(
+                            evLines, title = "知识库引用（离线 RAG）",
+                            modelLabel = if (state.settings.aiTrialMode) "离线 RAG · 公共额度 AI" else "离线 RAG · 自填 API"
+                        )
+                    ) else emptyList()
+                    addMsg(CoachUiMsg(role = "coach", proposal = result, blocks = evidenceBlocks))
                     if (result.changes.isNotEmpty()) {
                         toast("AI 已生成课表方案：请预览后点确认应用（不会自动写入，可一键撤销）")
                     }
@@ -868,6 +886,38 @@ fun AiCoachScreen(
                                     PrimaryButton(onClick = { sendQuestion(m.retryQuestion) }, enabled = !busy, modifier = Modifier.height(40.dp), shape = RoundedCornerShape(10.dp)) {
                                         Text("↻ 重试刚才的问题", fontSize = 12.sp)
                                     }
+                                }
+                            }
+                            // V2.15.0 (AI-2): host-rendered AiBlocks (RAG evidence / insight / preview blocks) for coach messages
+                            if (m.blocks.isNotEmpty()) {
+                                Spacer(Modifier.height(8.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    m.blocks.forEach { blk ->
+                                        com.personal.fitlog.ui.common.AiBlockView(block = blk)
+                                    }
+                                }
+                            }
+                            // V2.15.0 (AI-2/AI-3): local feedback entry (feeds future offline eval golden set; never uploaded)
+                            if (!m.isError && m.role == "coach") {
+                                Spacer(Modifier.height(4.dp))
+                                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("这条回答：", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                                    TextButton(
+                                        onClick = {
+                                            history.updateCurrentMessage(idx, m.timeMs) { it.copy(feedback = 1, feedbackAtMs = System.currentTimeMillis()) }
+                                            toast("已标记「有用」，感谢反馈")
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                                        modifier = Modifier.height(36.dp)
+                                    ) { Text(if (m.feedback == 1) "有用 ✓" else "有用", fontSize = 11.sp, color = if (m.feedback == 1) palette.accentSoftText else palette.onSurfaceVariant, fontWeight = if (m.feedback == 1) FontWeight.Bold else FontWeight.Normal) }
+                                    TextButton(
+                                        onClick = {
+                                            history.updateCurrentMessage(idx, m.timeMs) { it.copy(feedback = -1, feedbackAtMs = System.currentTimeMillis()) }
+                                            toast("已标记「不准确」：可继续追问或在知识中心纠错，反馈只存本机")
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                                        modifier = Modifier.height(36.dp)
+                                    ) { Text(if (m.feedback == -1) "不准确 ✓" else "不准确", fontSize = 11.sp, color = if (m.feedback == -1) FitRed else palette.onSurfaceVariant, fontWeight = if (m.feedback == -1) FontWeight.Bold else FontWeight.Normal) }
                                 }
                             }
                         }

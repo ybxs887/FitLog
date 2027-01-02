@@ -608,6 +608,7 @@ private fun BodyScanEntryDialog(
 
     var notes by remember { mutableStateOf(initial?.notes ?: "") }
     var source by remember { mutableStateOf(initial?.source ?: "manual") }
+    var aiDraftSource by remember { mutableStateOf("") } // V2.15.0: non-blank once AI recognition filled an editable draft
     var showPasteJson by remember { mutableStateOf(false) }
     var showAiDialog by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
@@ -615,6 +616,15 @@ private fun BodyScanEntryDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val aiClient = remember { AiClient() }
+
+    fun currentBodyDraft(): com.personal.fitlog.core.ai.BodyScanDraft = com.personal.fitlog.core.ai.BodyScanDraft(
+        date = date.trim(),
+        weightKg = fields["weightKg"]?.trim()?.takeIf { it.isNotEmpty() }?.toDoubleOrNull(),
+        bodyFatPct = fields["bodyFatPct"]?.trim()?.takeIf { it.isNotEmpty() }?.toDoubleOrNull(),
+        skeletalMuscleKg = fields["skeletalMuscleKg"]?.trim()?.takeIf { it.isNotEmpty() }?.toDoubleOrNull(),
+        waistCm = fields["waistCm"]?.trim()?.takeIf { it.isNotEmpty() }?.toDoubleOrNull(),
+        source = aiDraftSource.ifBlank { source }
+    )
 
     fun applyJsonText(jsonText: String): String? {
         return runCatching {
@@ -637,6 +647,13 @@ private fun BodyScanEntryDialog(
                 val parsedDate = runCatching { LocalDate.parse(date.trim()) }.getOrNull()
                 if (parsedDate == null) { error = "日期格式须为 YYYY-MM-DD（如 2026-12-30）"; return@saveCheck }
                 if (parsedDate.isAfter(LocalDate.now())) { error = "测量日期不能晚于今天"; return@saveCheck }
+                // V2.15.0 (AI-3): AI-filled editable draft must pass MultimodalDraftGuard; save tap is explicit confirmation
+                if (aiDraftSource.isNotBlank()) {
+                    val draft = currentBodyDraft()
+                    val draftErrors = com.personal.fitlog.core.ai.MultimodalDraftGuard.validateBodyScanDraft(draft)
+                    if (draftErrors.isNotEmpty()) { error = "AI 体测草稿需修正：" + draftErrors.joinToString("；"); return@saveCheck }
+                    if (!com.personal.fitlog.core.ai.MultimodalDraftGuard.canWriteBodyScan(draft, userConfirmed = true)) { error = "AI 体测草稿未通过确认校验，未写入"; return@saveCheck }
+                }
                 val w = d("weightKg")
                 val waist = d("waistCm")
                 if (!fullMode) {
@@ -699,6 +716,12 @@ private fun BodyScanEntryDialog(
                     ) { Text("带入上次数据", fontSize = 11.5.sp) }
                     TonalButton(onClick = { showPasteJson = true }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) { Text("粘贴 JSON", fontSize = 11.5.sp) }
                     TonalButton(onClick = { showAiDialog = true }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) { Text("✨ AI识别", fontSize = 11.5.sp) }
+                }
+                if (aiDraftSource.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    com.personal.fitlog.ui.common.AiBlockView(
+                        block = com.personal.fitlog.core.ai.MultimodalDraftGuard.bodyDraftBlock(currentBodyDraft())
+                    )
                 }
                 Spacer(Modifier.height(10.dp))
 
@@ -785,8 +808,9 @@ private fun BodyScanEntryDialog(
                                 val parseErr = applyJsonText(jsonStr)
                                 if (parseErr == null) {
                                     fullMode = true
+                                    aiDraftSource = "ai_vision"
                                     showAiDialog = false
-                                    toast("AI 已识别并回填表单，请核对后保存！")
+                                    toast("AI 已识别并回填为可编辑草稿，请核对后点「保存记录」确认（保存前不会写入）")
                                 } else {
                                     aiErr = "AI 返回内容未通过数值校验，请补充文字描述再试：$parseErr"
                                 }

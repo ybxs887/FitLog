@@ -326,7 +326,7 @@ class FitRepository(private val context: Context) {
         val kind = pkg.kind
         var applyOk = false
         val res = runCatching {
-            val ok = update { current -> com.personal.fitlog.core.plugin.PluginLifecycle.install(current, pkg, fillOnly = fillOnly) }
+            val ok = update { current -> com.personal.fitlog.core.plugin.PluginLifecycle.install(current, pkg, fillOnly = fillOnly, appVersionCode = BuildConfig.VERSION_CODE) }
             applyOk = ok
             if (!ok) throw IllegalStateException("当前处于数据保护模式，安装未执行")
         }

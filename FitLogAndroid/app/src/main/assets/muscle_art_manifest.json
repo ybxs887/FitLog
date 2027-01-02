@@ -1,0 +1,8 @@
+{
+  "schema": "fitlog.muscle.art.manifest/v1",
+  "version": 1,
+  "status": "pending_google_flow_generation",
+  "updatedAt": "2027-01-03",
+  "naming": "tax_<nodeId>_<male|female>_<front|back>.webp",
+  "items": []
+}

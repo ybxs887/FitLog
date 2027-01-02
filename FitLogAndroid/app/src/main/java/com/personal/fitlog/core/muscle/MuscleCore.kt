@@ -123,10 +123,12 @@ data class MuscleCatalogData(
     }
 
     /** Resolve muscle filter terms (slugs or "group:xxx") to concrete slugs in canonical head-to-toe order. */
-    fun shownMuscles(terms: Collection<String>): List<String> {
+    fun shownMuscles(terms: Collection<String>, taxonomy: MuscleTaxonomyData? = null): List<String> {
         val wanted = mutableSetOf<String>()
         for (t in terms) {
-            if (t.startsWith("group:")) {
+            if (t.startsWith(MuscleTaxonomyData.TAX_PREFIX)) {
+                taxonomy?.expandTaxonomyTerm(t)?.let { wanted.addAll(it) }
+            } else if (t.startsWith("group:")) {
                 groupById[t.removePrefix("group:")]?.slugs?.let { wanted.addAll(it) }
             } else if (t in muscleBySlug) {
                 wanted.add(t)
@@ -135,9 +137,25 @@ data class MuscleCatalogData(
         return muscles.map { it.slug }.filter { it in wanted }
     }
 
-    fun termLabel(term: String): String {
+    fun termLabel(term: String, taxonomy: MuscleTaxonomyData? = null): String {
+        if (term.startsWith(MuscleTaxonomyData.TAX_PREFIX)) {
+            return taxonomy?.labelOfTerm(term) ?: term.removePrefix(MuscleTaxonomyData.TAX_PREFIX)
+        }
         if (term.startsWith("group:")) return groupById[term.removePrefix("group:")]?.name ?: term
         return muscleBySlug[term]?.short ?: muscleBySlug[term]?.name ?: term
+    }
+
+    /** Legacy-compatible slug expansion that also understands taxonomy terms ("tax:<nodeId>"). */
+    fun expandTerms(terms: Collection<String>, taxonomy: MuscleTaxonomyData? = null): List<String> {
+        val out = LinkedHashSet<String>()
+        for (t in terms) {
+            when {
+                t.startsWith(MuscleTaxonomyData.TAX_PREFIX) -> taxonomy?.expandTaxonomyTerm(t)?.let { out.addAll(it) }
+                t.startsWith("group:") -> groupById[t.removePrefix("group:")]?.slugs?.let { out.addAll(it) }
+                t in muscleBySlug -> out.add(t)
+            }
+        }
+        return out.toList()
     }
 
     /** Aggregates muscle load weights across a list of plan exercises (primary contributes 1.0, secondary up to 0.4-0.5). */
@@ -211,6 +229,32 @@ object MuscleJsonParser {
             )
         }
         return MuscleCatalogData(muscles, groups, equipment, exMap)
+    }
+
+    fun parseTaxonomy(text: String): MuscleTaxonomyData {
+        val root = json.parseToJsonElement(text).jsonObject
+        val nodes = root["nodes"]!!.jsonArray.map { el ->
+            val o = el.jsonObject
+            MuscleTaxonomyNode(
+                id = o.getValue("id").jsonPrimitive.content,
+                name = o["name"]?.jsonPrimitive?.content ?: "",
+                latin = o["latin"]?.jsonPrimitive?.content ?: "",
+                english = o["english"]?.jsonPrimitive?.content ?: "",
+                level = o["level"]?.jsonPrimitive?.content ?: "",
+                parentId = o["parentId"]?.jsonPrimitive?.content ?: "",
+                legacySlugs = o["legacySlugs"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList(),
+                aliases = o["aliases"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList(),
+                artRequirement = o["artRequirement"]?.jsonPrimitive?.content ?: ""
+            )
+        }
+        return MuscleTaxonomyData(
+            schema = root["schema"]?.jsonPrimitive?.content ?: "fitlog.muscle.taxonomy/v1",
+            version = root["version"]?.jsonPrimitive?.int ?: 1,
+            updatedAt = root["updatedAt"]?.jsonPrimitive?.content ?: "",
+            reference = root["reference"]?.jsonPrimitive?.content ?: "",
+            artStatus = root["artStatus"]?.jsonPrimitive?.content ?: "",
+            nodes = nodes
+        )
     }
 
     fun parseBodyMap(text: String): Map<String, Map<String, BodyViewGeom>> {
@@ -352,10 +396,22 @@ object MuscleSessionBuilder {
         minutes: Int = 40,
         seed: Int = 1,
         excludeIds: Set<String> = emptySet(),
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = System.currentTimeMillis(),
+        taxonomy: MuscleTaxonomyData? = null
     ): BuiltSession {
-        val namedSlugs = terms.filter { !it.startsWith("group:") }.toSet()
-        val shown = catalog.shownMuscles(terms)
+        // V2.15.0 (G3): "tax:<nodeId>" terms expand to legacy slugs for planning and optionally restrict the pool
+        // to fine-selection matches (direct tags first, legacy-slot fallback), so a 上胸 session picks upper-chest work.
+        val taxNodeIds = if (taxonomy != null) terms.mapNotNull { t ->
+            if (t.startsWith(MuscleTaxonomyData.TAX_PREFIX)) taxonomy.byId[t.removePrefix(MuscleTaxonomyData.TAX_PREFIX)]?.id else null
+        } else emptyList()
+        val normalizedTerms = LinkedHashSet<String>()
+        for (t in terms) {
+            if (t.startsWith(MuscleTaxonomyData.TAX_PREFIX)) {
+                taxonomy?.expandTaxonomyTerm(t)?.forEach { if (it.isNotBlank()) normalizedTerms.add(it) }
+            } else normalizedTerms.add(t)
+        }
+        val namedSlugs = normalizedTerms.filter { !it.startsWith("group:") }.toSet()
+        val shown = catalog.shownMuscles(normalizedTerms)
         val rawTargets = shown.filter { it in namedSlugs || it !in MINOR }.ifEmpty { shown }
         if (rawTargets.isEmpty()) return BuiltSession(emptyList(), 0, emptyList(), false, emptyList())
 
@@ -387,6 +443,7 @@ object MuscleSessionBuilder {
         for (ex in exercises) {
             if (ex.id in excludeIds) continue
             if (ex.trainingType != "strength") continue // strength session uses real lifts, not stretches/foam roller/cardio
+            if (taxNodeIds.isNotEmpty() && taxonomy != null && taxNodeIds.none { taxonomy.matchScore(ex, catalog, it, exercises) > 0 }) continue
             val info = catalog.infoForExercise(ex)
             val main = fresh.filter { m -> (info.weights[m] ?: 0f) >= 0.99f }
             if (main.isEmpty()) continue

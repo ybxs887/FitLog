@@ -1,5 +1,6 @@
 package com.personal.fitlog.model
 
+import com.personal.fitlog.core.plugin.SduiScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -337,7 +338,9 @@ data class AppSettings(
     val aiPriceOutputYuanPerM: Double = 0.0,
     val aiOwnBalanceYuan: Double? = null,
     val aiOwnBalanceCurrency: String = "CNY",
-    val aiOwnBalanceAtMs: Long = 0L
+    val aiOwnBalanceAtMs: Long = 0L,
+    // V2.15.0 appended: local proactive insight cards (offline rules, max 1 per page, collapsible/dismissible)
+    val aiProactiveCardsEnabled: Boolean = true
 )
 
 @Serializable
@@ -349,6 +352,45 @@ data class ReminderConfig(
     val preWorkoutMealTime: String = "15:40",
     val eveningProtein: Boolean = false,
     val eveningProteinTime: String = "20:30"
+)
+
+@Serializable
+data class HabitItem(
+    val id: String = "",
+    val name: String = "",
+    val unit: String = "次",
+    val targetPerDay: Int = 1,
+    val createdAtMs: Long = 0L
+)
+
+@Serializable
+data class HabitLog(
+    val habitId: String = "",
+    val date: String = "", // YYYY-MM-DD
+    val count: Int = 0
+)
+
+@Serializable
+data class HabitTrackerData(
+    val habits: List<HabitItem> = emptyList(),
+    val logs: List<HabitLog> = emptyList()
+)
+
+@Serializable
+data class CycleTrackerData(
+    val lastPeriodStart: String = "", // YYYY-MM-DD (local only)
+    val periodLengthDays: Int = 5,
+    val cycleLengthDays: Int = 28,
+    val sharePhaseWithAi: Boolean = false, // opt-in: share only cycle day/phase aggregate with AI, never raw dates/notes
+    val history: List<String> = emptyList() // past period start dates, newest first, max 24
+)
+
+@Serializable
+data class AiMemoryItem(
+    val id: String = "",
+    val text: String = "",
+    val tag: String = "", // 饮食 | 训练 | 作息 | 偏好 | 其他
+    val createdAtMs: Long = 0L
 )
 
 @Serializable
@@ -457,7 +499,13 @@ data class AppState(
     // V2.14.0 appended: 最近一次 AI 课表变更的持久化撤销快照（跨页面/重启保留，确认应用后才写入）
     val lastAiUndo: AiUndoRecord? = null,
     // V2.14.0 appended: recently applied AI change keys (idempotency across undo / manual edits / restarts, max 50)
-    val appliedAiKeys: List<String> = emptyList()
+    val appliedAiKeys: List<String> = emptyList(),
+    // V2.15.0 appended (AI-3): user-managed local AI memories (free-form long-term preferences/notes; never keys/passwords)
+    val aiMemories: List<AiMemoryItem> = emptyList(),
+    // V2.15.0 appended (G4): official Tier-1 cycle_tracker host-controlled local data (opt-in aggregate AI context only)
+    val cycleTracker: CycleTrackerData = CycleTrackerData(),
+    // V2.15.0 appended (G4.2): official Tier-1 habit_tracker local habit definitions + daily logs (no network)
+    val habitTracker: HabitTrackerData = HabitTrackerData()
 )
 
 /** V2.14.0: persistent undo record for AI-authored plan changes (plans/draft/phase pointers). */
@@ -470,7 +518,9 @@ data class AiUndoRecord(
     val plans: List<WorkoutPlan> = emptyList(),
     val draft: WorkoutDraft? = null,
     val selectedPlanId: String = "",
-    val activePhase: String = ""
+    val activePhase: String = "",
+    // V2.15.0: non-null only for SDUI/AI meal preview-confirm writes (restores nutritionDays on undo)
+    val nutritionDays: Map<String, DayNutrition>? = null
 )
 
 @Serializable
@@ -520,5 +570,9 @@ data class PluginPackage(
     val posterColors: Map<String, String> = emptyMap(),
     val promptAddition: String = "",
     val importedRefIds: List<String> = emptyList(),
-    val themeColors: Map<String, String> = emptyMap() // used by kind == "theme_pack"
+    val themeColors: Map<String, String> = emptyMap(), // used by kind == "theme_pack"
+    // V2.15.0 (G4.1): optional trust envelope (official ECDSA / source / hash / minAppVersion / permissions)
+    val envelope: PluginEnvelope? = null,
+    // V2.15.0 (G4.2): declarative SDUI screen (kind == "sdui_screen"); rendered by host-only component catalog
+    val sduiScreen: SduiScreen? = null
 )

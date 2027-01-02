@@ -6,8 +6,8 @@ import kotlin.math.ln
 import kotlin.math.min
 
 /**
- * 随包知识库（v6：1298 条 / 10 主题，含开源动作库与引用条目）与离线 RAG 检索：
- * - 数据：原创/引用科普与课程 + 开源动作库 897 条 + 肌肉百科 + 食物热量（随包 v6 共 1298 条）
+ * 随包知识库（v7：1353 条 / 10 主题，含开源动作库与 73 条带引用专业条目）与离线 RAG 检索：
+ * - 数据：原创/引用科普与课程 + 开源动作库 897 条 + 肌肉百科 + 食物热量（随包 v7 共 1353 条）
  * - 检索：BM25 风格加权 + 中文 2 字滑窗 + 同义词/口语扩展 + 编辑距离模糊匹配 + 问题句式清洗
  * - 离线 RAG：ragAnswer() 返回 Top 命中与综合要点；在线 AI 提问注入 Top-5 片段，离线也能模糊搜索。
  * 纯 JVM 可测；不联网、不读取用户私有数据。资源：assets/knowledge_pack.json + knowledge_pack.sha256。
@@ -304,7 +304,7 @@ object KnowledgeSearch {
             val e = h.entry
             val first = e.summary.ifBlank { e.content.lineSequence().firstOrNull().orEmpty() }
                 .replace(Regex("\\s+"), " ").trim().take(86)
-            "【${e.title}】$first"
+            "【${e.title}】[${e.id}] $first"
         }
         val matched = hits.flatMap { it.matched }.distinct().take(8)
         return RagAnswer(query, hits, lines, matched)

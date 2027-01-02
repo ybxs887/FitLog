@@ -8,7 +8,60 @@ object BuiltinMarket {
     private fun pe(id: String, lib: String, name: String, sets: Int, minR: Int, maxR: Int, kg: Double, rest: Int = 90, dur: Boolean = false, bw: Boolean = false, pattern: String = "push", notes: String = "") =
         PlanExercise(id = id, libId = lib, name = name, sets = sets, minReps = minR, maxReps = maxR, weightKg = kg, stepKg = if (kg <= 3.5) 1.0 else 2.5, restSec = rest, isDuration = dur, isBodyweight = bw || kg <= 0.0, pattern = pattern, notes = notes)
 
-    val all: List<PluginPackage> by lazy { listOf(
+    val all: List<PluginPackage> by lazy {
+        val precheckPlanJson = """{"title":"新手全身基础两练","why":"覆盖推拉腿核心动作，适合练前自检后按状态选择","plans":[{"name":"A 全身推拉腿","code":"A","exercises":[{"id":"a1","name":"坐姿器械推胸","libId":"0577","sets":3,"minReps":8,"maxReps":12,"weightKg":20,"restSec":90},{"id":"a2","name":"高位下拉（宽握）","libId":"2291","sets":3,"minReps":8,"maxReps":12,"weightKg":25,"restSec":90},{"id":"a3","name":"徒手深蹲","libId":"1197","sets":3,"minReps":12,"maxReps":15,"weightKg":0,"restSec":60}]},{"name":"B 全身推拉腿 2","code":"B","exercises":[{"id":"b1","name":"上斜哑铃卧推","libId":"0314","sets":3,"minReps":8,"maxReps":12,"weightKg":10,"restSec":90},{"id":"b2","name":"坐姿绳索划船","libId":"0861","sets":3,"minReps":10,"maxReps":12,"weightKg":20,"restSec":90},{"id":"b3","name":"俯卧撑","libId":"0662","sets":3,"minReps":8,"maxReps":15,"weightKg":0,"restSec":60}]}]}"""
+        listOf(
+        // ================= 0. 官方 Tier-1 功能插件 =================
+        PluginPackage(
+            id = "sdui_precheck", name = "练前状态自检", version = "1.0.0", author = "FitLog 官方",
+            summary = "3 个问题快速判断今天适合正常练/降量/恢复；可预览加入一套新手全身基础两练（确认后才写入，可撤销）",
+            kind = "sdui_screen", tags = listOf("自检", "恢复", "SDUI"),
+            sduiScreen = SduiScreen(
+                id = "precheck", title = "练前状态自检",
+                components = listOf(
+                    SduiComponent(type = "section", id = "s1", text = "快速判断今天怎么练"),
+                    SduiComponent(type = "quote", id = "q1", text = "睡眠不足或明显酸痛时，优先降量 20%~30% 或改轻量恢复；持续疼痛、胸闷头晕请就医。"),
+                    SduiComponent(type = "chips", id = "sleep", label = "昨晚睡眠", options = listOf("≥7小时", "5~7小时", "<5小时")),
+                    SduiComponent(type = "chips", id = "sore", label = "肌肉酸痛", options = listOf("无", "轻微", "明显")),
+                    SduiComponent(type = "chips", id = "energy", label = "今天精力", options = listOf("充足", "一般", "很差")),
+                    SduiComponent(type = "text", id = "tip", text = "状态一般：按课表练但每组留 2~3 次余力；状态很差：改为 20 分钟快走/拉伸，不硬顶。"),
+                    SduiComponent(type = "button", id = "btn_preview", actionType = "preview_add_plans", actionLabel = "预览加入：新手全身基础两练", actionTarget = precheckPlanJson),
+                    SduiComponent(type = "button", id = "btn_tips", actionType = "toast", actionLabel = "查看恢复提醒", actionTarget = "睡眠<5小时或明显酸痛：今天减量 20%~30% 或只做轻量活动；症状持续或加重请就医。")
+                )
+            ),
+            notes = listOf(
+                "SDUI 屏幕只使用宿主白名单组件（文本/指标/选项/按钮），不运行外部代码。",
+                "「预览加入」只生成预览，必须再点确认才会通过 FitCommandBus 写入，并保留持久撤销。"
+            )
+        ),
+        PluginPackage(
+            id = "habit_tracker", name = "习惯打卡", version = "1.0.0", author = "FitLog 官方",
+            summary = "本地每日小习惯打卡（喝水/咖啡因上限/补剂/拉伸等），支持自定义目标与最近 7 天达标统计，不联网",
+            kind = "habit_tracker", tags = listOf("习惯", "打卡", "恢复"),
+            notes = listOf(
+                "习惯与打卡记录只保存在本机 AppState，不联网、不进入 AI 上下文、不随分享/海报导出。",
+                "最多 20 个习惯，每日目标 1~50；可在「已安装」中打开习惯打卡页。"
+            )
+        ),
+        PluginPackage(
+            id = "interval_timer", name = "间歇计时器", version = "1.0.0", author = "FitLog 官方",
+            summary = "HIIT / 循环训练工作-休息轮次计时（准备/训练/休息/轮数可调），纯本机运行",
+            kind = "interval_timer", tags = listOf("HIIT", "计时", "有氧"),
+            notes = listOf(
+                "纯本地计时器，不读取或修改训练/饮食数据；离开页面即停止。",
+                "新手每周 1~2 次高强度间歇即可；心血管病、高血压、关节伤病者先咨询医生并从低冲击开始。"
+            )
+        ),
+        PluginPackage(
+            id = "cycle_tracker", name = "经期与周期记录", version = "1.0.0", author = "FitLog 官方",
+            summary = "本地记录经期与周期阶段；默认不向 AI 提供，开启后仅共享周期天数/阶段聚合信息，不共享原始记录",
+            kind = "cycle_tracker", tags = listOf("经期", "周期", "恢复"),
+            notes = listOf(
+                "数据只保存在本机 AppState，由宿主统一管控；第三方插件无法读取。",
+                "AI 共享默认关闭；开启后最多只发送周期第几天与阶段（不含原始日期、备注或历史记录）。",
+                "仅作训练强度与恢复参考，不用于诊断、避孕或医疗决策；异常出血、停经或持续疼痛请就医。"
+            )
+        ),
         // ================= 1. 工具箱计算插件 (7) =================
         PluginPackage(
             id = "calc_tdee", name = "TDEE 热量与减脂建议", version = "1.0.0", author = "FitLog 官方",

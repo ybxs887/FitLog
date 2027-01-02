@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.personal.fitlog.model.AiBlock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -29,7 +30,11 @@ data class SavedCoachMsg(
     val autoAddSkipped: Int = 0, // V2.3.3 number of exact-duplicate plans skipped by auto-add (0 = never attempted, e.g. legacy message)
     // V2.14.0: deterministic apply keys persisted per message so preview cards show correct applied/undone state
     // independent of the global appliedAiKeys window. Cleared across sessions on explicit undo.
-    val appliedChangeKeys: List<String> = emptyList()
+    val appliedChangeKeys: List<String> = emptyList(),
+    // V2.15.0 (AI-2/AI-3): host-rendered AI blocks (insight/evidence/plan_diff/meal_draft) + local feedback for eval
+    val blocks: List<AiBlock> = emptyList(),
+    val feedback: Int = 0, // 1 = useful, -1 = inaccurate, 0 = none
+    val feedbackAtMs: Long = 0L
 )
 
 @Serializable

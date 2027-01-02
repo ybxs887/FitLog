@@ -97,3 +97,12 @@
   - **器械图**：按器械功能部件（框架/坐垫/靠垫/把手/滑轮/绳索/配重/调节点）建模重绘，结构关系错误直接判不合格。
   - **UI/UX**：树形分级筛选、粗/细可选、选择去重与空结果回退；所有改动以走查截图与可点热区验收。
 - 需要用户参与的只剩：重新启用 Google Flow 自动化（或允许先用网页端出样张）；最终上线前如用户愿意可做一次人工抽检，不做硬阻塞。
+
+## 9. G3 启动进展（2027-01-03，V2.15.0 本地开发批次）
+- **已完成（数据层，未改美术资源）**：
+  - `app/src/main/assets/muscle_taxonomy.json`：6 部位 → 23 肌群 → 57 细分束（86 节点），每节点含拉丁/英文/中文/别名/legacy 槽位映射/artRequirement；52 个细分束覆盖旧 21 槽位，5 个深层节点（肩袖 4 + 盆底肌）显式 `deep_*` 无槽位；`artStatus=pending_google_flow_generation`。
+  - `core/muscle/MuscleTaxonomy.kt` + `MuscleJsonParser.parseTaxonomy` + `MuscleCatalogRepo.taxonomy` + `MuscleCatalogData.shownMuscles/termLabel/expandTerms` 支持 `tax:<nodeId>`；粗/细选择、动作匹配（直接标签优先、无标签回退旧槽位）与结构校验已落地。
+  - 测试：`G3MuscleTaxonomyTest` 4 项；离线 Harness 第 11 套件 3 项（71/71，11 套件）；双 Flavor 单测各 214 项。
+- **出图/重绘任务清单**：见 `docs/G3_MUSCLE_ART_TASKS.md`（Flow 统一规范/Prompt/批次 A1/A2/B/C/D/E 共上限 338 张 + 动作图分批；器械 42 条 P0/P1/P2 重绘表；验收门禁）。
+- **已完成（续6）**：肌肉探索器 UI 接入 `tax:` 粗/细分树形选择（部位→肌群→细分束）、粗/细粒度切换、搜索、清除选择；动作列表与组课候选池复用 `matchScore` 过滤；修复 group 分支 legacy 回退并补测试；模拟器走查通过；双 Flavor 单测各 215 项、离线 Harness 71/71（11 套件）。
+- **仍待办**：① 用户重新启用 Google Flow 自动化后按批次出图；② 男女正背面细分束资源、器械线稿重绘、204 动作图统一替换；③ 资源 manifest 校验测试（出图后）；④ Flow 启用前可继续 G5 文档阶段。

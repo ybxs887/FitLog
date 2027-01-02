@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import com.personal.fitlog.FitApplication
 import com.personal.fitlog.core.muscle.MuscleCatalogRepo
 import com.personal.fitlog.core.muscle.MuscleJsonParser
+import com.personal.fitlog.core.muscle.MuscleTaxonomyData
 import com.personal.fitlog.model.AppState
 import com.personal.fitlog.model.LibraryExercise
 import com.personal.fitlog.ui.common.*
@@ -44,41 +45,68 @@ fun MuscleExplorerView(
     LaunchedEffect(Unit) { runCatching { MuscleCatalogRepo.ensureLoaded(context) } }
 
     val catalog = if (ver >= 0) MuscleCatalogRepo.catalog else null
+    val taxonomy = if (ver >= 0) MuscleCatalogRepo.taxonomy else null
     val all = remember(state.customExercises) { repo.allLibrary() }
 
-    var selectedTerm by remember { mutableStateOf<String?>(null) } // slug or "group:xxx"
+    var selectedTerm by remember { mutableStateOf<String?>(null) } // legacy slug, "group:xxx" or "tax:<nodeId>"
     var openGroupId by remember { mutableStateOf<String?>(null) }
+    var openRegionId by remember { mutableStateOf<String?>(null) }
+    var openTaxGroupId by remember { mutableStateOf<String?>(null) }
+    var fineMode by rememberSaveable { mutableStateOf(true) }
+    var taxQuery by rememberSaveable { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
     var bodyGender by rememberSaveable { mutableStateOf(if (state.userProfile.gender == "female") "female" else "male") }
     var detailLib by remember { mutableStateOf<LibraryExercise?>(null) }
     var showBuilder by remember { mutableStateOf(false) }
 
-    LaunchedEffect(initialMuscleSlug, catalog) {
+    fun openTaxonomyNode(nodeId: String?, legacySlug: String? = null) {
+        if (nodeId == null || taxonomy == null) return
+        val path = taxonomy.pathOf(nodeId)
+        openRegionId = path.firstOrNull { it.level == MuscleTaxonomyData.LEVEL_REGION }?.id
+        openTaxGroupId = path.firstOrNull { it.level == MuscleTaxonomyData.LEVEL_GROUP }?.id
+        val slug = legacySlug ?: taxonomy.byId[nodeId]?.legacySlugs?.firstOrNull()
+        if (slug != null) openGroupId = catalog?.muscleBySlug?.get(slug)?.group
+    }
+
+    LaunchedEffect(initialMuscleSlug, catalog, taxonomy) {
         if (initialMuscleSlug != null && catalog != null) {
             query = ""
             selectedTerm = initialMuscleSlug
             openGroupId = catalog.muscleBySlug[initialMuscleSlug]?.group
+            taxonomy?.finestNodeForLegacySlug(initialMuscleSlug)?.let { openTaxonomyNode(it.id, initialMuscleSlug) }
             onConsumeInitialMuscle()
         }
     }
 
-    // One-pass counts per muscle across library
-    val muscleCounts = remember(all, catalog) {
+    // Per-node action counts using G3 matchScore (direct fine tags first, legacy-slot fallback), coarse group/region = union.
+    val taxCounts = remember(all, catalog, taxonomy) {
         val counts = HashMap<String, Int>()
-        if (catalog != null) {
-            catalog.muscles.forEach { counts[it.slug] = 0 }
-            for (ex in all) {
-                val w = catalog.infoForExercise(ex).weights
-                for ((k, v) in w) if (v > 0f && counts.containsKey(k)) counts[k] = (counts[k] ?: 0) + 1
-            }
+        if (catalog != null && taxonomy != null) {
+            for (n in taxonomy.nodes) counts[n.id] = all.count { ex -> taxonomy.matchScore(ex, catalog, n.id, all) > 0 }
         }
         counts
     }
 
-    val targetedEx: List<Pair<LibraryExercise, Boolean>> = remember(all, selectedTerm, catalog) {
-        if (selectedTerm == null || catalog == null) emptyList()
-        else {
-            val terms = listOf(selectedTerm!!)
+    val targetedEx: List<Pair<LibraryExercise, Boolean>> = remember(all, selectedTerm, catalog, taxonomy) {
+        val term = selectedTerm
+        if (term == null || catalog == null) emptyList()
+        else if (term.startsWith(MuscleTaxonomyData.TAX_PREFIX)) {
+            val nodeId = term.removePrefix(MuscleTaxonomyData.TAX_PREFIX)
+            val node = taxonomy?.byId?.get(nodeId)
+            if (node == null) emptyList() else {
+                val slugs = catalog.shownMuscles(listOf(term), taxonomy).toSet()
+                all.mapNotNull { ex ->
+                    val score = taxonomy.matchScore(ex, catalog, node.id, all)
+                    if (score <= 0) null else {
+                        val info = catalog.infoForExercise(ex)
+                        val isPrimary = score >= 2 || info.prim.any { it in slugs }
+                        Triple(ex, isPrimary, score.toFloat())
+                    }
+                }.sortedWith(compareByDescending<Triple<LibraryExercise, Boolean, Float>> { it.second }.thenByDescending { it.third }.thenBy { it.first.name })
+                    .map { Pair(it.first, it.second) }
+            }
+        } else {
+            val terms = listOf(term)
             val shownSlugs = catalog.shownMuscles(terms)
             all.mapNotNull { ex ->
                 val info = catalog.infoForExercise(ex)
@@ -96,10 +124,35 @@ fun MuscleExplorerView(
         else targetedEx.filter { it.first.name.contains(query, ignoreCase = true) || it.first.equipment.contains(query, ignoreCase = true) || (it.second && query.contains("主练")) }
     }
 
-    val selectedLabel = selectedTerm?.let { catalog?.termLabel(it) } ?: ""
-    val selectedDesc = selectedTerm?.let { t -> if (!t.startsWith("group:")) catalog?.muscleBySlug?.get(t)?.desc else null }
-    val selectedMapSlugs = remember(selectedTerm, catalog) {
-        if (selectedTerm == null || catalog == null) emptySet() else catalog.shownMuscles(listOf(selectedTerm!!)).toSet()
+    val selectedLabel = selectedTerm?.let { catalog?.termLabel(it, taxonomy) } ?: ""
+    val selectedTaxNode = selectedTerm?.takeIf { it.startsWith(MuscleTaxonomyData.TAX_PREFIX) }
+        ?.let { taxonomy?.byId?.get(it.removePrefix(MuscleTaxonomyData.TAX_PREFIX)) }
+    val selectedDesc: String? = when {
+        selectedTaxNode != null -> {
+            val path = taxonomy?.pathOf(selectedTaxNode.id).orEmpty().joinToString(" → ") { it.name }
+            val levelLabel = when (selectedTaxNode.level) {
+                MuscleTaxonomyData.LEVEL_REGION -> "部位"
+                MuscleTaxonomyData.LEVEL_GROUP -> "肌群"
+                else -> "细分束"
+            }
+            val slots = if (selectedTaxNode.level == MuscleTaxonomyData.LEVEL_MUSCLE) {
+                if (selectedTaxNode.legacySlugs.isEmpty()) "对应身体地图：深层结构（不显示在体表地图）"
+                else "对应身体地图：${selectedTaxNode.legacySlugs.joinToString("、")}"
+            } else ""
+            listOf(
+                "层级：$levelLabel · $path",
+                if (selectedTaxNode.latin.isNotBlank()) "拉丁名：${selectedTaxNode.latin}" else "",
+                if (selectedTaxNode.english.isNotBlank()) "英文名：${selectedTaxNode.english}" else "",
+                slots
+            ).filter { it.isNotBlank() }.joinToString("\n")
+        }
+        selectedTerm != null && !selectedTerm!!.startsWith("group:") -> catalog?.muscleBySlug?.get(selectedTerm)?.desc
+        else -> null
+    }
+    val selectedMapSlugs = remember(selectedTerm, catalog, taxonomy) {
+        if (selectedTerm == null || catalog == null) emptySet()
+        else if (selectedTerm!!.startsWith(MuscleTaxonomyData.TAX_PREFIX)) catalog.shownMuscles(listOf(selectedTerm!!), taxonomy).toSet()
+        else catalog.shownMuscles(listOf(selectedTerm!!)).toSet()
     }
 
     LazyColumn(
@@ -126,9 +179,12 @@ fun MuscleExplorerView(
                     weights = emptyMap(),
                     selectedSlugs = selectedMapSlugs,
                     onMuscleClick = { slug ->
-                        if (selectedTerm == slug) selectedTerm = null else {
-                            selectedTerm = slug
+                        if (selectedTerm == slug) {
+                            selectedTerm = null
+                        } else {
+                            selectedTerm = slug // legacy 21-slot coarse selection from the body map
                             openGroupId = catalog?.muscleBySlug?.get(slug)?.group
+                            taxonomy?.finestNodeForLegacySlug(slug)?.let { openTaxonomyNode(it.id, slug) }
                         }
                     },
                     body = bodyGender
@@ -140,43 +196,149 @@ fun MuscleExplorerView(
             }
         }
 
-        item(key = "muscle_group_chips") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                HorizontalChipRow {
-                    if (catalog != null) {
-                        catalog.groups.forEach { g ->
-                            val isOpen = openGroupId == g.id
-                            val groupSelected = selectedTerm == "group:${g.id}"
-                            TonalButton(
-                                onClick = {
-                                    openGroupId = if (isOpen && groupSelected) null else g.id
-                                    selectedTerm = if (groupSelected) null else "group:${g.id}"
-                                },
-                                containerColor = if (groupSelected) palette.buttonBg else if (isOpen) palette.accentSoft else palette.surfaceAlt,
-                                contentColor = if (groupSelected) palette.buttonText else palette.onSurface,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
-                            ) { Text(g.name + (if (isOpen) " ▴" else " ▾"), fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+        item(key = "muscle_taxonomy_selector") {
+            SectionCard(contentPadding = PaddingValues(13.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("按肌群层级选择", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                            Text("部位 → 肌群 → 细分束：可只选粗粒度，也可下钻到细分束", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                        }
+                        if (selectedTerm != null) {
+                            TextButton(
+                                onClick = { selectedTerm = null; openGroupId = null; openRegionId = null; openTaxGroupId = null; taxQuery = "" },
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                            ) { Text("清除选择", fontSize = 11.5.sp) }
                         }
                     }
-                }
-                HorizontalChipRow {
-                    if (catalog != null) {
-                        val shownMuscles = openGroupId?.let { gid -> catalog.groupById[gid]?.slugs }
-                            ?: listOf("chest", "front-delts", "side-delts", "rear-delts", "biceps", "triceps", "lats", "upper-back", "quadriceps", "gluteal", "abs")
-                        shownMuscles.forEach { slug ->
-                            val md = catalog.muscleBySlug[slug] ?: return@forEach
-                            val on = selectedTerm == slug
-                            val cnt = muscleCounts[slug] ?: 0
-                            ChoiceChipSimple(
-                                text = "${md.name} $cnt",
-                                selected = on,
-                                onClick = {
-                                    if (selectedTerm == slug) selectedTerm = null else {
-                                        selectedTerm = slug
-                                        openGroupId = md.group
+                    SegmentedControl(
+                        options = listOf("coarse" to "粗粒度（部位/肌群）", "fine" to "细粒度（细分束）"),
+                        selectedKey = if (fineMode) "fine" else "coarse",
+                        onSelect = { key ->
+                            fineMode = key == "fine"
+                            if (!fineMode) {
+                                // Switching to coarse: a selected fine leaf collapses to its parent muscle group.
+                                val cur = selectedTerm
+                                if (cur != null && cur.startsWith(MuscleTaxonomyData.TAX_PREFIX)) {
+                                    val n = taxonomy?.byId?.get(cur.removePrefix(MuscleTaxonomyData.TAX_PREFIX))
+                                    if (n != null && n.level == MuscleTaxonomyData.LEVEL_MUSCLE) {
+                                        selectedTerm = if (n.parentId.isNotBlank()) MuscleTaxonomyData.TAX_PREFIX + n.parentId else cur
+                                        openTaxGroupId = n.parentId.ifBlank { openTaxGroupId }
                                     }
                                 }
-                            )
+                            }
+                        }
+                    )
+                    SoftTextField(
+                        value = taxQuery, onValueChange = { taxQuery = it.take(30) },
+                        placeholder = { Text("搜索肌群或细分束（如：上胸、臀中肌、gluteus）", fontSize = 12.sp) },
+                        singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()
+                    )
+                    if (catalog == null || taxonomy == null) {
+                        Text("肌群层级数据加载中…", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                    } else if (taxQuery.isNotBlank()) {
+                        val hits = taxonomy.search(taxQuery).take(12)
+                        if (hits.isEmpty()) {
+                            Text("没有找到匹配的肌群或细分束，试试「胸」「上胸」「臀中肌」「gluteus」或英文名。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                        } else {
+                            hits.forEach { n ->
+                                val term = MuscleTaxonomyData.TAX_PREFIX + n.id
+                                val on = selectedTerm == term
+                                val path = taxonomy.pathOf(n.id).joinToString(" → ") { it.name }
+                                val cnt = taxCounts[n.id] ?: 0
+                                val levelLabel = when (n.level) {
+                                    MuscleTaxonomyData.LEVEL_REGION -> "部位"
+                                    MuscleTaxonomyData.LEVEL_GROUP -> "肌群"
+                                    else -> "细分束"
+                                }
+                                Surface(
+                                    color = if (on) palette.accentSoft else palette.surfaceAlt,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        if (on) selectedTerm = null else {
+                                            selectedTerm = term
+                                            openTaxonomyNode(n.id)
+                                        }
+                                    }
+                                ) {
+                                    Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("${n.name} · $levelLabel", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (on) palette.accentSoftText else palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text("$path · $cnt 个动作", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        Text(if (on) "已选" else "选择", fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = palette.accentSoftText)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        HorizontalChipRow {
+                            taxonomy.regions.forEach { r ->
+                                val term = MuscleTaxonomyData.TAX_PREFIX + r.id
+                                val on = selectedTerm == term
+                                val isOpen = openRegionId == r.id
+                                val cnt = taxCounts[r.id] ?: 0
+                                ChoiceChipSimple(
+                                    text = "${r.name} $cnt" + (if (isOpen) " ▴" else " ▾"),
+                                    selected = on || isOpen,
+                                    onClick = {
+                                        if (isOpen && on) { openRegionId = null; openTaxGroupId = null; selectedTerm = null }
+                                        else { openRegionId = r.id; openTaxGroupId = null; selectedTerm = term; taxQuery = "" }
+                                    }
+                                )
+                            }
+                        }
+                        val openRegion = openRegionId?.let { taxonomy.byId[it] }
+                        if (openRegion != null) {
+                            val groups = taxonomy.childrenOf(openRegion.id)
+                            Text("肌群（${openRegion.name}）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
+                            HorizontalChipRow {
+                                groups.forEach { g ->
+                                    val term = MuscleTaxonomyData.TAX_PREFIX + g.id
+                                    val on = selectedTerm == term
+                                    val isOpen = openTaxGroupId == g.id
+                                    val cnt = taxCounts[g.id] ?: 0
+                                    ChoiceChipSimple(
+                                        text = "${g.name} $cnt" + (if (isOpen) " ▴" else " ▾"),
+                                        selected = on || isOpen,
+                                        onClick = {
+                                            if (isOpen && on) { openTaxGroupId = null }
+                                            else { openTaxGroupId = g.id; selectedTerm = term }
+                                        }
+                                    )
+                                }
+                            }
+                            val openGroup = openTaxGroupId?.let { taxonomy.byId[it] }
+                            if (openGroup != null && openGroup.parentId == openRegion.id) {
+                                val leaves = taxonomy.childrenOf(openGroup.id)
+                                if (fineMode) {
+                                    Text("细分束（点选精准筛选；动作库无细分标签时回退到所属肌群）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant)
+                                    HorizontalChipRow {
+                                        leaves.forEach { m ->
+                                            val term = MuscleTaxonomyData.TAX_PREFIX + m.id
+                                            val on = selectedTerm == term
+                                            val cnt = taxCounts[m.id] ?: 0
+                                            val deep = m.legacySlugs.isEmpty()
+                                            ChoiceChipSimple(
+                                                text = "${m.name} " + (if (cnt > 0) "$cnt" else "—") + (if (deep) " ·深层" else ""),
+                                                selected = on,
+                                                onClick = {
+                                                    if (on) selectedTerm = MuscleTaxonomyData.TAX_PREFIX + openGroup.id
+                                                    else {
+                                                        selectedTerm = term
+                                                        openGroupId = m.legacySlugs.firstOrNull()?.let { catalog.muscleBySlug[it]?.group } ?: openGroupId
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                    if (leaves.any { it.legacySlugs.isEmpty() }) {
+                                        Text("标「深层」的肌群（肩袖、盆底肌）没有体表地图槽位，动作库可能暂无对应动作，仅作学习索引。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                                    }
+                                } else {
+                                    Text("粗粒度模式：已选肌群「${openGroup.name}」。切换到「细粒度（细分束）」可继续下钻到 ${leaves.size} 个细分束。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                }
+                            }
                         }
                     }
                 }
@@ -189,7 +351,7 @@ fun MuscleExplorerView(
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Text(selectedLabel, fontSize = 15.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
-                            TextButton(onClick = { selectedTerm = null; openGroupId = null }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("清除选择", fontSize = 12.sp) }
+                            TextButton(onClick = { selectedTerm = null; openGroupId = null; openRegionId = null; openTaxGroupId = null }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("清除选择", fontSize = 12.sp) }
                         }
                         if (selectedDesc != null) {
                             Spacer(Modifier.height(5.dp))
@@ -282,6 +444,7 @@ fun MuscleExplorerView(
                 detailLib = null
                 selectedTerm = slug
                 openGroupId = catalog?.muscleBySlug?.get(slug)?.group
+                taxonomy?.finestNodeForLegacySlug(slug)?.let { openTaxonomyNode(it.id, slug) }
             },
             history = state.history
         )

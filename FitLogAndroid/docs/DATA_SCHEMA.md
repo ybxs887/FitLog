@@ -156,3 +156,23 @@ App 启动加载、恢复备份、合并备份时都会过 `LogicV2.normalize(st
    - **智能合并（merge=true）**：`LogicV2.mergeStates` 去重合并历史/体测/饮食/课表；保留本机非空 Key；合入已安装插件并经 `sanitizeInstalledForState` 重校验；
    - **覆盖恢复（merge=false）**：备份替换当前状态，保留本机 Key（备份不含 Key 时），跨天过期草稿清理，`onboardingDone` 置 true。
 5. 经 `repo.applyRestoredStateSync` 加锁原子写盘并更新 `_state`。UI 层恢复期间显示不可取消的忙碌遮罩，禁止并发改数据。
+
+- **V2.15.0 追加字段（均带默认值，旧数据兼容）**：
+  - `AppState.aiMemories: List<AiMemoryItem>`：本地长期 AI 偏好备注（id/text/tag/createdAtMs，最多 30 条，text≤100 字；`LogicV2.sanitizeFinite` 清理空白/无 id/超长）；进入 AI 上下文时只取前 12 条且 text≤100。
+  - `SavedCoachMsg.blocks: List<AiBlock>`（insight_card/evidence/plan_diff/meal_draft）与 `feedback: Int`（1 有用 / -1 不准确 / 0 无）、`feedbackAtMs: Long`；旧历史 JSON 缺字段默认空列表/0。
+  - 新增 `model/AiBlocks.kt`、`core/ai/MultimodalDraftGuard.kt`（`MealDraft`/`BodyScanDraft` 统一草稿契约，非 AppState 持久字段）。
+
+- **V2.15.0 G4 追加字段**：`PluginPackage.envelope: PluginEnvelope? = null`（schema/pluginId/version/kind/packageSha256/signature/source/minAppVersionCode/permissions/signedAtMs）；旧插件 JSON 无 envelope 默认 null，按未签名社区/本地包处理（官方 ID 受保护）；`PluginPackage` 字段末尾追加，保持向后兼容。
+
+- **V2.15.0 G4 周期与撤销追加字段**：
+  - `AppState.cycleTracker: CycleTrackerData`（lastPeriodStart/periodLengthDays/cycleLengthDays/sharePhaseWithAi 默认 false/history≤24）；由 `CycleTrackerEngine.sanitize` 清理，宿主管控，第三方插件不可读；仅 opt-in 时以聚合 `cycleContext` 进入 AI 上下文。
+  - `AiUndoRecord.nutritionDays: Map<String, DayNutrition>? = null`：仅餐食写入撤销记录使用；`FitCommandBus.applyMeal` 写 nutritionDays 并记录持久撤销，undo 时恢复。
+
+- **V2.15.0 G4.2 追加字段**：`PluginPackage.sduiScreen: SduiScreen? = null`（schema=`fitlog.sdui/v1`，id/title/components: List<SduiComponent{type,id,label,text,value,unit,options,actionType,actionLabel,actionTarget}>）；kind=`sdui_screen`，仅允许 SduiCatalog 白名单组件与安全/preview_* 动作；旧插件无该字段默认 null。
+
+- **V2.15.0 G4.2 追加字段**：`AppState.habitTracker: HabitTrackerData`（habits: List<HabitItem{id,name,unit,targetPerDay,createdAtMs}> ≤20；logs: List<HabitLog{habitId,date,count}> ≤4000，`HabitTrackerEngine.sanitize` 清理日期/未知习惯/超界计数）。
+- **V2.15.0 G3 追加资源**：`assets/muscle_taxonomy.json`（schema=`fitlog.muscle.taxonomy/v1`，version=1，updatedAt/reference/artStatus=`pending_google_flow_generation` + `nodes: List<MuscleTaxonomyNode{id,name,latin,english,level(region|group|muscle),parentId,legacySlugs:List<String>,aliases:List<String>,artRequirement}>`）；6 部位/23 肌群/57 细分束，旧 21 槽位全覆盖，深层 5 节点 `legacySlugs` 为空且 `artRequirement` 以 `deep_` 开头。术语：`tax:<nodeId>` 可在 `shownMuscles/termLabel/expandTerms` 中使用，旧 slug 与 `group:<legacyGroupId>` 保持兼容。出图资源 manifest 计划字段：`assets/muscle_art_manifest.json`（nodeId/gender/view/file/sha256/reviewedBy/reviewedAt，待出图后落盘）。
+- **G5 规划字段（仅文档，未实现，2027-01-03）**：
+  - `HealthDailyCache`：iOS HealthKit 只能提供 HRV SDNN，计划末尾追加 `hrvSdnn: Double? = null`（不覆盖 `hrvRmssd`）；iOS 端健康衍生缓存单独存 `health_cache.json`（`isExcludedFromBackup`）。
+  - `WorkoutSession`：Wear 计划末尾追加 `maxHeartRate: Int? = null`、`hrZoneMinutes: Map<String, Int> = emptyMap()`、`hrRecovery1min: Int? = null`、`wearSource: String = ""`、`wearSessionId: String = ""`；iOS 计划追加 `hkWorkoutId: String = ""`。
+  - 可穿戴事件幂等：手机端计划追加 `wearAppliedEventIds`/`lastWatchSeq`（或独立 ack store）并清洗上限；协议 `wearProtocolVersion=1`，白名单 DTO 严禁透传 `AppSettings`/`cycleTracker`/`habitTracker`/`aiMemories`/`lastAiUndo`/`installedPlugins`。详见 `G5_WEAR_OS_ADAPTATION.md` §3-4 与 `G5_IOS_ADAPTATION.md` §3-4、§6。
