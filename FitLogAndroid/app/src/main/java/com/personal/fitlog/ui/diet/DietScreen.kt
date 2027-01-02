@@ -257,7 +257,8 @@ fun DietScreen(
                     state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_DIET, LocalDate.parse(todayStr)
                 )
             }
-            if (insight != null) {
+            // V2.26: with zero meals logged the budget card + 3 direct entry actions are the hero; no explanatory insight wall.
+            if (insight != null && day.meals.isNotEmpty()) {
                 com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
                     when (act.actionType) {
                         com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_LOG_FIRST_MEAL -> showFirstMealChooser = true
@@ -297,19 +298,25 @@ fun DietScreen(
 
                     Spacer(Modifier.height(10.dp))
                     if (day.meals.isEmpty()) {
-                        // 新用户/今日尚未记餐：首屏只保留唯一主操作「记第一餐」，三种记录方式收进选择弹窗
-                        PrimaryButton(
-                            onClick = { showFirstMealChooser = true },
-                            modifier = Modifier.fillMaxWidth().height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
-                        ) { Text("记第一餐", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
-                        Text(
-                           "支持 AI 拍照/文字识菜 · 手动输入 · 从搭配库选",
-                            fontSize = 11.5.sp, color = palette.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-                        )
+                        // V2.26: three equal, direct entry actions (AI recognition is no longer hidden behind a chooser)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PrimaryButton(
+                                onClick = { if (onOpenAiMeal != null) onOpenAiMeal() else showAiMeal = true },
+                                modifier = Modifier.weight(1.25f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) { Text("AI 识菜", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                            TonalButton(
+                                onClick = { showMealEdit = Pair(false, null) },
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) { Text("手动记", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+                            TonalButton(
+                                onClick = { showPresetLibrary = true },
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) { Text("搭配库", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+                        }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             TonalButton(

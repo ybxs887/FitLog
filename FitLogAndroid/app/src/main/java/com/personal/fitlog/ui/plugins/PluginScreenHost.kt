@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -21,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.personal.fitlog.FitApplication
@@ -94,7 +98,12 @@ fun PluginScreenHost(
         Surface(modifier = Modifier.fillMaxSize(), color = palette.background) {
             // V2.25: full-screen plugin UIs run in an edge-to-edge Dialog; pad the bottom navigation-bar inset here so
             // the last card / save button is never clipped (especially 3-button navigation and gesture bars).
-            Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))) {
+            Box(
+                modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+                contentAlignment = androidx.compose.ui.Alignment.TopCenter
+            ) {
+            // V2.26: cap plugin page width so landscape/tablet layouts do not stretch forms across the whole screen.
+            Box(modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth()) {
             when (plugin.kind) {
                "cycle_tracker" -> CycleTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
                "habit_tracker" -> HabitTrackerScreen(state = state, app = app, onBack = onBack, toast = toast)
@@ -109,6 +118,7 @@ fun PluginScreenHost(
                     }
                 )
                 else -> Unit
+            }
             }
             }
         }

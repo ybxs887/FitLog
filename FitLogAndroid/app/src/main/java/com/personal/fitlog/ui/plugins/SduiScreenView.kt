@@ -236,7 +236,7 @@ fun SduiScreenView(
                 }
             }
             item(key = "sdui_footer") {
-                Text("SDUI 插件不能执行外部代码、读取 API Key 或直接改历史；preview_* 写入必须经确认并保留一键撤销。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
+                Text("SDUI 插件不能执行外部代码、读取 模型密钥 或直接改历史；preview_* 写入必须经确认并保留一键撤销。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp))
             }
         }
     }

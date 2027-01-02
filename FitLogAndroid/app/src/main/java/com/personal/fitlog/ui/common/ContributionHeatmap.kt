@@ -46,51 +46,108 @@ fun GitHubContributionCard(
     SectionCard(modifier = modifier, contentPadding = PaddingValues(14.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (expanded) "坚持打卡热力图" else "近 7 天打卡", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                Text("累计活跃 $activeDays 天", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText)
+                Text(if (expanded) "坚持打卡热力图" else "训练热力图", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                Text("累计活跃 $activeDays 天 · 每天训练、记餐或打卡都会点亮", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)) {
-                Text(if (expanded) "收起 ▴" else "展开完整热力图 ▾", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                Text(if (expanded) "收起 ▴" else "完整热力图 ▾", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
             }
         }
 
         if (!expanded) {
-            // Default compact view: one glancable 7-day strip (the full 6-month grid lives behind "展开完整热力图").
+            // V2.26: home-page heatmap is a real 13-week contribution grid again (quarter view; full year behind the toggle).
             val today = LocalDate.now()
-            val days = remember(today) { (6 downTo 0).map { today.minusDays(it.toLong()) } }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                days.forEach { d ->
-                    val ds = d.toString()
-                    val sets = state.history.filter { it.date == ds }.sumOf { it.totalSets }
-                    val meals = state.nutritionDays[ds]?.meals?.size ?: 0
-                    val ci = state.checkIns.count { it.date == ds }
-                    val active = sets > 0 || meals > 0 || ci > 0
-                    val level = when { sets >= 12 || meals >= 3 -> 4; sets >= 6 || meals >= 2 || (sets > 0 && meals > 0) -> 3; active -> 2; else -> 0 }
-                    Column(
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(10.dp))
-                            .clickable { selectedDate = ds; dayDialogDate = ds },
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
-                    ) {
-                        Box(
-                            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(colors[level]),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (active) Text(
-                                when { sets > 0 -> "练"; meals > 0 -> "餐"; else -> "卡" },
-                                fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                                color = if (level >= 3) Color.White else palette.onSurface
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            if (d == today) "今天" else "周" + "一二三四五六日"[d.dayOfWeek.value - 1],
-                            fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1
-                        )
-                    }
+            val weekMonday = remember(today) { today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
+            val startMonday = remember(weekMonday) { weekMonday.minusWeeks(12) }
+            val compactScores = remember(state.history, state.checkIns, state.nutritionDays) {
+                val sets = mutableMapOf<String, Int>()
+                val meals = mutableMapOf<String, Int>()
+                val cis = mutableMapOf<String, Int>()
+                state.history.forEach { s -> sets[s.date] = (sets[s.date] ?: 0) + s.totalSets }
+                state.checkIns.forEach { c -> cis[c.date] = (cis[c.date] ?: 0) + 1 }
+                state.nutritionDays.values.forEach { d -> meals[d.date] = d.meals.size }
+                val res = mutableMapOf<String, Int>()
+                (sets.keys + meals.keys + cis.keys).forEach { d ->
+                    val v = (sets[d] ?: 0) + (cis[d] ?: 0) * 3 + (if ((meals[d] ?: 0) > 0) (meals[d] ?: 0) * 2 + 2 else 0)
+                    if (v > 0) res[d] = v
                 }
+                res
+            }
+            val streakDays = remember(state, today) { LogicV2.computeStreak(state, today) }
+            val weekActive = remember(state, today, compactScores) {
+                (0 until 7).count { i -> val d = weekMonday.plusDays(i.toLong()); !d.isAfter(today) && (compactScores[d.toString()] ?: 0) > 0 }
+            }
+            val cell = 17.dp
+            val gap = 3.dp
+            val weekCount = 13
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("近 13 周", fontSize = 10.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text("本周 $weekActive / 7 天", fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurfaceVariant)
             }
             Spacer(Modifier.height(4.dp))
-            Text("点任意一天看明细 / 补记；完整年度热力图与筛选在「展开完整热力图」里", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+            Row(modifier = Modifier.padding(bottom = 2.dp)) {
+                Spacer(Modifier.width(20.dp))
+                for (w in 0 until weekCount) {
+                    val ws = startMonday.plusWeeks(w.toLong())
+                    val monthLabel = (0 until 7).firstNotNullOfOrNull { i ->
+                        val d = ws.plusDays(i.toLong())
+                        if (!d.isAfter(today) && d.dayOfMonth == 1) d.monthValue else null
+                    }
+                    Box(modifier = Modifier.width(cell)) {
+                        if (monthLabel != null) Text("${monthLabel}月", fontSize = 10.sp, color = palette.onSurfaceVariant, maxLines = 1, softWrap = false)
+                    }
+                    Spacer(Modifier.width(gap))
+                }
+            }
+            Row {
+                Column(modifier = Modifier.width(20.dp)) {
+                    for (r in 0 until 7) {
+                        Box(modifier = Modifier.height(cell + gap), contentAlignment = Alignment.CenterStart) {
+                            if (r == 0 || r == 2 || r == 4) Text(listOf("一", "二", "三", "四", "五", "六", "日")[r], fontSize = 10.sp, color = palette.onSurfaceVariant)
+                        }
+                    }
+                }
+                for (w in 0 until weekCount) {
+                    val ws = startMonday.plusWeeks(w.toLong())
+                    Column(modifier = Modifier.width(cell)) {
+                        for (r in 0 until 7) {
+                            val date = ws.plusDays(r.toLong())
+                            val ds = date.toString()
+                            val future = date.isAfter(today)
+                            val sc = compactScores[ds] ?: 0
+                            val level = when { future || sc == 0 -> 0; sc < 10 -> 1; sc < 25 -> 2; sc < 45 -> 3; else -> 4 }
+                            val isSel = selectedDate == ds && !future
+                            val isToday = ds == today.toString()
+                            Box(
+                                modifier = Modifier.padding(bottom = gap).size(cell).clip(RoundedCornerShape(4.dp))
+                                    .background(if (future) Color.Transparent else colors[level])
+                                    .then(
+                                        when {
+                                            isSel -> Modifier.border(1.5.dp, palette.onSurface, RoundedCornerShape(4.dp))
+                                            isToday -> Modifier.border(1.5.dp, palette.accent, RoundedCornerShape(4.dp))
+                                            else -> Modifier
+                                        }
+                                    )
+                                    .clickable(enabled = !future) { selectedDate = ds; dayDialogDate = ds }
+                            )
+                        }
+                    }
+                    if (w < weekCount - 1) Spacer(Modifier.width(gap))
+                }
+            }
+            Spacer(Modifier.height(2.dp))
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("点格子看当日明细 / 补记；连续 $streakDays 天", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("少", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                    Spacer(Modifier.width(3.dp))
+                    colors.forEach { c ->
+                        Box(modifier = Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(c))
+                        Spacer(Modifier.width(2.dp))
+                    }
+                    Text("多", fontSize = 10.5.sp, color = palette.onSurfaceVariant)
+                }
+            }
         } else {
             Spacer(Modifier.height(8.dp))
             SegmentedControl(
@@ -173,7 +230,7 @@ private fun heatColors(palette: FitPalette, accent: Color): List<Color> {
     return if (palette.isDark) {
         listOf(palette.surfaceAlt, base.copy(alpha = 0.25f), base.copy(alpha = 0.5f), base.copy(alpha = 0.8f), base)
     } else {
-        listOf(Color(0xFFEDF0F4), base.copy(alpha = 0.22f), base.copy(alpha = 0.45f), base.copy(alpha = 0.70f), base)
+        listOf(palette.surfaceAlt, base.copy(alpha = 0.22f), base.copy(alpha = 0.45f), base.copy(alpha = 0.70f), base)
     }
 }
 

@@ -29,7 +29,7 @@ fun AiProactiveInsightCard(
     onAction: (ProactiveInsight) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var collapsed by rememberSaveable(insight.id) { mutableStateOf(false) }
+    var collapsed by rememberSaveable(insight.id) { mutableStateOf(true) } // V2.26: evidence folded by default; title + tag first
     var dismissed by rememberSaveable(insight.id) { mutableStateOf(false) }
     if (dismissed) return
     AiInsightBlockCard(

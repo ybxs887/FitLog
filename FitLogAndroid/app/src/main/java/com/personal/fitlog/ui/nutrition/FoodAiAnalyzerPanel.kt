@@ -122,9 +122,9 @@ fun FoodAiAnalyzerPanel(
         error = ""
         busy = true
         statusText = when {
-            settings.aiTrialMode && mode == "baidu_plus_llm" && photoNames.isNotEmpty() -> "公共额度：百度菜品识别 + AI 看图复核中..."
-            settings.aiTrialMode && photoNames.isNotEmpty() -> "公共额度 · deepseek-flash 正在看图分析..."
-            settings.aiTrialMode -> "公共额度 · deepseek-flash 正在分析营养..."
+            settings.aiTrialMode && mode == "baidu_plus_llm" && photoNames.isNotEmpty() -> "AI 体验：百度菜品识别 + AI 看图复核中..."
+            settings.aiTrialMode && photoNames.isNotEmpty() -> "AI 体验 · AI 模型 正在看图分析..."
+            settings.aiTrialMode -> "AI 体验 · AI 模型 正在分析营养..."
             mode == "baidu_plus_llm" && photoNames.isNotEmpty() -> "第1步：百度菜品识别中..."
             mode == "vision_llm" && photoNames.isNotEmpty() -> "视觉模型正在看图..."
             else -> "${settings.aiModel} 正在分析营养..."
@@ -148,7 +148,7 @@ fun FoodAiAnalyzerPanel(
             val proTarget = if (LogicV2.effectiveTrainDay(state, LocalDate.now().toString())) settings.trainDayProteinG else settings.restDayProteinG
 
             if (photoNames.isNotEmpty() && mode == "baidu_plus_llm") {
-                statusText = if (settings.aiTrialMode) "公共额度：食材识别后，deepseek-flash 正在生成成分拆解与建议..."
+                statusText = if (settings.aiTrialMode) "AI 体验：食材识别后，AI 模型 正在生成成分拆解与建议..."
                 else "百度识别后，${settings.aiModel} 正在生成成分拆解与建议..."
             }
 
@@ -245,15 +245,15 @@ fun FoodAiAnalyzerPanel(
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            if (trialOut) "公共额度已用完" else "公共额度 · 约剩 ¥${String.format(java.util.Locale.US, "%.2f", trialLeft.coerceAtLeast(0.0))}",
+                            if (trialOut) "AI 体验已用完" else "AI 体验 · 约剩 ¥${String.format(java.util.Locale.US, "%.2f", trialLeft.coerceAtLeast(0.0))}",
                             fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = if (trialOut) FitRed else palette.accentSoftText
                         )
                         Text(
-                            if (trialOut) "可填写自己的 Key 继续使用" else "无需 Key，与 AI 私教共用",
+                            if (trialOut) "可填写自己的 Key 继续使用" else "无需密钥，与 AI 私教共用",
                             fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
                         )
                     }
-                    TagPill("公共额度", bg = palette.surface, fg = if (trialOut) FitRed else palette.accentSoftText)
+                    TagPill("AI 体验", bg = palette.surface, fg = if (trialOut) FitRed else palette.accentSoftText)
                 }
             }
         }
@@ -276,14 +276,14 @@ fun FoodAiAnalyzerPanel(
         // Inline missing-key helper with one-tap direct open of AI settings dialog
         val trialExhausted = settings.aiTrialMode && settings.aiTrialRemainingFen <= 0.0001
         val missingKeyMsg: String? = when {
-            trialExhausted -> "公共试用额度已用完，填写自己的 API Key 可继续识菜"
+            trialExhausted -> "公共试用额度已用完，填写自己的 模型密钥 可继续识菜"
             settings.aiTrialMode -> null
             mode == "baidu_plus_llm" -> if (settings.baiduApiKey.isBlank() || settings.baiduSecretKey.isBlank()) "百度识菜 Key 未填写（或自动降级到已配好的看图/文字模型）" else null
             mode == "vision_llm" -> {
                 val visionOk = runCatching { AiUrls.resolveMealVisionTarget(settings); true }.getOrDefault(false)
                 if (!visionOk) "视觉模型 Key 未配置" else null
             }
-            else -> if (settings.aiKey.isBlank()) "主模型 API Key 未配置" else null
+            else -> if (settings.aiKey.isBlank()) "主模型 模型密钥 未配置" else null
         }
         if (missingKeyMsg != null) {
             Spacer(Modifier.height(6.dp))
@@ -292,7 +292,7 @@ fun FoodAiAnalyzerPanel(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(missingKeyMsg, fontSize = 11.sp, color = palette.onSurface, modifier = Modifier.weight(1f))
-                Box(modifier = Modifier.heightIn(min = 40.dp).widthIn(min = 64.dp).clip(RoundedCornerShape(6.dp)).clickable { onOpenAiConfig() }, contentAlignment = Alignment.Center) { Text("去填写 Key ›", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText) }
+                Box(modifier = Modifier.heightIn(min = 40.dp).widthIn(min = 64.dp).clip(RoundedCornerShape(6.dp)).clickable { onOpenAiConfig() }, contentAlignment = Alignment.Center) { Text("去连接 AI ›", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText) }
             }
         }
 
@@ -360,7 +360,7 @@ fun FoodAiAnalyzerPanel(
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            if (settings.aiTrialMode) "仅在你主动分析时上传本次照片/文字、所选餐次与今天已记录餐食的文字摘要（不重发此前照片）；公共额度服务不保存正文。"
+            if (settings.aiTrialMode) "仅在你主动分析时上传本次照片/文字、所选餐次与今天已记录餐食的文字摘要（不重发此前照片）；AI 体验服务不保存正文。"
             else "本次照片/文字、所选餐次与今天已记录餐食的文字摘要会发送到你配置的模型接口，用于本次营养估算（不重发此前照片）。",
             fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp
         )

@@ -400,7 +400,7 @@ fun PluginMarketScreen(
                 }
 
                 item(key = "store_footer_note") {
-                    Text("安全说明：所有插件都在本机声明式沙箱内运行（公式、模板、色板或提示词片段），不执行外部代码，也不能读取你的 API Key 或历史训练记录。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+                    Text("安全说明：所有插件都在本机声明式沙箱内运行（公式、模板、色板或提示词片段），不执行外部代码，也不能读取你的 模型密钥 或历史训练记录。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
                 }
             }
         } else {
@@ -480,7 +480,7 @@ fun PluginMarketScreen(
                                     containerColor = palette.accentSoft, contentColor = palette.accentSoftText,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp)
                                 ) { Text("打开", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(14.dp))
                             }
                             TonalButton(
                                 onClick = { uninstallTargetId = p.id; removeImported = false },
@@ -543,7 +543,7 @@ fun PluginMarketScreen(
                                 if ((p.envelope?.minAppVersionCode ?: 0) > 0) Text("最低宿主版本：versionCode ${p.envelope?.minAppVersionCode}", fontSize = 11.sp, color = palette.onSurfaceVariant)
                                 trust.warnings.forEach { w -> Text("• $w", fontSize = 11.5.sp, color = FitRed.copy(alpha = 0.85f), lineHeight = 15.sp) }
                             }
-                            Text("插件只提供界面与数据，不执行外部代码，也读不到你的 API Key；任何写入都会先预览、经你确认后才生效，并可撤销。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                            Text("插件只提供界面与数据，不执行外部代码，也读不到你的 模型密钥；任何写入都会先预览、经你确认后才生效，并可撤销。", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                         }
                     }
                     if (revocation != null) {

@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -683,14 +684,50 @@ class MainActivity : ComponentActivity() {
 
                         val onFullCoachPage = overlayStack.lastOrNull() == "aiCoach"
                         if (state.settings.coachBubbleEnabled && !coachFloatOpen && !onFullCoachPage && state.onboardingDone && overlayStack.isEmpty()) {
-                            // V2.25: compact bottom-right AI entry (48dp) instead of a mid-screen draggable handle that covered card buttons.
-                            Box(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 14.dp)) {
+                            // V2.26: draggable AI button. Default sits at the bottom-right but ABOVE the bottom navigation bar
+                            // (the V2.25 pinned FAB overlapped the nav bar and could not be moved). Dragging clamps inside the
+                            // safe area (status bar top .. nav bar top) and snaps to the nearest side edge when released.
+                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                                val density = androidx.compose.ui.platform.LocalDensity.current
+                                val navBottomPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density)
+                                val statusTopPx = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density)
+                                val imeBottomPx = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density)
+                                val bubbleSize = 48.dp
+                                val edgeMargin = 10.dp
+                                val bottomBarReserve = with(density) { navBottomPx.toDp() + 88.dp + imeBottomPx.toDp() } // 80dp NavigationBar + bottom margin
+                                val minX = edgeMargin
+                                val maxX = (maxWidth - bubbleSize - edgeMargin).coerceAtLeast(minX)
+                                val minY = with(density) { statusTopPx.toDp() + 8.dp }
+                                val maxY = (maxHeight - bottomBarReserve - bubbleSize).coerceAtLeast(minY)
+                                var bubbleX by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_x", 1f).coerceIn(0f, 1f)) }
+                                var bubbleY by remember { mutableFloatStateOf(navPrefs.getFloat("coach_bubble_y2", 1f).coerceIn(0f, 1f)) }
+                                val xDp = minX + (maxX - minX) * bubbleX
+                                val yDp = minY + (maxY - minY) * bubbleY
                                 Surface(
-                                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(50)).clickable { coachFloatOpen = true },
-                                    shape = RoundedCornerShape(50), color = palette.buttonBg, shadowElevation = 6.dp
+                                    modifier = Modifier
+                                        .offset(x = xDp, y = yDp)
+                                        .size(bubbleSize)
+                                        .clip(RoundedCornerShape(50))
+                                        .clickable { coachFloatOpen = true }
+                                        .pointerInput(maxX, maxY, minX, minY) {
+                                            detectDragGestures(
+                                                onDragEnd = {
+                                                    bubbleX = if (bubbleX < 0.5f) 0f else 1f
+                                                    navPrefs.edit().putFloat("coach_bubble_x", bubbleX).putFloat("coach_bubble_y2", bubbleY).apply()
+                                                }
+                                            ) { change, dragAmount ->
+                                                change.consume()
+                                                val wPx = (maxX - minX).toPx().coerceAtLeast(1f)
+                                                val hPx = (maxY - minY).toPx().coerceAtLeast(1f)
+                                                bubbleX = (bubbleX + dragAmount.x / wPx).coerceIn(0f, 1f)
+                                                bubbleY = (bubbleY + dragAmount.y / hPx).coerceIn(0f, 1f)
+                                            }
+                                        },
+                                    shape = RoundedCornerShape(50), color = palette.buttonBg.copy(alpha = 0.92f), shadowElevation = 6.dp,
+                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Default.AutoAwesome, contentDescription = "打开 AI 私教", tint = palette.buttonText, modifier = Modifier.size(20.dp))
+                                        Icon(Icons.Default.AutoAwesome, contentDescription = "AI 私教悬浮按钮：点按打开，可拖动到屏幕任意位置", tint = palette.buttonText, modifier = Modifier.size(20.dp))
                                     }
                                 }
                             }

@@ -41,12 +41,12 @@ fun AiHubScreen(
     val missing = AiTargetAdvisor.missingInputs(state)
     val assessmentDone = missing.isEmpty()
     val modeTitle = when {
-        s.aiTrialMode -> "公共额度试用中 · 约剩 ¥${Engine.formatNum(s.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}"
+        s.aiTrialMode -> "AI 体验试用中 · 约剩 ¥${Engine.formatNum(s.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}"
         s.aiKey.isNotBlank() -> "已连接自己的主模型 · ${s.aiModel.ifBlank { "未命名" }}"
         else -> "未配置在线 Key · 可先用离线规则私教"
     }
     val modeSub = when {
-        s.aiTrialMode -> "公共额度可直接用 AI 私教和拍照识菜，无需申请 Key；也可以换成自己的模型 Key。"
+        s.aiTrialMode -> "AI 体验可直接用 AI 私教和拍照识菜，无需申请 Key；也可以换成自己的模型 Key。"
         s.aiKey.isNotBlank() -> "Key 只保存在本机；${AiUsageMath.shortSummary(s)}。AI 写入前会先给你预览，确认后才保存，并可撤销。"
         else -> "没有 Key 也能用离线规则私教排课与复盘；需要更强模型时再配置即可。"
     }
@@ -86,7 +86,7 @@ fun AiHubScreen(
                 HubDivider()
                 HubRow(
                    " AI 接口与识菜设置",
-                   "公共额度、自己的 Key、看图与识菜方式",
+                   "AI 体验、自己的 Key、看图与识菜方式",
                    "设置 ›",
                     onOpenAiConfig
                 )
@@ -110,7 +110,7 @@ fun AiHubScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("数据与安全说明", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
                     Text("• AI 修改课表或写入数据前会先展示预览，确认后才保存，并支持一键撤销。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                    Text("• 只发送完成当前任务所需的数据；周期数据默认不共享；API Key 只存本机。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("• 只发送完成当前任务所需的数据；周期数据默认不共享；模型密钥 只存本机。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                     Text("• 回答会标注知识来源与证据等级；AI 结果仅作健身参考，不替代医疗诊断。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                 }
             }

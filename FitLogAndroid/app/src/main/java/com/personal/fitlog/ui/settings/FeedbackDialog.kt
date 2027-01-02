@@ -47,7 +47,7 @@ import kotlinx.coroutines.withContext
 /**
  * V2.19.x: in-app feedback dialog (problem report / feature request / content correction).
  * Reaches author server without needing WeChat; optional contact for reply; optional up to 3 compressed screenshots
- * (only sent when the user explicitly attaches them); no API Key or health/training/diet history is attached.
+ * (only sent when the user explicitly attaches them); no 模型密钥 or health/training/diet history is attached.
  */
 @Composable
 fun FeedbackDialog(
@@ -68,6 +68,7 @@ fun FeedbackDialog(
     var preparing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var doneMsg by remember { mutableStateOf("") }
+    var showPrivacy by remember { mutableStateOf(false) }
     val pickedImages = remember { mutableStateListOf<FeedbackImagePrep.Prepared>() }
     val canSubmit = !busy && !preparing && content.trim().length in 2..2000
 
@@ -167,18 +168,29 @@ fun FeedbackDialog(
                         }
                     }
                 }
-                Text("截图只在你点「提交反馈」时发送，用于帮助定位问题；发送前会压缩到约 1280px 并移除位置等元数据。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.5.sp)
-
-                Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                       "隐私说明：只发送你填写的文字、可选联系方式、版本号、设备型号、随机安装标识（防刷）以及你主动附加的截图；不会上传未附加的相册内容、API Key、训练、饮食、健康或经期数据。请不要在反馈里填写密码或 API Key。",
-                        fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.5.sp, modifier = Modifier.padding(10.dp)
-                    )
+                // V2.26: privacy details are one tap away instead of a wall of text above the submit row.
+                Surface(
+                    color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { showPrivacy = !showPrivacy }
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("会发送什么？安全吗？", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                            Text(if (showPrivacy) "收起 ▴" else "展开 ▾", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText)
+                        }
+                        if (showPrivacy) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "只发送你填写的文字、可选联系方式、版本号、设备型号、随机安装标识（防刷）以及你主动附加的截图（压缩到约 1280px 并移除位置等元数据，只在你点「提交反馈」时发送）。不会上传未附加的相册内容、模型密钥、训练、饮食、健康或经期数据；请不要在反馈里填写密码或密钥。",
+                                fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
+                            )
+                        }
+                    }
                 }
                 if (error.isNotBlank()) Text(error, fontSize = 11.5.sp, color = FitRed, lineHeight = 16.sp)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("v$appVersion · 仅本机数据，不上传历史", fontSize = 11.5.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    TonalButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.height(44.dp)) { Text("取消", fontSize = 12.5.sp) }
+                    Text("v$appVersion · 仅本机数据，不上传历史", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    TonalButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.height(44.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)) { Text("取消", fontSize = 12.5.sp) }
                     PrimaryButton(
                         onClick = {
                             if (!canSubmit) return@PrimaryButton
@@ -210,7 +222,6 @@ fun FeedbackDialog(
                         shape = RoundedCornerShape(12.dp)
                     ) { Text(if (busy) "提交中…" else if (preparing) "图片处理中…" else "提交反馈", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                 }
-                Text("提交即表示同意作者仅将反馈用于排查问题和改进产品；如需删除反馈可再提交一条说明。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 14.5.sp)
             }
         }
     }

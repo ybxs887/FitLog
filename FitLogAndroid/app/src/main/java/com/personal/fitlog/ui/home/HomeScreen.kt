@@ -154,35 +154,6 @@ fun HomeScreen(
             }
         }
 
-        // V2.14.0: prompt based on real completeness (required assessment fields + weight), not just a stale flag
-        if (homeAssessmentMissing.isNotEmpty()) {
-            item(key = "ai_assessment_prompt") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpenAssessment() },
-                    color = palette.accentSoft, shape = RoundedCornerShape(18.dp)
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(palette.surface), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("让 AI 更懂你 · 还差 ${homeAssessmentMissing.size} 项", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
-                            Text("目标、训练经验、场地、伤病、饮食偏好、作息、活动量与睡眠；填完才会生成 AI 目标建议并明确写「参考了你的…」", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        Text("去补全 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
-                    }
-                }
-            }
-        }
-
-        if (pluginHomeCards.isNotEmpty()) {
-            item(key = "plugin_home_cards") {
-                com.personal.fitlog.ui.plugins.PluginHomeCardsSection(pluginHomeCards)
-            }
-        }
-
         // 3. Training Hero Card (white button on dark hero, with mini body muscle preview)
         item(key = "training_hero") {
             val libList = remember(state.customExercises) { app.repo.allLibrary() }
@@ -276,70 +247,9 @@ fun HomeScreen(
             }
         }
 
-        // V2.15.0 (G2.2 AI-2): local-rules proactive insight card — max 1 per page, collapsible, offline
-        item(key = "ai_proactive_home") {
-            val insight = remember(state, today) {
-                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
-                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_HOME, today
-                )
-            }
-            if (insight != null) {
-                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
-                    when (act.actionType) {
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_DIET -> onOpenDiet()
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_TRAIN,
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_REVIEW -> onOpenTrain()
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
-                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_COACH -> onOpenAiCoach()
-                        else -> Unit
-                    }
-                })
-            }
-        }
-
-        // 2. GitHub Contribution Heatmap (moved after today's training so the primary action stays above the fold)
+        // 2. 训练热力图（首页默认展示近 10 周贡献格，直接放在今日训练下方，首屏可见）
         item {
             GitHubContributionCard(state, app = app, toast = toast)
-        }
-
-        // 3.5 今日手表 / Health Connect 数据（步数、活动、睡眠、心率等保存到当日数据并供 AI 分析）
-        item(key = "watch_today_card") {
-            val hc = state.healthDaily[today.toString()]
-            val dn = state.nutritionDays[today.toString()]
-            val stepsVal = dn?.manualSteps ?: hc?.steps ?: dn?.sensorSteps
-            val actVal = dn?.manualActiveKcal ?: hc?.activeKcal
-            val sleepVal = dn?.manualSleepHours ?: hc?.sleepHours
-            SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("今日手表 / 健康数据", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
-                        Text(
-                            if (healthSyncing) "同步中…" else "同步",
-                            fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
-                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !healthSyncing) { onSyncHealth() }.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                        HomeWatchMetric("步数", stepsVal?.toString() ?: "--")
-                        HomeWatchMetric("活动 kcal", actVal?.toInt()?.toString() ?: "--")
-                        HomeWatchMetric("睡眠", sleepVal?.let { "${Engine.formatNum(it, 1)}h" } ?: "--")
-                        HomeWatchMetric("平均心率", hc?.heartRateAvg?.let { "$it" } ?: "--")
-                    }
-                    val extraLine = buildList {
-                        hc?.restingHeartRate?.let { add("静息 $it bpm") }
-                        hc?.hrvRmssd?.let { add("HRV ${Engine.formatNum(it, 1)}ms") }
-                        hc?.spo2Avg?.let { add("血氧 ${Engine.formatNum(it, 1)}%") }
-                        hc?.exerciseMin?.let { add("运动 ${it} 分钟") }
-                        hc?.distanceKm?.let { add("距离 ${Engine.formatNum(it, 2)}km") }
-                    }.joinToString(" · ")
-                    if (extraLine.isNotBlank()) {
-                        Text(extraLine, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                    } else if (hc == null && stepsVal == null) {
-                        Text("点「同步」读取 Samsung Health / Health Connect 的步数、心率、睡眠等；也可到饮食 → 手表/同步 查看权限与手动填写", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp))
-                    }
-                }
-            }
         }
 
         // 4. Two quick overview cards: Diet & Body (tap to open dedicated pages)
@@ -387,7 +297,143 @@ fun HomeScreen(
                 }
             }
         }
+        if (pluginHomeCards.isNotEmpty()) {
+            item(key = "plugin_home_cards") {
+                com.personal.fitlog.ui.plugins.PluginHomeCardsSection(pluginHomeCards)
+            }
+        }
 
+        // V2.15.0 (G2.2 AI-2): local-rules proactive insight card — max 1 per page, collapsed by default, offline
+        item(key = "ai_proactive_home") {
+            val insight = remember(state, today) {
+                com.personal.fitlog.core.ai.ProactiveInsightEngine.buildForPage(
+                    state, com.personal.fitlog.core.ai.ProactiveInsightEngine.PAGE_HOME, today
+                )
+            }
+            if (insight != null) {
+                com.personal.fitlog.ui.common.AiProactiveInsightCard(insight = insight, onAction = { act ->
+                    when (act.actionType) {
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_DIET -> onOpenDiet()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_TRAIN,
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_REVIEW -> onOpenTrain()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_PLANS -> onOpenPlansLibrary()
+                        com.personal.fitlog.core.ai.ProactiveInsightEngine.ACTION_COACH -> onOpenAiCoach()
+                        else -> Unit
+                    }
+                })
+            }
+        }
+
+        // V2.14.0: prompt based on real completeness (required assessment fields + weight), not just a stale flag
+        if (homeAssessmentMissing.isNotEmpty()) {
+            item(key = "ai_assessment_prompt") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpenAssessment() },
+                    color = palette.accentSoft, shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(palette.surface), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("让 AI 更懂你 · 还差 ${homeAssessmentMissing.size} 项", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+                            Text("补全目标、场地、作息等 ${homeAssessmentMissing.size} 项，AI 建议更贴合你并写明参考依据", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text("去补全 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
+                    }
+                }
+            }
+        }
+
+        // 3.5 今日手表 / Health Connect 数据（步数、活动、睡眠、心率等保存到当日数据并供 AI 分析）
+        item(key = "watch_today_card") {
+            val hc = state.healthDaily[today.toString()]
+            val dn = state.nutritionDays[today.toString()]
+            val stepsVal = dn?.manualSteps ?: hc?.steps ?: dn?.sensorSteps
+            val actVal = dn?.manualActiveKcal ?: hc?.activeKcal
+            val sleepVal = dn?.manualSleepHours ?: hc?.sleepHours
+            SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("今日手表 / 健康数据", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
+                        Text(
+                            if (healthSyncing) "同步中…" else "同步",
+                            fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !healthSyncing) { onSyncHealth() }.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                        HomeWatchMetric("步数", stepsVal?.toString() ?: "--")
+                        HomeWatchMetric("活动 kcal", actVal?.toInt()?.toString() ?: "--")
+                        HomeWatchMetric("睡眠", sleepVal?.let { "${Engine.formatNum(it, 1)}h" } ?: "--")
+                        HomeWatchMetric("平均心率", hc?.heartRateAvg?.let { "$it" } ?: "--")
+                    }
+                    val extraLine = buildList {
+                        hc?.restingHeartRate?.let { add("静息 $it bpm") }
+                        hc?.hrvRmssd?.let { add("HRV ${Engine.formatNum(it, 1)}ms") }
+                        hc?.spo2Avg?.let { add("血氧 ${Engine.formatNum(it, 1)}%") }
+                        hc?.exerciseMin?.let { add("运动 ${it} 分钟") }
+                        hc?.distanceKm?.let { add("距离 ${Engine.formatNum(it, 2)}km") }
+                    }.joinToString(" · ")
+                    if (extraLine.isNotBlank()) {
+                        Text(extraLine, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                    } else if (hc == null && stepsVal == null) {
+                        Text("点「同步」读取 Samsung Health / Health Connect 的步数、心率、睡眠等；也可到饮食 → 手表/同步 查看权限与手动填写", fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
+        }
+
+
+        // 5. 快捷入口 + 新手 3 步引导（保留旧版首页底部引导并升级为可勾选的行动清单；完成后自动变成快捷入口）
+        item(key = "home_quick_entries") {
+            val mealsToday = state.nutritionDays[today.toString()]?.meals?.size ?: 0
+            val stepAssessment = homeAssessmentMissing.isEmpty()
+            val stepTraining = state.history.isNotEmpty()
+            val stepMeal = mealsToday > 0
+            val guideDone = listOf(stepAssessment, stepTraining, stepMeal).count { it }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = palette.surface, shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.85f))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(if (guideDone < 3) "3 步开始使用 FitLog" else "快捷入口", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                            Text(
+                                if (guideDone < 3) "已完成 $guideDone / 3 步；全部完成后这里会变成常用快捷入口"
+                                else "工具箱 · 插件市场 · 知识中心 · AI 识菜，一键直达",
+                                fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
+                            )
+                        }
+                        if (guideDone < 3) {
+                            Surface(color = palette.accentSoft, shape = RoundedCornerShape(99.dp)) {
+                                Text("$guideDone/3", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp))
+                            }
+                        }
+                    }
+                    if (guideDone < 3) {
+                        Spacer(Modifier.height(10.dp))
+                        HomeGuideStep("补全身体与目标画像", "让 AI 建议更贴合你，并写明参考依据", stepAssessment, onOpenAssessment)
+                        HomeGuideStep("完成第一次训练", "套用新手模板或自建训练日，开始记录组次", stepTraining, onOpenTrain)
+                        HomeGuideStep("记录今天的第一餐", "AI 识菜、手动记或搭配库都可以", stepMeal, onOpenDiet)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = palette.outline.copy(alpha = 0.5f), thickness = 0.6.dp)
+                    Spacer(Modifier.height(12.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        HomeQuickEntry(Icons.Default.Build, "工具箱", onOpenToolbox, Modifier.weight(1f))
+                        HomeQuickEntry(Icons.Default.Extension, "插件市场", onOpenMarket, Modifier.weight(1f))
+                        HomeQuickEntry(Icons.Default.School, "知识中心", onOpenAcademy, Modifier.weight(1f))
+                        HomeQuickEntry(Icons.Default.Restaurant, "AI 识菜", onOpenAiMeal, Modifier.weight(1f))
+                    }
+                }
+            }
+        }
     }
 
     confirmPhaseTarget?.let { nextPhase ->
@@ -406,6 +452,48 @@ fun HomeScreen(
         )
     }
 
+}
+
+@Composable
+private fun HomeGuideStep(title: String, sub: String, done: Boolean, onClick: () -> Unit) {
+    val palette = LocalFitPalette.current
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.size(22.dp).clip(CircleShape)
+                .background(if (done) palette.accent else palette.surfaceAlt)
+                .border(1.dp, if (done) palette.accent else palette.outline, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (done) Icon(Icons.Default.Check, contentDescription = "已完成", tint = palette.accentText, modifier = Modifier.size(14.dp))
+            else Text("", modifier = Modifier.size(6.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (done) palette.onSurfaceVariant else palette.onSurface)
+            Text(sub, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(if (done) "已完成" else "去完成 ›", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = if (done) palette.onSurfaceVariant else palette.accentSoftText, maxLines = 1)
+    }
+}
+
+@Composable
+private fun HomeQuickEntry(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = LocalFitPalette.current
+    Column(
+        modifier = modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(modifier = Modifier.size(42.dp), shape = RoundedCornerShape(14.dp), color = palette.accentSoft) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(21.dp))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.onSurface, maxLines = 1)
+    }
 }
 
 private fun AcademyLearnedCount(state: AppState): Int = state.learnedLessons.size.coerceAtMost(12)
@@ -919,7 +1007,7 @@ fun AiMealDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 if (state.settings.aiKey.isBlank()) {
-                    Text("还未配置 AI Key：可先在「我的 → AI 中心 → AI 接口与识菜设置」填入主模型 API Key（OpenAI 兼容接口），也可以直接用下方免费手动记餐。", fontSize = 12.sp, color = FitAmber)
+                    Text("还未配置 AI Key：可先在「我的 → AI 中心 → AI 接口与识菜设置」填入主模型 模型密钥（OpenAI 兼容接口），也可以直接用下方免费手动记餐。", fontSize = 12.sp, color = FitAmber)
                 }
                 SoftTextField(
                     value = desc, onValueChange = { desc = it },

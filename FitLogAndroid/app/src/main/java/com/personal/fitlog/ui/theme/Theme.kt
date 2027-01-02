@@ -36,6 +36,10 @@ val FitBlue = Color(0xFF3B82F6)
 val FitPurple = Color(0xFF7C3AED)
 val HeroDark = Color(0xFF17191F)
 val HeroDarkSoft = Color(0xFF262933)
+// V2.26 semantic tokens (style guide C): info / warn / danger keep one meaning app-wide.
+val FitInfo = Color(0xFF2563EB)
+val FitWarn = Color(0xFFB45309)
+val FitDanger = Color(0xFFC62828)
 
 data class FitPalette(
     val id: String,
@@ -61,23 +65,31 @@ data class FitPalette(
 object FitPalettes {
     val map: Map<String, FitPalette> = listOf(
         FitPalette(
-            id = "cream", label = "极简白墨", desc = "干净浅灰底 · 墨黑主按钮",
+            // V2.26: restored as the default after user feedback ("之前的绿色主题更好看") — cool light gray paper, ink hero, emerald green.
+            id = "cream", label = "极简白墨", desc = "干净浅灰底 · 墨黑主按钮 · 翡翠绿点缀",
             isDark = false,
-            // V2.25 "暖纸墨黑" design language: warm paper background, ink-black primary actions, calm pine-green accent.
-            // V2.25 "暖墨手帐 Warm Ink Journal" tokens (see docs/UI_UX_DESIGN_REVIEW_AND_STYLE_GUIDE_2027-01.md)
+            background = Color(0xFFF5F6F8), surface = Color(0xFFFFFFFF), surfaceAlt = Color(0xFFF1F3F6),
+            onSurface = Color(0xFF17191F), onSurfaceVariant = Color(0xFF5F6675), outline = Color(0xFFE8EBF0),
+            accent = Color(0xFF10B981), accentText = Color(0xFFFFFFFF), accentSoft = Color(0xFFE8F8F1), accentSoftText = Color(0xFF047857),
+            heroBg = Color(0xFF17191F), heroSoft = Color(0xFF2A2D36), buttonBg = Color(0xFF181B22), buttonText = Color(0xFFFFFFFF)
+        ),
+        FitPalette(
+            // V2.26: restored previous dark-green feel
+            id = "dark", label = "暗夜荧光", desc = "纯黑灰阶 · 荧光绿点缀",
+            isDark = true,
+            background = Color(0xFF0D0F13), surface = Color(0xFF161920), surfaceAlt = Color(0xFF22262F),
+            onSurface = Color(0xFFF4F5F7), onSurfaceVariant = Color(0xFF9AA1AE), outline = Color(0xFF2A2F3A),
+            accent = Color(0xFF10B981), accentText = Color(0xFF042F22), accentSoft = Color(0xFF122E24), accentSoftText = Color(0xFF6EE7B7),
+            heroBg = Color(0xFF122019), heroSoft = Color(0xFF1C332A), buttonBg = Color(0xFF10B981), buttonText = Color(0xFF032118)
+        ),
+        FitPalette(
+            // V2.26: the warm-paper "Warm Ink Journal" palette from V2.25 stays available as an optional skin ("暖墨手帐").
+            id = "warm", label = "暖墨手帐", desc = "暖白纸面 · 墨黑主按钮 · 松绿点缀",
+            isDark = false,
             background = Color(0xFFF7F5F0), surface = Color(0xFFFFFFFF), surfaceAlt = Color(0xFFF1EEE8),
             onSurface = Color(0xFF1A1A18), onSurfaceVariant = Color(0xFF63625C), outline = Color(0xFFE7E2D8),
             accent = Color(0xFF0B7A5C), accentText = Color(0xFFFFFFFF), accentSoft = Color(0xFFE3F4EE), accentSoftText = Color(0xFF075E47),
             heroBg = Color(0xFF1B1D21), heroSoft = Color(0xFF2C3036), buttonBg = Color(0xFF1B1D21), buttonText = Color(0xFFFFFFFF)
-        ),
-        FitPalette(
-            id = "dark", label = "暗夜荧光", desc = "纯黑灰阶 · 荧光绿点缀",
-            isDark = true,
-            // V2.25 "夜墨" dark tokens
-            background = Color(0xFF111312), surface = Color(0xFF1A1D1B), surfaceAlt = Color(0xFF242826),
-            onSurface = Color(0xFFF2F0EA), onSurfaceVariant = Color(0xFFA3A79F), outline = Color(0xFF2F3532),
-            accent = Color(0xFF34D399), accentText = Color(0xFF0B2A20), accentSoft = Color(0xFF15332A), accentSoftText = Color(0xFF8FF0CB),
-            heroBg = Color(0xFF0F1A16), heroSoft = Color(0xFF1B2A24), buttonBg = Color(0xFF34D399), buttonText = Color(0xFF06251B)
         ),
         FitPalette(
             id = "orange", label = "活力暖橙", desc = "暖橘奶油底 · 橙红渐变大卡",

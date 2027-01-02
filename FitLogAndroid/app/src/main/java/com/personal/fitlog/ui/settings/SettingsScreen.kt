@@ -11,7 +11,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -89,7 +99,6 @@ fun SettingsScreen(
     var showProfileEdit by remember { mutableStateOf(false) }
     var showAiConfig by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
-    var pendingUninstallPlugin by remember { mutableStateOf<com.personal.fitlog.model.PluginPackage?>(null) }
     val aiNoncePrefs = remember { context.getSharedPreferences("fitlog_ui_prefs", android.content.Context.MODE_PRIVATE) }
     LaunchedEffect(aiConfigRequestNonce) {
         val lastDone = aiNoncePrefs.getInt("ai_config_handled_nonce", 0)
@@ -188,7 +197,7 @@ fun SettingsScreen(
         val headerSubtitle = when (settingsSection) {
            "" -> "外观、AI、健康、训练、数据与插件分区管理"
            "appearance" -> "界面皮肤 · 海报配色（含插件海报皮肤）"
-           "ai" -> "公共额度 · 模型接口 · 拍照识菜"
+           "ai" -> "AI 体验 · 模型接口 · 拍照识菜"
            "health" -> "Health Connect · 多品牌手表 · 硬件计步"
            "training" -> "每日营养目标 · 作息提醒"
            "data" -> "备份恢复 · 清理重置 · 检查更新"
@@ -264,28 +273,26 @@ fun SettingsScreen(
                 val hcOk = runCatching { app.healthHelper.isAvailable() }.getOrDefault(false)
                 val posterPluginCount = state.installedPlugins.count { it.kind == "poster_theme" && it.enabled }
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                    SettingsMenuRow("", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
+                    SettingsMenuRow(Icons.Default.AutoAwesome, "AI 中心", aiCenterSummary, "进入 ›") { onOpenAiHub() }
                     HubDivider()
-                    SettingsMenuRow("", "AI 中心", aiCenterSummary, "进入 ›") { onOpenAiHub() }
+                    SettingsMenuRow(Icons.Default.MonitorHeart, "健康与手表", if (hcOk) "手表与健康数据已连接 · 支持多品牌与手动填写" else "连接手表或手动填写步数、睡眠与心率", "管理 ›") { settingsSection = "health" }
                     HubDivider()
-                    SettingsMenuRow("⌚", "健康与手表", if (hcOk) "Health Connect 可用 · 已授权 ${grantedSet.size}/${app.healthHelper.allPermissions.size} · 多品牌与硬件计步" else "Health Connect 不可用 · 支持手动填写与硬件计步", "管理 ›") { settingsSection = "health" }
+                    SettingsMenuRow(Icons.Default.FitnessCenter, "训练与提醒", "每日营养目标 · 作息提醒", "›") { settingsSection = "training" }
                     HubDivider()
-                    SettingsMenuRow("", "训练与提醒", "每日营养目标 · 作息提醒", "›") { settingsSection = "training" }
+                    SettingsMenuRow(Icons.Default.CloudUpload, "数据与备份", "本地备份/恢复 · 安全快照 · 清理重置 · 检查更新", "›") { settingsSection = "data" }
                     HubDivider()
-                    SettingsMenuRow("", "数据与备份", "本地备份/恢复 · 安全快照 · 清理重置 · 检查更新", "›") { settingsSection = "data" }
+                    SettingsMenuRow(Icons.Default.Extension, "插件与工具", "已装功能插件 · 计算工具 · 插件市场入口", "已装 ${state.installedPlugins.size} ›") { onOpenToolbox() }
                     HubDivider()
-                    SettingsMenuRow("", "插件与扩展", "插件市场 · 工具箱 · 功能模块开关 · 插件说明", "已装 ${state.installedPlugins.size} ›") { settingsSection = "plugins" }
+                    SettingsMenuRow(Icons.Default.School, "健身知识中心", "系统课程 · 专业知识库 · 教程笔记", "进入 ›") { onOpenAcademy() }
                     HubDivider()
-                    SettingsMenuRow("", "健身知识中心", "系统课程 · 专业知识库 · 教程笔记", "进入 ›") { onOpenAcademy() }
-                    HubDivider()
-                    SettingsMenuRow("", "问题反馈", "Bug / 建议 / 内容纠错，直接发送给作者（可匿名）", "去反馈 ›") { showFeedback = true }
+                    SettingsMenuRow(Icons.Default.Feedback, "问题反馈", "Bug / 建议 / 内容纠错，直接发送给作者（可匿名）", "去反馈 ›") { showFeedback = true }
                 }
             }
         } else {
             item {
                 val sectionDesc = when (settingsSection) {
                    "appearance" -> "界面皮肤与海报配色分开管理；已安装的海报皮肤会出现在下方「海报配色」。"
-                   "ai" -> "公共额度默认开启，AI 私教与识菜共用；也可以关闭公共试用，改填自己的主模型 Key（仅存本机）。"
+                   "ai" -> "AI 体验默认开启，AI 私教与识菜共用；也可以关闭公共试用，改填自己的主模型 Key（仅存本机）。"
                    "health" -> "Health Connect 授权、多品牌手表说明、本机硬件计步传感器。"
                    "training" -> "每日营养目标与作息提醒。"
                    "data" -> "备份、恢复、清理重置与检查更新。"
@@ -298,23 +305,8 @@ fun SettingsScreen(
             }
         }
 
-        if (settingsSection == "plugins") {
-            item {
-                val runnableNow = com.personal.fitlog.ui.plugins.PluginEntries.installedRunnable(state.installedPlugins)
-                SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-                    HubRow("插件市场", "工具、课表、饮食包、海报皮肤、界面主题与 AI 风格插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
-                    HubDivider()
-                    HubRow("工具与插件", "已装功能插件（周期记录、习惯、计时、放松、食谱）与计算工具", "进入 ›", onOpenToolbox)
-                    runnableNow.forEach { rp ->
-                        HubDivider()
-                        HubRow(rp.name, rp.summary, "打开 ›") { onOpenPlugin(rp.id) }
-                    }
-                }
-            }
-        }
-
         if (settingsSection == "appearance") {
-        // Theme skins picker (5 curated palettes)
+        // Theme skins picker (6 curated palettes)
         item {
             SectionCard {
                 SectionTitle("界面皮肤", subtitle = "切换整个 App 的配色，与海报配色分开管理")
@@ -448,7 +440,7 @@ fun SettingsScreen(
                         shape = RoundedCornerShape(24.dp),
                         title = { Text("备份与升级说明", fontSize = 17.sp, fontWeight = FontWeight.Bold) },
                         text = {
-                            Text("• 同证书覆盖安装：直接把新 APK 覆盖安装，数据自动保留，不会弹新手向导；首次升级还会留存旧数据快照。\n\n• 隐私保护：备份 ZIP 默认清空全部 API Key，且只打包你的记录引用到的照片。\n\n• 智能合并：保留手机当前数据，把备份去重合并进来（本机 Key 不变）。\n• 覆盖恢复：用备份替换全部记录，执行前会自动保存安全快照，可在「管理备份包 / 安全快照」里找回。\n\n• 系统文件选择器找不到下载目录的 zip 时：点左上角菜单进「下载 / Download → FitLog」手动选。", fontSize = 12.5.sp, lineHeight = 19.sp, modifier = Modifier.verticalScroll(rememberScrollState()))
+                            Text("• 同证书覆盖安装：直接把新 APK 覆盖安装，数据自动保留，不会弹新手向导；首次升级还会留存旧数据快照。\n\n• 隐私保护：备份 ZIP 默认清空全部 模型密钥，且只打包你的记录引用到的照片。\n\n• 智能合并：保留手机当前数据，把备份去重合并进来（本机 Key 不变）。\n• 覆盖恢复：用备份替换全部记录，执行前会自动保存安全快照，可在「管理备份包 / 安全快照」里找回。\n\n• 系统文件选择器找不到下载目录的 zip 时：点左上角菜单进「下载 / Download → FitLog」手动选。", fontSize = 12.5.sp, lineHeight = 19.sp, modifier = Modifier.verticalScroll(rememberScrollState()))
                         },
                         confirmButton = { Button(onClick = { showBackupInfo = false }) { Text("知道了") } }
                     )
@@ -456,7 +448,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { exportIncludeKeys = !exportIncludeKeys }) {
                     Checkbox(checked = exportIncludeKeys, onCheckedChange = { exportIncludeKeys = it }, colors = CheckboxDefaults.colors(checkedColor = LocalFitPalette.current.buttonBg))
-                    Text("ZIP 附带本机 API Key（自用换机再勾）", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("ZIP 附带本机 模型密钥（自用换机再勾）", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(6.dp))
                 Button(
@@ -515,7 +507,7 @@ fun SettingsScreen(
             SectionCard {
                 val available = app.healthHelper.isAvailable()
                 SectionTitle("多品牌健康与手表联动（Health Connect）", subtitle = "支持三星/小米/华为/Garmin 等多品牌路径与全品牌传感器兜底") {
-                    TagPill(if (!available) "HC不可用" else "已授权 ${grantedSet.size}/${app.healthHelper.allPermissions.size}", bg = if (available && grantedSet.size >= app.healthHelper.allPermissions.size) LocalFitPalette.current.accentSoft else MaterialTheme.colorScheme.surfaceVariant, fg = if (available && grantedSet.size >= app.healthHelper.allPermissions.size) LocalFitPalette.current.accentSoftText else MaterialTheme.colorScheme.onSurfaceVariant)
+                    TagPill(if (!available) "HC不可用" else "已连接 ${grantedSet.size}/${app.healthHelper.allPermissions.size}", bg = if (available && grantedSet.size >= app.healthHelper.allPermissions.size) LocalFitPalette.current.accentSoft else MaterialTheme.colorScheme.surfaceVariant, fg = if (available && grantedSet.size >= app.healthHelper.allPermissions.size) LocalFitPalette.current.accentSoftText else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 val hp = settings.healthProviderPref
                 val guideText = when (hp) {
@@ -735,7 +727,7 @@ fun SettingsScreen(
                         title = { Text("插件化架构说明", fontWeight = FontWeight.Bold, fontSize = 17.sp) },
                         text = {
                             Text(
-                               "当前版本已上线完整的「声明式沙箱」插件市场（插件市场入口或本页上方「插件市场」即可进入）：\n\n1. 六类插件真实可用：计算工具（进工具箱实时算）、训练课表包（进训练日）、饮食搭配包（进常吃搭配）、海报皮肤（进海报配色）、应用皮肤主题包（进主题皮肤选择）、AI 分析风格（进识菜面板）；\n2. 安装方式：内置 40 个官方离线插件直接装、SAF 导入 .json 插件文件与朋友互传、自定义 https:// 插件源在线拉取；\n3. 安全底线：插件只是纯数据声明（公式、模板、色板、提示词），不下载执行任何代码，读不到你的 API Key，也不会改动你的历史训练记录；AI 风格提示词末尾始终由宿主追加营养安全底线。",
+                               "当前版本已上线完整的「声明式沙箱」插件市场（插件市场入口或本页上方「插件市场」即可进入）：\n\n1. 六类插件真实可用：计算工具（进工具箱实时算）、训练课表包（进训练日）、饮食搭配包（进常吃搭配）、海报皮肤（进海报配色）、应用皮肤主题包（进主题皮肤选择）、AI 分析风格（进识菜面板）；\n2. 安装方式：内置 40 个官方离线插件直接装、SAF 导入 .json 插件文件与朋友互传、自定义 https:// 插件源在线拉取；\n3. 安全底线：插件只是纯数据声明（公式、模板、色板、提示词），不下载执行任何代码，读不到你的 模型密钥，也不会改动你的历史训练记录；AI 风格提示词末尾始终由宿主追加营养安全底线。",
                                 fontSize = 12.5.sp, lineHeight = 19.sp, modifier = Modifier.verticalScroll(rememberScrollState())
                             )
                         },
@@ -783,7 +775,7 @@ fun SettingsScreen(
                     }, bg = LocalFitPalette.current.accentSoft, fg = LocalFitPalette.current.accentSoftText)
                 }
                 Text(
-                    if (settings.aiTrialMode) "公共额度试用中：约剩 ¥${com.personal.fitlog.core.Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}（AI 私教 + 识菜共用，默认开启）· 模型 deepseek-flash · 无需自己的 Key"
+                    if (settings.aiTrialMode) "AI 体验试用中：约剩 ¥${com.personal.fitlog.core.Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)}（AI 私教 + 识菜共用，默认开启）· 模型 AI 模型 · 无需自己的 Key"
                     else "主模型(${settings.aiModel.ifBlank { "未命名" }})：${if (settings.aiKey.isBlank()) "未填Key" else "已配Key"} · 百度：${if (settings.baiduApiKey.isNotBlank()) "已填" else "未填"} · 看图(${if (settings.visionChannel == "dedicated") "专用视觉" else "主模型"})：${if (if (settings.visionChannel == "dedicated") settings.aiVisionKey.isNotBlank() else settings.aiKey.isNotBlank()) "可用" else "未配"}",
                     fontSize = 11.5.sp, lineHeight = 17.sp, color = if (settings.aiTrialMode) LocalFitPalette.current.accentSoftText else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2
                 )
@@ -848,8 +840,7 @@ fun SettingsScreen(
             onOpenAiHub = onOpenAiHub,
             onOpenOnboarding = onOpenOnboarding,
             onOpenFeedback = { showFeedback = true },
-            onOpenPlugin = onOpenPlugin,
-            onUninstallRequest = { pendingUninstallPlugin = it }
+            onOpenPlugin = onOpenPlugin
         )
     }
 
@@ -872,22 +863,6 @@ fun SettingsScreen(
             showAiConfig = false
             toast("AI 与识菜配置已保存，立即生效！")
         })
-    }
-
-    pendingUninstallPlugin?.let { p ->
-        AlertDialog(
-            onDismissRequest = { pendingUninstallPlugin = null },
-            title = { Text("卸载「${p.name}」？", fontWeight = FontWeight.Bold) },
-            text = { Text("卸载后该插件的独立界面与入口会移除；训练、饮食、经期等已保存的本机数据不会被删除，之后可在插件市场重新安装。", fontSize = 12.5.sp, lineHeight = 18.sp) },
-            confirmButton = {
-                Button(onClick = {
-                    val ok = repo.uninstallPluginPackage(p.id)
-                    toast(if (ok) "已卸载「${p.name}」" else "卸载失败，请稍后重试")
-                    pendingUninstallPlugin = null
-                }, colors = ButtonDefaults.buttonColors(containerColor = FitRed)) { Text("确认卸载") }
-            },
-            dismissButton = { TextButton(onClick = { pendingUninstallPlugin = null }) { Text("取消") } }
-        )
     }
 
     if (showFeedback) {
@@ -1029,7 +1004,7 @@ fun SettingsScreen(
                         Column(modifier = Modifier.padding(15.dp)) {
                             Text("智能合并（推荐）", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalFitPalette.current.accentSoftText)
                             Spacer(Modifier.height(4.dp))
-                            Text("保留当前手机数据，把备份内容去重合并进来；本机已填的 API Key 不受影响。合并可能带入对方插件（完成后提示数量）。", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 17.sp)
+                            Text("保留当前手机数据，把备份内容去重合并进来；本机已填的 模型密钥 不受影响。合并可能带入对方插件（完成后提示数量）。", fontSize = 11.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 17.sp)
                         }
                     }
 
@@ -1067,7 +1042,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showCleanSwitchConfirm = false },
             title = { Text("转为纯净全新模式？") },
-            text = { Text("会彻底删除本机所有体测、训练历史、打卡、体态照片、备份快照、缓存 Token 及 API Key（不可撤销，建议先一键备份！），并立即弹出欢迎设置向导，让接手的朋友填自己的资料，完全看不到你的任何信息。") },
+            text = { Text("会彻底删除本机所有体测、训练历史、打卡、体态照片、备份快照、缓存 Token 及 模型密钥（不可撤销，建议先一键备份！），并立即弹出欢迎设置向导，让接手的朋友填自己的资料，完全看不到你的任何信息。") },
             confirmButton = {
                 Button(onClick = { repo.resetAllToCleanSeed(); showCleanSwitchConfirm = false; toast("已切换为全新纯净模式，将显示欢迎向导") }, colors = ButtonDefaults.buttonColors(containerColor = FitAmber)) { Text("确认清空转为全新") }
             },
@@ -1298,7 +1273,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { trialMode = !trialMode }, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("0. 公共试用额度（默认开启 · ¥0.50 / 设备）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
-                                Text("开启后 AI 私教、拍照识菜、文字营养分析都经作者服务器（ybxs887.cn）转发到 deepseek-flash（支持看图），不保存对话正文；每台设备 ¥0.50 由全部功能共用，用完可填写下方自己的 Key 并关闭本开关。默认开启，无需自己申请 Key；公共百度识菜如服务器开通则每设备最多 30 次，未开通/用完会自动用 AI 直接看图。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                                Text("开启后 AI 私教、拍照识菜、文字营养分析都经作者服务器（ybxs887.cn）转发到 AI 模型（支持看图），不保存对话正文；每台设备 ¥0.50 由全部功能共用，用完可填写下方自己的 Key 并关闭本开关。默认开启，无需自己申请 Key；公共百度识菜如服务器开通则每设备最多 30 次，未开通/用完会自动用 AI 直接看图。", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
                             }
                             Switch(checked = trialMode, onCheckedChange = { trialMode = it })
                         }
@@ -1306,7 +1281,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         Text(
                             when {
                                 initial.aiTrialRemainingFen <= 0.0001 -> "公共试用额度已用完：请填写下方自己的主模型 Key 并关闭本开关（或等下一版本预算刷新）"
-                                else -> "当前剩余公共额度约 ¥" + com.personal.fitlog.core.Engine.formatNum(initial.aiTrialRemainingFen.coerceAtLeast(0.0), 2) + "（AI 私教 + 识菜共用）"
+                                else -> "当前剩余AI 体验约 ¥" + com.personal.fitlog.core.Engine.formatNum(initial.aiTrialRemainingFen.coerceAtLeast(0.0), 2) + "（AI 私教 + 识菜共用）"
                             },
                             fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LocalFitPalette.current.accentSoftText
                         )
@@ -1339,7 +1314,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     }
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "vision_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "vision_llm", onClick = { mode = "vision_llm" })
-                        Column { Text("AI 直接看图分析（默认推荐）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("把照片直接发给看图模型；公共试用下用 deepseek-flash 看图，无需填 Key，自己填 Key 后也可切专用视觉模型", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Column { Text("AI 直接看图分析（默认推荐）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold); Text("把照片直接发给看图模型；公共试用下用 AI 模型 看图，无需填 Key，自己填 Key 后也可切专用视觉模型", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { mode = "text_llm" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == "text_llm", onClick = { mode = "text_llm" })
@@ -1352,9 +1327,9 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
                         Column(modifier = Modifier.padding(10.dp)) {
                             Text(if (trialMode) "2. 百度识菜 Key（公共试用下选填）" else "2. 百度智能云「菜品识别」免费额度配置", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
-                            Text(if (trialMode) "公共试用开启时，留空会自动使用作者服务器的公共百度识菜（每设备 30 次，需服务器已开通；未开通则直接用公共 deepseek-flash 看图），不需要自己申请百度 Key。只有想用自己百度账号额度时才填下方 Key。"
-                            else "步骤：电脑打开 ai.baidu.com → 控制台 → 产品「图像识别」→ 创建应用（勾选菜品识别）→ 在应用列表复制 API Key 与 Secret Key 填到下方。新应用自动送最高 3000 次免费测试量（1年有效，10 QPS）！", fontSize = 11.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
-                            SoftTextField(value = bKey, onValueChange = { bKey = it }, label = { Text("百度 API Key") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                            Text(if (trialMode) "公共试用开启时，留空会自动使用作者服务器的公共百度识菜（每设备 30 次，需服务器已开通；未开通则直接用公共 AI 模型 看图），不需要自己申请百度 Key。只有想用自己百度账号额度时才填下方 Key。"
+                            else "步骤：电脑打开 ai.baidu.com → 控制台 → 产品「图像识别」→ 创建应用（勾选菜品识别）→ 在应用列表复制 模型密钥 与 Secret Key 填到下方。新应用自动送最高 3000 次免费测试量（1年有效，10 QPS）！", fontSize = 11.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
+                            SoftTextField(value = bKey, onValueChange = { bKey = it }, label = { Text("百度 模型密钥") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                             Spacer(Modifier.height(6.dp))
                             SoftTextField(value = bSecret, onValueChange = { bSecret = it }, label = { Text("百度 Secret Key") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                         }
@@ -1375,11 +1350,11 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     }
                     if (trialMode) {
                         Surface(color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Text("公共试用已开启：拍照识菜/文字分析默认走公共额度 · deepseek-flash（支持看图），无需自己的 Key；下面的视觉模型与 Key 仅在关闭公共试用后使用。", fontSize = 11.sp, lineHeight = 16.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(10.dp))
+                            Text("公共试用已开启：拍照识菜/文字分析默认走AI 体验 · AI 模型（支持看图），无需自己的 Key；下面的视觉模型与 Key 仅在关闭公共试用后使用。", fontSize = 11.sp, lineHeight = 16.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(10.dp))
                         }
                     } else if (vChannel != "dedicated") {
                         Surface(color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Text("当前看图模型：${model.ifBlank { "未填写主模型名" }}\n直接用主模型接口与 Key 传照片给该模型看（如你的 deepseek-flash 支持图片输入即可直接看图，无需额外申请视觉 Key）。若接口不支持图片会自动提示或降级。", fontSize = 11.sp, lineHeight = 16.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(10.dp))
+                            Text("当前看图模型：${model.ifBlank { "未填写主模型名" }}\n直接用主模型接口与 Key 传照片给该模型看（如你的 AI 模型 支持图片输入即可直接看图，无需额外申请视觉 Key）。若接口不支持图片会自动提示或降级。", fontSize = 11.sp, lineHeight = 16.sp, color = LocalFitPalette.current.accentSoftText, modifier = Modifier.padding(10.dp))
                         }
                     }
                 }
@@ -1399,7 +1374,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     Spacer(Modifier.height(6.dp))
                     SoftTextField(value = vModel, onValueChange = { vModel = it }, label = { Text("视觉模型名") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(6.dp))
-                    SoftTextField(value = vKey, onValueChange = { vKey = it }, label = { Text("视觉专用 API Key") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    SoftTextField(value = vKey, onValueChange = { vKey = it }, label = { Text("视觉专用 模型密钥") }, singleLine = true, visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                     Text("密钥安全规则：只有视觉接口与文字接口是「同一个域名」时，才允许留空复用文字 Key；不同平台（如智谱 vs DeepSeek）必须分别填各自的 Key，防止你的 Key 被发到第三方服务器。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp, modifier = Modifier.padding(top = 3.dp))
                 }
 
@@ -1409,16 +1384,16 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("主模型配置", fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
                     TextButton(
-                        onClick = { url = "https://api.deepseek.com/v1/chat/completions"; model = "deepseek-flash" },
+                        onClick = { url = "https://api.deepseek.com/v1/chat/completions"; model = "AI 模型" },
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                     ) { Text("填入常用官方接口", fontSize = 11.sp, maxLines = 1) }
                 }
                 SoftTextField(value = url, onValueChange = { url = it }, label = { Text("主模型接口 URL（OpenAI 兼容 /chat/completions）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
-                SoftTextField(value = model, onValueChange = { model = it }, label = { Text("模型名（DeepSeek 推荐 deepseek-flash，支持看图）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                SoftTextField(value = model, onValueChange = { model = it }, label = { Text("模型名（DeepSeek 推荐 AI 模型，支持看图）") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
                 SoftTextField(
-                    value = key, onValueChange = { key = it }, label = { Text("主模型 API Key（sk-...）") }, singleLine = true,
+                    value = key, onValueChange = { key = it }, label = { Text("主模型 模型密钥（sk-...）") }, singleLine = true,
                     visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { showKeys = !showKeys }) {
@@ -1437,7 +1412,7 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                         val inP = inPrice.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
                         val outP = outPrice.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
                         Text(
-                            if (saved.aiUsageCalls <= 0) "还没有自填 API 的调用记录（公共试用额度不统计在这里，公共额度在页面顶部显示剩余 ¥）。"
+                            if (saved.aiUsageCalls <= 0) "还没有自填 API 的调用记录（公共试用额度不统计在这里，AI 体验在页面顶部显示剩余 ¥）。"
                             else "累计调用 ${saved.aiUsageCalls} 次 · 输入 ${AiUsageMath.formatTokens(saved.aiUsagePromptTokens)} / 输出 ${AiUsageMath.formatTokens(saved.aiUsageCompletionTokens)} tokens",
                             fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp
                         )
@@ -1646,8 +1621,7 @@ private fun SettingsHubView(
     onOpenAiHub: () -> Unit = {},
     onOpenOnboarding: () -> Unit = {},
     onOpenFeedback: () -> Unit = {},
-    onOpenPlugin: (String) -> Unit = {},
-    onUninstallRequest: (com.personal.fitlog.model.PluginPackage) -> Unit = {}
+    onOpenPlugin: (String) -> Unit = {}
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
@@ -1707,7 +1681,10 @@ private fun SettingsHubView(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("已装功能插件", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.onSurface, modifier = Modifier.weight(1f))
-                        Text("打开 · 管理 · 卸载", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                        Text(
+                            "去插件市场管理 ›", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onOpenMarket() }.padding(horizontal = 6.dp, vertical = 6.dp)
+                        )
                     }
                     hubRunnable.forEach { rp ->
                         Row(
@@ -1724,12 +1701,7 @@ private fun SettingsHubView(
                                 Text(rp.name, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(rp.summary, fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Spacer(Modifier.width(2.dp))
-                            Text(
-                                "卸载", fontSize = 11.5.sp, color = FitRed, maxLines = 1,
-                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onUninstallRequest(rp) }.padding(horizontal = 8.dp, vertical = 10.dp)
-                            )
-                            Spacer(Modifier.width(2.dp))
+                            Spacer(Modifier.width(6.dp))
                             Text("打开 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
                         }
                     }
@@ -1742,9 +1714,7 @@ private fun SettingsHubView(
             HubDivider()
             HubRow("身体数据与体测", "体重、体脂、围度与趋势记录", "查看 ›", onOpenBody)
             HubDivider()
-            HubRow("插件市场", "安装与管理工具、课表、饮食包、皮肤与功能插件", "已装 ${state.installedPlugins.size} ›", onOpenMarket)
-            HubDivider()
-            HubRow("工具与插件", "已装功能插件（周期记录、计时、食谱等）与计算工具", "进入 ›", onOpenToolbox)
+            HubRow("插件与工具", "已装功能插件 · 计算工具 · 进入后可直达插件市场", "已装 ${state.installedPlugins.size} ›", onOpenToolbox)
             HubDivider()
             HubRow("健身知识中心", "${com.personal.fitlog.ui.train.AcademyContent.LESSONS.size} 节系统课程 + 专业知识库 + 教程笔记", "进入 ›", onOpenAcademy)
             HubDivider()
@@ -1759,19 +1729,21 @@ private fun SettingsHubView(
 
 
 @Composable
-private fun SettingsMenuRow(icon: String, title: String, sub: String, trailing: String, onClick: () -> Unit) {
+private fun SettingsMenuRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, trailing: String, onClick: () -> Unit) {
     val palette = LocalFitPalette.current
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(modifier = Modifier.size(38.dp), shape = RoundedCornerShape(12.dp), color = palette.accentSoft) {
-            Box(contentAlignment = Alignment.Center) { Text(icon, fontSize = 18.sp) }
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(19.dp))
+            }
         }
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-            Text(sub, fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(sub, fontSize = 11.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(6.dp))
         Text(trailing, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = palette.accentSoftText, maxLines = 1)

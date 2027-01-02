@@ -258,7 +258,7 @@ fun AiCoachScreen(
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             val m = e.message.orEmpty()
-            val nonRetry = m.contains("HTTP 401") || m.contains("HTTP 403") || m.contains("HTTP 402") || m.contains("请先填写 API Key")
+            val nonRetry = m.contains("HTTP 401") || m.contains("HTTP 403") || m.contains("HTTP 402") || m.contains("请先填写 模型密钥")
             if (nonRetry) throw e
             history.statusNote.value = "网络波动或限流，正在自动重试…"
             kotlinx.coroutines.delay(1200)
@@ -335,7 +335,7 @@ fun AiCoachScreen(
                     val evidenceBlocks = if (evLines.isNotEmpty()) listOf(
                         AiBlock.evidence(
                             evLines, title = "知识库引用（离线 RAG）",
-                            modelLabel = if (state.settings.aiTrialMode) "离线 RAG · 公共额度 AI" else "离线 RAG · 自填 API"
+                            modelLabel = if (state.settings.aiTrialMode) "离线 RAG · AI 体验 AI" else "离线 RAG · 自填 API"
                         )
                     ) else emptyList()
                     addMsg(CoachUiMsg(role = "coach", proposal = result, blocks = evidenceBlocks))
@@ -427,7 +427,7 @@ fun AiCoachScreen(
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        if (state.settings.aiTrialMode) "将经公共试用网关发送：$host（作者服务器转发到 deepseek-flash，不保存对话正文）"
+                        if (state.settings.aiTrialMode) "将经公共试用网关发送：$host（作者服务器转发到 AI 模型，不保存对话正文）"
                         else "将从本机直接请求：$host",
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText
                     )
@@ -443,8 +443,8 @@ fun AiCoachScreen(
                        "• 现有课表摘要、最近 4 条历史对话摘要（衔接上下文）、你本次输入的问题文本；如你主动附图，则包含该图片",
                         fontSize = 11.sp, color = palette.onSurface, lineHeight = 17.5.sp
                     )
-                    Text("绝不发送：昵称、API Key、训练/打卡照片、提醒配置。Key 只用于 HTTPS 请求头，不写入提示词。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                    Text("撤回方式：公共额度可在「我的 → AI 中心 → AI 接口与识菜设置」关闭或换成自己的 Key；经期共享可在经期插件内随时关闭；AI 记忆可在「AI 长期记忆」逐条删除；清除本机数据或卸载 App 会同时清除已记住的同意。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("绝不发送：昵称、模型密钥、训练/打卡照片、提醒配置。Key 只用于 HTTPS 请求头，不写入提示词。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                    Text("撤回方式：AI 体验可在「我的 → AI 中心 → AI 接口与识菜设置」关闭或换成自己的 Key；经期共享可在经期插件内随时关闭；AI 记忆可在「AI 长期记忆」逐条删除；清除本机数据或卸载 App 会同时清除已记住的同意。", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
                 }
             },
             confirmButton = {
@@ -677,7 +677,7 @@ fun AiCoachScreen(
                             Text(
                                 when {
                                     state.settings.aiTrialMode -> "AI 私教与识菜正在使用免费体验额度（提问会经作者服务器转发给 AI 模型，不保存对话正文）。想用自己的模型可到「我的 → AI 中心 → AI 接口设置」切换。"
-                                    state.settings.aiKey.isBlank() -> "当前未连接 AI 模型，可以先点下面任意卡片体验离线规则私教（也能在本机生成课表，仍需你预览确认后才会加入训练日）；也可以到「我的 → AI 中心 → AI 接口设置」开启免费公共额度或填写自己的 Key。"
+                                    state.settings.aiKey.isBlank() -> "当前未连接 AI 模型，可以先点下面任意卡片体验离线规则私教（也能在本机生成课表，仍需你预览确认后才会加入训练日）；也可以到「我的 → AI 中心 → AI 接口设置」开启免费AI 体验或填写自己的 Key。"
                                     else -> "已连接你的 AI 模型。第一次发送前会向你确认要发送的数据摘要；课表新增或修改都会先预览、经你确认后才写入，应用后可一键撤销。"
                                 },
                                 fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 18.sp
