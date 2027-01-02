@@ -204,6 +204,8 @@ class FitRepository(private val context: Context) {
         mutex.withLock {
             var n = normalize(newState)
             if (forceOnboardingDone != null) n = n.copy(onboardingDone = forceOnboardingDone)
+            // V2.14.0: restored/imported state must not reuse another device/snapshot's AI undo slot.
+            n = com.personal.fitlog.core.coach.FitCommandBus.stripUndoForRestore(n)
             val text = json.encodeToString(AppState.serializer(), n)
             val myV: Long
             val oldState: AppState
@@ -263,7 +265,10 @@ class FitRepository(private val context: Context) {
         var v = 0L
         synchronized(stateLock) {
             if (writeBlocked) return false
-            val n = LogicV2.sanitizeFinite(transform(_state.value))
+            val prev = _state.value
+            val rawNext = LogicV2.sanitizeFinite(transform(prev))
+            // V2.14.0: any manual mutation of plans/draft after an AI apply invalidates the persistent undo snapshot.
+            val n = com.personal.fitlog.core.coach.FitCommandBus.reconcileAfterUpdate(prev, rawNext)
             _state.value = n
             next = n
             v = writeVersion.incrementAndGet()
@@ -299,6 +304,21 @@ class FitRepository(private val context: Context) {
     }
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) = update { s -> s.copy(settings = transform(s.settings)) }
+
+    /** V2.14.0: accumulate self-provided API usage (tokens/calls/last call) locally. Cost is estimated in UI from current unit prices. */
+    fun recordOwnAiUsage(ev: com.personal.fitlog.ai.AiUsageEvent) {
+        update { s ->
+            val st = s.settings
+            s.copy(settings = st.copy(
+                aiUsageCalls = st.aiUsageCalls + 1,
+                aiUsagePromptTokens = (st.aiUsagePromptTokens + ev.promptTokens.coerceAtLeast(0L)).coerceAtLeast(0L),
+                aiUsageCompletionTokens = (st.aiUsageCompletionTokens + ev.completionTokens.coerceAtLeast(0L)).coerceAtLeast(0L),
+                aiUsageLastAtMs = ev.atMs,
+                aiUsageLastModel = ev.model.ifBlank { st.aiModel },
+                aiUsageLastHadUsage = ev.hasUsage
+            ))
+        }
+    }
 
     fun installPluginPackage(pkg: com.personal.fitlog.model.PluginPackage, fillOnly: Boolean = false): Result<String> {
         if (writeBlocked) return Result.failure(IllegalStateException("当前处于数据保护模式（本地文件读写已暂停），请先在「我的」恢复备份后再安装插件"))
@@ -374,7 +394,8 @@ class FitRepository(private val context: Context) {
         return WorkoutDraft(
             planId = plan.id, planName = plan.name, phase = plan.phase, code = plan.code,
             date = today, startEpochMs = now, startedAtMs = null,
-            exercises = plan.exercises.map { e ->
+            exercises = plan.exercises.map { rawEx ->
+                val e = com.personal.fitlog.core.CardioMetricCatalog.normalizePlanExercise(rawEx)
                 var exId = e.id.ifBlank { "ex_${plan.id}_u" }
                 var suffix = 1
                 val baseCand = exId
@@ -388,12 +409,16 @@ class FitRepository(private val context: Context) {
                     metricType = Engine.metricTypeOf(e),
                     targetMinutes = e.targetMinutes,
                     targetDistanceKm = e.targetDistanceKm,
+                    targetSpeedKmh = e.targetSpeedKmh,
+                    targetInclinePct = e.targetInclinePct,
+                    targetResistanceLevel = e.targetResistanceLevel,
+                    targetCadence = e.targetCadence,
                     sets = List(e.sets) {
                         val mt = Engine.metricTypeOf(e)
                         SetEntry(
                             kg = if (e.isBodyweight) 0.0 else e.weightKg, reps = e.minReps, warmup = false, done = false,
                             minutes = if (mt == "cardio_dist_time") (if (e.targetMinutes > 0) e.targetMinutes.toDouble() else 20.0) else 0.0,
-                            distanceKm = if (mt == "cardio_dist_time") (if (e.targetDistanceKm > 0) e.targetDistanceKm else 3.0) else 0.0
+                            distanceKm = if (mt == "cardio_dist_time") e.targetDistanceKm.coerceAtLeast(0.0) else 0.0
                         )
                     }
                 )
@@ -1107,6 +1132,9 @@ class FitRepository(private val context: Context) {
                 runCatching { context.getSharedPreferences("fitlog_baidu_oauth", Context.MODE_PRIVATE).edit().clear().commit() }
                 runCatching { context.getSharedPreferences("fitlog_reminders", Context.MODE_PRIVATE).edit().clear().commit() }
                 runCatching { context.getSharedPreferences("fitlog_market_remote", Context.MODE_PRIVATE).edit().clear().commit() }
+                // V2.14.0: knowledge-center local data must not survive a "彻底清空" handoff wipe.
+                runCatching { context.getSharedPreferences("fitlog_coach_tutorials", Context.MODE_PRIVATE).edit().clear().commit() }
+                runCatching { context.getSharedPreferences("fitlog_kp_feedback", Context.MODE_PRIVATE).edit().clear().commit() }
                 runCatching { com.personal.fitlog.timer.RestTimerService.skip(context) }
                 runCatching { File(context.cacheDir, "shared").listFiles()?.forEach { it.delete() } }
                 runCatching { File(context.cacheDir, "camera").listFiles()?.forEach { it.delete() } }

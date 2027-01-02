@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.FitApplication
 import com.personal.fitlog.ai.AiUrls
+import com.personal.fitlog.ai.AiClient
+import com.personal.fitlog.ai.AiUsageMath
 import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.coach.AiTargetAdvisor
 import com.personal.fitlog.core.plugin.PluginRegistry
@@ -67,7 +69,8 @@ fun SettingsScreen(
 ) {
     val repo = app.repo
     val settings = state.settings
-    val settingsAssessmentDone = state.userProfile.assessmentDone
+    val assessmentMissing = remember(state.userProfile, state.bodyScans) { AiTargetAdvisor.missingInputs(state) }
+    val settingsAssessmentDone = assessmentMissing.isEmpty()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -253,9 +256,9 @@ fun SettingsScreen(
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
                     SettingsMenuRow("🎨", "外观与主题", "界面皮肤 · 海报配色 · 插件皮肤", if (posterPluginCount > 0) "$posterPluginCount 个海报皮肤 ›" else "去选择 ›") { settingsSection = "appearance" }
                     HubDivider()
-                    SettingsMenuRow("🧠", "AI 个人画像评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟问卷：目标 · 经验 · 场地 · 伤病 · 饮食偏好 · 作息节律", if (settingsAssessmentDone) "已完善 ›" else "去评估 ›") { onOpenAssessment() }
+                    SettingsMenuRow("🧠", "AI 个人评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟问卷：目标 · 经验 · 场地 · 伤病 · 饮食偏好 · 作息 · 活动量 · 睡眠 · 饮食场景", if (settingsAssessmentDone) "已完善 ›" else "还差 ${assessmentMissing.size} 项 ›") { onOpenAssessment() }
                     HubDivider()
-                    SettingsMenuRow("✨", "AI 与识菜", if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)} · 模型 deepseek-flash · 无需自己的 Key" else "主模型 ${settings.aiModel.ifBlank { "未命名" }} · Key 仅存本机", if (settings.aiTrialMode) "公共额度 ›" else "设置 ›") { settingsSection = "ai" }
+                    SettingsMenuRow("✨", "AI 与识菜", if (settings.aiTrialMode) "公共额度约剩 ¥${Engine.formatNum(settings.aiTrialRemainingFen.coerceAtLeast(0.0), 2)} · 模型 deepseek-flash · 无需自己的 Key" else "主模型 ${settings.aiModel.ifBlank { "未命名" }} · ${if (settings.aiKey.isBlank()) "Key 仅存本机" else AiUsageMath.shortSummary(settings)}", if (settings.aiTrialMode) "公共额度 ›" else "消耗/设置 ›") { settingsSection = "ai" }
                     HubDivider()
                     SettingsMenuRow("⌚", "健康与手表", if (hcOk) "Health Connect 可用 · 已授权 ${grantedSet.size}/${app.healthHelper.allPermissions.size} · 多品牌与硬件计步" else "Health Connect 不可用 · 支持手动填写与硬件计步", "管理 ›") { settingsSection = "health" }
                     HubDivider()
@@ -264,6 +267,8 @@ fun SettingsScreen(
                     SettingsMenuRow("💾", "数据与备份", "本地备份/恢复 · 安全快照 · 清理重置 · 检查更新", "›") { settingsSection = "data" }
                     HubDivider()
                     SettingsMenuRow("🧩", "插件与扩展", "插件市场 · 工具箱 · 功能模块开关 · 插件说明", "已装 ${state.installedPlugins.size} ›") { settingsSection = "plugins" }
+                    HubDivider()
+                    SettingsMenuRow("📚", "健身知识中心", "系统课程 · 专业知识库 · 教程笔记", "进入 ›") { onOpenAcademy() }
                 }
             }
         } else {
@@ -748,7 +753,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 TonalButton(onClick = onOpenAssessment, modifier = Modifier.fillMaxWidth().height(44.dp), containerColor = LocalFitPalette.current.accentSoft, contentColor = LocalFitPalette.current.accentSoftText) {
-                    Text(if (settingsAssessmentDone) "更新 AI 个人画像 ›" else "开始 AI 个人评估 ›", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (settingsAssessmentDone) "更新 AI 个人评估 ›" else "开始 AI 个人评估 ›", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1140,7 +1145,7 @@ fun ProfileEditDialog(state: AppState, onDismiss: () -> Unit, onOpenAssessment: 
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(10.dp))
-                Text("AI 个人画像（只读摘要）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
+                Text("AI 个人评估（只读摘要）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText)
                 Spacer(Modifier.height(4.dp))
                 Surface(color = LocalFitPalette.current.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1208,6 +1213,15 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
     var bSecret by remember { mutableStateOf(initial.baiduSecretKey) }
     var showKeys by remember { mutableStateOf(false) }
     var trialMode by remember { mutableStateOf(initial.aiTrialMode) }
+    // V2.14.0: own-key usage / cost estimator + optional DeepSeek balance lookup
+    val usageScope = rememberCoroutineScope()
+    var inPrice by remember { mutableStateOf(if (initial.aiPriceInputYuanPerM > 0.0) initial.aiPriceInputYuanPerM.toString() else "") }
+    var outPrice by remember { mutableStateOf(if (initial.aiPriceOutputYuanPerM > 0.0) initial.aiPriceOutputYuanPerM.toString() else "") }
+    var balanceYuan by remember { mutableStateOf(initial.aiOwnBalanceYuan) }
+    var balanceCur by remember { mutableStateOf(initial.aiOwnBalanceCurrency) }
+    var balanceAt by remember { mutableStateOf(initial.aiOwnBalanceAtMs) }
+    var balanceErr by remember { mutableStateOf("") }
+    var balanceQuerying by remember { mutableStateOf(false) }
 
     SafeFormDialog(
         title = "AI 与拍照识菜配置",
@@ -1220,7 +1234,12 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                 aiVisionUrl = vUrl.trim(), aiVisionModel = vModel.trim(), aiVisionKey = vKey.trim(), visionChannel = vChannel,
                 baiduApiKey = bKey.trim(), baiduSecretKey = bSecret.trim(),
                 aiTrialMode = trialMode,
-                aiTrialExplicitOff = !trialMode
+                aiTrialExplicitOff = !trialMode,
+                aiPriceInputYuanPerM = inPrice.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
+                aiPriceOutputYuanPerM = outPrice.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
+                aiOwnBalanceYuan = balanceYuan,
+                aiOwnBalanceCurrency = balanceCur,
+                aiOwnBalanceAtMs = balanceAt
             ))
         }
     ) {
@@ -1346,6 +1365,74 @@ private fun AiConfigDialogV2(initial: com.personal.fitlog.model.AppSettings, onD
                     Checkbox(checked = showKeys, onCheckedChange = { showKeys = it }); Text("显示全部 Key 明文方便核对", fontSize = 12.sp)
                 }
                 Text("✓ 所有 Key 只存本机私有目录，且默认不会被写进导出的 ZIP 备份包；也不会跨域名复用发送。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(Modifier.height(8.dp))
+                // V2.14.0: self-provided API consumption (mirrors public trial's remaining-¥ visibility)
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("自填 API 用量与消耗（仅本机统计）", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        val saved = initial
+                        val inP = inPrice.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+                        val outP = outPrice.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+                        Text(
+                            if (saved.aiUsageCalls <= 0) "还没有自填 API 的调用记录（公共试用额度不统计在这里，公共额度在页面顶部显示剩余 ¥）。"
+                            else "累计调用 ${saved.aiUsageCalls} 次 · 输入 ${AiUsageMath.formatTokens(saved.aiUsagePromptTokens)} / 输出 ${AiUsageMath.formatTokens(saved.aiUsageCompletionTokens)} tokens",
+                            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp
+                        )
+                        if (saved.aiUsageCalls > 0) {
+                            if (AiUsageMath.hasPricing(inP, outP)) {
+                                val est = AiUsageMath.costYuan(saved.aiUsagePromptTokens, saved.aiUsageCompletionTokens, inP, outP)
+                                Text("按当前单价估算已消耗约 ¥${AiUsageMath.formatYuan(est)}（实际扣费以平台账单为准）", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp)
+                            } else {
+                                Text("填写下方「输入/输出单价」后可估算已消耗金额；不填单价时只显示 tokens。", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 15.sp)
+                            }
+                            if (!saved.aiUsageLastHadUsage) {
+                                Text("最近一次自填接口未返回 usage 字段，因此只累计了调用次数；换用返回 usage 的 OpenAI 兼容接口即可统计 tokens。", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp)
+                            }
+                        }
+                        balanceYuan?.let { by ->
+                            val t = if (balanceAt > 0L) java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA).format(java.util.Date(balanceAt)) else "刚刚"
+                            Text("DeepSeek 账户余额约 ¥${AiUsageMath.formatYuan(by)} $balanceCur（$t 查询；实际以 DeepSeek 控制台为准）", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.accentSoftText, lineHeight = 16.sp)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 2.dp)) {
+                            TonalButton(
+                                onClick = {
+                                    if (balanceQuerying) return@TonalButton
+                                    balanceErr = ""
+                                    balanceQuerying = true
+                                    usageScope.launch {
+                                        val res = AiClient().fetchDeepSeekBalance(initial.copy(aiUrl = url.trim(), aiKey = key.trim()))
+                                        balanceQuerying = false
+                                        res.onSuccess { b ->
+                                            balanceYuan = b.totalYuan; balanceCur = b.currency; balanceAt = System.currentTimeMillis()
+                                            if (!b.available) balanceErr = "DeepSeek 返回账户当前不可用（余额可能不足）"
+                                        }.onFailure { e -> balanceErr = e.message ?: "余额查询失败" }
+                                    }
+                                },
+                                enabled = !balanceQuerying && key.isNotBlank() && url.contains("deepseek", ignoreCase = true),
+                                modifier = Modifier.height(44.dp)
+                            ) { Text(if (balanceQuerying) "查询中…" else "查询 DeepSeek 余额", fontSize = 11.5.sp) }
+                        }
+                        if (balanceErr.isNotBlank()) Text(balanceErr, fontSize = 10.5.sp, color = FitRed, lineHeight = 15.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            SoftTextField(
+                                value = inPrice, onValueChange = { v -> inPrice = v.filter { it.isDigit() || it == '.' }.take(8) },
+                                label = { Text("输入单价 元/百万 tokens") }, singleLine = true,
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                                modifier = Modifier.weight(1f)
+                            )
+                            SoftTextField(
+                                value = outPrice, onValueChange = { v -> outPrice = v.filter { it.isDigit() || it == '.' }.take(8) },
+                                label = { Text("输出单价 元/百万 tokens") }, singleLine = true,
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Text("说明：公共试用显示剩余 ¥；自填 Key 读取接口返回的 usage 统计 tokens，并按你填写的单价估算费用（单价请查对应平台价格页，如 DeepSeek 官方定价）。用量只存本机，不上传；实际扣费以平台账单为准。", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp)
+                    }
+                }
     }
 }
 
@@ -1393,44 +1480,77 @@ private fun GoalsDialog(state: AppState, s: com.personal.fitlog.model.AppSetting
     var def by remember { mutableStateOf(s.dailyDeficitKcal.toString()) }
     var wt by remember { mutableStateOf(s.waterTargetMl.toString()) }
     var wct by remember { mutableStateOf(s.waterCreatineTargetMl.toString()) }
-    val suggestion = remember(state.userProfile, state.bodyScans, state.settings) { AiTargetAdvisor.suggest(state) }
+    val targetMissing = remember(state.userProfile, state.bodyScans) { AiTargetAdvisor.missingInputs(state) }
+    val suggestion = remember(targetMissing, state.userProfile, state.bodyScans, state.settings) {
+        if (targetMissing.isEmpty()) AiTargetAdvisor.suggest(state) else null
+    }
 
+    val goalValidation: String? = run {
+        val a = tk.toIntOrNull(); val b = rk.toIntOrNull(); val c = tp.toIntOrNull(); val d = rp.toIntOrNull()
+        val e = def.toIntOrNull(); val f = wt.toIntOrNull(); val g = wct.toIntOrNull()
+        when {
+            a == null || a !in 800..6000 -> "训练日热量请填 800~6000 kcal 的整数（不能留空）"
+            b == null || b !in 800..6000 -> "休息日热量请填 800~6000 kcal 的整数（不能留空）"
+            c == null || c !in 20..400 -> "训练日蛋白请填 20~400 g 的整数（不能留空）"
+            d == null || d !in 20..400 -> "休息日蛋白请填 20~400 g 的整数（不能留空）"
+            e == null || e !in 0..1500 -> "热量缺口请填 0~1500 kcal 的整数（不能留空）"
+            f == null || f !in 500..10000 -> "日常饮水目标请填 500~10000 ml 的整数（不能留空）"
+            g == null || g !in 500..10000 -> "肌酸日饮水目标请填 500~10000 ml 的整数（不能留空）"
+            else -> null
+        }
+    }
     SafeFormDialog(
         title = "调整营养目标",
         onDismiss = onDismiss,
         confirmText = "保存",
         dismissText = "取消",
-        onConfirm = { onSave(tk.toIntOrNull() ?: 2100, rk.toIntOrNull() ?: 1850, tp.toIntOrNull() ?: 110, rp.toIntOrNull() ?: 100, def.toIntOrNull() ?: 250, wt.toIntOrNull() ?: 2500, wct.toIntOrNull() ?: 2800) },
+        confirmEnabled = goalValidation == null,
+        errorMessage = goalValidation,
+        onConfirm = {
+            if (goalValidation == null) {
+                onSave(tk.toIntOrNull()!!, rk.toIntOrNull()!!, tp.toIntOrNull()!!, rp.toIntOrNull()!!, def.toIntOrNull()!!, wt.toIntOrNull()!!, wct.toIntOrNull()!!)
+            }
+        },
         fillFraction = 0.86f
     ) {
-        // V2.12.0: AI profile-based target suggestion (preview values; user still taps 保存 to apply)
+        // V2.14.0: only show AI suggestion after required assessment inputs are complete
         Surface(color = LocalFitPalette.current.accentSoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("AI 建议目标（参考画像 + 体测）", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = LocalFitPalette.current.accentSoftText)
-                        Text("训练日 ${suggestion.trainKcal} kcal / 蛋白 ${suggestion.trainProteinG}g；休息日 ${suggestion.restKcal} kcal / 蛋白 ${suggestion.restProteinG}g", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface, lineHeight = 17.sp)
+            val sg = suggestion
+            if (sg == null) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("AI 建议目标（暂不可用）", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = LocalFitPalette.current.accentSoftText)
+                    Text("请先完成「AI 个人评估」必填项：" + targetMissing.joinToString("、"), fontSize = 10.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 15.sp)
+                }
+            } else {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("AI 建议目标（参考画像 + 体测）", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = LocalFitPalette.current.accentSoftText)
+                            Text("训练日 ${sg.trainKcal} kcal / 蛋白 ${sg.trainProteinG}g；休息日 ${sg.restKcal} kcal / 蛋白 ${sg.restProteinG}g", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalFitPalette.current.onSurface, lineHeight = 17.sp)
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        TonalButton(
+                            onClick = {
+                                tk = sg.trainKcal.toString(); rk = sg.restKcal.toString()
+                                tp = sg.trainProteinG.toString(); rp = sg.restProteinG.toString()
+                                def = when {
+                                    // body recomposition = near-maintenance, do not inject a big fat-loss deficit
+                                    sg.goalLabel.contains("减脂") && sg.goalLabel.contains("增肌") -> "100"
+                                    sg.goalLabel.contains("减脂") -> "250"
+                                    sg.goalLabel.contains("增肌") || sg.goalLabel.contains("塑形") -> "150"
+                                    else -> "100"
+                                }
+                            },
+                            containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp), modifier = Modifier.height(36.dp)
+                        ) { Text("填入建议值", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
                     }
-                    Spacer(Modifier.width(6.dp))
-                    TonalButton(
-                        onClick = {
-                            tk = suggestion.trainKcal.toString(); rk = suggestion.restKcal.toString()
-                            tp = suggestion.trainProteinG.toString(); rp = suggestion.restProteinG.toString()
-                            def = when {
-                                suggestion.goalLabel.contains("减脂") -> "250"
-                                suggestion.goalLabel.contains("增肌") || suggestion.goalLabel.contains("塑形") -> "150"
-                                else -> "100"
-                            }
-                        },
-                        containerColor = LocalFitPalette.current.buttonBg, contentColor = LocalFitPalette.current.buttonText,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp), modifier = Modifier.height(36.dp)
-                    ) { Text("填入建议值", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+                    Text(sg.mealDistribution, fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface, lineHeight = 15.sp)
+                    sg.basis.take(4).forEach { b ->
+                        Text("• $b", fontSize = 10.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 14.sp)
+                    }
+                    Text("填入后仍需点「保存」确认；也可继续手动修改。${sg.safetyNote}", fontSize = 9.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 13.sp)
                 }
-                Text(suggestion.mealDistribution, fontSize = 10.5.sp, color = LocalFitPalette.current.onSurface, lineHeight = 15.sp)
-                suggestion.basis.take(4).forEach { b ->
-                    Text("• $b", fontSize = 10.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 14.sp)
-                }
-                Text("填入后仍需点「保存」确认；也可继续手动修改。${suggestion.safetyNote}", fontSize = 9.5.sp, color = LocalFitPalette.current.onSurfaceVariant, lineHeight = 13.sp)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -1465,6 +1585,8 @@ private fun SettingsHubView(
 ) {
     val palette = LocalFitPalette.current
     val p = state.userProfile
+    val assessmentMissing = remember(state.userProfile, state.bodyScans) { AiTargetAdvisor.missingInputs(state) }
+    val settingsAssessmentDone = assessmentMissing.isEmpty()
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1510,12 +1632,12 @@ private fun SettingsHubView(
                     Text("›", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = palette.accent)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("内含：外观与海报皮肤 · AI 接口 · 健康 · 提醒 · 备份 · 插件", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
+                Text("内含：外观皮肤 · AI 评估与接口 · 健康 · 提醒 · 备份 · 知识中心 · 插件", fontSize = 11.sp, color = Color(0xFFCFF5E3), lineHeight = 16.sp)
             }
         }
 
         SectionCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-            HubRow("AI 个人评估", if (state.userProfile.assessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟完善目标、经验、场地、伤病、饮食与作息画像", if (state.userProfile.assessmentDone) "已完善 ›" else "去评估 ›", onOpenAssessment)
+            HubRow("AI 个人评估", if (settingsAssessmentDone) assessmentSummaryText(state.userProfile) else "2 分钟完善目标、经验、场地、伤病、饮食、作息、活动量与睡眠画像", if (settingsAssessmentDone) "已完善 ›" else "还差 ${assessmentMissing.size} 项 ›", onOpenAssessment)
             HubDivider()
             HubRow("身体数据与体测", "体重、体脂、围度与趋势记录", "查看 ›", onOpenBody)
             HubDivider()
@@ -1525,9 +1647,9 @@ private fun SettingsHubView(
             HubDivider()
             HubRow("AI 接口与拍照识菜设置", "主模型 / 看图通道 / 百度识菜 Key 配置", "设置 ›", onOpenAiConfig)
             HubDivider()
-            HubRow("AI 私教助手", "定制课表、复盘与教程提炼", "对话 ›", onOpenAiCoach)
+            HubRow("AI 私教助手", "对话、课表建议（先预览再确认）与训练复盘", "对话 ›", onOpenAiCoach)
             HubDivider()
-            HubRow("新手健身学院", "30 节动作与饮食恢复入门课", "30 节 ›", onOpenAcademy)
+            HubRow("健身知识中心", "${com.personal.fitlog.ui.train.AcademyContent.LESSONS.size} 节系统课程 + 专业知识库 + 教程笔记", "进入 ›", onOpenAcademy)
         }
 
         Text("FitLog v${com.personal.fitlog.BuildConfig.VERSION_NAME} · 训练与体测记录默认保存在本机", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)

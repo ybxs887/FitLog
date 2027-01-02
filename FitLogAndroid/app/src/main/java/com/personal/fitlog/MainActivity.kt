@@ -132,6 +132,9 @@ class MainActivity : ComponentActivity() {
                 var sessionMode by rememberSaveable { mutableStateOf(false) } // Focused workout session UI
                 var overlayStack by rememberSaveable { mutableStateOf(listOf<String>()) } // Secondary full-screen pages stack
                 var editingPlanId by rememberSaveable { mutableStateOf<String?>(null) } // null means create new plan
+    // V2.14.0: each open of the plan editor gets a fresh saveable-state key; otherwise reopening "planEditor"
+    // restores the previous plan's rememberSaveable draft (clicking different 训练日 always edited the first one).
+    var planEditorNonce by rememberSaveable { mutableStateOf(0) }
                 var aiConfigRequestNonce by rememberSaveable { mutableStateOf(0) }
                 val saveErrorMsg by repo.saveError.collectAsState()
                 var showGlobalAiMeal by remember { mutableStateOf(false) }
@@ -402,7 +405,10 @@ class MainActivity : ComponentActivity() {
                         Box(modifier = Modifier.fillMaxSize().widthIn(max = 680.dp).align(Alignment.TopCenter)) {
                         if (overlayStack.isNotEmpty()) {
                             val currentOverlay = overlayStack.last()
-                            saveableStateHolder.SaveableStateProvider(key = "overlay_${overlayStack.size - 1}_$currentOverlay") {
+                            val overlayStateKey = if (currentOverlay == "planEditor") {
+                                "overlay_${overlayStack.size - 1}_planEditor_${editingPlanId ?: "new"}_$planEditorNonce"
+                            } else "overlay_${overlayStack.size - 1}_$currentOverlay"
+                            saveableStateHolder.SaveableStateProvider(key = overlayStateKey) {
                                 when (currentOverlay) {
                                     "body" -> Column(modifier = Modifier.fillMaxSize().background(palette.background)) {
                                         Row(
@@ -437,35 +443,34 @@ class MainActivity : ComponentActivity() {
                                         onBack = { overlayStack = overlayStack.dropLast(1) },
                                         toast = toast
                                     )
-                                    "academy" -> Column(modifier = Modifier.fillMaxSize().background(palette.background)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().background(palette.surface).padding(horizontal = 6.dp, vertical = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            IconButton(onClick = { overlayStack = overlayStack.dropLast(1) }) {
-                                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.onSurface)
-                                            }
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text("新手健身学院", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                                                Text("从发力原理到饮食恢复的系统入门课", fontSize = 11.sp, color = palette.onSurfaceVariant)
-                                            }
-                                        }
-                                        Box(modifier = Modifier.weight(1f)) {
-                                            FitnessAcademyView(state = state, app = app, toast = toast)
-                                        }
-                                    }
+                                    "academy" -> com.personal.fitlog.ui.knowledge.KnowledgeCenterScreen(
+                                        state = state, app = app,
+                                        onBack = { overlayStack = overlayStack.dropLast(1) },
+                                        onAskCoach = { q ->
+                                            coachDraftPrompt = q
+                                            // keep knowledge center underneath so Back returns to the same tab/search state
+                                            overlayStack = overlayStack + "aiCoach"
+                                        },
+                                        toast = toast
+                                    )
                                     "planEditor" -> {
                                         val initialPlan = editingPlanId?.let { id -> state.plans.firstOrNull { it.id == id } }
-                                        PlanEditorScreen(
-                                            state = state, app = app, initialPlan = initialPlan,
-                                            onDismiss = { overlayStack = overlayStack.dropLast(1) },
-                                            onSaved = { saved ->
-                                                repo.savePlanTemplate(saved)
-                                                overlayStack = overlayStack.dropLast(1)
-                                                toast("训练日「${saved.name}」已保存")
-                                            },
-                                            toast = toast
-                                        )
+                                        if (initialPlan == null && editingPlanId != null) {
+                                            // Target plan was deleted while editor was open/stale: fail safe, never silently create a blank plan.
+                                            LaunchedEffect(editingPlanId, planEditorNonce) { overlayStack = overlayStack.dropLast(1); editingPlanId = null }
+                                        } else {
+                                            PlanEditorScreen(
+                                                state = state, app = app, initialPlan = initialPlan,
+                                                onDismiss = { overlayStack = overlayStack.dropLast(1); editingPlanId = null },
+                                                onSaved = { saved ->
+                                                    repo.savePlanTemplate(saved)
+                                                    overlayStack = overlayStack.dropLast(1)
+                                                    editingPlanId = null
+                                                    toast("训练日「${saved.name}」已保存")
+                                                },
+                                                toast = toast
+                                            )
+                                        }
                                     }
                                     "assessment" -> {
                                         com.personal.fitlog.ui.settings.AiAssessmentScreen(
@@ -545,7 +550,12 @@ class MainActivity : ComponentActivity() {
                                             sessionMode = sessionMode,
                                             onExitSessionMode = { sessionMode = false },
                                             onBackHome = { sessionMode = false; tab = 0 },
-                                            onEditPlan = { pid -> editingPlanId = pid; overlayStack = overlayStack + "planEditor" },
+                                            onEditPlan = { pid ->
+                                                editingPlanId = pid
+                                                planEditorNonce += 1
+                                                // Never stack duplicate planEditor entries on fast double-taps.
+                                                overlayStack = if (overlayStack.lastOrNull() == "planEditor") overlayStack.dropLast(1) + "planEditor" else overlayStack + "planEditor"
+                                            },
                                             onStartPlanSession = { pid -> startSessionForPlan(pid) },
                                             onEnterFocusMode = { sessionMode = true },
                                             onOpenTemplateLibrary = { overlayStack = overlayStack + "starterTemplates" },

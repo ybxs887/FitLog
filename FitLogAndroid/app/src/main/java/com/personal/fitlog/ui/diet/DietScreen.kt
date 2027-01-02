@@ -10,6 +10,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Watch
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -219,29 +222,28 @@ fun DietScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "diet_header_mode") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("饮食与营养", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
-                        Text("按餐次记账 · 热量保底不低于 BMR", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                        Text("饮食与营养", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                        // G1.3: 模式说明合并到副标题一行，去掉独立说明行，压缩首屏高度
+                        Text(
+                            if (day.mode == "auto") "自动 · 今日${if (hasWorkoutToday) "已训练，按训练日" else "未训练，按休息日"}目标"
+                            else "手动 · ${if (day.mode == "train") "训练日" else "休息日"}目标（可切回自动）",
+                            fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
                     }
-                    Row {
-                        TextButton(onClick = { showWatchDialog = true }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)) {
-                            Text("手动步数", fontSize = 12.sp, color = palette.onSurfaceVariant)
-                        }
-                        TextButton(onClick = { showHealthHub = true }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)) {
-                            Text("手表/同步", fontSize = 12.sp, color = palette.accentSoftText)
-                        }
+                    IconButton(onClick = { showWatchDialog = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Rounded.DirectionsWalk, contentDescription = "手动填写步数", tint = palette.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                    }
+                    IconButton(onClick = { showHealthHub = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Rounded.Watch, contentDescription = "手表与 Health Connect 同步", tint = palette.accentSoftText, modifier = Modifier.size(22.dp))
                     }
                 }
                 SegmentedControl(
                     options = listOf("auto" to "自动模式", "train" to "训练日", "rest" to "休息日"),
                     selectedKey = day.mode,
                     onSelect = { repo.setDayMode(todayStr, it) }
-                )
-                Text(
-                    if (day.mode == "auto") "自动模式：今日${if (hasWorkoutToday) "已训练，按训练日" else "未训练，暂按休息日"}目标执行" else "已手动锁定为${if (day.mode == "train") "训练日" else "休息日"}目标（切回自动模式可随时恢复）",
-                    fontSize = 11.sp, color = palette.onSurfaceVariant
                 )
             }
         }
@@ -302,74 +304,50 @@ fun DietScreen(
             }
         }
 
-        // Hydration & creatine moved UP right below calorie card for one-tap water logging with cup & droplet animation
+        // G1.3: 饮水卡半高化（去掉大杯子画布与重复说明行，保留 +250/+500 一步记录）
         item(key = "compact_water_creatine") {
-            var dropTrigger by remember { mutableIntStateOf(0) }
-            val targetLevel = summary.waterPct.coerceIn(0f, 1.15f)
-            val levelAnim = remember { Animatable(targetLevel) }
-            val wavePhase = remember { Animatable(0f) }
-            val dropProgress = remember { Animatable(1f) }
-
-            LaunchedEffect(summary.waterMl, summary.waterTargetMl) {
-                levelAnim.animateTo(targetLevel, animationSpec = tween(680, easing = FastOutSlowInEasing))
-                wavePhase.animateTo(wavePhase.value + 2f, animationSpec = tween(1100, easing = LinearEasing))
-            }
-            LaunchedEffect(dropTrigger) {
-                if (dropTrigger > 0) {
-                    dropProgress.snapTo(0f)
-                    dropProgress.animateTo(1f, animationSpec = tween(620, easing = LinearEasing))
-                }
-            }
-
-            SectionCard(contentPadding = PaddingValues(horizontal = 15.dp, vertical = 13.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    WaterCupCanvas(
-                        levelFraction = levelAnim.value,
-                        wavePhase = wavePhase.value,
-                        dropProgress = dropProgress.value,
-                        modifier = Modifier.size(width = 64.dp, height = 76.dp)
-                    )
-                    Spacer(Modifier.width(12.dp))
+            SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(color = Color(0xFF0EA5E9).copy(alpha = 0.16f), shape = RoundedCornerShape(12.dp), modifier = Modifier.size(38.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = Color(0xFF0284C7), modifier = Modifier.size(22.dp))
+                        }
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("今日饮水", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-                            val cups = (summary.waterMl / 250.0).let { kotlin.math.round(it * 10) / 10.0 }
-                            Text(if (summary.waterMl >= summary.waterTargetMl) "已达标 💧" else "已喝 ${cups} 杯", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0284C7))
+                            Text("今日饮水", fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                            Text(
+                                if (summary.waterMl >= summary.waterTargetMl) "已达标" else "还差 ${summary.waterTargetMl - summary.waterMl} ml",
+                                fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0284C7), maxLines = 1
+                            )
                         }
-                        Spacer(Modifier.height(3.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("${summary.waterMl}", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color(0xFF0284C7))
-                            Text(" / ${summary.waterTargetMl} ml", fontSize = 12.sp, color = palette.onSurfaceVariant)
+                            Text("${summary.waterMl}", fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color(0xFF0284C7))
+                            Text(" / ${summary.waterTargetMl} ml" + if (day.creatine) " · 含肌酸上调" else "", fontSize = 11.5.sp, color = palette.onSurfaceVariant, maxLines = 1)
                         }
-                        Spacer(Modifier.height(6.dp))
-                        RoundedProgressBar(pct = summary.waterPct, color = Color(0xFF38BDF8), height = 6.dp)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            if (summary.waterMl >= summary.waterTargetMl) "今日目标已达成，继续保持 💧"
-                            else "还差 ${summary.waterTargetMl - summary.waterMl} ml（约 ${kotlin.math.ceil((summary.waterTargetMl - summary.waterMl) / 250.0).toInt()} 杯）" + if (day.creatine) " · 肌酸日目标已自动上调" else "",
-                            fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp
-                        )
+                        Spacer(Modifier.height(5.dp))
+                        RoundedProgressBar(pct = summary.waterPct, color = Color(0xFF38BDF8), height = 5.dp)
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TonalButton(
                         onClick = { repo.addWater(todayStr, -250) },
                         enabled = summary.waterMl > 0,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        modifier = Modifier.weight(0.85f).height(44.dp)
+                        modifier = Modifier.weight(0.85f).height(40.dp)
                     ) { Text("−250", fontSize = 12.sp) }
                     Button(
-                        onClick = { repo.addWater(todayStr, 250); dropTrigger += 1 },
-                        modifier = Modifier.weight(1.35f).height(44.dp),
+                        onClick = { repo.addWater(todayStr, 250) },
+                        modifier = Modifier.weight(1.35f).height(40.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7), contentColor = Color.White),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                    ) { Text("💧 +一杯 250ml", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+                    ) { Text("+一杯 250ml", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
                     TonalButton(
-                        onClick = { repo.addWater(todayStr, 500); dropTrigger += 1 },
+                        onClick = { repo.addWater(todayStr, 500) },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        modifier = Modifier.weight(0.85f).height(44.dp)
+                        modifier = Modifier.weight(0.85f).height(40.dp)
                     ) { Text("+500", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }

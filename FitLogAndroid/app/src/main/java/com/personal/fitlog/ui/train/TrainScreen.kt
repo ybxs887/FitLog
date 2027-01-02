@@ -1017,8 +1017,18 @@ private fun WorkoutLoggerView(
         val st = ex?.sets?.getOrNull(sIdx)
         if (ex != null && st != null) {
             if (Engine.metricTypeOf(ex) == "cardio_dist_time") {
+                val prof = com.personal.fitlog.core.CardioMetricCatalog.profileFor(ex.name, "", ex.pattern)
+                val planHint = if (prof != null) {
+                    val fake = com.personal.fitlog.model.PlanExercise(
+                        id = "", name = ex.name, libId = ex.libId, pattern = ex.pattern, metricType = ex.metricType,
+                        targetMinutes = ex.targetMinutes, targetDistanceKm = ex.targetDistanceKm,
+                        targetSpeedKmh = ex.targetSpeedKmh, targetInclinePct = ex.targetInclinePct,
+                        targetResistanceLevel = ex.targetResistanceLevel, targetCadence = ex.targetCadence
+                    )
+                    "计划：${com.personal.fitlog.core.CardioMetricCatalog.summaryLine(fake, prof)}"
+                } else ""
                 CardioSetDialog(
-                    exName = ex.name, setNo = sIdx + 1, st = st,
+                    exName = ex.name, setNo = sIdx + 1, st = st, profile = prof, planHint = planHint,
                     onDismiss = { keypadTarget = null },
                     onConfirm = { mins, km, applyRest ->
                         repo.updateSet(exIdx, sIdx, minutes = mins, distanceKm = km, applyToRest = applyRest)
@@ -1911,11 +1921,27 @@ private fun col2Label(ex: DraftExercise): String = when (Engine.metricTypeOf(ex)
 }
 
 @Composable
-private fun CardioSetDialog(exName: String, setNo: Int, st: SetEntry, onDismiss: () -> Unit, onConfirm: (Double, Double, Boolean) -> Unit) {
-    var mins by remember { mutableStateOf(if (st.minutes > 0) Engine.formatNum(st.minutes, 1) else "20") }
-    var km by remember { mutableStateOf(if (st.distanceKm > 0) Engine.formatNum(st.distanceKm, 2) else "3.0") }
+private fun CardioSetDialog(
+    exName: String, setNo: Int, st: SetEntry,
+    profile: com.personal.fitlog.core.CardioProfile? = null,
+    planHint: String = "",
+    onDismiss: () -> Unit, onConfirm: (Double, Double, Boolean) -> Unit
+) {
+    val usesDistance = profile == null || profile.usesDistance
+    var mins by remember { mutableStateOf(if (st.minutes > 0) Engine.formatNum(st.minutes, 1) else (profile?.defaultMinutes ?: 20).toString()) }
+    var km by remember { mutableStateOf(if (st.distanceKm > 0) Engine.formatNum(st.distanceKm, 2) else if (usesDistance) (profile?.defaultDistanceKm?.takeIf { it > 0 } ?: 3.0).toString() else "0") }
     var err by remember { mutableStateOf("") }
     val palette = LocalFitPalette.current
+    fun validate(): Boolean {
+        val m = mins.toDoubleOrNull()
+        if (m == null || m <= 0 || m > 300) { err = "时长请填 1~300 分钟"; return false }
+        if (usesDistance) {
+            val k = km.toDoubleOrNull()
+            if (k == null || k < 0 || k > 200) { err = "距离请填 0~200 km（可按器械面板修改）"; return false }
+        }
+        err = ""
+        return true
+    }
     SafeFormDialog(
         title = "$exName · 第 $setNo 段有氧",
         onDismiss = onDismiss,
@@ -1924,29 +1950,45 @@ private fun CardioSetDialog(exName: String, setNo: Int, st: SetEntry, onDismiss:
         bottomBar = {
             TonalButton(onClick = onDismiss, modifier = Modifier.weight(0.75f).height(46.dp)) { Text("取消", fontSize = 12.5.sp) }
             TonalButton(onClick = {
-                val m = mins.toDoubleOrNull(); val k = km.toDoubleOrNull()
-                if (m == null || m <= 0 || m > 300 || k == null || k < 0 || k > 200) { err = "请填合理数值（时长 1~300 分，距离 0~200 km）"; return@TonalButton }
-                onConfirm(m, k, false)
+                if (!validate()) return@TonalButton
+                onConfirm(mins.toDouble(), if (usesDistance) km.toDouble() else 0.0, false)
             }, modifier = Modifier.weight(1f).height(46.dp), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("仅本段", fontSize = 12.sp, maxLines = 1) }
             PrimaryButton(onClick = {
-                val m = mins.toDoubleOrNull(); val k = km.toDoubleOrNull()
-                if (m == null || m <= 0 || m > 300 || k == null || k < 0 || k > 200) { err = "请填合理数值（时长 1~300 分，距离 0~200 km）"; return@PrimaryButton }
-                onConfirm(m, k, true)
+                if (!validate()) return@PrimaryButton
+                onConfirm(mins.toDouble(), if (usesDistance) km.toDouble() else 0.0, true)
             }, shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1.15f).height(46.dp), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("同步后续", fontSize = 12.sp, maxLines = 1) }
         }
     ) {
-        Text("有氧按「时长（分钟）+ 距离（公里）」记录，比按秒或重量更直观。", fontSize = 12.sp, color = palette.onSurfaceVariant)
+        if (planHint.isNotBlank()) {
+            Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Text(planHint, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.accentSoftText, lineHeight = 17.sp, modifier = Modifier.padding(10.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        Text(
+            when {
+                profile == null -> "有氧按「时长（分钟）+ 距离（公里）」记录，比按秒或重量更直观。"
+                !usesDistance -> "${profile.label}：本次只需记录实际时长（分钟）；计划中的${profile.resistanceLabel}/${profile.cadenceLabel}仅作提醒，不用填距离。"
+                profile.distanceDerivedFromSpeed -> "跑步机：记录实际时长与器械显示的距离；计划里的速度和坡度仅作目标参考。"
+                else -> "${profile.label}：记录实际时长与距离（${profile.hint}）"
+            },
+            fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 17.sp
+        )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SoftTextField(value = mins, onValueChange = { mins = it.filter { c -> c.isDigit() || c == '.' }; err = "" }, label = { Text("时长（分钟）") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-            SoftTextField(value = km, onValueChange = { km = it.filter { c -> c.isDigit() || c == '.' }; err = "" }, label = { Text("距离（km）") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            if (usesDistance) {
+                SoftTextField(value = km, onValueChange = { km = it.filter { c -> c.isDigit() || c == '.' }; err = "" }, label = { Text(if (profile?.distanceDerivedFromSpeed == true) "距离 km（按器械）" else "距离（km）") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            }
         }
         Spacer(Modifier.height(8.dp))
         HorizontalChipRow {
-            listOf(10, 20, 30, 45).forEach { m -> ChoiceChipSimple("${m}分", false, { mins = m.toString(); err = "" }) }
+            listOf(10, 15, 20, 30, 45).forEach { m -> ChoiceChipSimple("${m}分", false, { mins = m.toString(); err = "" }) }
         }
-        HorizontalChipRow(modifier = Modifier.padding(top = 4.dp)) {
-            listOf("1", "2", "3", "5").forEach { k -> ChoiceChipSimple("${k}km", false, { km = k; err = "" }) }
+        if (usesDistance) {
+            HorizontalChipRow(modifier = Modifier.padding(top = 4.dp)) {
+                listOf("1", "2", "3", "5").forEach { k -> ChoiceChipSimple("${k}km", false, { km = k; err = "" }) }
+            }
         }
     }
 }

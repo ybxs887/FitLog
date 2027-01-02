@@ -88,13 +88,14 @@ fun AiAssessmentScreen(
         trainingNote = trainingNote.trim().take(160)
     )
 
-    val suggestion = remember(
-        selectedGoals, trainingLevel, weeklyDays, trainingPlace, injuryNote, dietPreference,
-        bedTime, wakeTime, workoutTime, mealCount, mealRhythm, snack,
-        dailyActivity, sleepQuality, dietContext, targetWeight, trainingNote, state.bodyScans
-    ) { AiTargetAdvisor.suggest(state.copy(userProfile = previewProfile())) }
+    val previewState = state.copy(userProfile = previewProfile())
+    // V2.14.0: 没填完关键项前不显示任何目标数字（避免用默认值/占位值给出看似正式的建议）
+    val missingInputs = remember(previewState, state.bodyScans) { AiTargetAdvisor.missingInputs(previewState) }
+    val suggestion = remember(previewState, state.bodyScans) {
+        if (missingInputs.isEmpty()) AiTargetAdvisor.suggest(previewState) else null
+    }
 
-    if (showApplyTargets) {
+    if (showApplyTargets && suggestion != null) {
         AlertDialog(
             onDismissRequest = { showApplyTargets = false },
             title = { Text("应用 AI 建议目标？", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) },
@@ -155,7 +156,7 @@ fun AiAssessmentScreen(
 
             SectionCard(contentPadding = PaddingValues(14.dp)) {
                 SectionTitle("1. 你的目标与训练基础")
-                Text("主要目标（可多选，如 减脂+增肌 = 身体重组）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("主要目标 *（可多选，如 减脂+增肌 = 身体重组）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("减脂", "增肌", "塑形", "力量", "体态", "健康").forEach { g ->
                         val selected = selectedGoals.contains(g)
@@ -170,7 +171,7 @@ fun AiAssessmentScreen(
                     }
                 }
                 Spacer(Modifier.height(4.dp))
-                Text("训练经验", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("训练经验 *", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("新手", "有基础", "进阶").forEach { lv ->
                         ChoiceChipSimple(lv, trainingLevel == lv, { trainingLevel = if (trainingLevel == lv) "" else lv })
@@ -204,7 +205,7 @@ fun AiAssessmentScreen(
 
             SectionCard(contentPadding = PaddingValues(14.dp)) {
                 SectionTitle("2. 身体限制与饮食偏好", subtitle = "让 AI 避开不适合你的动作与食物；身体体测表会自动读取")
-                Text("伤病 / 不适 / 医生限制（可多选或补充）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("伤病 / 不适 / 医生限制 *（可多选或补充）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("无", "膝", "腰", "肩", "其他").forEach { v ->
                         val selected = if (v == "无") injuryNote.trim() == "无" else injuryNote.split("、", "，", ",").any { it.trim() == v }
@@ -216,7 +217,7 @@ fun AiAssessmentScreen(
                     label = { Text("伤病补充（如 右膝深蹲不适 / 无）") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("饮食偏好 / 限制（可多选或补充）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("饮食偏好 / 限制 *（可多选或补充）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("无", "乳糖不耐", "不吃海鲜", "素食", "控糖", "不吃辣").forEach { v ->
                         val selected = if (v == "无") dietPreference.trim() == "无" else dietPreference.split("、", "，", ",").any { it.trim() == v }
@@ -244,7 +245,7 @@ fun AiAssessmentScreen(
                         ChoiceChipSimple(if (n == 5) "5 餐+" else "$n 餐", if (n == 5) mealCount >= 5 else mealCount == n, { mealCount = n })
                     }
                 }
-                Text("晚间 / 夜宵习惯", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("晚间 / 夜宵习惯 *", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("不吃夜宵", "偶尔水果", "水果", "少量零食", "水果+零食", "看情况").forEach { lbl ->
                         ChoiceChipSimple(lbl, snack == lbl, { snack = if (snack == lbl) "" else lbl })
@@ -259,20 +260,20 @@ fun AiAssessmentScreen(
             }
 
             SectionCard(contentPadding = PaddingValues(14.dp)) {
-                SectionTitle("4. 日常活动、睡眠与饮食场景", subtitle = "用于 AI 目标热量/蛋白估算，均为可选但建议填写")
-                Text("日常活动量", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                SectionTitle("4. 日常活动、睡眠与饮食场景", subtitle = "用于 AI 目标热量/蛋白估算，请填完（下方三项均为必选）")
+                Text("日常活动量 *", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("久坐办公", "轻度走动", "经常站立或走动", "体力工作").forEach { a ->
                         ChoiceChipSimple(a, dailyActivity == a, { dailyActivity = if (dailyActivity == a) "" else a })
                     }
                 }
-                Text("睡眠质量", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("睡眠质量 *", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("很好", "一般", "容易醒", "经常熬夜").forEach { q ->
                         ChoiceChipSimple(q, sleepQuality == q, { sleepQuality = if (sleepQuality == q) "" else q })
                     }
                 }
-                Text("饮食场景", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                Text("饮食场景 *", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                 HorizontalChipRow(modifier = Modifier.padding(vertical = 4.dp)) {
                     listOf("自己做饭", "食堂为主", "外卖为主", "混合").forEach { c ->
                         ChoiceChipSimple(c, dietContext == c, { dietContext = if (dietContext == c) "" else c })
@@ -307,44 +308,56 @@ fun AiAssessmentScreen(
                 }
             }
 
-            // V2.12.0: AI target suggestion (preview -> explicit confirm -> apply)
+            // V2.14.0: gated AI target suggestion — only shown after required assessment inputs are complete
             SectionCard(contentPadding = PaddingValues(14.dp)) {
-                SectionTitle("6. AI 建议每日目标（预览，确认后才应用）", subtitle = "根据画像 + 最新完整体测 + 活动量计算；可解释、可手动覆盖")
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(color = palette.accentSoft, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Text("训练日", fontSize = 11.sp, color = palette.accentSoftText, fontWeight = FontWeight.Bold)
-                            Text("${suggestion.trainKcal} kcal", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-                            Text("蛋白 ${suggestion.trainProteinG} g", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                SectionTitle("6. AI 建议每日目标（预览，确认后才应用）", subtitle = "填完上方所有必填项后自动生成；可解释、可手动覆盖")
+                val sg = suggestion
+                if (sg == null) {
+                    Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("还没填完，暂不显示建议数字", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                            Text("还需要补充：", fontSize = 11.sp, color = palette.onSurfaceVariant)
+                            missingInputs.forEach { m -> Text("• $m", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp) }
+                            Text("补齐后这里会自动出现训练日/休息日热量与蛋白质建议，仍需要你确认才会写入。", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
                         }
                     }
-                    Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Text("休息日", fontSize = 11.sp, color = palette.onSurfaceVariant, fontWeight = FontWeight.Bold)
-                            Text("${suggestion.restKcal} kcal", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
-                            Text("蛋白 ${suggestion.restProteinG} g", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                } else {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(color = palette.accentSoft, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("训练日", fontSize = 11.sp, color = palette.accentSoftText, fontWeight = FontWeight.Bold)
+                                Text("${sg.trainKcal} kcal", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                                Text("蛋白 ${sg.trainProteinG} g", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                            }
+                        }
+                        Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("休息日", fontSize = 11.sp, color = palette.onSurfaceVariant, fontWeight = FontWeight.Bold)
+                                Text("${sg.restKcal} kcal", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.onSurface)
+                                Text("蛋白 ${sg.restProteinG} g", fontSize = 11.5.sp, color = palette.onSurfaceVariant)
+                            }
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Text(sg.mealDistribution, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 17.sp)
+                    Spacer(Modifier.height(5.dp))
+                    sg.basis.forEach { b ->
+                        Text("• $b", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(sg.safetyNote, fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "当前设置：训练日 ${state.settings.trainDayTargetKcal} kcal / 蛋白 ${state.settings.trainDayProteinG}g；休息日 ${state.settings.restDayTargetKcal} kcal / 蛋白 ${state.settings.restDayProteinG}g",
+                        fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    TonalButton(
+                        onClick = { showApplyTargets = true },
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
+                        containerColor = palette.accentSoft, contentColor = palette.accentSoftText
+                    ) { Text("预览差异并应用 AI 建议目标 ›", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(suggestion.mealDistribution, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 17.sp)
-                Spacer(Modifier.height(5.dp))
-                suggestion.basis.forEach { b ->
-                    Text("• $b", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(suggestion.safetyNote, fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "当前设置：训练日 ${state.settings.trainDayTargetKcal} kcal / 蛋白 ${state.settings.trainDayProteinG}g；休息日 ${state.settings.restDayTargetKcal} kcal / 蛋白 ${state.settings.restDayProteinG}g",
-                    fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp
-                )
-                Spacer(Modifier.height(6.dp))
-                TonalButton(
-                    onClick = { showApplyTargets = true },
-                    modifier = Modifier.fillMaxWidth().height(44.dp),
-                    containerColor = palette.accentSoft, contentColor = palette.accentSoftText
-                ) { Text("预览差异并应用 AI 建议目标 ›", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
             }
 
             if (err.isNotBlank()) {
@@ -368,10 +381,12 @@ fun AiAssessmentScreen(
                                 val tw = targetWeight.trim().toDoubleOrNull()
                                 if (targetWeight.isNotBlank() && (tw == null || tw !in 30.0..300.0)) {
                                     err = "目标体重请填写 30~300 kg，或留空"
+                                } else if (missingInputs.isNotEmpty()) {
+                                    err = "还有必填项未完成：${missingInputs.joinToString("、")}。填完后再保存，避免把不完整画像标成「已完善」。"
                                 } else {
                                     val updated = previewProfile().copy(assessmentDone = true, assessmentUpdatedAtMs = System.currentTimeMillis())
                                     onSaved(updated)
-                                    toast("AI 个人画像已保存：AI 私教、识菜与离线速评会自动引用")
+                                    toast("AI 个人评估已保存：AI 私教、识菜与离线速评会自动引用")
                                     onBack()
                                 }
                             }

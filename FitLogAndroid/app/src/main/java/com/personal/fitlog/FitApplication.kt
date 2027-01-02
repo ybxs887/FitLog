@@ -23,6 +23,8 @@ class FitApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         repo = FitRepository(this)
+        // V2.14.0: persist own-key token usage reported by AiClient (local only; never uploaded).
+        com.personal.fitlog.ai.AiUsageBus.onUsage = { ev -> runCatching { repo.recordOwnAiUsage(ev) } }
         healthHelper = HealthConnectHelper(this)
         stepSensor = SystemStepSensor(this)
         coachHistory = CoachHistoryManager(File(filesDir, "ai_coach_history.json"))

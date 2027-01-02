@@ -39,7 +39,7 @@ import com.personal.fitlog.ui.common.SafeDialogFrame
 fun planExerciseFromLibrary(lib: LibraryExercise): PlanExercise {
     val w = lib.defaultWeightKg.coerceAtLeast(0.0)
     val isBw = w <= 0.0 || lib.isDuration || lib.equipment.contains("徒手") || lib.equipment.contains("弹力带")
-    return PlanExercise(
+    val base = PlanExercise(
         id = "lib_${lib.id}_${System.currentTimeMillis()}_${(100..999).random()}",
         name = lib.name, libId = lib.id,
         sets = 3,
@@ -53,6 +53,8 @@ fun planExerciseFromLibrary(lib: LibraryExercise): PlanExercise {
         pattern = lib.pattern,
         perSide = lib.equipment.contains("哑铃") && !lib.name.contains("高脚杯") && !lib.name.contains("仰卧上拉")
     )
+    // V2.14.0: cardio rows get modality-specific defaults (treadmill speed/incline, rower distance, etc.)
+    return com.personal.fitlog.core.CardioMetricCatalog.normalizePlanExercise(base, lib)
 }
 
 @Composable

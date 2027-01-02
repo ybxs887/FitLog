@@ -58,3 +58,13 @@
 1. 先完成知识库 2.0 首批带引用条目 + 检索评测集；
 2. 再落地 L1/L3（目标计算/校验/预览确认+撤销）与 L4 规则；
 3. 最后接 L5 在线评测与 L6 依据面板，持续迭代。
+
+## 7. V2.14.0 实现进展（本地未发版）
+
+- **L1 确定性计算**：`AiTargetAdvisor` 必填项 gating + 95% TDEE/蛋白 2.0g/kg 身体重组；`CardioMetricCatalog` 速度/坡度/配速/每500m 换算；`buildContextSummary` 拆分训练时间轴、饮食时间轴、训练×饮食重合与覆盖率判断。
+- **L2 RAG**：`AiCoachEngine.buildRagContext` 统一注入 `[chunkId]`/证据等级/结构化来源；`RagEvalHarness` 黄金集 20 条（Recall@K=1、MRR≥0.8、引用完整性=1）+ 18 条 kb2 标题自检索 + 高风险主题禁忌提示校验。
+- **L3 Schema/Validator**：`AiOfflineEval` 覆盖合法 add_plans、未知 libId、缺 why、非白名单类型、update 目标不存在、超界组数/重量夹紧、options 上限/reply-only、非 JSON 兜底、changes>2 拒绝。
+- **L4 安全/冲突策略**：系统提示新增强制「时间轴与数据覆盖率规则」与提示词注入防护；无记录≠0摄入、最近7天<3天或覆盖率<50%不得下摄入过低/先补吃结论；离线速评同步；高风险主题必须带禁忌/红旗提示。
+- **L5 评测 Harness**：`core/eval/AiEvalFramework.kt` + `AiOfflineEval.kt` + `AiOfflineEvalTest`，6 个套件 40+ 检查项，纯 JVM 离线可复现；测试自动写 `docs/eval/V2.14.0_offline_eval.md`；当前 100% 通过。另有 `CardioMetricCatalogTest`、`V2140FeatureTest`。
+- **L6 可解释/反馈**：工具上下文带 `dataQualityNotes`/`evaluationRule`；写入卡片带确认/撤销/幂等状态；AI 配置页显示自填 API tokens/估算费用/最近 usage 状态；仍待做依据面板 UI 与用户反馈进入黄金集的闭环。
+- **仍需在线抽测**：真实模型对 `dataQualityNotes` 的遵循度、citation groundedness、自填 usage/DeepSeek 余额真实接口需真实 Key 验证。

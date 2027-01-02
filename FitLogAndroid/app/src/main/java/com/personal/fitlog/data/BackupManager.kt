@@ -92,8 +92,9 @@ object BackupManager {
     /** Streaming export directly to target OutputStream — never accumulates all photo bytes in heap memory. */
     fun writeBackupZipToStream(context: Context, state: AppState, includeKeys: Boolean, out: OutputStream) {
         val repo = FitRepositoryHolder.get(context)
-        val exportState = if (includeKeys) state else state.copy(
-            settings = state.settings.copy(aiKey = "", aiVisionKey = "", baiduApiKey = "", baiduSecretKey = "")
+        val cleanedState = com.personal.fitlog.core.coach.FitCommandBus.stripUndoForExport(state)
+        val exportState = if (includeKeys) cleanedState else cleanedState.copy(
+            settings = cleanedState.settings.copy(aiKey = "", aiVisionKey = "", baiduApiKey = "", baiduSecretKey = "")
         )
         val jsonText = repo.encodeStatePretty(exportState)
         val referenced = LogicV2.allReferencedPhotos(state)

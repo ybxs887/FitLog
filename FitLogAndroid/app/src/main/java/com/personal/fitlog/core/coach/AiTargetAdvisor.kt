@@ -34,6 +34,31 @@ object AiTargetAdvisor {
     private fun latest(scans: List<BodyScan>): BodyScan? =
         scans.sortedWith(compareBy<BodyScan> { it.date }.thenBy { it.updatedAt }).lastOrNull()
 
+    /**
+     * V2.14.0: returns human-readable missing inputs before an AI target suggestion may be shown.
+     * UI MUST NOT display estimated calories/protein while this list is non-empty (avoids showing guesses from defaults
+     * before the user finishes the assessment).
+     */
+    fun missingInputs(state: AppState): List<String> {
+        val p: UserProfile = state.userProfile
+        val scan = latest(state.bodyScans)
+        val out = mutableListOf<String>()
+        val goals = (if (p.goalTypes.isNotEmpty()) p.goalTypes else p.goalType.split("、", "+", ",", "，").map { it.trim() })
+            .map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        if (goals.isEmpty()) out += "主要目标"
+        if (p.trainingLevel.isBlank()) out += "训练经验"
+        if (p.injuryNote.isBlank()) out += "伤病/不适（没有也请选「无」）"
+        if (p.dietPreference.isBlank()) out += "饮食偏好（没有也请选「无」）"
+        if (p.eveningSnack.isBlank()) out += "晚间/夜宵习惯"
+        if (p.dailyActivity.isBlank()) out += "日常活动量"
+        if (p.sleepQuality.isBlank()) out += "睡眠质量"
+        if (p.dietContext.isBlank()) out += "饮食场景"
+        if (scan?.weightKg == null || scan.weightKg !in 30.0..300.0) out += "体重（到「身体数据与体测」记录一次）"
+        if (p.heightCm !in 120.0..230.0) out += "身高（到「个人资料」补充）"
+        if (p.age !in 12..100) out += "年龄（到「个人资料」补充）"
+        return out
+    }
+
     private fun round50(v: Double): Int = ((v / 50.0).roundToInt() * 50).coerceAtLeast(1000)
 
     fun suggest(state: AppState): TargetSuggestion {

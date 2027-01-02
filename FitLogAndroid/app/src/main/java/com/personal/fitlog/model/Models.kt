@@ -46,7 +46,12 @@ data class PlanExercise(
     val perSide: Boolean = false,
     val metricType: String = "", // weight_reps | bodyweight_reps | assist_reps | duration_sec | cardio_dist_time (empty = auto)
     val targetMinutes: Int = 0,
-    val targetDistanceKm: Double = 0.0
+    val targetDistanceKm: Double = 0.0,
+    // V2.14.0 appended: modality-specific cardio targets (treadmill speed/incline, machine resistance/cadence)
+    val targetSpeedKmh: Double = 0.0,
+    val targetInclinePct: Double = 0.0,
+    val targetResistanceLevel: Int = 0,
+    val targetCadence: Int = 0
 )
 
 @Serializable
@@ -95,7 +100,12 @@ data class DraftExercise(
     val perSide: Boolean = false,
     val metricType: String = "",
     val targetMinutes: Int = 0,
-    val targetDistanceKm: Double = 0.0
+    val targetDistanceKm: Double = 0.0,
+    // V2.14.0 appended: mirrors PlanExercise cardio targets for runtime hints / prefilled logging
+    val targetSpeedKmh: Double = 0.0,
+    val targetInclinePct: Double = 0.0,
+    val targetResistanceLevel: Int = 0,
+    val targetCadence: Int = 0
 )
 
 @Serializable
@@ -315,7 +325,19 @@ data class AppSettings(
     val aiTrialBaiduRemaining: Int = -1,
     val aiTrialBaiduLimit: Int = 30,
     // V2.8.0 appended: selected poster style (built-in or poster_theme plugin id), shared by Settings and Report poster picker
-    val posterThemeId: String = ""
+    val posterThemeId: String = "",
+    // V2.14.0 appended: self-provided API usage meter (public trial quota shows remaining ¥; own key shows tokens/cost)
+    val aiUsageCalls: Int = 0,
+    val aiUsagePromptTokens: Long = 0L,
+    val aiUsageCompletionTokens: Long = 0L,
+    val aiUsageLastAtMs: Long = 0L,
+    val aiUsageLastModel: String = "",
+    val aiUsageLastHadUsage: Boolean = false,
+    val aiPriceInputYuanPerM: Double = 0.0,
+    val aiPriceOutputYuanPerM: Double = 0.0,
+    val aiOwnBalanceYuan: Double? = null,
+    val aiOwnBalanceCurrency: String = "CNY",
+    val aiOwnBalanceAtMs: Long = 0L
 )
 
 @Serializable
@@ -431,7 +453,24 @@ data class AppState(
     val installedPlugins: List<PluginPackage> = emptyList(),
     val defaultPluginsSeeded: Boolean = false,
     // V2.4 appended: 用户搜索动作库无结果时本地记录的缺失词（去重，最多 100 条，未来随手/知识包上报）
-    val exerciseSearchFeedback: List<String> = emptyList()
+    val exerciseSearchFeedback: List<String> = emptyList(),
+    // V2.14.0 appended: 最近一次 AI 课表变更的持久化撤销快照（跨页面/重启保留，确认应用后才写入）
+    val lastAiUndo: AiUndoRecord? = null,
+    // V2.14.0 appended: recently applied AI change keys (idempotency across undo / manual edits / restarts, max 50)
+    val appliedAiKeys: List<String> = emptyList()
+)
+
+/** V2.14.0: persistent undo record for AI-authored plan changes (plans/draft/phase pointers). */
+@Serializable
+data class AiUndoRecord(
+    val id: String = "",
+    val label: String = "",
+    val applyKey: String = "",
+    val createdAtMs: Long = 0L,
+    val plans: List<WorkoutPlan> = emptyList(),
+    val draft: WorkoutDraft? = null,
+    val selectedPlanId: String = "",
+    val activePhase: String = ""
 )
 
 @Serializable

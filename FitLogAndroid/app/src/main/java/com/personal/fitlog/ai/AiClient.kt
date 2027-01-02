@@ -235,6 +235,17 @@ class AiClient {
                 val choices = obj.optJSONArray("choices")
                 if (choices == null || choices.length() == 0) throw IllegalStateException("AI 接口返回空 choices（模型繁忙或触发内容过滤），请重试")
                 val msgObj = choices.getJSONObject(0).optJSONObject("message") ?: throw IllegalStateException("AI 接口响应缺少 message 字段")
+                // V2.14.0: providers' token usage is parsed and reported locally (tokens + user-configured price estimate).
+                val usageObj = obj.optJSONObject("usage")
+                val promptTok = usageObj?.optLong("prompt_tokens", usageObj.optLong("input_tokens", 0L)) ?: 0L
+                val completionTok = usageObj?.optLong("completion_tokens", usageObj.optLong("output_tokens", 0L)) ?: 0L
+                AiUsageBus.report(AiUsageEvent(
+                    model = model,
+                    promptTokens = promptTok.coerceAtLeast(0L),
+                    completionTokens = completionTok.coerceAtLeast(0L),
+                    hasUsage = usageObj != null,
+                    atMs = System.currentTimeMillis()
+                ))
                 val content = msgObj.optString("content", "").trim()
                 if (content.isBlank()) {
                     val finish = choices.getJSONObject(0).optString("finish_reason", "")
@@ -396,6 +407,38 @@ class AiClient {
 
     suspend fun chatText(settings: AppSettings, systemPrompt: String, userPrompt: String, maxTokens: Int = 3200): String {
         return postChat(settings.aiUrl, settings.aiModel, settings.aiKey, systemPrompt, userPrompt, imageBase64 = null, maxTokens = maxTokens)
+    }
+
+    /**
+     * V2.14.0: optional DeepSeek official balance lookup (GET /user/balance) for user-provided DeepSeek keys.
+     * Other providers do not share a standard balance API; their usage is still shown via tokens/estimated cost.
+     */
+    suspend fun fetchDeepSeekBalance(settings: AppSettings): Result<DeepSeekBalance> = withContext(Dispatchers.IO) {
+        runCatching {
+            val key = settings.aiKey.trim()
+            if (key.isBlank()) throw IllegalStateException("请先填写 DeepSeek API Key")
+            val host = runCatching { java.net.URI(AiUrls.normalizeChatUrl(settings.aiUrl)).host }.getOrNull().orEmpty()
+            if (!host.contains("deepseek.com", ignoreCase = true)) throw IllegalStateException("仅 DeepSeek 官方接口支持余额查询；其它平台请在平台控制台查看账单，本页仍可按单价估算消耗")
+            val req = Request.Builder()
+                .url("https://api.deepseek.com/user/balance")
+                .header("Authorization", "Bearer $key")
+                .header("Accept", "application/json")
+                .get()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                val text = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) throw IllegalStateException("DeepSeek 余额查询失败（HTTP ${resp.code}）")
+                val obj = JSONObject(text)
+                val info = obj.optJSONArray("balance_infos")?.optJSONObject(0)
+                DeepSeekBalance(
+                    available = obj.optBoolean("is_available", true),
+                    totalYuan = info?.optString("total_balance")?.toDoubleOrNull() ?: 0.0,
+                    currency = info?.optString("currency").orEmpty().ifBlank { "CNY" },
+                    grantedYuan = info?.optString("granted_balance")?.toDoubleOrNull() ?: 0.0,
+                    toppedUpYuan = info?.optString("topped_up_balance")?.toDoubleOrNull() ?: 0.0
+                )
+            }
+        }
     }
 
     /** Deep "蚂蚁阿福-style" nutrition breakdown using user's body composition & goals for personalized advice. */

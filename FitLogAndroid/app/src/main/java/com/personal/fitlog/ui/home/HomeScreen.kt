@@ -105,6 +105,7 @@ fun HomeScreen(
     val latestWeight = state.bodyScans.filter { it.weightKg != null }.maxByOrNull { it.date }?.weightKg
     val latestBf = state.bodyScans.filter { it.bodyFatPct != null }.maxByOrNull { it.date }?.bodyFatPct
     val latestWaist = state.bodyScans.filter { it.waistCm != null }.maxByOrNull { it.date }?.waistCm
+    val homeAssessmentMissing = remember(state.userProfile, state.bodyScans) { com.personal.fitlog.core.coach.AiTargetAdvisor.missingInputs(state) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(palette.background),
@@ -151,8 +152,8 @@ fun HomeScreen(
             }
         }
 
-        // V2.10.0: prompt new users to complete the standalone AI self-assessment (not shown once completed)
-        if (!state.userProfile.assessmentDone) {
+        // V2.14.0: prompt based on real completeness (required assessment fields + weight), not just a stale flag
+        if (homeAssessmentMissing.isNotEmpty()) {
             item(key = "ai_assessment_prompt") {
                 Surface(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpenAssessment() },
@@ -160,15 +161,15 @@ fun HomeScreen(
                 ) {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(palette.surface), contentAlignment = Alignment.Center) {
-                            Text("🧠", fontSize = 19.sp)
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = palette.accentSoftText, modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("让 AI 更懂你 · 2 分钟个人评估", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
-                            Text("目标、训练经验、场地、伤病、饮食偏好与作息节律；完成后 AI 回答会明确写「参考了你的…」", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text("让 AI 更懂你 · 还差 ${homeAssessmentMissing.size} 项", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText)
+                            Text("目标、训练经验、场地、伤病、饮食偏好、作息、活动量与睡眠；填完才会生成 AI 目标建议并明确写「参考了你的…」", fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Spacer(Modifier.width(6.dp))
-                        Text("去评估 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
+                        Text("去补全 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, maxLines = 1)
                     }
                 }
             }
@@ -365,7 +366,7 @@ fun HomeScreen(
                     val items = listOf(
                         Triple("工具箱", Icons.Default.Build, onOpenToolbox),
                         Triple("插件市场", Icons.Default.Extension, onOpenMarket),
-                        Triple("新手学院", Icons.Default.School, onOpenAcademy),
+                        Triple("知识中心", Icons.Default.School, onOpenAcademy),
                         Triple("AI 识菜", Icons.Default.AutoAwesome, onOpenAiMeal)
                     )
                     items.forEach { (label, icon, action) ->

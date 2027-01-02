@@ -28,6 +28,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.fitlog.FitApplication
+import com.personal.fitlog.core.CardioMetricCatalog
+import com.personal.fitlog.core.Engine
 import com.personal.fitlog.core.PlanStandards
 import com.personal.fitlog.model.*
 import com.personal.fitlog.ui.common.*
@@ -59,9 +61,14 @@ fun PlanEditorScreen(
     val palette = LocalFitPalette.current
     val repo = app.repo
     val context = LocalContext.current
+    val libraryById = remember { repo.allLibrary().associateBy { it.id } }
 
     val initialExs = remember {
-        initialPlan?.exercises?.mapIndexed { idx, e -> if (e.id.isBlank()) e.copy(id = "pe_init_${idx}_" + UUID.randomUUID().toString().take(6)) else e } ?: emptyList()
+        initialPlan?.exercises?.mapIndexed { idx, raw ->
+            val base = if (raw.id.isBlank()) raw.copy(id = "pe_init_${idx}_" + UUID.randomUUID().toString().take(6)) else raw
+            // V2.14.0: normalize legacy cardio rows in memory (treadmill speed/incline, machine resistance/cadence, etc.)
+            CardioMetricCatalog.normalizePlanExercise(base, libraryById[base.libId])
+        } ?: emptyList()
     }
 
     var name by rememberSaveable { mutableStateOf(initialPlan?.name ?: "") }
@@ -138,7 +145,10 @@ fun PlanEditorScreen(
             phase = cleanPhase,
             code = finalCode.take(8),
             note = note.trim(),
-            exercises = exs.mapIndexed { idx, e -> e.copy(id = e.id.ifBlank { "pe_${baseId}_$idx" }, name = e.name.trim().ifBlank { "动作${idx + 1}" }) },
+            exercises = exs.mapIndexed { idx, raw ->
+                val e = CardioMetricCatalog.normalizePlanExercise(raw, libraryById[raw.libId])
+                e.copy(id = e.id.ifBlank { "pe_${baseId}_$idx" }, name = e.name.trim().ifBlank { "动作${idx + 1}" })
+            },
             isCustom = initialPlan?.isCustom ?: true,
             originPluginId = initialPlan?.originPluginId ?: "",
             userModified = initialPlan?.userModified ?: false,
@@ -292,13 +302,19 @@ fun PlanEditorScreen(
 
             itemsIndexed(exs, key = { _, e -> e.id }) { idx, e ->
                 val isExpanded = e.id in expandedIds
-                val mtEdit = com.personal.fitlog.core.Engine.metricTypeOf(e)
-                val summaryReps = when (mtEdit) {
-                    "cardio_dist_time" -> "${e.targetMinutes.takeIf { it > 0 } ?: e.minReps}分${if (e.targetDistanceKm > 0) "/${e.targetDistanceKm}km" else ""}"
-                    "duration_sec" -> "${e.minReps}秒"
-                    else -> if (e.minReps == e.maxReps) "${e.minReps}次" else "${e.minReps}-${e.maxReps}次"
+                val lib = libraryById[e.libId]
+                val mtEdit = Engine.metricTypeOf(e)
+                val cardio = CardioMetricCatalog.profileFor(e, lib)
+                val summaryLine = if (cardio != null) {
+                    CardioMetricCatalog.summaryLine(e, cardio)
+                } else {
+                    val summaryReps = when (mtEdit) {
+                        "duration_sec" -> "${e.minReps}秒"
+                        else -> if (e.minReps == e.maxReps) "${e.minReps}次" else "${e.minReps}-${e.maxReps}次"
+                    }
+                    val summaryKg = if (mtEdit in setOf("weight_reps", "assist_reps") && e.weightKg > 0.0) " · ${if (mtEdit == "assist_reps") "辅助" else ""}${Engine.formatNum(e.weightKg, 1)}kg" else ""
+                    "${e.sets}组 × $summaryReps$summaryKg · 休${e.restSec}s"
                 }
-                val summaryKg = if (mtEdit in setOf("weight_reps", "assist_reps") && e.weightKg > 0.0) " · ${if (mtEdit == "assist_reps") "辅助" else ""}${com.personal.fitlog.core.Engine.formatNum(e.weightKg, 1)}kg" else ""
                 SectionCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -308,7 +324,7 @@ fun PlanEditorScreen(
                                 Text("${idx + 1}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.accentSoftText, modifier = Modifier.width(20.dp))
                                 Column {
                                     Text(e.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("${e.sets}组 × $summaryReps$summaryKg · 休${e.restSec}s", fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 1)
+                                    Text(summaryLine, fontSize = 11.sp, color = palette.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             IconButton(
@@ -339,83 +355,186 @@ fun PlanEditorScreen(
 
                         if (isExpanded) {
                             HorizontalDivider(color = palette.outline.copy(alpha = 0.5f), thickness = 0.6.dp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                IntField(label = "组数", onValidityChange = { ok -> if (ok) invalidKeys.remove("组数") else invalidKeys["组数"] = true }, external = e.sets, minVal = 1, maxVal = 30, modifier = Modifier.weight(1f)) { newVal ->
-                                    exs[idx] = e.copy(sets = newVal)
-                                }
-                                IntField(label = "休息(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("休息(秒)") else invalidKeys["休息(秒)"] = true }, external = e.restSec, minVal = 10, maxVal = 600, modifier = Modifier.weight(1.2f)) { newVal ->
-                                    exs[idx] = e.copy(restSec = newVal)
-                                }
-                                if (mtEdit == "cardio_dist_time") {
-                                    IntField(label = "目标分钟", onValidityChange = { ok -> if (ok) invalidKeys.remove("目标分钟") else invalidKeys["目标分钟"] = true }, external = e.targetMinutes.takeIf { it > 0 } ?: 20, minVal = 1, maxVal = 300, modifier = Modifier.weight(1f)) { newVal ->
-                                        exs[idx] = e.copy(targetMinutes = newVal, minReps = newVal, maxReps = newVal)
-                                    }
-                                } else if (e.isDuration) {
-                                    IntField(label = "时长(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("时长(秒)") else invalidKeys["时长(秒)"] = true }, external = e.minReps, minVal = 5, maxVal = 900, modifier = Modifier.weight(1f)) { newVal ->
-                                        exs[idx] = e.copy(minReps = newVal, maxReps = newVal)
-                                    }
-                                } else {
-                                    IntField(label = "最少次数", onValidityChange = { ok -> if (ok) invalidKeys.remove("最少次数") else invalidKeys["最少次数"] = true }, external = e.minReps, minVal = 1, maxVal = 200, modifier = Modifier.weight(1f)) { newVal ->
-                                        exs[idx] = e.copy(minReps = newVal, maxReps = maxOf(e.maxReps, newVal))
-                                    }
-                                }
-                            }
+                            if (cardio != null) {
+                                // ===== V2.14.0: modality/equipment-aware cardio fields (no sets/rest/stepKg) =====
+                                val effMins = CardioMetricCatalog.effectiveMinutes(e, cardio)
+                                val effSpeed = CardioMetricCatalog.effectiveSpeed(e, cardio)
+                                val effIncline = CardioMetricCatalog.effectiveIncline(e, cardio)
+                                val effRes = CardioMetricCatalog.effectiveResistance(e, cardio)
+                                val effCad = CardioMetricCatalog.effectiveCadence(e, cardio)
+                                val effDist = CardioMetricCatalog.effectiveDistanceKm(e, cardio)
 
-                            HorizontalChipRow {
-                                listOf(45, 60, 90, 120, 180).forEach { sec ->
-                                    val selected = e.restSec == sec
-                                    TonalButton(
-                                        onClick = { exs[idx] = e.copy(restSec = sec) },
-                                        containerColor = if (selected) palette.buttonBg else palette.surfaceAlt,
-                                        contentColor = if (selected) palette.buttonText else palette.onSurfaceVariant,
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
-                                    ) { Text("${sec}s", fontSize = 11.sp) }
+                                fun upsertMinutes(v: Int) {
+                                    val cur = exs[idx]
+                                    val speed = CardioMetricCatalog.effectiveSpeed(cur, cardio)
+                                    exs[idx] = cur.copy(
+                                        metricType = "cardio_dist_time", sets = 1, minReps = v, maxReps = v, targetMinutes = v,
+                                        targetDistanceKm = if (cardio.distanceDerivedFromSpeed) CardioMetricCatalog.deriveKm(v, speed) else cur.targetDistanceKm,
+                                        isBodyweight = true, weightKg = 0.0, stepKg = 0.0, isDuration = false
+                                    )
                                 }
-                            }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (mtEdit == "cardio_dist_time") {
-                                    DoubleField(label = "目标公里km", onValidityChange = { ok -> if (ok) invalidKeys.remove("目标公里km") else invalidKeys["目标公里km"] = true }, external = if (e.targetDistanceKm > 0) e.targetDistanceKm else 3.0, modifier = Modifier.weight(1f)) { newVal ->
-                                        exs[idx] = e.copy(targetDistanceKm = newVal.coerceIn(0.0, 200.0))
-                                    }
-                                    Spacer(Modifier.weight(1f))
-                                } else if (mtEdit == "duration_sec" && e.isBodyweight) {
-                                    Text("静态拉伸/支撑以秒数衡量，无需负重。", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1.8f))
-                                    Spacer(Modifier.weight(0.2f))
-                                } else if (!e.isDuration) {
-                                    IntField(label = "最多次数", onValidityChange = { ok -> if (ok) invalidKeys.remove("最多次数") else invalidKeys["最多次数"] = true }, external = e.maxReps, minVal = e.minReps, maxVal = 300, modifier = Modifier.weight(1f)) { newVal ->
-                                        exs[idx] = e.copy(maxReps = maxOf(newVal, e.minReps))
-                                    }
-                                    DoubleField(label = if (e.perSide) "重量(每只kg)" else "重量(kg)", external = e.weightKg, modifier = Modifier.weight(1.1f)) { newVal ->
-                                        exs[idx] = e.copy(weightKg = newVal.coerceAtLeast(0.0))
-                                    }
-                                } else {
-                                    DoubleField(label = "负重kg(可0)", onValidityChange = { ok -> if (ok) invalidKeys.remove("负重kg(可0)") else invalidKeys["负重kg(可0)"] = true }, external = e.weightKg, modifier = Modifier.weight(1.1f)) { newVal ->
-                                        exs[idx] = e.copy(weightKg = newVal.coerceAtLeast(0.0))
-                                    }
-                                }
-                                DoubleField(label = "步长kg", onValidityChange = { ok -> if (ok) invalidKeys.remove("步长kg") else invalidKeys["步长kg"] = true }, external = e.stepKg, modifier = Modifier.weight(1f)) { newVal ->
-                                    exs[idx] = e.copy(stepKg = newVal.coerceAtLeast(0.0).coerceAtMost(50.0))
-                                }
-                            }
-
-                            Text("这个动作的记录方式（有氧按分钟+公里，静态支撑/拉伸按秒，力量按重量×次数）", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
-                            HorizontalChipRow {
-                                listOf("weight_reps" to "重量×次", "bodyweight_reps" to "自重/负重", "assist_reps" to "辅助器械", "duration_sec" to "计时秒", "cardio_dist_time" to "有氧分+km").forEach { (k, lbl) ->
-                                    ChoiceChipSimple(lbl, mtEdit == k, {
-                                        exs[idx] = when (k) {
-                                            "weight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, minReps = e.minReps.coerceIn(1, 50), maxReps = e.maxReps.coerceIn(e.minReps.coerceIn(1, 50), 80), weightKg = if (e.weightKg > 0) e.weightKg else 10.0)
-                                            "bodyweight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = true, minReps = e.minReps.coerceIn(1, 60), maxReps = maxOf(e.maxReps, e.minReps.coerceIn(1, 60)))
-                                            "assist_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, weightKg = if (e.weightKg > 0) e.weightKg else 20.0, minReps = 8, maxReps = 12)
-                                            "duration_sec" -> e.copy(metricType = k, isDuration = true, minReps = 30, maxReps = 30, weightKg = 0.0)
-                                            else -> e.copy(metricType = k, isDuration = false, isBodyweight = true, targetMinutes = e.targetMinutes.takeIf { it > 0 } ?: 20, targetDistanceKm = e.targetDistanceKm.takeIf { it > 0 } ?: 3.0, sets = 1, restSec = e.restSec)
+                                if (cardio.usesSpeed) {
+                                    // Treadmill: duration + speed + incline; distance is derived!
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        IntField(label = "时长(分)", onValidityChange = { ok -> if (ok) invalidKeys.remove("时长(分)") else invalidKeys["时长(分)"] = true }, external = effMins, minVal = 1, maxVal = 300, modifier = Modifier.weight(0.85f)) { v -> upsertMinutes(v) }
+                                        DecimalField(label = "速度 km/h", onValidityChange = { ok -> if (ok) invalidKeys.remove("速度 km/h") else invalidKeys["速度 km/h"] = true }, external = effSpeed, minVal = 0.5, maxVal = 30.0, decimals = 1, modifier = Modifier.weight(1f)) { v ->
+                                            val cur = exs[idx]
+                                            val mins = CardioMetricCatalog.effectiveMinutes(cur, cardio)
+                                            exs[idx] = cur.copy(
+                                                metricType = "cardio_dist_time", sets = 1, minReps = mins, maxReps = mins, targetMinutes = mins,
+                                                targetSpeedKmh = v, targetDistanceKm = CardioMetricCatalog.deriveKm(mins, v),
+                                                isBodyweight = true, weightKg = 0.0, stepKg = 0.0, isDuration = false
+                                            )
                                         }
-                                    })
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        DecimalField(label = "坡度 %", onValidityChange = { ok -> if (ok) invalidKeys.remove("坡度 %") else invalidKeys["坡度 %"] = true }, external = effIncline, minVal = 0.0, maxVal = 30.0, decimals = 1, modifier = Modifier.weight(1f)) { v ->
+                                            val cur = exs[idx]
+                                            val mins = CardioMetricCatalog.effectiveMinutes(cur, cardio)
+                                            val speed = CardioMetricCatalog.effectiveSpeed(cur, cardio)
+                                            exs[idx] = cur.copy(
+                                                metricType = "cardio_dist_time", sets = 1, minReps = mins, maxReps = mins, targetMinutes = mins,
+                                                targetInclinePct = v, targetSpeedKmh = speed, targetDistanceKm = CardioMetricCatalog.deriveKm(mins, speed),
+                                                isBodyweight = true, weightKg = 0.0, stepKg = 0.0, isDuration = false
+                                            )
+                                        }
+                                        Surface(color = palette.accentSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1.05f)) {
+                                            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                                                Text("自动估算距离", fontSize = 10.sp, color = palette.accentSoftText)
+                                                Text("≈ ${Engine.formatNum(CardioMetricCatalog.deriveKm(effMins, effSpeed), 2)} km", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.onSurface)
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        IntField(label = "时长(分)", onValidityChange = { ok -> if (ok) invalidKeys.remove("时长(分)") else invalidKeys["时长(分)"] = true }, external = effMins, minVal = 1, maxVal = 300, modifier = Modifier.weight(0.9f)) { v -> upsertMinutes(v) }
+                                        if (cardio.usesDistance && !cardio.distanceDerivedFromSpeed) {
+                                            DecimalField(label = "距离 km", onValidityChange = { ok -> if (ok) invalidKeys.remove("距离 km") else invalidKeys["距离 km"] = true }, external = effDist, minVal = 0.1, maxVal = 200.0, decimals = 2, modifier = Modifier.weight(1.1f)) { v ->
+                                                val cur = exs[idx]
+                                                val mins = CardioMetricCatalog.effectiveMinutes(cur, cardio)
+                                                exs[idx] = cur.copy(
+                                                    metricType = "cardio_dist_time", sets = 1, minReps = mins, maxReps = mins, targetMinutes = mins,
+                                                    targetDistanceKm = v, isBodyweight = true, weightKg = 0.0, stepKg = 0.0, isDuration = false
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                if (cardio.usesResistance && cardio.usesCadence) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        IntField(label = cardio.resistanceLabel, onValidityChange = { ok -> if (ok) invalidKeys.remove(cardio.resistanceLabel) else invalidKeys[cardio.resistanceLabel] = true }, external = effRes, minVal = 1, maxVal = 30, modifier = Modifier.weight(1f)) { v ->
+                                            exs[idx] = exs[idx].copy(targetResistanceLevel = v)
+                                        }
+                                        IntField(label = cardio.cadenceLabel, onValidityChange = { ok -> if (ok) invalidKeys.remove(cardio.cadenceLabel) else invalidKeys[cardio.cadenceLabel] = true }, external = effCad, minVal = 20, maxVal = 200, modifier = Modifier.weight(1.15f)) { v ->
+                                            exs[idx] = exs[idx].copy(targetCadence = v)
+                                        }
+                                    }
+                                } else if (cardio.usesResistance) {
+                                    IntField(label = cardio.resistanceLabel, onValidityChange = { ok -> if (ok) invalidKeys.remove(cardio.resistanceLabel) else invalidKeys[cardio.resistanceLabel] = true }, external = effRes, minVal = 1, maxVal = 30, modifier = Modifier.fillMaxWidth()) { v ->
+                                        exs[idx] = exs[idx].copy(targetResistanceLevel = v)
+                                    }
+                                } else if (cardio.usesCadence) {
+                                    IntField(label = cardio.cadenceLabel, onValidityChange = { ok -> if (ok) invalidKeys.remove(cardio.cadenceLabel) else invalidKeys[cardio.cadenceLabel] = true }, external = effCad, minVal = 20, maxVal = 200, modifier = Modifier.fillMaxWidth()) { v ->
+                                        exs[idx] = exs[idx].copy(targetCadence = v)
+                                    }
+                                }
+
+                                // Time presets (minutes) instead of strength rest presets
+                                HorizontalChipRow {
+                                    listOf(10, 15, 20, 30, 45).forEach { m ->
+                                        val selected = effMins == m
+                                        TonalButton(
+                                            onClick = { upsertMinutes(m) },
+                                            containerColor = if (selected) palette.buttonBg else palette.surfaceAlt,
+                                            contentColor = if (selected) palette.buttonText else palette.onSurfaceVariant,
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
+                                        ) { Text("${m}分", fontSize = 11.sp) }
+                                    }
+                                }
+                                Surface(color = palette.surfaceAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text("${cardio.label} · ${CardioMetricCatalog.summaryLine(exs[idx], cardio)}", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface, lineHeight = 17.sp)
+                                        Text(cardio.hint, fontSize = 10.5.sp, color = palette.onSurfaceVariant, lineHeight = 15.sp)
+                                        if (cardio.distanceDerivedFromSpeed) {
+                                            Text("距离为自动估算（速度 × 时间），无需手填；跑步机实际距离以器械面板为准。", fontSize = 10.sp, color = palette.onSurfaceVariant, lineHeight = 14.sp)
+                                        }
+                                    }
+                                }
+                            } else {
+                                // ===== Strength / stretch fields =====
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    IntField(label = "组数", onValidityChange = { ok -> if (ok) invalidKeys.remove("组数") else invalidKeys["组数"] = true }, external = e.sets, minVal = 1, maxVal = 30, modifier = Modifier.weight(1f)) { newVal ->
+                                        exs[idx] = exs[idx].copy(sets = newVal)
+                                    }
+                                    IntField(label = "休息(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("休息(秒)") else invalidKeys["休息(秒)"] = true }, external = e.restSec, minVal = 10, maxVal = 600, modifier = Modifier.weight(1.2f)) { newVal ->
+                                        exs[idx] = exs[idx].copy(restSec = newVal)
+                                    }
+                                    if (e.isDuration) {
+                                        IntField(label = "时长(秒)", onValidityChange = { ok -> if (ok) invalidKeys.remove("时长(秒)") else invalidKeys["时长(秒)"] = true }, external = e.minReps, minVal = 5, maxVal = 900, modifier = Modifier.weight(1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(minReps = newVal, maxReps = newVal)
+                                        }
+                                    } else {
+                                        IntField(label = "最少次数", onValidityChange = { ok -> if (ok) invalidKeys.remove("最少次数") else invalidKeys["最少次数"] = true }, external = e.minReps, minVal = 1, maxVal = 200, modifier = Modifier.weight(1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(minReps = newVal, maxReps = maxOf(e.maxReps, newVal))
+                                        }
+                                    }
+                                }
+
+                                HorizontalChipRow {
+                                    listOf(45, 60, 90, 120, 180).forEach { sec ->
+                                        val selected = e.restSec == sec
+                                        TonalButton(
+                                            onClick = { exs[idx] = exs[idx].copy(restSec = sec) },
+                                            containerColor = if (selected) palette.buttonBg else palette.surfaceAlt,
+                                            contentColor = if (selected) palette.buttonText else palette.onSurfaceVariant,
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
+                                        ) { Text("${sec}s", fontSize = 11.sp) }
+                                    }
+                                }
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (mtEdit == "duration_sec" && e.isBodyweight) {
+                                        Text("静态拉伸/支撑以秒数衡量，无需负重。", fontSize = 11.sp, color = palette.onSurfaceVariant, modifier = Modifier.weight(1.8f))
+                                        Spacer(Modifier.weight(0.2f))
+                                    } else if (!e.isDuration) {
+                                        IntField(label = "最多次数", onValidityChange = { ok -> if (ok) invalidKeys.remove("最多次数") else invalidKeys["最多次数"] = true }, external = e.maxReps, minVal = e.minReps, maxVal = 300, modifier = Modifier.weight(1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(maxReps = maxOf(newVal, e.minReps))
+                                        }
+                                        DecimalField(label = if (e.perSide) "重量(每只kg)" else "重量(kg)", onValidityChange = { ok -> if (ok) invalidKeys.remove("重量(kg)") else invalidKeys["重量(kg)"] = true }, external = e.weightKg, minVal = 0.0, maxVal = 2000.0, decimals = 2, modifier = Modifier.weight(1.1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(weightKg = newVal.coerceAtLeast(0.0))
+                                        }
+                                    } else {
+                                        DecimalField(label = "负重kg(可0)", onValidityChange = { ok -> if (ok) invalidKeys.remove("负重kg(可0)") else invalidKeys["负重kg(可0)"] = true }, external = e.weightKg, minVal = 0.0, maxVal = 2000.0, decimals = 2, modifier = Modifier.weight(1.1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(weightKg = newVal.coerceAtLeast(0.0))
+                                        }
+                                    }
+                                    // "步长kg" is load progression increment, only meaningful for weighted strength metrics.
+                                    if (mtEdit in setOf("weight_reps", "assist_reps")) {
+                                        DecimalField(label = "加重步长 kg", onValidityChange = { ok -> if (ok) invalidKeys.remove("加重步长 kg") else invalidKeys["加重步长 kg"] = true }, external = e.stepKg, minVal = 0.0, maxVal = 50.0, decimals = 2, modifier = Modifier.weight(1f)) { newVal ->
+                                            exs[idx] = exs[idx].copy(stepKg = newVal.coerceIn(0.0, 50.0))
+                                        }
+                                    }
+                                }
+
+                                Text("这个动作的记录方式（有氧按分钟+距离，静态支撑/拉伸按秒，力量按重量×次数）", fontSize = 11.sp, color = palette.onSurfaceVariant, lineHeight = 16.sp)
+                                HorizontalChipRow {
+                                    listOf("weight_reps" to "重量×次", "bodyweight_reps" to "自重/负重", "assist_reps" to "辅助器械", "duration_sec" to "计时秒", "cardio_dist_time" to "有氧分+km").forEach { (k, lbl) ->
+                                        ChoiceChipSimple(lbl, mtEdit == k, {
+                                            exs[idx] = when (k) {
+                                                "weight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, minReps = e.minReps.coerceIn(1, 50), maxReps = e.maxReps.coerceIn(e.minReps.coerceIn(1, 50), 80), weightKg = if (e.weightKg > 0) e.weightKg else 10.0)
+                                                "bodyweight_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = true, minReps = e.minReps.coerceIn(1, 60), maxReps = maxOf(e.maxReps, e.minReps.coerceIn(1, 60)))
+                                                "assist_reps" -> e.copy(metricType = k, isDuration = false, isBodyweight = false, weightKg = if (e.weightKg > 0) e.weightKg else 20.0, minReps = 8, maxReps = 12)
+                                                "duration_sec" -> e.copy(metricType = k, isDuration = true, minReps = 30, maxReps = 30, weightKg = 0.0)
+                                                else -> e.copy(metricType = k, isDuration = false, isBodyweight = true, targetMinutes = e.targetMinutes.takeIf { it > 0 } ?: 20, targetDistanceKm = e.targetDistanceKm.takeIf { it > 0 } ?: 3.0, sets = 1, restSec = e.restSec)
+                                            }
+                                        })
+                                    }
                                 }
                             }
 
                             SoftTextField(
-                                value = e.notes, onValueChange = { v -> exs[idx] = e.copy(notes = v) },
+                                value = e.notes, onValueChange = { v -> exs[idx] = exs[idx].copy(notes = v) },
                                 label = { Text("动作备注（选填，如 每只重量 / 替代动作）", fontSize = 11.sp) },
                                 singleLine = false, maxLines = 3, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
                             )
@@ -466,53 +585,64 @@ private fun IntField(label: String, external: Int, minVal: Int, maxVal: Int, mod
     }
     val isIntOk = text.toIntOrNull()?.let { it in minVal..maxVal } == true
     LaunchedEffect(isIntOk) { onValidityChange(isIntOk) }
-    SoftTextField(
-        value = text,
-        onValueChange = { raw ->
-            val filtered = raw.filter { it.isDigit() }.take(4)
-            text = filtered
-            val v = filtered.toIntOrNull()
-            if (v != null && v in minVal..maxVal) onChange(v)
-        },
-        label = { val ok = text.toIntOrNull()?.let { it in minVal..maxVal } == true; Text(if (ok) label else "$label(${minVal}~${maxVal})", fontSize = 11.sp, color = if (ok) LocalFitPalette.current.onSurfaceVariant else FitRed) },
-        singleLine = true,
-        shape = RoundedCornerShape(10.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier.onFocusChanged { st ->
-            if (!st.isFocused) {
-                val v = text.toIntOrNull()
-                if (v == null || v !in minVal..maxVal) text = external.toString() else onChange(v)
+    Column(modifier = modifier) {
+        SoftTextField(
+            value = text,
+            onValueChange = { raw ->
+                val filtered = raw.filter { it.isDigit() }.take(4)
+                text = filtered
+                val v = filtered.toIntOrNull()
+                if (v != null && v in minVal..maxVal) onChange(v)
+            },
+            label = { Text(label, fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant) },
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth().onFocusChanged { st ->
+                if (!st.isFocused) {
+                    val v = text.toIntOrNull()
+                    if (v == null || v !in minVal..maxVal) text = external.toString() else onChange(v)
+                }
             }
-        }
-    )
+        )
+        if (!isIntOk) Text("请输入 ${minVal}~${maxVal}", fontSize = 10.sp, color = FitRed, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
+    }
 }
 
 @Composable
-private fun DoubleField(label: String, external: Double, modifier: Modifier = Modifier, onValidityChange: (Boolean) -> Unit = {}, onChange: (Double) -> Unit) {
-    fun fmt(d: Double) = if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
+private fun DecimalField(label: String, external: Double, minVal: Double, maxVal: Double, decimals: Int = 2, modifier: Modifier = Modifier, onValidityChange: (Boolean) -> Unit = {}, onChange: (Double) -> Unit) {
+    fun fmt(d: Double): String {
+        if (!d.isFinite()) return "0"
+        if (d % 1.0 == 0.0) return d.toInt().toString()
+        val s = String.format(java.util.Locale.US, "%.${decimals.coerceIn(1, 3)}f", d)
+        return s.trimEnd('0').trimEnd('.')
+    }
     var text by remember { mutableStateOf(fmt(external)) }
     LaunchedEffect(external) {
         if ((text.toDoubleOrNull() ?: -99999.0) != external) text = fmt(external)
     }
-    val isDoubleOk = text.toDoubleOrNull()?.let { it.isFinite() && it in 0.0..2000.0 } == true
+    val isDoubleOk = text.toDoubleOrNull()?.let { it.isFinite() && it in minVal..maxVal } == true
     LaunchedEffect(isDoubleOk) { onValidityChange(isDoubleOk) }
-    SoftTextField(
-        value = text,
-        onValueChange = { raw ->
-            val filtered = raw.filter { it.isDigit() || it == '.' }.take(7)
-            text = filtered
-            val v = filtered.toDoubleOrNull()
-            if (v != null && v.isFinite() && v in 0.0..2000.0) onChange(v)
-        },
-        label = { val ok = text.toDoubleOrNull()?.let { it.isFinite() && it in 0.0..2000.0 } == true; Text(if (ok) label else "$label(0~2000)", fontSize = 11.sp, color = if (ok) LocalFitPalette.current.onSurfaceVariant else FitRed) },
-        singleLine = true,
-        shape = RoundedCornerShape(10.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = modifier.onFocusChanged { st ->
-            if (!st.isFocused) {
-                val v = text.toDoubleOrNull()
-                if (v == null || !v.isFinite() || v !in 0.0..2000.0) text = fmt(external) else onChange(v)
+    Column(modifier = modifier) {
+        SoftTextField(
+            value = text,
+            onValueChange = { raw ->
+                val filtered = raw.filter { it.isDigit() || it == '.' }.take(7)
+                text = filtered
+                val v = filtered.toDoubleOrNull()
+                if (v != null && v.isFinite() && v in minVal..maxVal) onChange(v)
+            },
+            label = { Text(label, fontSize = 11.sp, color = LocalFitPalette.current.onSurfaceVariant) },
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth().onFocusChanged { st ->
+                if (!st.isFocused) {
+                    val v = text.toDoubleOrNull()
+                    if (v == null || !v.isFinite() || v !in minVal..maxVal) text = fmt(external) else onChange(v)
+                }
             }
-        }
-    )
+        )
+        if (!isDoubleOk) Text("请输入 ${fmt(minVal)}~${fmt(maxVal)}", fontSize = 10.sp, color = FitRed, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
+    }
 }

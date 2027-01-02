@@ -260,7 +260,7 @@ fun MuscleExplorerView(
                     Text("例如：点「肩部」再点「三角肌中束」能找到所有侧平举动作；点「胸部」能区分主练胸上束/中束的动作。选好后点「用它组一节训练」，自动帮你配一套复合优先、避开疲劳部位的训练计划。", fontSize = 12.sp, color = palette.onSurfaceVariant, lineHeight = 19.sp)
                     Spacer(Modifier.height(8.dp))
                     TonalButton(onClick = onOpenAcademy, modifier = Modifier.fillMaxWidth()) {
-                        Text("先去新手健身学院看发力与动作基础课 ›", fontSize = 12.sp, color = palette.accentSoftText)
+                        Text("先去「健身知识中心 → 系统课程」看发力与动作基础课 ›", fontSize = 12.sp, color = palette.accentSoftText)
                     }
                 }
             }

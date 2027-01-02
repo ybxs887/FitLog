@@ -303,7 +303,8 @@ class PlanStandardsTest {
         assertFalse(proposal.summary.contains("并加入本地"))
         assertFalse(proposal.analysis.contains("已直接放进"))
         assertFalse(proposal.analysis.contains("直接开练"))
-        assertTrue(proposal.analysis.contains("自动放进"))
+        assertFalse(proposal.analysis.contains("自动放进"))
+        assertTrue(proposal.analysis.contains("确认加入"))
         assertTrue(proposal.analysis.contains("（2）"))
     }
 

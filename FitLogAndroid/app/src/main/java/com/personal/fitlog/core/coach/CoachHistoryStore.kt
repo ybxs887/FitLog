@@ -26,7 +26,10 @@ data class SavedCoachMsg(
     val autoAddedPlanIds: List<String> = emptyList(), // add_plans auto-inserted into local plans list (drives persistent "已加入/撤销" card state)
     val retryQuestion: String = "", // non-blank on error bubbles to enable 1-tap retry of the original question
     val autoAddedPlanRefs: List<String> = emptyList(), // V2.3.3 "changeIdx|planIdx|planId": exact mapping for “▶ 练这套” (skips not present)
-    val autoAddSkipped: Int = 0 // V2.3.3 number of exact-duplicate plans skipped by auto-add (0 = never attempted, e.g. legacy message)
+    val autoAddSkipped: Int = 0, // V2.3.3 number of exact-duplicate plans skipped by auto-add (0 = never attempted, e.g. legacy message)
+    // V2.14.0: deterministic apply keys persisted per message so preview cards show correct applied/undone state
+    // independent of the global appliedAiKeys window. Cleared across sessions on explicit undo.
+    val appliedChangeKeys: List<String> = emptyList()
 )
 
 @Serializable
@@ -158,6 +161,24 @@ class CoachHistoryManager(
             val updated = sess.copy(messages = msgs, updatedAtMs = System.currentTimeMillis())
             val merged = (listOf(updated) + curSessions.filterNot { it.id == updated.id }).sortedByDescending { it.updatedAtMs }
             Pair(curId, merged)
+        }
+    }
+
+    /** V2.14.0: removes an applied key from every message after explicit undo, so cards reopen for re-apply. */
+    fun clearAppliedKey(key: String, nowMs: Long = System.currentTimeMillis()) {
+        if (key.isBlank()) return
+        mutateAndPersist { curSessions, curId ->
+            var changed = false
+            val next = curSessions.map { sess ->
+                if (sess.messages.none { key in it.appliedChangeKeys }) sess
+                else {
+                    changed = true
+                    sess.copy(messages = sess.messages.map { m ->
+                        if (key in m.appliedChangeKeys) m.copy(appliedChangeKeys = m.appliedChangeKeys - key) else m
+                    }, updatedAtMs = nowMs)
+                }
+            }
+            Pair(curId, if (changed) next.sortedByDescending { it.updatedAtMs } else curSessions)
         }
     }
 

@@ -1,5 +1,20 @@
 # 数据模型、计量类型、迁移与备份格式（DATA SCHEMA）
 
+> **V2.14.0 新增字段（全部带默认值，旧数据向后兼容）**：
+> - `AppState.lastAiUndo: AiUndoRecord? = null`：最近一次 AI 课表变更的持久化撤销快照（plans/draft/selectedPlanId/activePhase/applyKey/label/createdAtMs）；恢复/导入与导出时清空。
+> - `AppState.appliedAiKeys: List<String> = emptyList()`：AI 变更幂等键（最多 200 条）；恢复/导入/导出时清空。
+> - `SavedCoachMsg.appliedChangeKeys: List<String> = emptyList()`：消息级已应用 key（最多 8 条），驱动卡片“已应用/撤销本次应用”状态；显式撤销时由 `clearAppliedKey` 跨会话清除。
+> - `SavedCoachMsg.autoAddedPlanIds/Refs/autoAddSkipped` 保留用于旧数据兼容与 add_plans 的“▶ 练这套”映射；旧描述中“自动加入”已改为“确认后加入”。
+> - AI 课表写入统一经 `FitCommandBus`；`FitRepository.update` 在 plans/draft/selectedPlanId/activePhase 被手动修改时自动清除旧 `lastAiUndo`，防止撤销覆盖后续改动。
+> 
+- **V2.14.0 追加字段**：
+  - `PlanExercise` / `DraftExercise` 末尾：`targetSpeedKmh: Double = 0.0`（跑步机速度 km/h）、`targetInclinePct: Double = 0.0`（坡度 %）、`targetResistanceLevel: Int = 0`（阻力/难度档）、`targetCadence: Int = 0`（踏频 rpm/桨频 spm/步频/跳绳频率）。旧 JSON 缺省为 0，由 `CardioMetricCatalog.normalizePlanExercise` 按动作/器械补默认；`sets=1, stepKg=0, weightKg=0` 用于有氧。
+  - `AppSettings` 末尾：`aiUsageCalls/aiUsagePromptTokens/aiUsageCompletionTokens/aiUsageLastAtMs/aiUsageLastModel/aiUsageLastHadUsage`（自填 Key 本地用量）、`aiPriceInputYuanPerM/aiPriceOutputYuanPerM`（元/百万 tokens 估算单价）、`aiOwnBalanceYuan/aiOwnBalanceCurrency/aiOwnBalanceAtMs`（DeepSeek 余额可选缓存）。默认值均向后兼容。
+  - `SavedCoachMsg` 追加 `appliedChangeKeys: List<String>`；`AppState` 追加 `lastAiUndo` 与 `appliedAiKeys`（详见顶部 V2.14.0 说明）。
+- 教程笔记 `fitlog_coach_tutorials` 与知识纠错 `fitlog_kp_feedback` 存在 SharedPreferences；**不随 ZIP 备份导出**，彻底清空/交接重置会清除；换机不会迁移（已知限制，后续里程碑可纳入备份）。
+
+
+
 ## 1. 持久化入口与序列化配置
 - 主状态文件：`context.filesDir/fitlog_state.json`（UTF-8 JSON）。
 - 备份文件：`/data/data/<包名>/backups/before_restore_*.zip`（恢复前自动安全快照，保留最近 6 个）；用户导出可存至系统 Downloads 或 SAF 选定位置。

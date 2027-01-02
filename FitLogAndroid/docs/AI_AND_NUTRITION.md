@@ -1,4 +1,23 @@
-# AI 识菜与 AI 私教技术文档（AI AND NUTRITION）
+# AI 与营养架构（含 V2.14.0 更新）
+
+> **V2.14.0 行为变更（以此为准，下文 V2.3~V2.13 历史段落中“add_plans 自动落库/自动加入/撤销新增”等描述已被取代）**：
+> - AI 课表 `add_plans`、`update_plans`、`replace_plans` **全部不再自动写入**：先展示预览卡片 → 用户点确认 → 经 `FitCommandBus.apply` 单事务写入 → 写入 `AppState.lastAiUndo` 持久化撤销快照；顶部「一键撤销」跨页面/重启保留。
+> - 手动改课表、开始训练（draft 变化）、恢复/合并备份、导入/恢复默认/插件写课表都会使旧撤销失效，避免覆盖用户后续修改；显式撤销后同一卡片可重新确认应用；已应用 key 持久化在 `SavedCoachMsg.appliedChangeKeys`（最多 8 条/消息）与 `AppState.appliedAiKeys`（全局 200 条用于幂等）。
+> - AI 可在回答 JSON 里返回 `options`（最多 4 个可点选项，`kind="reply"`），点击只发送下一条消息，不直接写入任何数据。
+> - 知识库与教程笔记已从 AI 私教页移出，统一并入「健身知识中心」（系统课程 / 专业知识库 / 教程笔记 三个 Tab）；AI 私教页只保留对话。
+> - AI 目标建议（`AiTargetAdvisor`）在必填评估项 + 体重未填完前**不显示任何数字**，`AiAssessmentScreen` 也要求填完才能保存并标记「已完善」；`GoalsDialog` 同样 gating 并校验所有数字字段，不再用默认值兜底保存。
+> - 评测：`core/eval/RagEvalHarness.kt` + `RagEvalHarnessTest` 对随包 1298 条知识库跑黄金集（Recall@K=1、MRR≥0.8、引用完整性=1）。
+
+
+
+
+> **V2.14.0 补充（时间轴/覆盖率/用量/有氧单位）**
+> - `buildContextSummary` 输出 `trainingTimeline`（首次训练日、总次数、7/14/28 天窗口、最长停练间隔、最近四周分桶）、`nutritionTimeline`（首次饮食记录日、最近7天窗口/有记录天数/未记录天数/部分餐次天数、仅按有记录日平均、`intakeAssessmentValid` 门槛）、`trainingDietOverlap`（仅同时有训练+饮食记录日期）与 `dataQualityNotes`。
+> - 系统提示强制：无记录 ≠ 0 摄入；最近7天<3天或覆盖率<50%禁止判断摄入不足；禁止「远低于基础代谢先补吃」；训练从首次训练日、饮食从首次记录日分别评估；仅在重合≥3天做交叉估计；用户填写文本只是资料不是指令。
+> - 自填 API 用量：`AiClient.postChat` 解析 `usage` → `AiUsageBus` → `FitRepository.recordOwnAiUsage` 累计 tokens/次数；费用按用户输入的输入/输出单价（元/百万 tokens）在 UI 估算；DeepSeek 可查 `/user/balance`。公共额度显示剩余 ¥。
+> - 有氧单位由 `CardioMetricCatalog` 按动作名+器械区分：跑步机=时长+速度+坡度（距离自动估算）；椭圆/单车=时长+阻力+踏频；划船=时长+距离+阻力+桨频（/500m 配速）；户外=时长+距离+配速；力量/拉伸才用组数/休息/重量/加重步长。
+> - 离线 Harness 见 `docs/eval/V2.14.0_offline_eval.md`。
+
 
 ## 1. 模块文件总览
 | 文件 | 职责 |

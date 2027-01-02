@@ -162,12 +162,12 @@ fun ChoiceChipSimple(text: String, selected: Boolean, onClick: () -> Unit, selec
         else -> Color.White
     }
     Surface(
-        modifier = Modifier.wrapContentHeight().heightIn(min = 40.dp).widthIn(min = 40.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
+        modifier = Modifier.wrapContentHeight().heightIn(min = 48.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
         color = if (selected) selBg else palette.surfaceAlt,
         shape = RoundedCornerShape(10.dp)
     ) {
         // NEVER use fillMaxHeight() here: horizontalScroll Row gives remaining screen maxHeight and would stretch chip to full screen height!
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 40.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(
                 text,
                 fontSize = 12.5.sp,
@@ -227,7 +227,7 @@ fun SegmentedControl(options: List<Pair<String, String>>, selectedKey: String, o
                     label, fontSize = 13.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
                     color = if (sel) palette.onSurface else palette.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 9.dp), maxLines = 1
+                    modifier = Modifier.padding(vertical = 12.dp), maxLines = 1
                 )
             }
         }

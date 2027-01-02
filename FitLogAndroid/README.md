@@ -1,4 +1,4 @@
-# FitLog Android 工程说明（V2.4.3 · versionCode 14）
+# FitLog Android 工程说明（V2.14.0 · versionCode 31）
 
 Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（纯本地优先，双版本 Flavor）。
 
@@ -17,6 +17,16 @@ Kotlin + Jetpack Compose 原生健身记录、识菜营养与 AI 私教应用（
 - FitLog 是**本地优先、练吃一体对账严谨、无广告无会员墙、可插拔扩展**的个人训练工具。
 - **底栏永保现有 5 Tab**，不加第 6 个 Tab 或中间凸起运营按钮；**永不做**社区/排行榜/商城/卖课/会员分级解锁。
 - 新体验一律**内嵌现有页面 + 默认零打扰**（不弹键盘优先、能默认收起就默认收起、能不加行高就不加行高）；小众重交互只走插件沙箱或默认收起的工具箱。详见 `docs/COMPETITOR_UI_BENCHMARK.md` 第一章。
+
+## V2.14.0 最新增量模块速查（AI 可靠性 Harness + 预览确认写入 + 有氧单位 + 知识中心；`versionCode = 31`）
+- AI-1 核心：`core/coach/FitCommandBus.kt` 统一 `add_plans/update_plans/replace_plans` 预览→确认→单事务→持久化撤销（`AppState.lastAiUndo` / `appliedAiKeys`、`SavedCoachMsg.appliedChangeKeys`）；手动改课表/开始训练自动失效旧撤销；`CoachHistoryStore.clearAppliedKey`；幂等与并发单飞（`history.busy.compareAndSet`）、取消异常重抛与会话绑定；`CoachProposal.options` 可点选项（reply-only）。
+- AI 数据覆盖率：`buildContextSummary` 输出 `trainingTimeline` / `nutritionTimeline` / `trainingDietOverlap` / `dataQualityNotes`；系统提示强制时间轴与覆盖率规则（无记录≠0摄入、不足3天不得判断摄入过低）；离线速评同步；`AiCoachEngine.buildRagContext` 抽为纯 JVM。
+- Harness：`core/eval/AiEvalFramework.kt` + `AiOfflineEval.kt` + `RagEvalHarness.kt`，6 套件 45 项检查（RAG/时间轴/Schema/隐私安全/写入总线/有氧单位），测试自动生成 `docs/eval/V2.14.0_offline_eval.md`；新增 `V2140FeatureTest`、`CardioMetricCatalogTest`、`AiOfflineEvalTest`、`RagEvalHarnessTest`。
+- 目标建议 gating：`AiTargetAdvisor.missingInputs()`；AI 评估未填完不显示数字/不能保存「已完善」；首页/我的/设置中心/GoalsDialog 统一显示还差 N 项并校验数字字段。
+- 自填 API 用量：`ai/AiUsage.kt` + `AppSettings` 用量/单价/余额缓存字段；`AiClient.postChat` 解析 `usage` 经 `AiUsageBus` 入本地统计；AI 配置页显示累计 tokens、估算费用、DeepSeek 余额查询。
+- 有氧单位/器械：`core/CardioMetricCatalog.kt` 按动作+器械区分跑步机（时长/速度/坡度+自动距离）、椭圆/单车（阻力/踏频）、划船（距离/阻力/桨频/500m配速）、户外/爬楼/跳绳/通用；`PlanExercise/DraftExercise` 追加 `targetSpeedKmh/targetInclinePct/targetResistanceLevel/targetCadence`；PlanEditor 有氧隐藏组数/休息/步长并新增时长快捷；运行时 `CardioSetDialog` 显示计划目标并隐藏不相关距离。
+- 知识中心：`ui/knowledge/KnowledgeCenterScreen.kt`（系统课程/专业知识库/教程笔记三 Tab，独立于 AI 私教页）；`KnowledgePackTab` 数量动态（1298 条）；`TutorialNotesTab` 支持公共额度/自填 Key/本地整理；MainActivity 按 planId+nonce 隔离编辑器状态并修复重复进入。
+- 测试基线：双 Flavor 单测各 183 项全过；Harness 45/45；模拟器走查见 `docs/GOALS_RECURSIVE.md`。
 
 ## V2.13.0 最新增量模块速查（知识库 2.0 第一阶段 + RAG 引用 + 数据洞察去重；`versionCode = 30`）
 - 知识包 v6：1,298 条（旧 383 + 18 条带来源/证据等级/风险禁忌的中文专业条目 + 897 条 free-exercise-db Unlicense 文本动作），约 2.19MB；`KnowledgeEntry` 增加 module/subtopic/keyPoints/evidenceLevel/sources/appliesTo/riskLevel/contraindications/reviewStatus/updatedAt 向后兼容字段。
